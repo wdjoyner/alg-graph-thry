@@ -858,6 +858,16 @@ def simulate(outline, cues, objects, cast, reactions):
                                 errors.append(f"{where}: unknown character {who}")
                             if mood not in reactions:
                                 errors.append(f"{where}: unknown reaction {mood}")
+                        elif verb == "title_card" and arg == "next_episode":
+                            # the teaser names the next episode, as series.json has it
+                            eps = {e["number"]: e for e in json.loads(
+                                (Path(__file__).resolve().parent / "series.json").read_text(encoding="utf-8"))["episodes"]}
+                            nxt = eps.get(cues.get("episode", 0) + 1)
+                            if nxt is None:
+                                errors.append(f"{where}: there is no next episode")
+                            elif (p.get("episode"), p.get("title")) != (nxt["number"], nxt["title"]):
+                                errors.append(f"{where}: names episode {p.get('episode')} {p.get('title')!r}, "
+                                              f"the next is {nxt['number']} {nxt['title']!r}")
                         elif verb == "point_at":
                             who, _, target = arg.partition("_")
                             if who not in cast:

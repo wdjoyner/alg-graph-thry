@@ -53,6 +53,7 @@ from pam_link import CatGraph, CAT_POSES, flip_pose  # noqa: E402
 
 
 import title_scenes as ts                                  # noqa: E402
+SERIES_EPISODES = {e["number"]: e for e in json.loads((HERE / "series.json").read_text(encoding="utf-8"))["episodes"]}
 from title_scenes import BG, INK, MUTED, BLUE, GOLD, GREEN, PANEL, EDGE, FONT, card, text, xy  # noqa: E402
 from cue_tools import (Table, Board, Code, steps, step_visuals, split_visual, visual_params,  # noqa: E402
                        montage_games, deal_cards, parse_move, down_moves)
@@ -497,6 +498,29 @@ class EpisodeScene(Scene):
     # ---------------------------------------------------------------- visuals
 
     # ---------------------------------------------------------------- shared visuals
+
+    def visual_title_card(self, arg, p, start, end, avail):
+        """Next time: a band across the top of the frame shows the next episode's
+        subtitle picture and title, above the kittens, who stay on stage to pitch it."""
+        if arg != "next_episode":
+            raise NotImplementedError(f"title_card:{arg}")
+        n = EPISODE + 1
+        ep = SERIES_EPISODES[n]
+        if p.get("episode", n) != n or p.get("title", ep["title"]) != ep["title"]:
+            raise ValueError(f"title_card:next_episode names episode {p.get('episode')} {p.get('title')!r}; "
+                             f"the next is {n} {ep['title']!r}")
+        band = Rectangle(width=config.frame_width + 1, height=4.55, fill_color=BG, fill_opacity=1,
+                         stroke_width=0).move_to(xy(0, 1.95)).set_z_index(50)
+        picture = {2: lambda: ts.kitten_triangle(xy(0, 0.95), 0.55, h=0.42),
+                   3: lambda: ts.minimog_grid(xy(0, 1.05), h=0.55, codeword=True),
+                   4: lambda: ts.star(xy(0, 1.05), 1.25)[0]}[n]().fade(0.55)
+        top = text("Next time", size=28, color=MUTED).move_to(xy(0, 3.55))
+        title = text(f"Episode {n}: {ep['title']}", size=40, weight=BOLD).move_to(xy(0, 2.85))
+        for m in (picture, top, title):
+            m.set_z_index(51)
+        self.overlays.add(band, picture, top, title)
+        return [FadeIn(band, run_time=min(0.6, avail * 0.4)), later(0.3, FadeIn(picture, run_time=0.6)),
+                later(0.3, FadeIn(top, run_time=0.5)), later(0.5, FadeIn(title, shift=UP * 0.1, run_time=0.6))]
 
     def visual_react(self, arg, p, start, end, avail):
         who, _, kind = arg.partition("_")

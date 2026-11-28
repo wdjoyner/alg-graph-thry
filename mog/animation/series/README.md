@@ -113,6 +113,8 @@ The credits are staged with the series' own pictures. Each card stays up long en
 7. **Character animation** *(only if PAM is used)*: PAM (Pose And Motion).
 8. **Mathematical checks:** Every card, total and count on screen was checked by exhaustive computation against the paper's verifier (MIT License). *A counter ticks through the hexads and stops at 132, and Ada nods.*
 
+Before the credits, Episodes 1–3 close with a short teaser, scene s98 "Next time": a band across the top of the frame shows the next episode's subtitle picture and title (`title_card:next_episode`, checked against `series.json`), while that episode's lead kitten pitches it and Pascal undercuts the pitch. Sophie: "Next time, I explain your game with a drawing of me." Pascal: "Why is it always a cat?" Ada: "Next time: the better way. I have a system." Pascal: "She always has a system." Euler: "Next time: why repairing wins. I'll need a graph." Pascal: "How big?" Euler: "Nine hundred twenty-four dots."
+
 Then the tail card. Episodes 1–3 end on **Next time: Episode N: *title***, over the next episode's subtitle picture, with that episode's lead kitten peeking in. Episode 4 ends on **The End**: the cards, the kitten, the MINIMOG and the graph gather into a single deck, and the four kittens sit in front of it. A last line points to the paper: *mog.tex in github.com/wdjoyner/alg-graph-thry*.
 
 ### How the mystery is built
@@ -142,13 +144,13 @@ The kittens' guesses are settled on screen, never by assertion:
 
 These include the titles and credits.
 
-These are the outlines' targets. Episode 1, timed from its recorded dialogue (`make_timing.py`), runs 7:01; Episode 2 runs 7:50 and Episode 3 runs 7:08, and their scene targets are now their measured lengths.
+These are the outlines' targets. Episode 1, timed from its recorded dialogue (`make_timing.py`), runs 7:11; Episode 2 runs 8:00 (7:59.7) and Episode 3 runs 7:21, each with its "Next time" teaser, and their scene targets are now their measured lengths.
 
 | Episode | Required scenes | With optional scenes | Target |
 |---|---|---|---|
-| 1. The Curious Game of Twenty-One | 7:43 | 7:43 | 7–8 min |
-| 2. The Geometry of a Kitten | 7:49 | 7:49 | 7–8 min |
-| 3. The Secret Code of the MINIMOG | 7:09 | 7:54 | 7–8 min |
+| 1. The Curious Game of Twenty-One | 7:54 | 7:54 | 7–8 min |
+| 2. The Geometry of a Kitten | 8:00 | 8:00 | 7–8 min |
+| 3. The Secret Code of the MINIMOG | 7:24 | 8:09 | 7–8 min |
 | 4. The Hidden Graph of the Game | 9:13 | 9:48 | 8–10 min |
 
 ## Files
