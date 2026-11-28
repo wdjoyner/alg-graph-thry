@@ -20,6 +20,7 @@ Step forms (see the _about block of epN/cues.json):
 A visual is "verb:argument" or {"visual": "verb:argument", ...parameters}.
 """
 import json
+from itertools import combinations
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -784,10 +785,459 @@ class Code:
         return errs
 
 
+# ------------------------------------------------------------------ the graph
+
+class Graph:
+    """Euler's graph of the game (Episode 4), changed cue by cue.
+
+    Like Board and Code, it plays its visual verbs through the mathematics:
+    the opening hand's dot and its 36 neighbors (six out times six in), the
+    924 dots and 16,632 edges, the hexads' coloring, the one completion of
+    five cards, the six gold neighbors from dropping each card, the equitable
+    partition and its matrix, the arrows toward lower totals, the hands below
+    21, the downhill paths, the bottom-up recursion total by total, the
+    kernel, the replayed first game, the redeal probability, the eleven hands
+    of 21 and the one hand in four pictures are all recomputed here from
+    build_math_objects.py and compared with math_objects.json and with the
+    claims written in the cue.  The renderer draws what this class computes.
+
+    layout:  None, "cards", "dot", "neighborhood", "block", "discs", "by_total", "replay", "bar", "finale"
+    colors:  None, "classes" (hexads gold, the rest blue), "plain" or "game"
+    decided: the highest total the bottom-up recursion has decided (None before it starts)
+    """
+
+    BLOCK_COLS = 44                          # the 924 dots as a block: 44 columns of 21 (the renderer uses this)
+    OWNS = ("graph_grow", "reveal_count", "color_classes", "summon_completion", "write_along", "orient_edges",
+            "prune", "total_counter", "highlight", "line_up", "recap_montage", "probability_bar", "morph_layout")
+
+    def __init__(self, objects):
+        import build_math_objects as bm
+        self.bm, self.obj = bm, objects
+        self.layout, self.colors, self.decided = None, None, None
+        self.hand = None                     # the hand whose dot is singled out
+        self.arrows = False
+        self.pruned = False
+        self.table = Table()                 # the replayed game goes through the rules
+        self.dropped, self.drop_cells = [], []   # the drop-one proof: cards dropped, and the gold cells found
+        self.replay_step = 0                 # the next move of the replayed game
+        self._decision = None
+
+    # -- computed facts the renderer also uses
+
+    @property
+    def A(self):
+        return frozenset(self.obj["hand:example"]["cards"])
+
+    def outs_ins(self, h=None):
+        h = self.A if h is None else frozenset(h)
+        return sorted(h), sorted(self.bm.X - h)
+
+    def neighborhood(self, h=None):
+        """Rows: card out; columns: card in; each cell the neighbor (a frozenset)."""
+        outs, ins = self.outs_ins(h)
+        h = self.A if h is None else frozenset(h)
+        return [[self.bm.swap(h, (a, b)) for b in ins] for a in outs]
+
+    def by_total(self):
+        """{total: hands with that total, in a fixed order}: the columns of the line-up."""
+        cols = {}
+        for h in sorted(self.bm.HANDS, key=sorted):
+            cols.setdefault(sum(h), []).append(h)
+        return dict(sorted(cols.items()))
+
+    def decision(self):
+        """{total: (losing, winning)}, from the bottom-up recursion."""
+        if self._decision is None:
+            self._decision = self.bm.bottom_up()
+        return self._decision
+
+    def losing_upto(self, t):
+        return {h for s, (lose, _) in self.decision().items() if s <= t for h in lose}
+
+    def moves(self, h):
+        return [self.bm.swap(h, m) for m in self.bm.legal_moves(h)]
+
+    def block_shape(self, cols):
+        n = len(self.bm.HANDS)
+        return [cols, n // cols] if n % cols == 0 else None
+
+    # -- helpers
+
+    def _claim(self, p, key, got):
+        if key in p and p[key] != got:
+            return [f"{key} is {got!r}, cue says {p[key]!r}"]
+        return []
+
+    def _claims(self, p, got):
+        return sum((self._claim(p, k, v) for k, v in got.items()), [])
+
+    def _obj(self, ref, path, got):
+        o = self.obj[ref]
+        for k in path.split("."):
+            o = o[int(k)] if isinstance(o, list) else o[k]
+        return [] if o == got else [f"math_objects.json {ref}.{path} is {o!r}, computed {got!r}"]
+
+    def _need(self, what, ok):
+        return [] if ok else [f"needs {what}"]
+
+    def play(self, verb, arg, p):
+        fn = getattr(self, f"v_{verb}", None)
+        return fn(arg, p) if fn else [f"no {verb} in this episode"]
+
+    # -- the verbs; each returns a list of error strings
+
+    def v_graph_grow(self, arg, p):
+        bm, A = self.bm, self.A
+        if arg == "dot":
+            key = p.get("hand", "hand:example")
+            h = frozenset(self.obj[key]["cards"])
+            self.layout, self.hand = "dot", h
+            return self._claims(p, {"cards": sorted(h), "total": sum(h)})
+        if arg == "edge":
+            errs = self._need("the first hand's dot", self.layout == "dot")
+            m = tuple(p.get("move", []))
+            if len(m) != 2 or m[0] not in A or m[1] in A:
+                return errs + [f"{list(m)} is not a swap of the first hand"]
+            k = bm.swap(A, m)
+            errs += self._obj("graph:example", "first_move", list(m)) + self._obj("graph:example", "first_move_total", sum(k))
+            return errs + self._claims(p, {"shared": len(A & k), "total": sum(k), "cards": sorted(k), "neighbors": k in bm.neighbors(A)})
+        if arg == "example":
+            outs, ins = self.outs_ins()
+            grid = self.neighborhood()
+            errs = self._obj("graph:example", "outs", outs) + self._obj("graph:example", "ins", ins)
+            if any(len(A & k) != 5 for row in grid for k in row) or {k for row in grid for k in row} != bm.neighbors(A):
+                errs.append("the grid is not exactly the hand's neighbors")
+            self.layout = "neighborhood"
+            phase = p.get("phase", "edges")
+            if phase == "outs":
+                return errs + self._claim(p, "outs", outs)
+            if phase == "ins":
+                return errs + self._claim(p, "ins", ins)
+            if phase in ("back", "small"):
+                return errs
+            running = [len(ins) * (i + 1) for i in range(len(outs))]
+            errs += self._obj("graph:example", "rows_running", running)
+            return errs + self._claims(p, {"rows_running": running, "neighbors": len(bm.neighbors(A))})
+        if arg == "all":
+            n = len(bm.HANDS)
+            errs = self._obj("count:johnson", "vertices", n)
+            if set(bm.HANDS) != {frozenset(c) for c in combinations(range(12), 6)}:
+                errs.append("the hands are not every six of the twelve cards")
+            self.layout = "block"
+            return errs + self._claims(p, {"vertices": n, "block": self.block_shape(self.BLOCK_COLS)})
+        return [f"unknown graph_grow {arg}"]
+
+    def v_reveal_count(self, arg, p):
+        bm, obj = self.bm, self.obj
+        from math import comb
+        if arg == "6_times_6":
+            outs, ins = self.outs_ins()
+            degrees = {len(bm.neighbors(h)) for h in bm.HANDS}
+            errs = self._obj("count:johnson", "degree", degrees.pop() if len(degrees) == 1 else None)
+            return errs + self._claims(p, {"out": len(outs), "in": len(ins), "product": len(outs) * len(ins),
+                                           "every_hand": len({len(bm.neighbors(h)) for h in bm.HANDS}) == 1})
+        if arg == "edges":
+            deg = sum(len(bm.neighbors(h)) for h in bm.HANDS)
+            edges = deg // 2
+            errs = self._obj("count:johnson", "edges", edges)
+            if deg % 2:
+                errs.append("the degrees add up to an odd number")
+            return errs + self._claims(p, {"vertices": len(bm.HANDS), "degree": deg // len(bm.HANDS), "edges": edges})
+        if arg == "792_over_6":
+            fives = comb(12, 5)
+            per = comb(6, 5)
+            errs = self._obj("count:design", "five_subsets", fives) + self._obj("count:design", "fives_per_hand", per) \
+                + self._obj("count:design", "most_independent", fives // per)
+            return errs + self._claims(p, {"fives": fives, "per_hand": per, "most": fives // per})
+        return [f"unknown count {arg}"]
+
+    def v_color_classes(self, arg, p):
+        bm = self.bm
+        phase = p.get("phase", "hexads")
+        if phase == "hexads":
+            errs = self._need("the block of dots", self.layout == "block")
+            self.colors = "classes"
+            return errs + self._obj("count:design", "hexads", len(bm.HEXADS)) + self._claims(
+                p, {"gold": len(bm.HEXADS), "blue": len(bm.HANDS) - len(bm.HEXADS)})
+        if phase == "discs":
+            errs = self._need("the hexads colored", self.colors == "classes")
+            self.layout = "discs"
+            q = bm.quotient_matrix({h: bm.neighbors(h) for h in bm.HANDS})
+            errs += self._obj("count:johnson", "quotient", q)
+            return errs + self._claims(p, {"gold": len(bm.HEXADS), "blue": len(bm.HANDS) - len(bm.HEXADS)})
+        if phase == "rings":
+            errs = self._need("every legal total decided", self.decided == max(self.decision()))
+            rings = sorted(map(sorted, bm.HEXADS))
+            red = sorted(map(sorted, self.losing_upto(max(self.decision()))))
+            return errs + self._claims(p, {"rings": len(rings), "rings_match_red": rings == red})
+        return [f"unknown color_classes phase {phase}"]
+
+    def v_summon_completion(self, arg, p):
+        bm, A = self.bm, self.A
+        if arg == "five_cards":
+            five = p.get("five", [])
+            found = [h for h in bm.HEXADS if set(five) <= h]
+            got = sorted(set().union(*found) - set(five)) if found else []
+            errs = self._obj("graph:five_cards", "five", five) + self._obj("graph:five_cards", "completion", got[0] if len(got) == 1 else got)
+            errs += self._obj("graph:five_cards", "hexads_through", len(found))
+            return errs + self._claims(p, {"completes": got, "hexads_through": len(found)})
+        if arg == "drop_one":
+            errs = self._need("the first hand's neighborhood", self.layout == "neighborhood")
+            outs, ins = self.outs_ins()
+            got, cells = {}, []
+            for a in p.get("drops", []):
+                if a not in A or a in self.dropped:
+                    errs.append(f"{a} is not a card of the first hand still to drop")
+                    continue
+                c = bm.five_completion(sorted(A - {a}), bm.HEXADS)
+                if c in A:
+                    errs.append(f"dropping {a} completes the first hand itself")
+                errs += self._obj("graph:example", f"drop_one.{a}", c)
+                got[str(a)] = c
+                cells.append([a, c])
+                self.dropped.append(a)
+                self.drop_cells.append([a, c])
+            if sorted(self.dropped) == outs:
+                gold = [[a, b] for a in outs for b in ins if bm.swap(A, (a, b)) in bm.HEXADS]
+                errs += self._obj("graph:example", "gold_cells", gold)
+                if sorted(self.drop_cells) != gold:
+                    errs.append("the drops do not give exactly the gold neighbors")
+                errs += self._claim(p, "gold_neighbors", len(gold))
+            return errs + self._claims(p, {"completes": got, "cells": cells})
+        return [f"unknown completion {arg}"]
+
+    def v_write_along(self, arg, p):
+        if arg != "quotient_arrows":
+            return [f"unknown write_along {arg}"]
+        errs = self._need("the two discs", self.layout == "discs")
+        q = self.bm.quotient_matrix({h: self.bm.neighbors(h) for h in self.bm.HANDS})
+        arrows = {"gold_gold": q[0][0], "gold_blue": q[0][1], "blue_gold": q[1][0], "blue_blue": q[1][1]}
+        return errs + self._claims(p, {"arrows": arrows, "matrix": q, "row_sums": [sum(r) for r in q]})
+
+    def v_morph_layout(self, arg, p):
+        bm = self.bm
+        if arg == "by_total":
+            errs = self._need("the block of dots", self.layout in ("block", "discs"))
+            cols = self.by_total()
+            self.layout, self.colors = "by_total", "plain"
+            errs += self._obj("graph:game", "lowest_total", min(cols)) + self._obj("graph:game", "highest_total", max(cols))
+            errs += self._obj("graph:game", "totals", {str(t): len(v) for t, v in cols.items()})
+            return errs + self._claims(p, {"lowest": min(cols), "highest": max(cols), "columns": len(cols),
+                                           "tallest": max(len(v) for v in cols.values())})
+        if arg == "finale":
+            key = p.get("hand", "structure:one_hand")
+            s = self.obj[key]
+            h = frozenset(self.obj[s["hand"]]["cards"])
+            fam = bm.decompose(h, bm.VIEWS)
+            t = bm.test_hand(h)
+            errs = self._obj(key, "cards", sorted(h)) + self._obj(key, "kitten_family", fam[0] if fam else None) \
+                + self._obj(key, "minimog_word", t["words_fitting"])
+            if h not in bm.HEXADS or h not in self.losing_upto(51):
+                errs.append("the hand is not a gold dot in the kernel")
+            self.layout, self.hand = "finale", h
+            return errs + self._claims(p, {"cards": sorted(h), "kitten_family": fam[0] if fam else None,
+                                           "kitten_picture": fam[1] if fam else None,
+                                           "word": t["words_fitting"][0] if len(t["words_fitting"]) == 1 else None,
+                                           "readings": t["odd_man_out"], "hexad": h in bm.HEXADS, "total": sum(h)})
+        return [f"unknown layout {arg}"]
+
+    def v_orient_edges(self, arg, p):
+        bm, A = self.bm, self.A
+        errs = self._need("the dots lined up by total", self.layout == "by_total")
+        nb = bm.neighbors(A)
+        down = sorted(sorted(k) for k in nb if sum(k) < sum(A))
+        up = sorted(sorted(k) for k in nb if sum(k) > sum(A))
+        if any(sum(k) == sum(A) for k in nb):
+            errs.append("a neighbor has the same total, so its edge has no downhill")
+        errs += self._obj("graph:example", "down_swaps", len(down)) + self._obj("graph:example", "up_swaps", len(up))
+        self.arrows, self.hand = True, A
+        return errs + self._claims(p, {"from_total": sum(A), "down": len(down), "up": len(up)})
+
+    def v_prune(self, arg, p):
+        bm, A = self.bm, self.A
+        errs = self._need("arrows on the edges", self.arrows)
+        below = [h for h in bm.HANDS if sum(h) < 21]
+        lost = [[a, b] for a in sorted(A) for b in sorted(bm.X - A) if b < a and sum(A) - a + b < 21]
+        errs += self._obj("count:game", "below_21", len(below)) + self._obj("count:game", "legal", len(bm.HANDS) - len(below))
+        errs += self._obj("graph:example", "below_21", lost)
+        self.pruned = True
+        return errs + self._claims(p, {"below_21": len(below), "legal": len(bm.HANDS) - len(below), "lost_arrows": lost,
+                                       "lost_totals": [sum(A) - a + b for a, b in lost]})
+
+    def v_total_counter(self, arg, p):
+        errs = self._need("the dots lined up by total", self.layout == "by_total")
+        t = p.get("total")
+        if t is not None and t not in self.by_total():
+            errs.append(f"no hand totals {t}")
+        if t is not None and self.decided is not None and t > self.decided:
+            errs.append(f"the counter shows {t}, but only totals up to {self.decided} are decided")
+        return errs
+
+    def _path(self, moves):
+        """Play moves from the first hand through the game's rules; return the hands visited."""
+        h, out = self.A, [self.A]
+        for m in moves:
+            if not legal(h, *m):
+                raise ValueError(f"illegal move {m[0]} for {m[1]} from {sorted(h)}")
+            h = self.bm.swap(h, tuple(m))
+            out.append(h)
+        return out
+
+    def v_highlight(self, arg, p):
+        bm = self.bm
+        if arg == "independent":
+            errs = self._need("the hexads colored", self.colors == "classes")
+            hx = sorted(bm.HEXADS, key=sorted)
+            joined = sum(1 for a, b in combinations(hx, 2) if len(a & b) == 5)
+            errs += self._obj("count:johnson", "hexad_independent", joined == 0)
+            return errs + self._claims(p, {"pairs": len(hx) * (len(hx) - 1) // 2, "joined": joined})
+        if arg == "six_fives":
+            h = frozenset(self.obj[p.get("hand", "hand:1to6")]["cards"])
+            fives = [sorted(h - {x}) for x in sorted(h)]
+            errs = self._obj("count:design", "fives_per_hand", len(fives))
+            return errs + self._claims(p, {"fives": fives, "count": len(fives)})
+        if arg == "one_per_row_and_column":
+            errs = self._need("the first hand's neighborhood", self.layout == "neighborhood")
+            A = self.A
+            outs, ins = self.outs_ins()
+            gold = [(a, b) for a in outs for b in ins if bm.swap(A, (a, b)) in bm.HEXADS]
+            rows, cols = sorted(a for a, _ in gold) == outs, sorted(b for _, b in gold) == ins
+            errs += self._obj("graph:example", "one_per_row", rows) + self._obj("graph:example", "one_per_column", cols)
+            got = {"rows": rows, "columns": cols}
+            if "clash" in p:
+                (a1, b1), (a2, b2) = p["clash"]
+                if b1 != b2 and a1 != a2:
+                    errs.append("a clash needs two cells in one row or one column")
+                h1, h2 = bm.swap(A, (a1, b1)), bm.swap(A, (a2, b2))
+                got["shared"] = sorted(h1 & h2)
+                got["second_is_hexad"] = h2 in bm.HEXADS
+            return errs + self._claims(p, got)
+        if arg == "downhill_path":
+            errs = self._need("arrows on the edges", self.arrows)
+            hs = self._path([tuple(m) for m in p.get("moves", [])])
+            totals = [sum(h) for h in hs]
+            return errs + self._claims(p, {"totals": totals, "falls": all(a > b for a, b in zip(totals, totals[1:]))})
+        if arg == "bottom_up":
+            errs = self._need("the legal hands lined up by total", self.layout == "by_total" and self.pruned)
+            dec = self.decision()
+            if p.get("phase") == "rule":
+                return errs + self._need("a decided total", self.decided is not None)
+            lo, hi = p.get("totals", [21, 21])
+            if lo != (min(dec) if self.decided is None else self.decided + 1):
+                errs.append(f"the recursion goes in order of total: next is {min(dec) if self.decided is None else self.decided + 1}, cue says {lo}")
+            lose = sum(len(dec[t][0]) for t in range(lo, hi + 1) if t in dec)
+            win = sum(len(dec[t][1]) for t in range(lo, hi + 1) if t in dec)
+            self.decided = hi
+            losing = self.losing_upto(hi)
+            stuck = all(not bm.legal_moves(h) for t in range(lo, hi + 1) for h in dec.get(t, ([], []))[0]) if lo == 21 else None
+            into = all(any(k in losing for k in self.moves(h)) for t in range(lo, hi + 1) for h in dec.get(t, ([], []))[1])
+            errs += self._obj("graph:game", "running_losing", [len(self.losing_upto(t)) for t in sorted(dec)]) if hi == max(dec) else []
+            got = {"losing": lose, "winning": win, "losing_so_far": len(losing), "every_winner_moves_into_losing": into}
+            if stuck is not None:
+                got["no_moves"] = stuck
+            return errs + self._claims(p, got)
+        if arg == "kernel":
+            errs = self._need("every legal total decided", self.decided == max(self.decision()))
+            K = self.losing_upto(self.decided)
+            inside = any(k in K for h in K for k in self.moves(h))
+            into = all(any(k in K for k in self.moves(h)) for h in bm.LEGAL - K)
+            errs += self._obj("graph:game", "no_move_joins_two_losing", not inside) + self._obj("graph:game", "every_other_moves_in", into)
+            if K != bm.HEXADS:
+                errs.append("the kernel is not the hexads")
+            sample = p.get("sample", [])
+            for cards in sample:
+                h = frozenset(cards)
+                if h in K or h not in bm.LEGAL:
+                    errs.append(f"{cards} is not a legal hand outside the kernel")
+            return errs + self._claims(p, {"arrows_inside": int(inside), "everyone_else_moves_in": into, "size": len(K)})
+        if arg == "repair_path":
+            errs = self._need("the kernel found", self.decided == max(self.decision()))
+            hs = self._path([tuple(m) for m in p.get("moves", [])])
+            K = self.losing_upto(self.decided)
+            inside = [h in K for h in hs]
+            return errs + self._claims(p, {"totals": [sum(h) for h in hs], "in_kernel": inside,
+                                           "stuck_at_end": not bm.legal_moves(hs[-1])})
+        if arg == "hexads_glow":
+            errs = self._need("the replayed game on the table", self.layout == "replay")
+            m = tuple(p.get("move", []))
+            steps = self.obj["game:worked"]["steps"]
+            i = self.replay_step
+            if i >= len(steps) or tuple(steps[i]["move"]) != m:
+                errs.append(f"{list(m)} is not move {i + 1} of Episode 1's game")
+            try:
+                self.table.exchange(*m)
+            except ValueError as e:
+                return errs + [str(e)]
+            h = frozenset(self.table.hand)
+            got = {"total": sum(h), "hexad": h in bm.HEXADS, "stuck": not bm.legal_moves(h),
+                   "player": 1 + i % 2, "moves_into_hexads": sum(bm.swap(h, mv) in bm.HEXADS for mv in bm.legal_moves(h))}
+            if i < len(steps):
+                errs += self._obj("game:worked", f"steps.{i}.lands_on_hexad", h in bm.HEXADS) \
+                    + self._obj("game:worked", f"steps.{i}.total", sum(h))
+            self.replay_step += 1
+            return errs + self._claims(p, got)
+        if arg == "one_structure":
+            return self._need("the four pictures", self.layout == "finale")
+        return [f"unknown highlight {arg}"]
+
+    def v_recap_montage(self, arg, p):
+        if arg != "worked_game":
+            return [f"unknown recap {arg}"]
+        start = self.obj["game:worked"]["start"]
+        self.table.deal(self.obj[start]["cards"])
+        self.layout = "replay"
+        totals = [s["total"] for s in self.obj["game:worked"]["steps"]]
+        errs = self._obj("game:replay", "totals", [self.table.total] + totals)
+        return errs + self._claims(p, {"cards": sorted(self.table.hand), "total": self.table.total})
+
+    def v_line_up(self, arg, p):
+        bm = self.bm
+        if arg == "1to6_and_complement":
+            low = frozenset(self.obj["hand:1to6"]["cards"])
+            high = bm.X - low
+            errs = self._obj("hand:complement_1to6", "cards", sorted(high))
+            if self.decided is not None:
+                K = self.losing_upto(self.decided)
+                if not (low in K and high in K):
+                    errs.append("the two hands are not both losing")
+            return errs + self._claims(p, {"hands": [sorted(low), sorted(high)], "totals": [sum(low), sum(high)],
+                                           "hexads": [low in bm.HEXADS, high in bm.HEXADS],
+                                           "complements_are_hexads": all(bm.X - h in bm.HEXADS for h in bm.HEXADS)})
+        if arg == "eleven_21_hands":
+            hands = sorted(sorted(h) for h in bm.HANDS if sum(h) == 21)
+            errs = self._obj("deal:redeal", "hands_21", hands) + self._obj("count:game", "equal_21", len(hands))
+            return errs + self._claims(p, {"hands": hands, "count": len(hands),
+                                           "all_hexads": all(frozenset(h) in bm.HEXADS for h in hands)})
+        return [f"unknown line_up {arg}"]
+
+    def v_probability_bar(self, arg, p):
+        bm = self.bm
+        from fractions import Fraction
+        self.layout = "bar"
+        phase = p.get("phase", "all")
+        big = [h for h in bm.HANDS if sum(h) > 21]
+        lose = [h for h in big if h in bm.HEXADS]
+        if phase == "all":
+            return self._claims(p, {"squares": len(bm.HANDS)})
+        if phase == "redeal":
+            errs = self._obj("deal:redeal", "redealt", len(bm.HANDS) - len(big)) + self._obj("deal:redeal", "deals", len(big))
+            return errs + self._claims(p, {"redealt": len(bm.HANDS) - len(big), "deals": len(big)})
+        if phase == "split":
+            errs = self._obj("deal:redeal", "first_player_loses", len(lose)) + self._obj("deal:redeal", "first_player_wins", len(big) - len(lose))
+            return errs + self._claims(p, {"gold": len(lose), "green": len(big) - len(lose)})
+        if phase == "fraction":
+            f = Fraction(len(big) - len(lose), len(big))
+            pct = round(100 * f.numerator / f.denominator, 2)
+            errs = self._obj("count:game", "redeal_probability", f"{f.numerator}/{f.denominator}") + self._obj("count:game", "redeal_percent", pct)
+            return errs + self._claims(p, {"fraction": f"{f.numerator}/{f.denominator}", "percent": pct,
+                                           "unreduced": f"{len(big) - len(lose)}/{len(big)}"})
+        return [f"unknown probability_bar phase {phase}"]
+
+
 def simulate(outline, cues, objects, cast, reactions):
     """Play the episode's cues through a Table and a Board; return a list of error strings."""
     errors = []
-    board = Code(objects) if cues.get("board") == "minimog" else Board(objects)
+    board = {"minimog": Code, "graph": Graph}.get(cues.get("board"), Board)(objects)
     t = Table()
     tries = objects["tries:complement_1to6"]
     openings = [(tuple(x["move"]), tuple(x["replies"][i]["move"]))

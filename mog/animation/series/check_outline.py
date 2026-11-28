@@ -41,7 +41,18 @@ things to look at but not necessarily wrong.  The checks:
     repairs) are played through cue_tools.Code, which recomputes every cell,
     clock sum, codeword, column count, reading, forced word, mismatch,
     forbidden count and repair the same way.  test_cue_claims.py checks that
-    a wrong claim is caught.
+    a wrong claim is caught.  Episode 4's graph verbs (graph_grow,
+    reveal_count, color_classes, summon_completion, write_along,
+    morph_layout, orient_edges, prune, total_counter, highlight, line_up,
+    recap_montage, probability_bar) are played through cue_tools.Graph,
+    which recomputes the neighborhood of the opening hand, the 924 dots and
+    16,632 edges, the coloring, the completions, the equitable partition and
+    its matrix, the arrows, the hands below 21, the bottom-up recursion, the
+    kernel, the replayed game (through the rules), the redeal probability
+    and the one hand in four pictures the same way.
+  * Off-screen words: "ring", "field" and "group" never appear in dialogue
+    or on-screen prompts; a mathematician would hear the algebraic
+    structures.
   * Timing (where epN/timing.json exists): it is up to date with the cues and
     the audio manifest; the measured runtime is compared with the budget.
 """
@@ -52,6 +63,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 errors, warnings = [], []
+OFF_SCREEN = re.compile(r"\b(ring|rings|field|fields|group|groups)\b", re.I)
 
 
 def load(name):
@@ -280,6 +292,9 @@ def check_script_and_cues(n, outline, ctx):
     for lid, ln in script["lines"].items():
         if ln["speaker"] not in ctx["cast"]:
             errors.append(f"{where0} script {lid}: unknown speaker {ln['speaker']}")
+        m = OFF_SCREEN.search(ln["text"])
+        if m:
+            errors.append(f"{where0} script {lid}: {m.group(0)!r} is kept off the screen")
 
     cpath = HERE / f"ep{n}" / "cues.json"
     if not cpath.exists():
@@ -318,6 +333,10 @@ def check_script_and_cues(n, outline, ctx):
         for v in b.get("visual", []):
             if v not in names:
                 errors.append(f"{where0} cues {bid}: outline visual {v} is not cued")
+        for s in st:
+            m = OFF_SCREEN.search(s.get("prompt", ""))
+            if m:
+                errors.append(f"{where0} cues {bid}: {m.group(0)!r} is kept off the screen")
         if b.get("predict_pause") and not any(s.get("pause") == "predict" for s in st):
             errors.append(f"{where0} cues {bid}: predict_pause beat has no pause")
     if cued != list(script["lines"]):
