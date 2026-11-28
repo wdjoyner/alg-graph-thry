@@ -1,13 +1,14 @@
-"""Plant wrong claims in Episode 3's cues and make sure the checker catches each one.
+"""Plant wrong claims in Episodes 3 and 4's cues and make sure the checker catches each one.
 
-    python test_cue_claims.py            # every planted error must be caught
-    python test_cue_claims.py --build    # also run check_outline.py on a copy with one planted error
+    python test_cue_claims.py               # every planted error must be caught
+    python test_cue_claims.py --episode 4   # one episode only
+    python test_cue_claims.py --build       # also run check_outline.py on a copy with one planted error
 
-Each case changes one claim in a copy of ep3/cues.json (or one value in a copy
+Each case changes one claim in a copy of epN/cues.json (or one value in a copy
 of math_objects.json) and plays the episode through cue_tools.simulate, the
 same code check_outline.py runs.  The unchanged cues must give no errors; every
 changed one must give at least one.  --build copies the series folder, plants
-one wrong claim and checks that check_outline.py exits with status 1.
+one wrong claim per episode and checks that check_outline.py exits with status 1.
 """
 import copy
 import json
@@ -69,6 +70,74 @@ CUE_CASES = [
     ("s06.b03", "reveal_count:three_of_fourteen", None, "legal_moves", 13),
 ]
 
+# Episode 4: Euler's graph (cue_tools.Graph)
+CUE_CASES_4 = [
+    ("s01.b01", "graph_grow:dot", "cards", "total", 31),
+    ("s01.b02", "graph_grow:edge", "swap", "total", 27),
+    ("s01.b02", "graph_grow:edge", "join", "shared", 4),
+    ("s01.b03", "graph_grow:example", "outs", "outs", [0, 2, 4, 6, 7, 10]),
+    ("s01.b03", "graph_grow:example", "ins", "ins", [1, 3, 5, 8, 9, 11]),
+    ("s01.b03", "graph_grow:example", "edges", "rows_running", [6, 12, 18, 24, 30, 35]),
+    ("s01.b03", "reveal_count:6_times_6", None, "product", 30),
+    ("s01.b03", "reveal_count:6_times_6", "degree", "every_hand", False),
+    ("s01.b04", "graph_grow:all", None, "vertices", 792),
+    ("s01.b04", "graph_grow:all", None, "block", [42, 22]),
+    ("s01.b04", "reveal_count:edges", None, "edges", 33264),
+    ("s02.b01", "color_classes", "hexads", "gold", 131),
+    ("s02.b02", "summon_completion:five_cards", "complete", "completes", [6, 7]),
+    ("s02.b02", "summon_completion:five_cards", "complete", "hexads_through", 2),
+    ("s02.b03", "highlight:independent", "check", "joined", 1),
+    ("s02.b03", "highlight:independent", "check", "pairs", 8645),
+    ("s04.b01", "summon_completion:drop_one", None, "completes", {"0": 3}),
+    ("s04.b01", "summon_completion:drop_one", None, "gold_neighbors", 5),
+    ("s04.b02", "highlight:one_per_row_and_column", "clash", "shared", [1, 4, 6, 7, 10]),
+    ("s04.b02", "highlight:one_per_row_and_column", "clash", "second_is_hexad", True),
+    ("s04.b03", "color_classes", "discs", "blue", 791),
+    ("s04.b03", "write_along:quotient_arrows", "arrows", "arrows", {"gold_gold": 0, "gold_blue": 36, "blue_gold": 5, "blue_blue": 31}),
+    ("s04.b03", "write_along:quotient_arrows", "matrix", "matrix", [[0, 36], [30, 6]]),
+    ("s04.b03", "write_along:quotient_arrows", "sums", "row_sums", [36, 35]),
+    ("s05.b01", "morph_layout:by_total", None, "tallest", 55),
+    ("s05.b01", "morph_layout:by_total", None, "lowest", 21),
+    ("s05.b02", "orient_edges", "arrows", "down", 14),
+    ("s05.b02", "orient_edges", "arrows", "up", 22),
+    ("s05.b03", "prune", None, "legal", 894),
+    ("s05.b03", "prune", None, "lost_arrows", [[11, 1], [11, 3]]),
+    ("s05.b04", "highlight:downhill_path", None, "totals", [30, 28, 24, 20]),
+    ("s05.b05", "highlight:bottom_up", None, "losing", 12),
+    ("s06.b01", "highlight:bottom_up", "sweep", "losing_so_far", 133),
+    ("s06.b01", "highlight:bottom_up", "sweep", "winning", 752),
+    ("s06.b01", "color_classes", "rings", "rings_match_red", False),
+    ("s06.b02", "highlight:kernel", "arrows", "arrows_inside", 1),
+    ("s06.b03", "highlight:repair_path", None, "in_kernel", [False, True, True, True]),
+    ("s06.b04", "line_up:1to6_and_complement", "hexads", "hexads", [True, False]),
+    ("s07.b01", "recap_montage:worked_game", None, "total", 29),
+    ("s07.b02", "highlight:hexads_glow", None, "hexad", False),
+    ("s08.b01", "probability_bar", "redeal", "deals", 905),
+    ("s08.b01", "probability_bar", "split", "gold", 132),
+    ("s08.b01", "probability_bar", "fraction", "fraction", "773/905"),
+    ("s08.b01", "probability_bar", "fraction", "percent", 86.5),
+    ("s08.b02", "line_up:eleven_21_hands", None, "count", 10),
+    ("s09.b01", "morph_layout:finale", "kitten", "kitten_family", 2),
+    ("s09.b01", "morph_layout:finale", "minimog", "word", [2, 1, 0, 1]),
+]
+
+# Moves of the replayed game that break the rules or the story: each must be caught.
+MOVE_CASES_4 = [
+    ("s07.b02", "highlight:hexads_glow", 0, "move", [7, 4]),     # not Episode 1's first move
+    ("s07.b02", "highlight:hexads_glow", 1, "move", [11, 1]),    # below 21: illegal
+]
+
+# (object, dotted path, wrong value): a stale or hand-edited math_objects.json
+OBJECT_CASES_4 = [
+    ("count:johnson", "edges", 16631),
+    ("count:johnson", "quotient", [[0, 36], [6, 31]]),
+    ("graph:example", "drop_one.4", 5),
+    ("graph:game", "running_losing.3", 14),
+    ("graph:game", "lowest_total", 16),
+    ("deal:redeal", "first_player_loses", 132),
+    ("structure:one_hand", "kitten_family", 2),
+]
+
 # (object, dotted path, wrong value): a stale or hand-edited math_objects.json
 OBJECT_CASES = [
     ("minimog", "rows.0.0", 3),
@@ -80,11 +149,15 @@ OBJECT_CASES = [
 ]
 
 
-def find(cues, beat, name, phase):
+def find(cues, beat, name, phase, nth=0, key=None):
+    found = []
     for s in cues["beats"][beat]:
         for v in list(s.get("do", [])) + list(s.get("with", [])):
-            if isinstance(v, dict) and visual_name(v) == name and (phase is None or v.get("phase") == phase):
-                return v
+            if isinstance(v, dict) and visual_name(v) == name and (phase is None or v.get("phase") == phase) \
+                    and (key is None or key in v):
+                found.append(v)
+    if len(found) > nth:
+        return found[nth]
     raise KeyError((beat, name, phase))
 
 
@@ -99,51 +172,81 @@ def set_path(obj, path, value):
         obj[last] = value
 
 
-def run(cues, objects):
-    outline = load("ep3/outline.json")
+def run(cues, objects, n=3):
+    outline = load(f"ep{n}/outline.json")
     cast = load("cast.json")["characters"]
     reactions = {k for k in cues.get("reactions", {}) if not k.startswith("_")}
     return simulate(outline, cues, objects, cast, reactions)
 
 
-def main():
-    cues = load("ep3/cues.json")
+EPISODES = {3: (CUE_CASES, [], OBJECT_CASES, ("s05.b02", "assemble_codeword:forced", None, "word", [1, 1, 0, 2])),
+            4: (CUE_CASES_4, MOVE_CASES_4, OBJECT_CASES_4, ("s08.b01", "probability_bar", "fraction", "fraction", "774/894"))}
+
+
+def check_episode(n, missed):
+    cue_cases, move_cases, object_cases, _ = EPISODES[n]
+    cues = load(f"ep{n}/cues.json")
     objects = load("math_objects.json")["objects"]
-    base = run(cues, objects)
+    base = run(cues, objects, n)
     if base:
-        sys.exit("the unchanged cues give errors:\n  " + "\n  ".join(base))
-    missed = []
-    for beat, name, phase, key, wrong in CUE_CASES:
+        sys.exit(f"ep{n}: the unchanged cues give errors:\n  " + "\n  ".join(base))
+    count = 0
+    for beat, name, phase, key, wrong in cue_cases:
         c = copy.deepcopy(cues)
-        v = find(c, beat, name, phase)
-        assert key in v, (beat, name, key)
+        v = find(c, beat, name, phase, key=key)
         v[key] = wrong
-        errs = run(c, objects)
-        print(f"{'caught' if errs else 'MISSED'}  cue {beat} {name}{'/' + phase if phase else ''} {key}={wrong!r}"
+        errs = run(c, objects, n)
+        print(f"{'caught' if errs else 'MISSED'}  ep{n} cue {beat} {name}{'/' + phase if phase else ''} {key}={wrong!r}"
               + (f"\n          {errs[0]}" if errs else ""))
         if not errs:
-            missed.append((beat, name, key))
-    for ref, path, wrong in OBJECT_CASES:
+            missed.append((n, beat, name, key))
+        count += 1
+    for beat, name, nth, key, wrong in move_cases:
+        c = copy.deepcopy(cues)
+        find(c, beat, name, None, nth)[key] = wrong
+        errs = run(c, objects, n)
+        print(f"{'caught' if errs else 'MISSED'}  ep{n} cue {beat} {name} (#{nth + 1}) {key}={wrong!r}"
+              + (f"\n          {errs[0]}" if errs else ""))
+        if not errs:
+            missed.append((n, beat, name, key))
+        count += 1
+    for ref, path, wrong in object_cases:
         o = copy.deepcopy(objects)
         set_path(o[ref], path, wrong)
-        errs = run(cues, o)
-        print(f"{'caught' if errs else 'MISSED'}  math_objects.json {ref}.{path}={wrong!r}"
+        errs = run(cues, o, n)
+        print(f"{'caught' if errs else 'MISSED'}  ep{n} math_objects.json {ref}.{path}={wrong!r}"
               + (f"\n          {errs[0]}" if errs else ""))
         if not errs:
-            missed.append((ref, path))
+            missed.append((n, ref, path))
+        count += 1
+    return count
+
+
+def check_build(n, missed):
+    beat, name, phase, key, wrong = EPISODES[n][3]
+    cues = load(f"ep{n}/cues.json")
+    with tempfile.TemporaryDirectory() as tmp:
+        dst = Path(tmp) / "animation" / "series"
+        shutil.copytree(HERE, dst, ignore=shutil.ignore_patterns("__pycache__"))
+        c = copy.deepcopy(cues)
+        find(c, beat, name, phase)[key] = wrong
+        (dst / f"ep{n}" / "cues.json").write_text(json.dumps(c, indent=1))
+        r = subprocess.run([sys.executable, "check_outline.py"], cwd=dst, capture_output=True, text=True)
+        caught = r.returncode == 1 and name in r.stdout
+        print(f"{'caught' if caught else 'MISSED'}  check_outline.py on a copy with a wrong ep{n} {name} {key}: exit {r.returncode}")
+        if not caught:
+            missed.append(f"check_outline.py ep{n}")
+
+
+def main():
+    eps = [int(sys.argv[sys.argv.index("--episode") + 1])] if "--episode" in sys.argv else sorted(EPISODES)
+    missed, n = [], 0
+    for ep in eps:
+        n += check_episode(ep, missed)
     if "--build" in sys.argv:
-        with tempfile.TemporaryDirectory() as tmp:
-            dst = Path(tmp) / "animation" / "series"
-            shutil.copytree(HERE, dst, ignore=shutil.ignore_patterns("__pycache__"))
-            c = copy.deepcopy(cues)
-            find(c, "s05.b02", "assemble_codeword:forced", None)["word"] = [1, 1, 0, 2]
-            (dst / "ep3" / "cues.json").write_text(json.dumps(c, indent=1))
-            r = subprocess.run([sys.executable, "check_outline.py"], cwd=dst, capture_output=True, text=True)
-            caught = r.returncode == 1 and "assemble_codeword:forced" in r.stdout
-            print(f"{'caught' if caught else 'MISSED'}  check_outline.py on a copy with a wrong forced word: exit {r.returncode}")
-            if not caught:
-                missed.append("check_outline.py")
-    n = len(CUE_CASES) + len(OBJECT_CASES) + ("--build" in sys.argv)
+        for ep in eps:
+            check_build(ep, missed)
+            n += 1
     print(f"{n - len(missed)} of {n} planted errors caught")
     return 1 if missed else 0
 

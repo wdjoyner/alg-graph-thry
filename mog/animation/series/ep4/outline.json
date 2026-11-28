@@ -1,12 +1,20 @@
 {
  "_about": [
-  "Episode 4 outline, scene level.  Each scene will be broken into beats (as in ep1) before its Fountain script is written.",
-  "Run check_outline.py after any change."
+  "Episode 4 outline, beat level.  The Fountain script (ep4/script.fountain) is written from it; each beat is a [[beat: id]] note there.",
+  "'gist' is a sketch of what is said, not final dialogue.  'lines' lists the script's stable line IDs.",
+  "Every number here is claimed against math_objects.json; run check_outline.py after any change."
  ],
  "episode": 4,
  "title": "The Hidden Graph of the Game",
  "lead": "euler",
- "learning_goals": ["johnson_graph", "independent_set", "equitable_partition", "directed_graph", "kernel", "redeal_probability"],
+ "learning_goals": [
+  "johnson_graph",
+  "independent_set",
+  "equitable_partition",
+  "directed_graph",
+  "kernel",
+  "redeal_probability"
+ ],
  "scenes": [
   {
    "id": "s00",
@@ -22,31 +30,305 @@
    "title": "Hands as dots",
    "lead": "euler",
    "foil": "pascal",
-   "target_seconds": 58,
-   "paper": ["sec:graph"],
-   "epistemic": "definition",
+   "target_seconds": 83,
+   "paper": [
+    "sec:graph"
+   ],
    "summary": "Every six-card hand is a dot; two dots are joined when the hands share five cards. Grow the neighborhood of the opening hand: six cards out times six cards in, 36 neighbors. 924 dots in all, shown as a count, never as a tangle.",
-   "shows": ["vertex_edge", "johnson_graph", "degree"],
-   "names": ["vertex_edge", "johnson_graph", "degree"],
-   "math": [{"ref": "count:johnson", "claim": {"vertices": 924, "degree": 36}}],
-   "visual": ["graph_grow:example", "reveal_count:6_times_6"],
-   "beats": []
+   "beats": [
+    {
+     "id": "s01.b01",
+     "purpose": "Euler draws the whole opening hand as one dot",
+     "epistemic": "definition",
+     "shows": [
+      "vertex_edge"
+     ],
+     "math": [
+      {
+       "ref": "hand:example",
+       "claim": {
+        "cards": [
+         0,
+         2,
+         4,
+         6,
+         7,
+         11
+        ],
+        "total": 30
+       }
+      }
+     ],
+     "visual": [
+      "graph_grow:dot"
+     ],
+     "gist": "EULER: Last time I asked why repairing wins. The answer is in the hands, not the cards. Draw the whole hand as one dot. PASCAL: Six cards, one dot? EULER: One dot for every hand.",
+     "lines": [
+      "s01.b01.l01",
+      "s01.b01.l02",
+      "s01.b01.l03"
+     ]
+    },
+    {
+     "id": "s01.b02",
+     "purpose": "One swap makes a new hand and a new dot; hands sharing five cards are joined by an edge, and are neighbors",
+     "epistemic": "definition",
+     "names": [
+      "vertex_edge"
+     ],
+     "math": [
+      {
+       "ref": "graph:example",
+       "claim": {
+        "first_move": [
+         7,
+         5
+        ],
+        "first_move_total": 28
+       }
+      }
+     ],
+     "visual": [
+      "graph_grow:edge"
+     ],
+     "gist": "EULER: Swap seven for five: a new hand, a new dot. They share five cards, so join them with a line, an edge; joined dots are neighbors. SOPHIE: Dots and lines. Now you're speaking my language.",
+     "lines": [
+      "s01.b02.l01",
+      "s01.b02.l02",
+      "s01.b02.l03"
+     ]
+    },
+    {
+     "id": "s01.b03",
+     "purpose": "Six cards out times six in: the opening hand has 36 neighbors, its degree; so does every hand",
+     "epistemic": "computation",
+     "predict_pause": true,
+     "shows": [
+      "degree"
+     ],
+     "names": [
+      "degree"
+     ],
+     "math": [
+      {
+       "ref": "graph:example",
+       "claim": {
+        "outs": [
+         0,
+         2,
+         4,
+         6,
+         7,
+         11
+        ],
+        "ins": [
+         1,
+         3,
+         5,
+         8,
+         9,
+         10
+        ],
+        "rows_running": [
+         6,
+         12,
+         18,
+         24,
+         30,
+         36
+        ],
+        "neighbors": 36
+       }
+      },
+      {
+       "ref": "count:johnson",
+       "claim": {
+        "degree": 36,
+        "degree_out_in": [
+         6,
+         6
+        ]
+       }
+      }
+     ],
+     "visual": [
+      "graph_grow:example",
+      "reveal_count:6_times_6"
+     ],
+     "gist": "EULER: How many neighbors? (Pause.) Six cards could go out, and six could come in. Six times six: thirty-six. That number is the degree; every hand has degree thirty-six.",
+     "lines": [
+      "s01.b03.l01",
+      "s01.b03.l02",
+      "s01.b03.l03",
+      "s01.b03.l04",
+      "s01.b03.l05"
+     ]
+    },
+    {
+     "id": "s01.b04",
+     "purpose": "924 dots in all, shown as a count; 16,632 edges, counted, not drawn: the Johnson graph J(12,6)",
+     "epistemic": "computation",
+     "shows": [
+      "johnson_graph"
+     ],
+     "names": [
+      "johnson_graph"
+     ],
+     "math": [
+      {
+       "ref": "count:johnson",
+       "claim": {
+        "vertices": 924,
+        "edges": 16632,
+        "edges_formula": [
+         924,
+         36,
+         2
+        ]
+       }
+      }
+     ],
+     "visual": [
+      "graph_grow:all",
+      "reveal_count:edges"
+     ],
+     "gist": "PASCAL: How many dots? EULER: One for every hand: 924. PASCAL: Show me all the edges! EULER: All 16,632? We'll count them, not draw them. ADA: Halved, because every edge has two ends. EULER: Dots and edges make a graph: the Johnson graph, J(12,6). SOPHIE: The hidden graph of the game.",
+     "lines": [
+      "s01.b04.l01",
+      "s01.b04.l02",
+      "s01.b04.l03",
+      "s01.b04.l04",
+      "s01.b04.l05",
+      "s01.b04.l06",
+      "s01.b04.l07"
+     ]
+    }
+   ]
   },
   {
    "id": "s02",
    "title": "No two hexads touch",
    "lead": "euler",
    "foil": "sophie",
-   "target_seconds": 64,
-   "paper": ["thm:equitable"],
-   "epistemic": "proof",
+   "target_seconds": 42,
+   "paper": [
+    "thm:equitable"
+   ],
    "summary": "If two hexads shared five cards, those five would have two completions; Sophie's rule from Episode 2 forbids it. So no edge joins two hexads.",
-   "shows": ["independent_set"],
-   "names": ["independent_set"],
-   "establishes": ["The 132 hexads form an independent set in J(12,6)"],
-   "math": [{"ref": "count:johnson", "claim": {"hexad_independent": true}}],
-   "visual": ["summon_completion:five_cards", "color_classes"],
-   "beats": []
+   "beats": [
+    {
+     "id": "s02.b01",
+     "purpose": "The 132 hexads are colored gold; can two gold dots be neighbors? Pascal bets they must",
+     "epistemic": "conjecture",
+     "conjectures": [
+      {
+       "id": "c_hexads_touch",
+       "by": "pascal",
+       "text": "With 132 hexads among 924 hands, two of them must be neighbors"
+      }
+     ],
+     "math": [
+      {
+       "ref": "count:design",
+       "claim": {
+        "hexads": 132
+       }
+      },
+      {
+       "ref": "count:johnson",
+       "claim": {
+        "nonhexads": 792
+       }
+      }
+     ],
+     "visual": [
+      "color_classes"
+     ],
+     "gist": "EULER: Color the hexads gold, the rest blue. Can two gold dots be neighbors? PASCAL: Sure. There are 132 of them; two must bump into each other.",
+     "lines": [
+      "s02.b01.l01",
+      "s02.b01.l02"
+     ]
+    },
+    {
+     "id": "s02.b02",
+     "purpose": "Two neighboring hexads would share five cards, and five cards have only one completion (Sophie's rule from Episode 2)",
+     "lead": "euler",
+     "foil": "sophie",
+     "epistemic": "proof",
+     "shows": [
+      "independent_set"
+     ],
+     "refutes": [
+      "c_hexads_touch"
+     ],
+     "establishes": [
+      "The 132 hexads form an independent set in J(12,6)"
+     ],
+     "math": [
+      {
+       "ref": "graph:five_cards",
+       "claim": {
+        "five": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "completion": 6,
+        "hexads_through": 1
+       }
+      },
+      {
+       "ref": "count:design",
+       "claim": {
+        "each_five_once": true
+       }
+      }
+     ],
+     "visual": [
+      "summon_completion:five_cards"
+     ],
+     "gist": "EULER: Two neighboring hexads would share five cards, like these. SOPHIE: But five cards call up only one more. EULER: These five call up the six, and nothing else. So no edge joins two gold dots.",
+     "lines": [
+      "s02.b02.l01",
+      "s02.b02.l02",
+      "s02.b02.l03"
+     ]
+    },
+    {
+     "id": "s02.b03",
+     "purpose": "A set with no edges inside it is an independent set; Ada has checked all 132",
+     "epistemic": "exhaustive_check",
+     "names": [
+      "independent_set"
+     ],
+     "cameos": [
+      {
+       "who": "ada",
+       "optional": true
+      }
+     ],
+     "math": [
+      {
+       "ref": "count:johnson",
+       "claim": {
+        "hexad_independent": true
+       }
+      }
+     ],
+     "visual": [
+      "highlight:independent"
+     ],
+     "gist": "EULER: A set of dots with no edges inside it is an independent set. ADA: I checked all 132. PASCAL: Antisocial, these hexads.",
+     "lines": [
+      "s02.b03.l01",
+      "s02.b03.l02",
+      "s02.b03.l03"
+     ]
+    }
+   ]
   },
   {
    "id": "s03",
@@ -54,125 +336,823 @@
    "optional": true,
    "lead": "euler",
    "foil": "pascal",
-   "target_seconds": 35,
-   "paper": ["thm:equitable"],
+   "target_seconds": 27,
+   "paper": [
+    "thm:equitable"
+   ],
    "epistemic": "proof",
    "summary": "Pascal bets he can fit more than 132 hands with no edges between them. Euler: each such hand uses up six five-card subsets, no two hands share one, and there are only 792. So 132 is the most.",
-   "conjectures": [{"id": "c_bigger_independent", "by": "pascal", "text": "There is an independent set larger than 132"}],
-   "shows": ["max_independent"],
-   "names": ["max_independent"],
-   "refutes": ["c_bigger_independent"],
-   "establishes": ["No independent set in J(12,6) has more than 132 vertices"],
-   "math": [{"ref": "count:design", "claim": {"five_subsets": 792, "blocks_from_counting": 132}}],
-   "visual": ["reveal_count:792_over_6"],
-   "beats": []
+   "conjectures": [
+    {
+     "id": "c_bigger_independent",
+     "by": "pascal",
+     "text": "There is an independent set larger than 132"
+    }
+   ],
+   "shows": [
+    "max_independent"
+   ],
+   "names": [
+    "max_independent"
+   ],
+   "refutes": [
+    "c_bigger_independent"
+   ],
+   "establishes": [
+    "No independent set in J(12,6) has more than 132 vertices"
+   ],
+   "math": [
+    {
+     "ref": "count:design",
+     "claim": {
+      "five_subsets": 792,
+      "blocks_from_counting": 132
+     }
+    }
+   ],
+   "visual": [
+    "reveal_count:792_over_6"
+   ],
+   "beats": [],
+   "gist": "Drafted, left out of the first cut for length (about 27 s). PASCAL: I bet I can find more than a hundred thirty-two hands with no edges between them. EULER: Every hand holds six fives. If two of your hands shared one, they'd be neighbors. (The count builds: 792 fives, 6 in each hand, at most 132 hands.) EULER: And there are only seven hundred ninety-two fives. Six each: a hundred thirty-two hands, at most. PASCAL: So the hexads already fill it up. EULER: To the brim."
   },
   {
    "id": "s04",
    "title": "Six neighbors each",
    "lead": "euler",
    "foil": "ada",
-   "target_seconds": 68,
-   "paper": ["thm:equitable", "eq:quotient", "fig:quotient"],
-   "epistemic": "proof",
-   "summary": "Take a nonhexad, drop any one card, and complete the five that remain: six different hexad neighbors, so 30 nonhexad neighbors. Every hexad has 36 nonhexad neighbors. Ada recognizes the six repairs from Episode 3. The 2 x 2 matrix records it.",
-   "shows": ["equitable_partition", "quotient_matrix"],
-   "names": ["equitable_partition", "quotient_matrix"],
-   "establishes": ["Hexads and nonhexads form an equitable partition with quotient [[0,36],[6,30]]"],
-   "math": [
-    {"ref": "count:johnson", "claim": {"nonhexad_hexad_neighbors": 6, "quotient": [[0, 36], [6, 30]]}},
-    {"ref": "moves:example_to_hexads", "claim": {"all": [[0, 1], [2, 10], [4, 3], [6, 8], [7, 5], [11, 9]]}}
+   "target_seconds": 69,
+   "paper": [
+    "thm:equitable",
+    "eq:quotient",
+    "fig:quotient"
    ],
-   "visual": ["summon_completion:drop_one", "color_classes", "write_along:quotient_arrows"],
-   "beats": []
+   "summary": "Take a nonhexad, drop any one card, and complete the five that remain: six different hexad neighbors, so 30 nonhexad neighbors. Every hexad has 36 nonhexad neighbors. Ada recognizes the six repairs from Episode 3. The 2 x 2 matrix records it.",
+   "beats": [
+    {
+     "id": "s04.b01",
+     "purpose": "Drop each card of the opening hand and complete the five left: six different gold neighbors, which are Episode 3's six repairs",
+     "epistemic": "proof",
+     "establishes": [
+      "The opening hand has exactly six hexad neighbors: its six repairs"
+     ],
+     "math": [
+      {
+       "ref": "graph:example",
+       "claim": {
+        "drop_one": {
+         "0": 1,
+         "2": 10,
+         "4": 3,
+         "6": 8,
+         "7": 5,
+         "11": 9
+        },
+        "hexad_neighbors": 6,
+        "gold_from_drop_one": true
+       }
+      },
+      {
+       "ref": "moves:example_to_hexads",
+       "claim": {
+        "all": [
+         [
+          0,
+          1
+         ],
+         [
+          2,
+          10
+         ],
+         [
+          4,
+          3
+         ],
+         [
+          6,
+          8
+         ],
+         [
+          7,
+          5
+         ],
+         [
+          11,
+          9
+         ]
+        ]
+       }
+      }
+     ],
+     "visual": [
+      "summon_completion:drop_one"
+     ],
+     "gist": "EULER: Our first hand isn't a hexad. How many gold neighbors? Drop the zero: the five left call up the one, a gold neighbor. Each card in turn: six of them. ADA: My six repairs! EULER: The same six. Every repair keeps five of the cards.",
+     "lines": [
+      "s04.b01.l01",
+      "s04.b01.l02",
+      "s04.b01.l03",
+      "s04.b01.l04",
+      "s04.b01.l05"
+     ]
+    },
+    {
+     "id": "s04.b02",
+     "purpose": "One gold neighbor in every row and every column: two in a line would be two hexads sharing five cards",
+     "lead": "sophie",
+     "foil": "euler",
+     "epistemic": "proof",
+     "establishes": [
+      "No row or column of a neighborhood holds two hexads"
+     ],
+     "math": [
+      {
+       "ref": "graph:example",
+       "claim": {
+        "one_per_row": true,
+        "one_per_column": true
+       }
+      },
+      {
+       "ref": "count:johnson",
+       "claim": {
+        "one_per_row_and_column": true
+       }
+      }
+     ],
+     "visual": [
+      "highlight:one_per_row_and_column"
+     ],
+     "gist": "SOPHIE: One gold dot in every row, and every column. EULER: It has to be: two in a line would be two hexads sharing five cards.",
+     "lines": [
+      "s04.b02.l01",
+      "s04.b02.l02"
+     ]
+    },
+    {
+     "id": "s04.b03",
+     "purpose": "Every blue dot has 6 gold and 30 blue neighbors; every gold dot 36 blue ones: an equitable partition, and its 2 x 2 matrix",
+     "epistemic": "proof",
+     "shows": [
+      "equitable_partition",
+      "quotient_matrix"
+     ],
+     "names": [
+      "equitable_partition",
+      "quotient_matrix"
+     ],
+     "establishes": [
+      "Hexads and nonhexads form an equitable partition with quotient [[0,36],[6,30]]"
+     ],
+     "math": [
+      {
+       "ref": "count:johnson",
+       "claim": {
+        "nonhexad_hexad_neighbors": 6,
+        "nonhexad_nonhexad_neighbors": 30,
+        "hexad_nonhexad_neighbors": 36,
+        "quotient": [
+         [
+          0,
+          36
+         ],
+         [
+          6,
+          30
+         ]
+        ],
+        "quotient_row_sums": [
+         36,
+         36
+        ],
+        "equitable": true
+       }
+      }
+     ],
+     "visual": [
+      "color_classes",
+      "write_along:quotient_arrows"
+     ],
+     "gist": "EULER: Every blue dot: six gold neighbors, thirty blue; a gold dot's thirty-six are all blue. Same numbers for every dot of a color: an equitable partition. ADA: Two rows, two columns: a two by two matrix. SOPHIE: Each row adds up to thirty-six. EULER: The degree, of course.",
+     "lines": [
+      "s04.b03.l01",
+      "s04.b03.l02",
+      "s04.b03.l03",
+      "s04.b03.l04",
+      "s04.b03.l05"
+     ]
+    }
+   ]
   },
   {
    "id": "s05",
    "title": "Downhill only",
    "lead": "euler",
    "foil": "pascal",
-   "target_seconds": 64,
-   "paper": ["sec:game", "thm:game"],
-   "epistemic": "definition",
+   "target_seconds": 76,
+   "paper": [
+    "sec:game",
+    "thm:game"
+   ],
    "summary": "Point every edge toward the lower total and remove the hands below 21: the game's moves, 905 legal hands. Totals fall, so there are no cycles (Ada said so in Episode 1). Decide hands in order of increasing total: a hand loses exactly when none of its moves reaches a losing hand.",
-   "shows": ["directed_graph", "acyclic", "recursion"],
-   "names": ["directed_graph", "acyclic", "recursion"],
-   "math": [{"ref": "count:game", "claim": {"legal": 905, "below_21": 19}}],
-   "visual": ["orient_edges", "prune", "total_counter"],
-   "beats": []
+   "beats": [
+    {
+     "id": "s05.b01",
+     "purpose": "The game only knows totals: the dots lose their colors and line up by total, 15 to 51",
+     "epistemic": "definition",
+     "math": [
+      {
+       "ref": "graph:game",
+       "claim": {
+        "lowest_total": 15,
+        "highest_total": 51,
+        "hands": 924
+       }
+      }
+     ],
+     "visual": [
+      "morph_layout:by_total"
+     ],
+     "gist": "EULER: The game doesn't know about hexads, only totals. Line the dots up by total.",
+     "lines": [
+      "s05.b01.l01"
+     ]
+    },
+    {
+     "id": "s05.b02",
+     "purpose": "A move takes a smaller card: every edge gets an arrow toward the smaller total, a directed edge",
+     "epistemic": "definition",
+     "shows": [
+      "directed_graph"
+     ],
+     "names": [
+      "directed_graph"
+     ],
+     "math": [
+      {
+       "ref": "graph:example",
+       "claim": {
+        "dot_total": 30,
+        "down_swaps": 15,
+        "up_swaps": 21
+       }
+      }
+     ],
+     "visual": [
+      "orient_edges"
+     ],
+     "gist": "EULER: Our first hand totals thirty; a move takes a smaller card, so only downhill. An edge with an arrow is a directed edge. PASCAL: Downhill only. Like a sled.",
+     "lines": [
+      "s05.b02.l01",
+      "s05.b02.l02",
+      "s05.b02.l03"
+     ]
+    },
+    {
+     "id": "s05.b03",
+     "purpose": "Hands below 21 leave the game: 905 legal hands remain; Pascal's 11 for 1 goes with them",
+     "epistemic": "computation",
+     "math": [
+      {
+       "ref": "count:game",
+       "claim": {
+        "legal": 905,
+        "below_21": 19
+       }
+      },
+      {
+       "ref": "graph:example",
+       "claim": {
+        "below_21": [
+         [
+          11,
+          1
+         ]
+        ],
+        "below_21_totals": [
+         20
+        ]
+       }
+      }
+     ],
+     "visual": [
+      "prune"
+     ],
+     "gist": "EULER: No hand may go below twenty-one: nineteen leave, nine hundred five are left. PASCAL: There goes my eleven for one.",
+     "lines": [
+      "s05.b03.l01",
+      "s05.b03.l02"
+     ]
+    },
+    {
+     "id": "s05.b04",
+     "purpose": "Every arrow points downhill, so no path of arrows returns: no cycles (Ada's point from Episode 1)",
+     "epistemic": "proof",
+     "shows": [
+      "acyclic"
+     ],
+     "names": [
+      "acyclic"
+     ],
+     "establishes": [
+      "The game's directed graph has no cycles"
+     ],
+     "cameos": [
+      {
+       "who": "ada",
+       "optional": true
+      }
+     ],
+     "math": [
+      {
+       "ref": "graph:game",
+       "claim": {
+        "every_move_lowers_total": true,
+        "acyclic": true
+       }
+      }
+     ],
+     "visual": [
+      "highlight:downhill_path"
+     ],
+     "gist": "EULER: Every arrow points downhill, so a path can never come back. A path that comes back is a cycle; this graph has none: acyclic. ADA: That's why every game ends.",
+     "lines": [
+      "s05.b04.l01",
+      "s05.b04.l02",
+      "s05.b04.l03"
+     ]
+    },
+    {
+     "id": "s05.b05",
+     "purpose": "Work from the bottom up: at 21 the player to move is stuck and loses; at 22 every hand moves to a loser and wins; a hand loses exactly when none of its moves reaches a losing hand",
+     "epistemic": "definition",
+     "shows": [
+      "recursion"
+     ],
+     "names": [
+      "recursion"
+     ],
+     "math": [
+      {
+       "ref": "graph:game",
+       "claim": {
+        "stuck_totals": [
+         21
+        ],
+        "stuck_hands": 11,
+        "losing_by_total.21": 11,
+        "winning_by_total.22": 13,
+        "losing_by_total.22": 0
+       }
+      }
+     ],
+     "visual": [
+      "highlight:bottom_up",
+      "total_counter"
+     ],
+     "gist": "EULER: Bottom up. At twenty-one, no moves: stuck, and loses. At twenty-two, every hand moves to a loser, so it wins. A hand loses exactly when none of its moves lands on a losing hand. PASCAL: That's a lot of hands to check.",
+     "lines": [
+      "s05.b05.l01",
+      "s05.b05.l02",
+      "s05.b05.l03",
+      "s05.b05.l04"
+     ]
+    }
+   ]
   },
   {
    "id": "s06",
    "title": "The kernel",
    "lead": "euler",
    "foil": "ada",
-   "target_seconds": 74,
-   "paper": ["thm:game"],
-   "epistemic": "exhaustive_check",
-   "summary": "Run the recursion over all 905 legal hands: the losing hands are exactly the 132 hexads. No move joins two of them, and every other legal hand has a move into them. That is a kernel. The mystery: 1 to 6 and its complement are both hexads, because the complement of a hexad is always a hexad. And repairing wins because the opponent is then stuck in the kernel.",
-   "shows": ["kernel"],
-   "names": ["kernel"],
-   "payoff": ["mystery_21_45", "why_repair_wins", "special_hands"],
-   "establishes": ["The losing positions of mathematical blackjack are exactly the hexads"],
-   "math": [
-    {"ref": "count:game", "claim": {"losing": 132, "losing_equals_hexads": true}},
-    {"ref": "count:design", "claim": {"complements_are_hexads": true}},
-    {"ref": "hand:1to6", "claim": {"hexad": true}},
-    {"ref": "hand:complement_1to6", "claim": {"hexad": true}}
+   "target_seconds": 75,
+   "paper": [
+    "thm:game"
    ],
-   "visual": ["color_classes", "highlight:kernel", "line_up:1to6_and_complement"],
-   "beats": []
+   "summary": "Run the recursion over all 905 legal hands: the losing hands are exactly the 132 hexads. No move joins two of them, and every other legal hand has a move into them. That is a kernel. The mystery: 1 to 6 and its complement are both hexads, because the complement of a hexad is always a hexad. And repairing wins because the opponent is then stuck in the kernel.",
+   "beats": [
+    {
+     "id": "s06.b01",
+     "purpose": "Run the recursion over every legal total: 132 losing hands, and they are exactly the hexads",
+     "epistemic": "exhaustive_check",
+     "predict_pause": true,
+     "establishes": [
+      "The losing positions of mathematical blackjack are exactly the hexads"
+     ],
+     "math": [
+      {
+       "ref": "count:game",
+       "claim": {
+        "losing": 132,
+        "losing_equals_hexads": true
+       }
+      },
+      {
+       "ref": "graph:game",
+       "claim": {
+        "losing": 132,
+        "losing_equals_hexads": true,
+        "legal_totals": [
+         21,
+         51
+        ]
+       }
+      }
+     ],
+     "visual": [
+      "highlight:bottom_up",
+      "total_counter",
+      "color_classes"
+     ],
+     "gist": "EULER: Let's check them all, in order. (Pause.) ADA: 132 losing hands. PASCAL: That's how many hexads there are! EULER: Not just as many. They are the hexads.",
+     "lines": [
+      "s06.b01.l01",
+      "s06.b01.l02",
+      "s06.b01.l03",
+      "s06.b01.l04"
+     ]
+    },
+    {
+     "id": "s06.b02",
+     "purpose": "No move joins two hexads, and every other legal hand has a move into one: a kernel, in the graph sense",
+     "epistemic": "definition",
+     "shows": [
+      "kernel"
+     ],
+     "names": [
+      "kernel"
+     ],
+     "math": [
+      {
+       "ref": "graph:game",
+       "claim": {
+        "no_move_joins_two_losing": true,
+        "every_other_moves_in": true
+       }
+      }
+     ],
+     "visual": [
+      "highlight:kernel"
+     ],
+     "gist": "EULER: No move joins two of them, and from every other legal hand some move leads in. In a graph with arrows, that is a kernel: no arrows inside, an arrow in from everywhere else.",
+     "lines": [
+      "s06.b02.l01",
+      "s06.b02.l02"
+     ]
+    },
+    {
+     "id": "s06.b03",
+     "purpose": "Repairing wins: it moves into the kernel, the opponent must leave it, and the repairer moves back in until the opponent is stuck at 21",
+     "lead": "euler",
+     "foil": "pascal",
+     "epistemic": "proof",
+     "payoff": [
+      "why_repair_wins"
+     ],
+     "math": [
+      {
+       "ref": "graph:game",
+       "claim": {
+        "stuck_totals": [
+         21
+        ]
+       }
+      },
+      {
+       "ref": "game:replay",
+       "claim": {
+        "after_1_moves_into_hexads": 0
+       }
+      }
+     ],
+     "visual": [
+      "highlight:repair_path"
+     ],
+     "gist": "PASCAL: So that's why repairing wins? EULER: Repair, and you're in the kernel. Your opponent must move out; you move back in, until they're stuck at twenty-one.",
+     "lines": [
+      "s06.b03.l01",
+      "s06.b03.l02"
+     ]
+    },
+    {
+     "id": "s06.b04",
+     "purpose": "The mystery: 1 to 6 is a hexad, and the complement of every hexad is a hexad, so 21 and 45 both lose",
+     "epistemic": "proof",
+     "payoff": [
+      "mystery_21_45",
+      "special_hands"
+     ],
+     "establishes": [
+      "Both 1 to 6 and its complement lose, because both are hexads"
+     ],
+     "math": [
+      {
+       "ref": "hand:1to6",
+       "claim": {
+        "hexad": true,
+        "total": 21
+       }
+      },
+      {
+       "ref": "hand:complement_1to6",
+       "claim": {
+        "hexad": true,
+        "total": 45
+       }
+      },
+      {
+       "ref": "count:design",
+       "claim": {
+        "complements_are_hexads": true
+       }
+      }
+     ],
+     "visual": [
+      "line_up:1to6_and_complement"
+     ],
+     "gist": "SOPHIE: And the mystery? EULER: One to six is a hexad, and the six cards any hexad leaves out are always a hexad. So both lose. PASCAL: The totals had nothing to do with it! ADA: Only the hexads. EULER: Mystery solved.",
+     "lines": [
+      "s06.b04.l01",
+      "s06.b04.l02",
+      "s06.b04.l03",
+      "s06.b04.l04",
+      "s06.b04.l05"
+     ]
+    }
+   ]
   },
   {
    "id": "s07",
    "title": "Replay",
    "lead": "pascal",
    "foil": "ada",
-   "target_seconds": 54,
-   "paper": ["sec:game"],
-   "epistemic": "example",
+   "target_seconds": 22,
+   "paper": [
+    "sec:game"
+   ],
    "summary": "Replay Episode 1's game with hexads glowing: 7 for 5 lands on a hexad, Ada has to leave it, 6 for 3 lands on one again. PASCAL: Skill. ADA: You won. You didn't know why. PASCAL: I do now.",
-   "payoff": ["pascal_skill"],
-   "math": [{"ref": "game:worked", "claim": {"steps.0.lands_on_hexad": true, "steps.1.lands_on_hexad": false, "steps.2.lands_on_hexad": true}}],
-   "visual": ["recap_montage:worked_game", "highlight:hexads_glow", "react:pascal_bows"],
-   "beats": []
+   "beats": [
+    {
+     "id": "s07.b01",
+     "purpose": "Episode 1's game, replayed on the graph: the opening hand's dot at 30",
+     "epistemic": "example",
+     "math": [
+      {
+       "ref": "game:replay",
+       "claim": {
+        "totals": [
+         30,
+         28,
+         24,
+         21
+        ]
+       }
+      }
+     ],
+     "visual": [
+      "recap_montage:worked_game"
+     ],
+     "gist": "PASCAL: Now replay our first game. I want to see this.",
+     "lines": [
+      "s07.b01.l01"
+     ]
+    },
+    {
+     "id": "s07.b02",
+     "purpose": "7 for 5 lands on a hexad; every move from it leaves the kernel (11 for 7); 6 for 3 lands on one again",
+     "epistemic": "example",
+     "math": [
+      {
+       "ref": "game:worked",
+       "claim": {
+        "steps.0.lands_on_hexad": true,
+        "steps.1.lands_on_hexad": false,
+        "steps.2.lands_on_hexad": true
+       }
+      },
+      {
+       "ref": "game:replay",
+       "claim": {
+        "after_1_moves_into_hexads": 0,
+        "end_stuck": true
+       }
+      }
+     ],
+     "visual": [
+      "highlight:hexads_glow"
+     ],
+     "gist": "PASCAL: Seven for five. Into the kernel! ADA: I had to move out; every move from a hexad does. Eleven for seven. PASCAL: Six for three. Back in!",
+     "lines": [
+      "s07.b02.l01",
+      "s07.b02.l02",
+      "s07.b02.l03"
+     ]
+    },
+    {
+     "id": "s07.b03",
+     "purpose": "Skill, after all: Pascal knows why now",
+     "epistemic": "comedy",
+     "payoff": [
+      "pascal_skill"
+     ],
+     "math": [
+      {
+       "ref": "game:worked",
+       "claim": {
+        "winner": 1
+       }
+      }
+     ],
+     "visual": [
+      "react:pascal_bows"
+     ],
+     "gist": "PASCAL: Skill. ADA: You won. You didn't know why. PASCAL: I do now.",
+     "lines": [
+      "s07.b03.l01",
+      "s07.b03.l02",
+      "s07.b03.l03"
+     ]
+    }
+   ]
   },
   {
    "id": "s08",
    "title": "A lucky deal",
    "lead": "ada",
    "foil": "pascal",
-   "target_seconds": 56,
-   "paper": ["prop:probability"],
-   "epistemic": "computation",
+   "target_seconds": 40,
+   "paper": [
+    "prop:probability"
+   ],
    "summary": "Deal at random; redeal whenever the total is 21 or less. The first player can force a win with probability 773/894, about 86.47%. And all eleven hands totaling exactly 21 are hexads: the Episode 1 dead ends were all special ones.",
-   "shows": ["redeal_probability"],
-   "names": ["redeal_probability"],
-   "payoff": ["every_21_hexad"],
-   "math": [{"ref": "count:game", "claim": {"redeal_probability": "773/894", "redeal_percent": 86.47, "equal_21": 11, "all_21_are_hexads": true}}],
-   "visual": ["probability_bar", "line_up:eleven_21_hands"],
-   "beats": []
+   "beats": [
+    {
+     "id": "s08.b01",
+     "purpose": "Deal at random, redeal at 21 or less: 894 deals, 121 of them hexads, so the first player can force a win with probability 773/894",
+     "epistemic": "computation",
+     "shows": [
+      "redeal_probability"
+     ],
+     "names": [
+      "redeal_probability"
+     ],
+     "math": [
+      {
+       "ref": "count:game",
+       "claim": {
+        "redeal_probability": "773/894",
+        "redeal_percent": 86.47
+       }
+      },
+      {
+       "ref": "deal:redeal",
+       "claim": {
+        "redealt": 30,
+        "deals": 894,
+        "first_player_loses": 121,
+        "first_player_wins": 773
+       }
+      }
+     ],
+     "visual": [
+      "probability_bar"
+     ],
+     "gist": "ADA: Deal at random: who wins? A deal of twenty-one or less is no game, so deal again: 894 deals. The first player loses only on a hexad: 121 of them. A chance is the ways it happens out of all the equally likely ways: 773/894, 86.47%. PASCAL: So go first, and repair!",
+     "lines": [
+      "s08.b01.l01",
+      "s08.b01.l02",
+      "s08.b01.l03",
+      "s08.b01.l04",
+      "s08.b01.l05"
+     ]
+    },
+    {
+     "id": "s08.b02",
+     "purpose": "All eleven hands totaling 21 are hexads: every dead end of Episode 1 was a special one",
+     "lead": "euler",
+     "foil": "pascal",
+     "epistemic": "exhaustive_check",
+     "payoff": [
+      "every_21_hexad"
+     ],
+     "establishes": [
+      "All eleven hands totaling 21 are hexads"
+     ],
+     "math": [
+      {
+       "ref": "count:game",
+       "claim": {
+        "equal_21": 11,
+        "all_21_are_hexads": true
+       }
+      },
+      {
+       "ref": "deal:redeal",
+       "claim": {
+        "hands_21_count": 11,
+        "hands_21_hexads": true
+       }
+      }
+     ],
+     "visual": [
+      "line_up:eleven_21_hands"
+     ],
+     "gist": "EULER: Every game we played ended at twenty-one. Eleven hands total twenty-one, and all eleven are hexads. PASCAL: So every dead end was a special one.",
+     "lines": [
+      "s08.b02.l01",
+      "s08.b02.l02"
+     ]
+    }
+   ]
   },
   {
    "id": "s09",
    "title": "One structure",
    "lead": "euler",
    "foil": "sophie",
-   "target_seconds": 36,
-   "epistemic": "recap",
+   "target_seconds": 31,
    "summary": "Cards, the kitten, the tetracode words and the graph slide together: four pictures of one mathematical object.",
-   "visual": ["morph_layout:finale", "react:all_four"],
-   "beats": []
+   "beats": [
+    {
+     "id": "s09.b01",
+     "purpose": "One hand, Pascal's 28, lit in all four of the series' pictures: cards, kitten, MINIMOG and graph",
+     "epistemic": "recap",
+     "cameos": [
+      {
+       "who": "ada"
+      },
+      {
+       "who": "pascal"
+      }
+     ],
+     "math": [
+      {
+       "ref": "structure:one_hand",
+       "claim": {
+        "cards": [
+         0,
+         2,
+         4,
+         5,
+         6,
+         11
+        ],
+        "kitten_family": 3,
+        "minimog_word": [
+         [
+          2,
+          1,
+          0,
+          2
+         ]
+        ],
+        "hexad": true,
+        "losing": true
+       }
+      }
+     ],
+     "visual": [
+      "morph_layout:finale"
+     ],
+     "gist": "EULER: Pascal's hand after his first move. SOPHIE: In my kitten, a square and two corners. ADA: In my MINIMOG, two, one, zero, two. EULER: In the graph, a gold dot in the kernel. PASCAL: In my paws, a winner.",
+     "lines": [
+      "s09.b01.l01",
+      "s09.b01.l02",
+      "s09.b01.l03",
+      "s09.b01.l04",
+      "s09.b01.l05"
+     ]
+    },
+    {
+     "id": "s09.b02",
+     "purpose": "The four pictures are joined: four pictures of one object",
+     "epistemic": "recap",
+     "visual": [
+      "highlight:one_structure",
+      "react:euler_pleased"
+     ],
+     "gist": "EULER: Cards, a kitten, a code and a graph. Four pictures... SOPHIE: ...of one thing.",
+     "lines": [
+      "s09.b02.l01",
+      "s09.b02.l02"
+     ]
+    }
+   ]
   },
   {
    "id": "s99",
    "kind": "end_credits",
    "_comment": "End-credits screenplay (end_credits/outline.json), then the finale tail.",
    "epistemic": "card",
-   "visual": ["credits_roll"],
+   "visual": [
+    "credits_roll"
+   ],
    "tail": "finale",
    "next_episode": null,
-   "target_seconds": 59.5
+   "target_seconds": 63
   }
+ ],
+ "uses": [
+  "pam"
  ]
 }

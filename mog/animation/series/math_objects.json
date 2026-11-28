@@ -702,7 +702,9 @@
      2,
      1
     ]
-   ]
+   ],
+   "fives_per_hand": 6,
+   "most_independent": 132
   },
   "count:johnson": {
    "vertices": 924,
@@ -718,7 +720,31 @@
      6,
      30
     ]
-   ]
+   ],
+   "nonhexads": 792,
+   "degree_out_in": [
+    6,
+    6
+   ],
+   "edges": 16632,
+   "edges_formula": [
+    924,
+    36,
+    2
+   ],
+   "hexad_nonhexad_neighbors": 36,
+   "nonhexad_nonhexad_neighbors": 30,
+   "equitable": true,
+   "quotient_row_sums": [
+    36,
+    36
+   ],
+   "one_per_row_and_column": true,
+   "cross_edges": [
+    4752,
+    4752
+   ],
+   "note": "J(12,6): the 924 hands, joined when they share five cards; hexads vs the rest is an equitable partition"
   },
   "fano": {
    "lines": [
@@ -2191,6 +2217,507 @@
     0
    ],
    "note": "The opening hand's first two readings force a word; the last column disagrees, and moving its card to the word's row repairs the hand"
+  },
+  "graph:example": {
+   "hand": "hand:example",
+   "dot_total": 30,
+   "outs": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    11
+   ],
+   "ins": [
+    1,
+    3,
+    5,
+    8,
+    9,
+    10
+   ],
+   "neighbors": 36,
+   "rows_running": [
+    6,
+    12,
+    18,
+    24,
+    30,
+    36
+   ],
+   "grid_totals": [
+    [
+     31,
+     33,
+     35,
+     38,
+     39,
+     40
+    ],
+    [
+     29,
+     31,
+     33,
+     36,
+     37,
+     38
+    ],
+    [
+     27,
+     29,
+     31,
+     34,
+     35,
+     36
+    ],
+    [
+     25,
+     27,
+     29,
+     32,
+     33,
+     34
+    ],
+    [
+     24,
+     26,
+     28,
+     31,
+     32,
+     33
+    ],
+    [
+     20,
+     22,
+     24,
+     27,
+     28,
+     29
+    ]
+   ],
+   "gold_cells": [
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "drop_one": {
+    "0": 1,
+    "2": 10,
+    "4": 3,
+    "6": 8,
+    "7": 5,
+    "11": 9
+   },
+   "drop_one_all_new": true,
+   "gold_from_drop_one": true,
+   "one_per_row": true,
+   "one_per_column": true,
+   "hexad_neighbors": 6,
+   "other_neighbors": 30,
+   "down_swaps": 15,
+   "up_swaps": 21,
+   "legal_moves": 14,
+   "below_21": [
+    [
+     11,
+     1
+    ]
+   ],
+   "below_21_totals": [
+    20
+   ],
+   "first_move": [
+    7,
+    5
+   ],
+   "first_move_total": 28,
+   "note": "The opening hand's 36 neighbors: rows are the card out, columns the card in"
+  },
+  "graph:five_cards": {
+   "five": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "completion": 6,
+   "hexads_through": 1,
+   "hexad": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "note": "Five cards in card labels and their one completion; two hexads sharing five would need two"
+  },
+  "graph:game": {
+   "totals": {
+    "15": 1,
+    "16": 1,
+    "17": 2,
+    "18": 3,
+    "19": 5,
+    "20": 7,
+    "21": 11,
+    "22": 13,
+    "23": 18,
+    "24": 22,
+    "25": 28,
+    "26": 32,
+    "27": 39,
+    "28": 42,
+    "29": 48,
+    "30": 51,
+    "31": 55,
+    "32": 55,
+    "33": 58,
+    "34": 55,
+    "35": 55,
+    "36": 51,
+    "37": 48,
+    "38": 42,
+    "39": 39,
+    "40": 32,
+    "41": 28,
+    "42": 22,
+    "43": 18,
+    "44": 13,
+    "45": 11,
+    "46": 7,
+    "47": 5,
+    "48": 3,
+    "49": 2,
+    "50": 1,
+    "51": 1
+   },
+   "lowest_total": 15,
+   "highest_total": 51,
+   "legal_totals": [
+    21,
+    51
+   ],
+   "hands": 924,
+   "below_21": 19,
+   "legal": 905,
+   "directed_edges": 16017,
+   "every_move_lowers_total": true,
+   "acyclic": true,
+   "stuck_hands": 11,
+   "stuck_totals": [
+    21
+   ],
+   "losing_by_total": {
+    "21": 11,
+    "22": 0,
+    "23": 0,
+    "24": 2,
+    "25": 2,
+    "26": 4,
+    "27": 4,
+    "28": 6,
+    "29": 6,
+    "30": 8,
+    "31": 8,
+    "32": 10,
+    "33": 10,
+    "34": 10,
+    "35": 8,
+    "36": 8,
+    "37": 6,
+    "38": 6,
+    "39": 4,
+    "40": 4,
+    "41": 2,
+    "42": 2,
+    "43": 0,
+    "44": 0,
+    "45": 11,
+    "46": 0,
+    "47": 0,
+    "48": 0,
+    "49": 0,
+    "50": 0,
+    "51": 0
+   },
+   "winning_by_total": {
+    "21": 0,
+    "22": 13,
+    "23": 18,
+    "24": 20,
+    "25": 26,
+    "26": 28,
+    "27": 35,
+    "28": 36,
+    "29": 42,
+    "30": 43,
+    "31": 47,
+    "32": 45,
+    "33": 48,
+    "34": 45,
+    "35": 47,
+    "36": 43,
+    "37": 42,
+    "38": 36,
+    "39": 35,
+    "40": 28,
+    "41": 26,
+    "42": 20,
+    "43": 18,
+    "44": 13,
+    "45": 0,
+    "46": 7,
+    "47": 5,
+    "48": 3,
+    "49": 2,
+    "50": 1,
+    "51": 1
+   },
+   "running_losing": [
+    11,
+    11,
+    11,
+    13,
+    15,
+    19,
+    23,
+    29,
+    35,
+    43,
+    51,
+    61,
+    71,
+    81,
+    89,
+    97,
+    103,
+    109,
+    113,
+    117,
+    119,
+    121,
+    121,
+    121,
+    132,
+    132,
+    132,
+    132,
+    132,
+    132,
+    132
+   ],
+   "losing": 132,
+   "losing_equals_hexads": true,
+   "no_move_joins_two_losing": true,
+   "every_other_moves_in": true,
+   "complements_are_hexads": true,
+   "note": "The game as a directed graph on the legal hands: an arrow for each move, toward the lower total; decided bottom up"
+  },
+  "game:replay": {
+   "game": "game:worked",
+   "totals": [
+    30,
+    28,
+    24,
+    21
+   ],
+   "hexad_after": [
+    true,
+    false,
+    true
+   ],
+   "losing_after": [
+    true,
+    false,
+    true
+   ],
+   "after_1_moves": 11,
+   "after_1_moves_into_hexads": 0,
+   "after_2_moves_into_hexads": [
+    [
+     4,
+     1
+    ],
+    [
+     6,
+     3
+    ]
+   ],
+   "end_stuck": true,
+   "note": "Episode 1's game with the hexads glowing: Pascal lands on the kernel twice"
+  },
+  "deal:redeal": {
+   "hands": 924,
+   "redealt": 30,
+   "deals": 894,
+   "first_player_loses": 121,
+   "first_player_wins": 773,
+   "probability": "773/894",
+   "percent": 86.47,
+   "hands_21": [
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     11
+    ],
+    [
+     0,
+     1,
+     2,
+     3,
+     5,
+     10
+    ],
+    [
+     0,
+     1,
+     2,
+     3,
+     6,
+     9
+    ],
+    [
+     0,
+     1,
+     2,
+     3,
+     7,
+     8
+    ],
+    [
+     0,
+     1,
+     2,
+     4,
+     5,
+     9
+    ],
+    [
+     0,
+     1,
+     2,
+     4,
+     6,
+     8
+    ],
+    [
+     0,
+     1,
+     2,
+     5,
+     6,
+     7
+    ],
+    [
+     0,
+     1,
+     3,
+     4,
+     5,
+     8
+    ],
+    [
+     0,
+     1,
+     3,
+     4,
+     6,
+     7
+    ],
+    [
+     0,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   ],
+   "hands_21_count": 11,
+   "hands_21_hexads": true,
+   "note": "Deal at random; redeal at 21 or less; the first player can force a win unless the deal is a hexad"
+  },
+  "structure:one_hand": {
+   "hand": "hand:game_after_1",
+   "cards": [
+    0,
+    2,
+    4,
+    5,
+    6,
+    11
+   ],
+   "hexad": true,
+   "losing": true,
+   "kitten_family": 3,
+   "kitten_picture": 1,
+   "kitten_parts": [
+    [
+     [
+      1,
+      0
+     ],
+     2
+    ],
+    [
+     [
+      0,
+      1
+     ],
+     2
+    ]
+   ],
+   "minimog_word": [
+    [
+     2,
+     1,
+     0,
+     2
+    ]
+   ],
+   "minimog_readings": [
+    null,
+    1,
+    0,
+    2
+   ],
+   "total": 28,
+   "note": "Pascal's hand after 7 for 5, in the cards, the kitten, the MINIMOG and the graph"
   }
  }
 }

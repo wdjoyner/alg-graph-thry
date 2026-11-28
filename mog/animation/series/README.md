@@ -82,23 +82,25 @@ Each step is one episode's picture, so the opening previews the whole series. It
 
 *Story:* Euler turns every hand into a dot in a graph and follows the game's moves downhill, proving that the losing hands are exactly the hexads. The mystery of 21 and 45 is solved, Pascal learns why his first win was skill, and the cards, the kitten, the code and the graph turn out to be one object.
 
-**Hands as dots.** Every six-card hand becomes a dot, and two dots are joined when the hands share five cards. Around the opening hand grow 6 cards out × 6 cards in = 36 neighbors. There are 924 dots in all, shown as a count, never as a tangle.
+Euler is working it out as he goes: he looks up at the graph while he talks, tilts his head, and taps the air with a paw as he counts (`works_out`), and sits up when a step clicks (`realizes`).
 
-**No two hexads touch.** If two hexads shared five cards, those five would have two completions, and Sophie's rule from Episode 2 forbids that. So no edge joins two hexads.
+**Hands as dots.** Euler says the answer to why repairing wins is in the hands, not the cards, and the opening hand's six cards shrink into one dot. Swapping 7 for 5 gives a new hand and a new dot; the two hands share five cards, so their dots are joined by an edge, and joined dots are neighbors. *Viewers are asked how many neighbors the first hand has.* Six cards could go out (down the side of a grid) and six could come in (along the top); edges sprout row by row as a counter climbs 6, 12, ..., 36. That is the hand's degree, and every hand has degree 36. There are 924 dots, which fill a block as a counter climbs to 924, never drawn as a tangle: 924 × 36 ÷ 2 = 16,632 edges, "counted, not drawn" (Ada: halved, because every edge has two ends). Dots and edges make a graph, the Johnson graph J(12,6). Sophie: the hidden graph of the game.
 
-**Nothing bigger** *(optional)*. Pascal bets he can fit more than 132 hands with no edges between them. Euler shows he can't. Each such hand uses up six five-card sets, no two hands share one, and there are only 792.
+**No two hexads touch.** The 132 hexads turn gold and the rest blue. Pascal bets two gold dots must bump into each other. Two neighboring hexads would share five cards, and Sophie's rule from Episode 2 says five cards call up only one more: 1, 2, 3, 4, 5 call up the 6 and nothing else. So no edge joins two gold dots: a set with no edges inside it is an independent set. Ada has checked all 8,646 pairs.
 
-**Six neighbors each.** Take a hand that isn't a hexad, drop any one card, and complete the remaining five. That gives six different hexad neighbors and 30 other neighbors, while every hexad has 36 non-hexad neighbors. Ada recognizes Episode 3's six repairs. A 2 × 2 matrix records it.
+**Nothing bigger** *(optional; drafted, left out of the first cut for length)*. Pascal bets he can fit more than 132 hands with no edges between them. Euler shows he can't: each such hand uses up six five-card sets, no two hands share one, and there are only 792. The draft dialogue is in the outline's `gist`.
 
-**Downhill only.** Point every edge toward the lower total and remove the hands below 21. What remains are the game's moves, on 905 legal hands. Totals fall, so no sequence of moves returns to a hand, just as Ada said in Episode 1. Decide the hands in order of increasing total: a hand loses exactly when none of its moves reaches a losing hand.
+**Six neighbors each.** Back to the first hand's grid of 36 neighbors. Drop the 0, and the five cards left call up the 1: zero out, one in is a gold neighbor. Each card in turn gives one more; Ada recognizes her six repairs from Episode 3, and every repair keeps five of the cards, so these are all of them. Sophie sees one gold dot in every row and every column; Euler: two in a line would be two hexads sharing five cards. The same argument works for every blue dot (6 gold neighbors, 30 blue), and a gold dot's 36 neighbors are all blue. The dots gather into a gold disc and a blue disc, and each count travels along its arrow as it is said: an equitable partition. The four counts slide into a 2 × 2 matrix, [[0, 36], [6, 30]], whose rows each add up to 36, the degree.
 
-**The kernel.** Run that over all 905 legal hands, and the losing hands are exactly the 132 hexads. No move joins two of them, and every other legal hand has a move into them. **The mystery is solved.** The hands 1 to 6 and its complement are both hexads, because the complement of a hexad is always a hexad. And repairing wins because it leaves the opponent stuck among the hexads.
+**Downhill only.** The game knows only totals, so the dots lose their colors and line up in columns by total, 15 to 51. The first hand's edges get arrows toward the smaller total, directed edges: 15 leave it downhill and 21 point into it. The 19 hands below 21 leave the game, taking Pascal's 11 for 1 with them, and 905 legal hands remain. Every arrow points downhill, so no path of arrows comes back: no cycles (acyclic), which is why every game ends, as Ada said in Episode 1. So work from the bottom up: at 21 there are no moves, so those hands lose (red); every hand at 22 can move to one, so it wins (green). A hand loses exactly when none of its moves lands on a losing hand.
 
-**Replay.** Episode 1's game again, with the hexads glowing. Pascal's 7 for 5 lands on a hexad, Ada has to leave it, and his 6 for 3 lands on one again. Pascal: "Skill." Ada: "You won. You didn't know why." Pascal: "I do now." *(Payoff: skill or luck.)*
+**The kernel.** *Viewers are asked how many hands lose.* Column by column, from 23 to 51, the dots turn red or green while a counter of losing hands climbs to 132, and a gold circle appears around every red dot and around nothing else: the losing hands are exactly the hexads. No move joins two of them, and from every other legal hand some move leads into them: in a graph with arrows, that is a kernel. Repairing wins because it moves into the kernel, the opponent must move out, and the repairer moves back in until the opponent is stuck at 21 (the only total with no moves). **The mystery is solved:** 1 to 6 is a hexad, and the six cards any hexad leaves out always make a hexad, so 21 and 45 both lose. The totals had nothing to do with it.
 
-**A lucky deal.** Deal at random, and redeal whenever the total is 21 or less. The first player can force a win with probability 773/894, about 86.47%. And all eleven hands that total exactly 21 are hexads, so every dead end in Episode 1 was one of the special ones. *(Payoff.)*
+**Replay.** Episode 1's game again, with the graph shrunk to a strip above the table and the hand's dot moving along it. Pascal's 7 for 5 lands in the kernel and the cards glow gold; Ada has to move out (11 for 7); his 6 for 3 lands on a hexad again, at 21, and Ada is stuck. Pascal: "Skill." Ada: "You won. You didn't know why." Pascal: "I do now." *(Payoff: skill or luck.)*
 
-**One structure.** The cards, the kitten, the tetracode words and the graph slide together: four pictures of one mathematical object.
+**A lucky deal.** A bar of 924 squares, one per deal. Deals of 21 or less are redealt, leaving 894; the first player loses only on a hexad, 121 of them. A chance is the share of equally likely ways that give it: 773/894, about 86.47%. And all eleven hands that total exactly 21 are hexads, so every dead end in Episode 1 was one of the special ones. *(Payoff.)*
+
+**One structure.** Four pictures gather above the table, one in each corner of a square: the twelve cards, Curtis's kitten, the MINIMOG and the graph. Pascal's hand after his first move, 0, 2, 4, 5, 6, 11, lights up in each as it is named: the cards; a square and two corners in Sophie's kitten; the word 2, 1, 0, 2 in Ada's MINIMOG; a gold dot in the kernel. Dashed lines join the four: four pictures of one thing. (The finale tail is a different moment: the pictures line up and collapse into a single deck, with the kittens sitting in front of it.)
 
 ### End credits (every episode, about a minute)
 
@@ -138,20 +140,21 @@ The kittens' guesses are settled on screen, never by assertion:
 | Only totals 21 and 45 lose | Pascal, Ep 1 | Refuted in the same scene, by checking all five moves of a 24-hand |
 | The 28 Pascal left Ada is one of the special hands | Euler, Ep 1 | Confirmed in Ep 2: it is a hexad |
 | A design S(5,6,12) exists | Ada asks, Ep 2 | Proved in the next scene, by the orbit on the ring |
+| Two of the 132 hexads must be neighbors | Pascal, Ep 4 | Refuted in the same scene: five cards have only one completion |
 | An independent set bigger than 132 | Pascal, Ep 4 *(optional)* | Refuted by counting five-card sets |
 
 ### Running times
 
 These include the titles and credits.
 
-These are the outlines' targets. Episode 1, timed from its recorded dialogue (`make_timing.py`), runs 7:11; Episode 2 runs 8:00 (7:59.7) and Episode 3 runs 7:21, each with its "Next time" teaser, and their scene targets are now their measured lengths.
+These are the outlines' targets. Episode 1, timed from its recorded dialogue (`make_timing.py`), runs 7:11; Episode 2 runs 8:00 (7:59.7) and Episode 3 runs 7:21, each with its "Next time" teaser; Episode 4 runs 8:41. Their scene targets are now their measured lengths. Episode 4's optional scene, "Nothing bigger", would take it to 9:07, over its 8–9 minute budget, so it is left out of the first cut.
 
 | Episode | Required scenes | With optional scenes | Target |
 |---|---|---|---|
 | 1. The Curious Game of Twenty-One | 7:54 | 7:54 | 7–8 min |
 | 2. The Geometry of a Kitten | 8:00 | 8:00 | 7–8 min |
 | 3. The Secret Code of the MINIMOG | 7:24 | 8:09 | 7–8 min |
-| 4. The Hidden Graph of the Game | 9:13 | 9:48 | 8–10 min |
+| 4. The Hidden Graph of the Game | 8:40 | 9:07 | 8–9 min |
 
 ## Files
 
@@ -170,16 +173,16 @@ These are the outlines' targets. Episode 1, timed from its recorded dialogue (`m
 | `ep1/timing.json` | The first frame and length of every scene, beat, step and line. **Generated by `make_timing.py`** |
 | `ep2/outline.json`, `script.fountain`, `cues.json`, `audio_manifest.json`, `timing.json` | Episode 2, as for Episode 1 |
 | `ep3/outline.json`, `script.fountain`, `cues.json`, `audio_manifest.json`, `timing.json` | Episode 3, as for Episode 1 (its optional signed-patterns scene is outlined but not yet broken into beats, so it is left out of the timing and the render) |
-| `ep4/outline.json` | Episode 4, broken down to scenes; beats to come |
+| `ep4/outline.json`, `script.fountain`, `cues.json`, `audio_manifest.json`, `timing.json` | Episode 4, as for Episode 1 (its optional scene "Nothing bigger" is outlined at scene level, with its draft dialogue in `gist`, and left out of the timing and the render) |
 | `math_objects.json` | Every hand, move and count the outlines mention. **Generated; do not edit** |
 | `build_math_objects.py` | Writes `math_objects.json`. `--cross-check` also compares the hexads with the paper's `verify.py` |
 | `check_outline.py` | Checks all the outlines and screenplays against the files above, and each episode's script, cues and timing where they exist |
 | `script_tools.py` | Reads a Fountain script into beats and lines |
-| `cue_tools.py` | Reads cues and plays their card game through the rules (`Table`), Episode 2's diagrams (`Board`) and Episode 3's MINIMOG test (`Code`) through the mathematics; the montage's game engine |
-| `test_cue_claims.py` | Plants wrong claims in Episode 3's cues and in a copy of `math_objects.json`, one at a time, and checks that the checker catches every one (`--build` also runs `check_outline.py` on a copy) |
+| `cue_tools.py` | Reads cues and plays their card game through the rules (`Table`), Episode 2's diagrams (`Board`), Episode 3's MINIMOG test (`Code`) and Episode 4's graph (`Graph`) through the mathematics; the montage's game engine |
+| `test_cue_claims.py` | Plants wrong claims in Episodes 3 and 4's cues and in a copy of `math_objects.json`, one at a time, and checks that the checker catches every one (`--episode N` for one episode; `--build` also runs `check_outline.py` on a copy) |
 | `make_voices.py` | Speaks every line with Kokoro, applying `pronunciation.json`, and writes the audio manifest |
 | `make_timing.py` | Builds `timing.json` from the cues and the measured audio |
-| `episode_scenes.py` | Manim scenes for the episode bodies: one `EpisodeScene` (PAM kittens, clock, steps, transitions) with Episode 1's card table (`TableVisuals`), Episode 2's board (`BoardVisuals`) and Episode 3's MINIMOG (`CodeVisuals`) |
+| `episode_scenes.py` | Manim scenes for the episode bodies: one `EpisodeScene` (PAM kittens, clock, steps, transitions) with Episode 1's card table (`TableVisuals`), Episode 2's board (`BoardVisuals`), Episode 3's MINIMOG (`CodeVisuals`) and Episode 4's graph (`GraphVisuals`) |
 | `pam_link.py` | Finds PAM (set `PAM_DIR`) and its `CatGraph` |
 | `make_episode.py` | Renders the body, mixes the dialogue, writes captions, and joins opening, body and credits |
 | `title_scenes.py` | Manim scenes for the main title, the four subtitles, the credits roll and the tail cards |
@@ -230,11 +233,11 @@ python check_outline.py                      # after changing any outline
 ```
 
 1. Outline all four episodes at scene level, so plants and payoffs line up across the series (done).
-2. Break one episode into beats (Episodes 1–3 done).
-3. Write that episode's `epN/script.fountain`, putting a `[[beat: sNN.bMM]]` note on each beat and giving each dialogue line a stable ID in the beat's `lines` list (Episodes 1–3 done).
-4. Write `epN/cues.json`, keyed by beat ID, using the visual verbs in `series.json` (Episodes 1–3 done).
-5. Generate audio per line, measure it, and let the clip lengths set the timing (Episodes 1–3 done).
-6. Animate the kittens with PAM and render the episode (Episodes 1–3: first drafts).
+2. Break one episode into beats (Episodes 1–4 done).
+3. Write that episode's `epN/script.fountain`, putting a `[[beat: sNN.bMM]]` note on each beat and giving each dialogue line a stable ID in the beat's `lines` list (Episodes 1–4 done).
+4. Write `epN/cues.json`, keyed by beat ID, using the visual verbs in `series.json` (Episodes 1–4 done).
+5. Generate audio per line, measure it, and let the clip lengths set the timing (Episodes 1–4 done).
+6. Animate the kittens with PAM and render the episode (Episodes 1–4: first drafts).
 
 ```sh
 python make_voices.py --episode 1          # Kokoro: one WAV per line, audio_manifest.json
@@ -254,7 +257,9 @@ Episode 2 is drawn on a board instead of a table. Sophie keeps the chalk she fou
 
 Episode 3 lays the cards out as Conway's MINIMOG on the left, with its row numbers and, under each column, three lanes: the column's count, its reading (the odd man out, or ? for a wildcard) and the codeword it is checked against. The three-hour clock, the codewords, the table of all nine and the repairs go on the right. `cue_tools.Code` plays these cues: the MINIMOG's cells, every clock sum, every codeword built from a and b, the word two readings force, every column count and reading, where a hand disagrees with its word, the forbidden counts (216 hands, none a hexad), the repairs and their totals, and the 924-hand check are all recomputed from `build_math_objects.py` and compared with `math_objects.json` and with the cue's own claims; the renderer draws what `Code` computes. `test_cue_claims.py` plants 39 wrong cue claims and 6 wrong values in `math_objects.json`, one at a time, and each must stop the check. Ada carries no prop, but she acts precisely: she sits straighter than the others, breathes less, looks up at the grid while she speaks, nods once for each item she counts (`counts`) and straightens the crooked card (`straightens`).
 
-`episode_scenes.py` has one `EpisodeScene` for every episode; `Episode1` adds `TableVisuals`, `Episode2` adds `BoardVisuals`, `Episode3` adds `CodeVisuals`. Refactoring it this way was checked frame by frame: Episode 1's body renders to the same 10,210 frames (compared by FFmpeg `framemd5`) as before the change, and after Episode 3 was added, Episodes 1 and 2 still render to the same 10,210 and 11,685 frames.
+Episode 4 draws Euler's graph in the space above the table. The 924 hands appear only as a block of small dots, as two discs (the 132 hexads and the 792 others) or sorted into columns by total, never as a tangle: at most one hand's 36 edges, or a few sample arrows, are drawn at a time. `cue_tools.Graph` plays these cues: the opening hand's dot and its 6 × 6 grid of neighbors, the 924 dots and 16,632 edges, the coloring, the one completion of five cards, the six gold neighbors from dropping each card (one in every row and column), the equitable partition and its matrix, the arrows toward lower totals, the 19 hands below 21, the downhill paths (played through the rules), the bottom-up recursion total by total, the 132 losing hands and the kernel, the replayed first game, the redeal probability, the eleven hands of 21 and the one hand in four pictures are all recomputed from `build_math_objects.py` and compared with `math_objects.json` and with the cue's own claims; the renderer draws what `Graph` computes. Where a line says a count or names a card, the picture moves on that word (`when()` finds the word's place in the spoken line). `test_cue_claims.py` plants 47 wrong cue claims, 2 wrong moves and 7 wrong values in `math_objects.json` for Episode 4, and each must stop the check; `check_outline.py` also refuses "ring", "field" and "group" in any dialogue or on-screen prompt.
+
+`episode_scenes.py` has one `EpisodeScene` for every episode; `Episode1` adds `TableVisuals`, `Episode2` adds `BoardVisuals`, `Episode3` adds `CodeVisuals`. Refactoring it this way was checked frame by frame: Episode 1's body renders to the same 10,210 frames (compared by FFmpeg `framemd5`) as before the change, and after Episode 3 was added, Episodes 1 and 2 still render to the same 10,210 and 11,685 frames. After Episode 4 was added (checked on the code just before the "Next time" teasers, each render on its own), Episodes 1 and 2 again render to the same 10,210 and 11,685 frames, and Episode 3 to the same 10,407 frames except the 65 frames of one step, s03.b03.l02 (Ada points at the table of codewords and it pulses). That step renders slightly differently from run to run even from unchanged code: two renders of it from the code before Episode 4 differ from each other in the same way (antialiasing only, at most 33 levels of 255), and the new code's render matches one of them frame for frame.
 
 If you change the story, update "The story" above to match; the outlines are what the checker reads.
 

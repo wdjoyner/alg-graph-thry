@@ -63,7 +63,7 @@ def story_frames(timing):
         return timing["scenes"][TEASER]["start"] + timing["transition_frames"]
     return timing["body_frames"]
 from title_scenes import BG, INK, MUTED, BLUE, GOLD, GREEN, PANEL, EDGE, FONT, card, text, xy  # noqa: E402
-from cue_tools import (Table, Board, Code, steps, step_visuals, split_visual, visual_params,  # noqa: E402
+from cue_tools import (Table, Board, Code, Graph, steps, step_visuals, split_visual, visual_params,  # noqa: E402
                        montage_games, deal_cards, parse_move, down_moves)
 from script_tools import parse                              # noqa: E402
 
@@ -205,6 +205,8 @@ REACT_POSE = {
     "objects": "cat_paw_up",
     # Episode 3
     "delighted": "cat_proud", "ponders": None, "counts": None, "straightens": "cat_paw_tap",
+    # Episode 4
+    "works_out": "cat_paw_up", "realizes": "cat_paw_up",
 }
 
 
@@ -320,6 +322,19 @@ class Actor:
                 pose["head"] = pose["head"] + w * np.array([-s * 0.05, 0.03, 0]) * min(1.0, t / 1.5)
                 look_y += 0.7 * w
                 look_x -= s * 0.5 * w
+            if kind == "works_out":
+                # thinking it through: head tilted, eyes up at the graph, the raised
+                # paw tapping the air once for each step of the argument
+                pose["head"] = pose["head"] + w * np.array([-s * 0.045, 0.02, 0])
+                tap = max(0.0, math.sin(t * 2 * math.pi / 0.7)) ** 3
+                pose["fl_paw"] = pose["fl_paw"] + w * np.array([s * 0.015, -0.06 * tap, 0])
+                look_y += 0.75 * w
+                look_x -= s * 0.6 * w
+            if kind == "realizes":
+                # it clicks: a small jolt upright, eyes wide, then the paw goes up
+                dy += w * 0.07 * max(0, math.sin(min(t, 0.45) * math.pi / 0.45))
+                blink -= 0.3 * w * (t < 0.6)
+                look_y += 0.4 * w
         # breathing
         b = self.breath * math.sin(frame / FPS * 2 * math.pi / 3.4 + self.phase)
         for j in ("head", "neck", "spine_front"):
@@ -2681,6 +2696,1260 @@ def recolor_text(m, color, run):
     return UpdateFromAlphaFunc(m, f, run_time=run)
 
 
+# ---------------------------------------------------------------- Episode 4: the graph
+#
+# Euler draws the game as a graph in the space above the table.  Each hand
+# is a dot; the 924 dots appear only as a block, as two discs (hexads and
+# the rest) or sorted into columns by total, never as a tangle of edges: at
+# most one hand's edges, or a handful of sample arrows, are drawn at a time.
+# Every dot, neighbor, completion, count, arrow, losing hand and probability
+# is computed by cue_tools.Graph (the same code the checker runs) from
+# build_math_objects.py; nothing here is typed in.  The dots stay up from
+# scene to scene; captions, arrows and counters are overlays, cleared at each
+# change of scene.  Where a line says a count or names a card, the picture
+# moves on that word: when() finds the word's place in the spoken line.
+
+PLAIN = "#62728C"                          # a dot before it has a color
+BLOCK_C, BLOCK_COLS, BLOCK_STEP = xy(0.6, 2.05), Graph.BLOCK_COLS, 0.155  # the 924 dots as a block
+DOT_R = 0.05
+CARD_Y = 1.75                              # the opening hand's cards, then its dot
+DOT0, DOT1 = xy(-2.7, 1.75), xy(2.7, 1.75)  # the first hand's dot, and the dot after 7 for 5
+NB_DOT = xy(-4.0, 1.85)                    # the first hand's dot beside its 36 neighbors
+NB_X0, NB_DX, NB_Y0, NB_DY = -0.95, 0.78, 3.0, 0.53   # the 6 x 6 grid: column j, row i
+NB_SMALL = (0.42, xy(-5.35, 2.45))         # its scale and center when it steps aside
+COL_X0, COL_DX, COL_SUB, COL_BASE, COL_DY = -5.94, 0.33, 0.13, 0.16, 0.115   # columns by total
+AXIS_Y = 0.0
+GOLD_DISC, GOLD_R = xy(-4.3, 2.05), 0.78   # the hexads, gathered
+BLUE_DISC, BLUE_R = xy(0.35, 2.05), 1.55   # and the rest
+MATRIX_C = xy(4.95, 2.05)
+STRIP = (0.68, xy(0.0, 3.92))              # the columns shrunk into a strip for the replay
+QUAD = {"cards": xy(-3.2, 3.3), "kitten": xy(3.7, 2.55), "minimog": xy(-3.0, 1.2), "graph": xy(3.9, 0.3)}
+
+
+def smooth01(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def windows(n, stagger):
+    """Start and width (as fractions of the run) of n staggered pieces."""
+    w = 1.0 / (1.0 + stagger)
+    return [((1 - w) * i / (n - 1) if n > 1 else 0.0) for i in range(n)], w
+
+
+def dots_recolor(dots, colors, run, stagger=0.0):
+    """One animation: each dot turns to its color, the starts spread by stagger."""
+    dots = list(dots)
+    targets = [ManimColor(c) for c in colors]
+    starts, w = windows(len(dots), stagger)
+    begin = {}
+
+    def f(m, a):
+        if not begin:
+            begin["c"] = [d.get_fill_color() for d in dots]
+        for d, c0, c1, s in zip(dots, begin["c"], targets, starts):
+            d.set_fill(interpolate_color(c0, c1, smooth01((a - s) / w)))
+    return UpdateFromAlphaFunc(VGroup(*dots), f, run_time=run)
+
+
+def dots_move(dots, points, run, stagger=0.0):
+    """One animation: each dot travels to its point."""
+    dots = list(dots)
+    starts, w = windows(len(dots), stagger)
+    begin = {}
+
+    def f(m, a):
+        if not begin:
+            begin["p"] = [d.get_center() for d in dots]
+        for d, p0, p1, s in zip(dots, begin["p"], points, starts):
+            d.move_to(p0 + (p1 - p0) * smooth01((a - s) / w))
+    return UpdateFromAlphaFunc(VGroup(*dots), f, run_time=run)
+
+
+def dots_fade(dots, op, run, stagger=0.0, stroke=False):
+    """One animation: each mobject's opacity (fill, or stroke for rings) goes to op."""
+    dots = list(dots)
+    starts, w = windows(len(dots), stagger)
+    begin = {}
+
+    def f(m, a):
+        if not begin:
+            begin["o"] = [d.get_stroke_opacity() if stroke else d.get_fill_opacity() for d in dots]
+        for d, o0, s in zip(dots, begin["o"], starts):
+            o = o0 + (op - o0) * smooth01((a - s) / w)
+            if stroke:
+                d.set_stroke(opacity=o)
+            else:
+                d.set_fill(opacity=o)
+    return UpdateFromAlphaFunc(VGroup(*dots), f, run_time=run)
+
+
+def dot_pop(d, color, k, run):
+    """A dot turns to color and grows by k, in one animation (a separate .animate would undo the color)."""
+    begin = {}
+
+    def f(m, a):
+        if not begin:
+            begin.update(c=m.get_fill_color(), w=m.width, p=m.get_center())
+        u = smooth01(a)
+        m.set_fill(interpolate_color(begin["c"], ManimColor(color), u))
+        m.scale_to_fit_width(begin["w"] * (1 + (k - 1) * u)).move_to(begin["p"])
+    return UpdateFromAlphaFunc(d, f, run_time=run)
+
+
+def counter_anim(m, values, run, size=40, color=GOLD, pos=None, fmt="{}"):
+    """A plain-text counter that steps through values (evenly in time) as the animation runs."""
+    shown = {}
+    pos = m.get_center() if pos is None else pos
+
+    def f(mob, a):
+        v = values[min(len(values) - 1, int(a * len(values)))]
+        if shown.get("v") != v:
+            shown["v"] = v
+            mob.become(text(fmt.format(v), size=size, color=color, weight=BOLD).move_to(pos))
+    return UpdateFromAlphaFunc(m, f, run_time=run)
+
+
+def sunflower(center, radius, n):
+    g = math.pi * (3 - math.sqrt(5))
+    return [center + radius * math.sqrt((k + 0.5) / n) * np.array([math.cos(k * g), math.sin(k * g), 0]) for k in range(n)]
+
+
+class GraphVisuals(CardLights):
+    """Episode 4's props and visual verbs: Euler's graph of the game."""
+
+    def setup_stage(self):
+        self.graph = Graph(OBJ)
+        self.bm = self.graph.bm
+        bm = self.bm
+        self.hands = sorted(bm.HANDS, key=sorted)
+        self.block_xy = {}
+        for k, h in enumerate(self.hands):
+            c, r = k % BLOCK_COLS, k // BLOCK_COLS
+            rows = len(self.hands) // BLOCK_COLS
+            self.block_xy[h] = BLOCK_C + xy((c - (BLOCK_COLS - 1) / 2) * BLOCK_STEP, ((rows - 1) / 2 - r) * BLOCK_STEP)
+        self.col_xy = {}
+        for t, hs in self.graph.by_total().items():
+            for k, h in enumerate(hs):
+                self.col_xy[h] = xy(COL_X0 + (t - 15) * COL_DX + (k % 2 - 0.5) * COL_SUB, COL_BASE + (k // 2) * COL_DY)
+        self.dots = {h: Dot(self.block_xy[h], radius=DOT_R, color=PLAIN).set_z_index(FRONT) for h in self.hands}
+        self.dots_on = False
+        self.lit, self.faint, self.base = {}, {}, {}
+        self.panel = {}            # named overlays
+        self.cards_row = []        # the opening hand's six cards (s01)
+        self.dot0 = self.dot0_label = None
+        self.nb = None             # the first hand's neighborhood: dot, row and column cards, cells, edges
+        self.axis = None
+        self.rings = None
+        self.marker = None
+        self.strip = None
+        self.replay = None
+        self.bar = None
+        self.pictures = None
+        self.line_at = {ln["start"]: lid for lid, ln in TIMING["lines"].items()}
+        from make_voices import respell
+        self._respell = respell
+        self._table = load("pronunciation.json")["respell"]
+
+    def setup_actors(self):
+        who = CUES["stage"].get("thinker")
+        if not who:
+            return
+        a = self.actors[who]
+        a.speak_gaze = (-1.2, 0.8)          # he looks up at the graph (to his left) as he talks
+
+    def transition_anims(self, n):
+        self.panel = {}
+        return []
+
+    def point_target(self, target):
+        A = self.graph.A
+        if target == "dot":
+            return self.dot0
+        if target == "grid" and self.nb:
+            return VGroup(*self.nb["cells"].values())
+        if target == "block":
+            return VGroup(*self.dots.values())
+        if target == "columns":
+            gold = [self.dots[h] for h in self.bm.HEXADS]
+            return VGroup(*gold)
+        return {"matrix": self.panel.get("matrix"), "bar": self.bar, "pictures": self.pictures}.get(target)
+
+    def play_graph(self, verb, arg, p):
+        errs = self.graph.play(verb, arg, p)
+        if errs:
+            raise ValueError(f"{self.beat_id} {verb}:{arg}: " + "; ".join(errs))
+
+    def overlay(self, *ms):
+        self.overlays.add(*ms)
+        return ms[0] if len(ms) == 1 else ms
+
+    def drop(self, m, t=0.0, run=0.3):
+        if m is None:
+            return []
+        if m in self.overlays:
+            self.overlays.remove(m)
+        return [later(t, FadeAway(m, run_time=run))]
+
+    def drop_panel(self, *keys, t=0.0, run=0.3):
+        anims = []
+        for k in keys:
+            anims += self.drop(self.panel.pop(k, None), t, run)
+        return anims
+
+    # -- timing: on the word
+
+    def when(self, start, phrase, avail, run=0.0, frac=None):
+        """Seconds into this step where `phrase` is said (by its place in the spoken line),
+        kept so that something lasting `run` still ends inside the step."""
+        lid = self.line_at.get(start)
+        t = avail * (frac if frac is not None else 0.5)
+        if lid is not None:
+            spoken = AUDIO[lid]["spoken"]
+            said = self._respell(phrase, self._table) if phrase else ""
+            i = spoken.find(said) if said else -1
+            secs = AUDIO[lid]["seconds"]
+            if i >= 0:
+                t = 0.12 + (secs - 0.25) * i / max(1, len(spoken))
+            elif frac is not None:
+                t = secs * frac
+        return max(0.0, min(t, avail - run - 0.05))
+
+    # -- pieces
+
+    def axis_group(self):
+        line = Line(xy(COL_X0 - 0.3, AXIS_Y), xy(COL_X0 + 36 * COL_DX + 0.3, AXIS_Y), stroke_color=EDGE, stroke_width=2)
+        ticks = VGroup(*(text(str(t), size=18, color=MUTED).move_to(xy(COL_X0 + (t - 15) * COL_DX, AXIS_Y - 0.24))
+                         for t in (15, 21, 30, 40, 51)))
+        name = text("total", size=18, color=MUTED).move_to(xy(COL_X0 - 0.75, AXIS_Y - 0.24))
+        return VGroup(line, ticks, name)
+
+    def column_x(self, t):
+        return COL_X0 + (t - 15) * COL_DX
+
+    def nb_cell_pos(self, i, j):
+        return xy(NB_X0 + j * NB_DX, NB_Y0 - i * NB_DY)
+
+    def mini_cards(self, cards, h=0.42, buff=0.06, color=None):
+        g = VGroup(*(label_card(str(v), h) for v in cards)).arrange(RIGHT, buff=buff)
+        if color:
+            for c in g:
+                c[0].set_fill(color, 0.92).set_stroke(color)
+                c[1].set_color(BG)
+        return g
+
+    def arrow(self, a, b, color=GOLD, width=3, buff=0.07, tip=0.13):
+        return Arrow(a, b, buff=buff, stroke_width=width, color=color, tip_length=tip,
+                     max_tip_length_to_length_ratio=0.35, max_stroke_width_to_length_ratio=12).set_z_index(FRONT - 0.1)
+
+    # -- visuals
+
+    def visual_graph_grow(self, arg, p, start, end, avail):
+        self.play_graph("graph_grow", arg, p)
+        return getattr(self, "grow_" + arg)(p, start, avail)
+
+    def grow_dot(self, p, start, avail):
+        hand = OBJ[p.get("hand", "hand:example")]["cards"]
+        if p["phase"] == "cards":
+            self.cards_row = [label_card(str(v), 1.05).move_to(xy((i - 2.5) * 1.2, CARD_Y)) for i, v in enumerate(hand)]
+            return [LaggedStart(*(FadeIn(c, shift=DOWN * 0.15) for c in self.cards_row), lag_ratio=0.12, run_time=min(1.2, avail - 0.2))]
+        # the six cards slide together and become one dot
+        t = self.when(start, "one dot", avail, 1.2)
+        self.dot0 = Dot(DOT0, radius=0.17, color=GREEN).set_z_index(FRONT + 0.2)
+        self.dot0_label = text("{" + ", ".join(map(str, hand)) + "}", size=22, color=MUTED).next_to(DOT0, DOWN, buff=0.22)
+        anims = [later(t + 0.05 * i, c.animate(run_time=0.8).move_to(DOT0).scale(0.12).set_opacity(0))
+                 for i, c in enumerate(self.cards_row)]
+        anims += [later(t + 0.6, FadeIn(self.dot0, scale=0.3, run_time=0.4)), later(t + 0.8, FadeIn(self.dot0_label, run_time=0.4))]
+        anims.append(later(t + 1.15, FadeAway(VGroup(*self.cards_row), run_time=0.01)))
+        self.cards_row = []
+        return anims
+
+    def grow_edge(self, p, start, avail):
+        A = self.graph.A
+        a, b = p["move"]
+        k = self.bm.swap(A, (a, b))
+        if p["phase"] == "swap":
+            out = label_card(str(a), 0.62).move_to(xy(-0.65, DOT0[1] + 0.95))
+            out[0].set_stroke(RED)
+            inn = label_card(str(b), 0.62).move_to(xy(0.65, DOT0[1] + 0.95))
+            inn[0].set_stroke(GREEN)
+            arr = Arrow(out.get_right(), inn.get_left(), buff=0.1, stroke_width=3, color=MUTED, tip_length=0.14)
+            self.panel["swap"] = self.overlay(VGroup(out, arr, inn))
+            self.dot1 = self.overlay(Dot(DOT1, radius=0.17, color=GREEN).set_z_index(FRONT + 0.2))
+            self.dot1_label = self.overlay(text("{" + ", ".join(map(str, sorted(k))) + "}", size=22, color=MUTED).next_to(DOT1, DOWN, buff=0.22))
+            t0 = self.when(start, "seven", avail, 0.4)
+            t1 = self.when(start, "new dot", avail, 0.5)
+            return [later(t0, FadeIn(out, run_time=0.3)), later(t0 + 0.35, GrowArrow(arr, run_time=0.35)),
+                    later(t0 + 0.5, FadeIn(inn, run_time=0.3)),
+                    later(t1, FadeIn(self.dot1, scale=0.3, run_time=0.4)), later(t1 + 0.2, FadeIn(self.dot1_label, run_time=0.4))]
+        # join: share five cards -> an edge; the two are neighbors
+        edge = self.overlay(Line(DOT0, DOT1, buff=0.2, stroke_color=BLUE, stroke_width=5))
+        self.edge01 = edge
+        name = self.overlay(text("edge", size=28, color=BLUE).move_to((DOT0 + DOT1) / 2 + UP * 0.32))
+        nbr = self.overlay(VGroup(text("neighbors", size=24, color=GOLD).move_to(DOT0 + UP * 0.5),
+                                  text("neighbors", size=24, color=GOLD).move_to(DOT1 + UP * 0.5)))
+        shared = self.overlay(text("they share 5 cards", size=22, color=MUTED).move_to((DOT0 + DOT1) / 2 + DOWN * 0.95))
+        t0 = self.when(start, "share five", avail, 0.5)
+        t1 = self.when(start, "with a line", avail, 0.7)
+        t2 = self.when(start, "called an edge", avail, 0.4)
+        t3 = self.when(start, "neighbors", avail, 0.5)
+        return [later(t0, FadeIn(shared, run_time=0.4)), later(t1, Create(edge, run_time=0.7)),
+                later(t2, FadeIn(name, run_time=0.4)), later(t3, FadeIn(nbr, run_time=0.5))] + self.drop_panel("swap", t=t1)
+
+    def grow_example(self, p, start, avail):
+        A = self.graph.A
+        outs, ins = self.graph.outs_ins()
+        phase = p.get("phase")
+        if phase == "ready":
+            # the second dot and its edge go; the first dot steps left, where its neighbors will grow
+            anims = [FadeAway(VGroup(*(m for m in self.overlays)), run_time=0.4)]
+            self.overlays = VGroup()
+            self.nb = {"dot": self.dot0, "label": self.dot0_label, "rows": {}, "cols": {}, "cells": {}, "edges": {}}
+            anims += [later(0.3, self.dot0.animate(run_time=0.9).move_to(NB_DOT)),
+                      later(0.3, self.dot0_label.animate(run_time=0.9).next_to(NB_DOT, DOWN, buff=0.2))]
+            return anims
+        if phase == "outs":
+            per = (avail - 0.8) / len(outs)
+            anims = []
+            for i, a in enumerate(outs):
+                c = label_card(str(a), 0.42).move_to(xy(NB_X0 - 0.75, NB_Y0 - i * NB_DY))
+                c[0].set_stroke(RED)
+                self.nb["rows"][a] = c
+                anims.append(appear(c, 0.2 + per * i, 0.3))
+            head = text("out", size=18, color=RED).move_to(xy(NB_X0 - 0.75, NB_Y0 + 0.5))
+            self.nb["out_head"] = head
+            return anims + [appear(head, 0.1, 0.3)]
+        if phase == "ins":
+            per = (avail - 0.8) / len(ins)
+            anims = []
+            for j, b in enumerate(ins):
+                c = label_card(str(b), 0.42).move_to(xy(NB_X0 + j * NB_DX, NB_Y0 + 0.55))
+                c[0].set_stroke(GREEN)
+                self.nb["cols"][b] = c
+                anims.append(appear(c, 0.2 + per * j, 0.3))
+            head = text("in", size=18, color=GREEN).move_to(xy(NB_X0 + 5 * NB_DX + 0.65, NB_Y0 + 0.55))
+            self.nb["in_head"] = head
+            return anims + [appear(head, 0.1, 0.3)]
+        if phase == "edges":
+            # one row of six neighbors at a time, as the count climbs
+            self.nb_rows = self.nb_schedule(start, avail)
+            anims = []
+            for i, a in enumerate(outs):
+                t = self.nb_rows[i]
+                cells = []
+                for j, b in enumerate(ins):
+                    q = self.nb_cell_pos(i, j)
+                    d = Dot(q, radius=0.075, color=BLUE).set_z_index(FRONT)
+                    e = Line(NB_DOT, q, stroke_color=BLUE, stroke_width=1.4, stroke_opacity=0.55)
+                    self.nb["cells"][(a, b)] = d
+                    self.nb["edges"][(a, b)] = e
+                    cells.append((e, d))
+                anims.append(later(t, LaggedStart(*(AnimationGroup(Create(e), GrowFromCenter(d)) for e, d in cells),
+                                                  lag_ratio=0.12, run_time=0.45)))
+            return anims
+        if phase == "small":
+            k, c = NB_SMALL
+            g = self.nb_group()
+            return [g.animate(run_time=0.9).scale(k).move_to(c)] + self.drop_panel("nbcount", "degree", run=0.5)
+        if phase == "back":
+            # the block steps aside, and the neighborhood comes back to full size
+            anims = []
+            if self.dots_on:
+                anims.append(dots_fade(self.dots.values(), 0.0, 0.6))
+            anims += self.drop_panel("classes", "counter", "edges_note", "name")
+            g = self.nb_group()
+            self.nb["small_hidden"] = False
+            anims.append(later(0.3, g.animate(run_time=1.0).scale(1 / NB_SMALL[0]).move_to(self.nb["home"]).set_opacity(1)))
+            # set_opacity lit the edges fully; they go back to faint
+            anims.append(later(1.35, dots_fade(self.nb["edges"].values(), 0.55, 0.3, stroke=True)))
+            return anims
+        raise NotImplementedError(f"graph_grow:example/{phase}")
+
+    def nb_schedule(self, start, avail):
+        t0 = self.when(start, "Six times six", avail, 0.5, frac=0.05)
+        per = (min(avail, AUDIO[self.line_at[start]]["seconds"] + 0.4) - t0 - 0.6) / 6
+        return [t0 + per * i for i in range(6)]
+
+    def nb_group(self):
+        nb = self.nb
+        g = VGroup(nb["dot"], nb["label"], *nb["rows"].values(), *nb["cols"].values(), *nb["cells"].values(),
+                   *nb["edges"].values(), nb["out_head"], nb["in_head"])
+        if "home" not in nb:
+            nb["home"] = g.get_center()
+        return g
+
+    def visual_reveal_count(self, arg, p, start, end, avail):
+        self.play_graph("reveal_count", arg, p)
+        if arg == "6_times_6":
+            if p.get("phase") == "degree":
+                deg = text("its degree", size=24, color=GOLD).move_to(NB_DOT + xy(0, -1.8))
+                note = text("every hand: 6 out × 6 in", size=18, color=MUTED).next_to(deg, DOWN, buff=0.12)
+                self.panel["degree"] = self.overlay(VGroup(deg, note))
+                t = self.when(start, "degree", avail, 0.5)
+                return [later(t, FadeIn(deg, run_time=0.4)), later(self.when(start, "Every hand", avail, 0.4), FadeIn(note, run_time=0.4))]
+            # the count climbs with the rows: 6, 12, ... 36, then 6 x 6 = 36
+            rows = self.nb_rows
+            pos = NB_DOT + xy(0, -1.25)
+            m = text("6", size=34, color=GOLD, weight=BOLD).move_to(pos)
+            self.panel["nbcount"] = self.overlay(m)
+            run = rows[-1] - rows[0] + 0.4
+            final = text("6 × 6 = 36", size=34, color=GOLD, weight=BOLD).move_to(pos)
+            return [later(rows[0], FadeIn(m, run_time=0.01)),
+                    later(rows[0] + 0.01, counter_anim(m, OBJ["graph:example"]["rows_running"], run, size=34, pos=pos)),
+                    later(min(rows[-1] + 0.6, avail - 0.5), Transform(m, final, run_time=0.4))]
+        if arg == "edges":
+            if p.get("phase") == "name":
+                name = VGroup(text("the Johnson graph", size=24, color=INK), text("J(12,6)", size=30, color=GOLD, weight=BOLD)).arrange(DOWN, buff=0.12)
+                name.move_to(xy(5.45, 1.05))
+                self.panel["name"] = self.overlay(name)
+                g = text("dots + edges = a graph", size=20, color=MUTED).move_to(xy(0.6, -0.45))
+                self.panel["graphword"] = self.overlay(g)
+                return [later(self.when(start, "make a graph", avail, 0.4), FadeIn(g, run_time=0.4)),
+                        later(self.when(start, "Johnson", avail, 0.5), FadeIn(name, shift=UP * 0.1, run_time=0.5))]
+            j = OBJ["count:johnson"]
+            n, d, two = j["edges_formula"]
+            m = text(f"{n} × {d} ÷ {two} = {j['edges']:,} edges", size=26, color=GOLD).move_to(xy(0.6, 0.12))
+            note = text("counted, not drawn", size=18, color=MUTED).next_to(m, RIGHT, buff=0.3)
+            self.panel["edges_note"] = self.overlay(VGroup(m, note))
+            return [later(self.when(start, "sixteen thousand", avail, 0.5), FadeIn(m, run_time=0.5)),
+                    later(self.when(start, "count them", avail, 0.4), FadeIn(note, run_time=0.4))]
+        raise NotImplementedError(f"reveal_count:{arg}")
+
+    def grow_all(self, p, start, avail):
+        # the 924 dots fill a block, row after row, as the count climbs
+        for h, d in self.dots.items():
+            d.move_to(self.block_xy[h]).set_fill(PLAIN, opacity=0)
+        self.add(*self.dots.values())
+        self.dots_on = True
+        t = self.when(start, "Nine hundred", avail, 1.5, frac=0.3)
+        t0 = min(0.3, t)
+        run = max(1.2, min(avail - t0 - 0.3, t - t0 + 1.2))
+        pos = xy(5.5, 2.85)
+        m = text("0", size=48, color=GOLD, weight=BOLD).move_to(pos)
+        lab = text("dots", size=22, color=MUTED).move_to(pos + DOWN * 0.55)
+        self.panel["counter"] = self.overlay(VGroup(m, lab))
+        n = len(self.hands)
+        values = [round(n * (k + 1) / 60) for k in range(60)]
+        return [later(t0, dots_fade([self.dots[h] for h in self.hands], 1.0, run, stagger=6.0)),
+                later(t0, FadeIn(VGroup(m, lab), run_time=0.3)),
+                later(t0 + 0.3, counter_anim(m, values, run - 0.3, size=48, pos=pos))]
+
+    def visual_color_classes(self, arg, p, start, end, avail):
+        self.play_graph("color_classes", arg, p)
+        bm = self.bm
+        phase = p.get("phase", "hexads")
+        if phase == "hexads":
+            anims = []
+            if self.nb is not None:
+                anims.append(opacity_to(self.nb_group(), 0.0, 0.5))
+                self.nb["small_hidden"] = True
+            gold = [h for h in self.hands if h in bm.HEXADS]
+            blue = [h for h in self.hands if h not in bm.HEXADS]
+            tg = self.when(start, "gold", avail, 1.2)
+            tb = self.when(start, "rest blue", avail, 1.0)
+            capg = text(f"{len(gold)} hexads", size=26, color=GOLD).move_to(xy(5.5, 1.55))
+            capb = text(f"{len(blue)} others", size=26, color=BLUE).move_to(xy(5.5, 1.05))
+            self.panel["classes"] = self.overlay(VGroup(capg, capb))
+            anims += self.drop_panel("edges_note", "name", "graphword")
+            anims += [later(tg, dots_recolor([self.dots[h] for h in gold], [GOLD] * len(gold), 1.0, stagger=3.0)),
+                      later(tg + 0.4, FadeIn(capg, run_time=0.4)),
+                      later(tb, dots_recolor([self.dots[h] for h in blue], [BLUE] * len(blue), 0.8, stagger=2.0)),
+                      later(tb + 0.3, FadeIn(capb, run_time=0.4))]
+            return anims
+        if phase == "discs":
+            # the grid goes; the hexads gather into one disc and the rest into another
+            anims = [opacity_to(self.nb_group(), 0.0, 0.5)]
+            self.nb["small_hidden"] = True
+            anims += self.drop_panel("chips", "bands", "clash")
+            gold = [h for h in self.hands if h in bm.HEXADS]
+            blue = [h for h in self.hands if h not in bm.HEXADS]
+            gp, bp = sunflower(GOLD_DISC, GOLD_R, len(gold)), sunflower(BLUE_DISC, BLUE_R, len(blue))
+            for h, q in zip(gold, gp):
+                self.dots[h].move_to(q).set_fill(GOLD, opacity=0)
+            for h, q in zip(blue, bp):
+                self.dots[h].move_to(q).set_fill(BLUE, opacity=0)
+            self.add(*self.dots.values())
+            capg = text(f"{len(gold)} hexads", size=22, color=GOLD).move_to(GOLD_DISC + DOWN * (GOLD_R + 0.95))
+            capb = text(f"{len(blue)} others", size=22, color=BLUE).move_to(BLUE_DISC + DOWN * (BLUE_R + 0.32))
+            self.panel["discs"] = self.overlay(VGroup(capg, capb))
+            anims += [later(0.3, dots_fade([self.dots[h] for h in gold + blue], 1.0, 0.9, stagger=1.5)),
+                      later(0.5, FadeIn(VGroup(capg, capb), run_time=0.5))]
+            return anims
+        if phase == "rings":
+            gold = [h for h in self.hands if h in bm.HEXADS]
+            order = sorted(gold, key=lambda h: (sum(h), sorted(h)))
+            rings = VGroup(*(Circle(radius=0.085, stroke_color=GOLD, stroke_width=2.2).move_to(self.dots[h]).set_stroke(opacity=0)
+                             for h in order))
+            self.rings = rings
+            self.add(rings)
+            t = self.when(start, "They are the hexads", avail, 1.6)
+            note = self.overlay(text("gold circles: the hexads", size=22, color=GOLD).move_to(xy(-4.55, 1.85)))
+            self.panel["ringnote"] = note
+            return [later(t, dots_fade(rings, 1.0, 1.5, stagger=2.0, stroke=True)), later(t + 0.6, FadeIn(note, run_time=0.4))]
+        raise NotImplementedError(f"color_classes/{phase}")
+
+    def visual_summon_completion(self, arg, p, start, end, avail):
+        self.play_graph("summon_completion", arg, p)
+        bm = self.bm
+        if arg == "five_cards":
+            five = p["five"]
+            if p["phase"] == "pick":
+                back = RoundedRectangle(width=8.6, height=2.0, corner_radius=0.18, fill_color=BG, fill_opacity=0.94,
+                                        stroke_color=EDGE, stroke_width=1.5).move_to(xy(0.6, 2.05)).set_z_index(FRONT + 0.3)
+                cards = self.mini_cards(five, h=0.72, buff=0.12).move_to(xy(-0.75, 2.2)).set_z_index(FRONT + 0.4)
+                slots = VGroup(*(RoundedRectangle(width=0.72 * 0.72, height=0.72, corner_radius=0.08, stroke_color=GOLD,
+                                                  stroke_width=2).move_to(xy(2.55 + 1.05 * i, 2.2)) for i in range(2))).set_z_index(FRONT + 0.4)
+                qs = VGroup(*(text("?", size=30, color=GOLD).move_to(s) for s in slots)).set_z_index(FRONT + 0.45)
+                plus = text("+", size=30, color=MUTED).move_to(xy(1.95, 2.2)).set_z_index(FRONT + 0.4)
+                self.panel["five"] = self.overlay(VGroup(back, cards, plus, slots, qs))
+                self.five_parts = (cards, slots, qs)
+                t = self.when(start, "Like these", avail, 1.0)
+                return [later(0.2, dots_fade(self.dots.values(), 0.25, 0.6)), later(0.4, FadeIn(back, run_time=0.4)),
+                        later(min(t, avail - 1.6), LaggedStart(*(FadeIn(c, shift=DOWN * 0.1) for c in cards), lag_ratio=0.15, run_time=0.9)),
+                        later(min(t + 0.6, avail - 0.6), FadeIn(VGroup(plus, slots, qs), run_time=0.4))]
+            cards, slots, qs = self.five_parts
+            six = label_card(str(p["completes"][0]), 0.72)
+            six[0].set_fill(GOLD, 0.92).set_stroke(GOLD)
+            six[1].set_color(BG)
+            six.move_to(slots[0]).set_z_index(FRONT + 0.5)
+            cross = VGroup(Line(slots[1].get_corner(UL), slots[1].get_corner(DR)), Line(slots[1].get_corner(UR), slots[1].get_corner(DL)))
+            cross.set_stroke(RED, 5).set_z_index(FRONT + 0.5)
+            note = text("five cards: one completion", size=20, color=GOLD).move_to(xy(0.6, 1.62)).set_z_index(FRONT + 0.5)
+            self.panel["five"].add(six, cross, note)
+            t = self.when(start, "the six", avail, 1.0)
+            tc = self.when(start, "only the six", avail, 0.5)
+            te = self.when(start, "no edge", avail, 0.6)
+            return [later(max(0.1, t - 0.6), ShowPassingFlash(SurroundingRectangle(cards, color=GOLD, buff=0.1).set_z_index(FRONT + 0.5),
+                                                              time_width=0.5, run_time=0.6)),
+                    later(t, FadeOut(qs[0], run_time=0.2)), later(t, FadeIn(six, scale=1.4, run_time=0.4)),
+                    later(tc + 0.4, Create(cross, run_time=0.4)), later(te, FadeIn(note, run_time=0.4))]
+        # drop_one: each card of the first hand drops out; its five call up a gold neighbor
+        nb = self.nb
+        drops = p.get("drops")
+        if p.get("phase") == "chips":
+            # Ada's six repairs, as chips beside the grid (Episode 3's style)
+            cells = OBJ["graph:example"]["gold_cells"]
+            chips = VGroup(*(chip(f"{a} → {b}", size=20, color=GOLD) for a, b in cells)).arrange(DOWN, buff=0.1)
+            chips.move_to(xy(5.35, 1.65))
+            head = text("Ada's repairs", size=18, color=MUTED).next_to(chips, UP, buff=0.15)
+            self.panel["chips"] = self.overlay(VGroup(head, chips))
+            per = (avail - 1.4) / 6
+            anims = [appear(head, 0.1, 0.3)]
+            for k, (a, b) in enumerate(cells):
+                anims += [appear(chips[k], 0.3 + per * k, 0.25),
+                          later(0.3 + per * k, Indicate(nb["cells"][(a, b)], color=GOLD, scale_factor=1.6, run_time=0.4))]
+            return anims
+        anims = []
+        first = len(drops) == 1
+        sched = [self.when(start, "Drop the zero", avail, 2.2, frac=0.2)] if first else \
+            [0.3 + (avail - 2.6) * k / max(1, len(drops) - 1) for k in range(len(drops))]
+        for a, t in zip(drops, sched):
+            c = self.bm.five_completion(sorted(self.graph.A - {a}), self.bm.HEXADS)
+            row = nb["rows"][a]
+            col = nb["cols"][c]
+            five = [nb["rows"][x] for x in sorted(self.graph.A) if x != a]
+            cell = nb["cells"][(a, c)]
+            dur = 0.9 if first else 0.55
+            t2 = self.when(start, "call up the one", avail, 1.2) if first else t + 0.25
+            t3 = self.when(start, "A gold neighbor", avail, 0.6) if first else t + 0.5
+            anims += [later(t, opacity_to(row, 0.3, 0.3)),
+                      later(t + 0.15, LaggedStart(*(Indicate(m, color=GOLD, scale_factor=1.15) for m in five), lag_ratio=0.1, run_time=dur)),
+                      later(t2, recolor(col, GOLD, 0.35)),
+                      later(t3, dot_pop(cell, GOLD, 1.5, 0.35)),
+                      later(t3, nb["edges"][(a, c)].animate(run_time=0.35).set_stroke(GOLD, 3, opacity=1)),
+                      later(t3 + 0.45, opacity_to(row, 1.0, 0.3)),
+                      later(t3 + 0.45, recolor(col, None, 0.3))]
+        return anims
+
+    def visual_highlight(self, arg, p, start, end, avail):
+        self.play_graph("highlight", arg, p)
+        return getattr(self, "hl_" + arg)(p, start, avail)
+
+    def hl_independent(self, p, start, avail):
+        bm = self.bm
+        if p.get("phase") == "pulse":
+            anims = self.drop_panel("five", t=0.0, run=0.5)
+            anims.append(dots_fade(self.dots.values(), 1.0, 0.6))
+            gold = [self.dots[h] for h in self.hands if h in bm.HEXADS]
+            rings = VGroup(*(Circle(radius=0.08, stroke_color=GOLD, stroke_width=2).move_to(d) for d in gold))
+            t = self.when(start, "no edges inside", avail, 1.2)
+            name = self.overlay(text("independent set: no edges inside", size=24, color=GOLD).move_to(xy(0.6, 0.12)))
+            self.panel["indep"] = name
+            return anims + [later(t, ShowPassingFlash(rings, time_width=0.6, run_time=1.2)),
+                            later(self.when(start, "independent set", avail, 0.5), FadeIn(name, run_time=0.5))]
+        n = len(bm.HEXADS)
+        m = self.overlay(text(f"{p['pairs']:,} pairs of hexads: {p['joined']} edges", size=22, color=MUTED).move_to(xy(0.6, -0.35)))
+        self.panel["pairs"] = m
+        return [later(0.3, FadeIn(m, run_time=0.5))]
+
+    def hl_one_per_row_and_column(self, p, start, avail):
+        nb = self.nb
+        cells = OBJ["graph:example"]["gold_cells"]
+        if p["phase"] == "bands":
+            bands = VGroup()
+            for a, b in cells:
+                q = nb["cells"][(a, b)].get_center()
+                bands.add(Line(xy(NB_X0 - 0.35, q[1]), xy(NB_X0 + 5 * NB_DX + 0.35, q[1]), stroke_color=GOLD, stroke_width=10, stroke_opacity=0.18))
+                bands.add(Line(xy(q[0], NB_Y0 + 0.3), xy(q[0], NB_Y0 - 5 * NB_DY - 0.3), stroke_color=GOLD, stroke_width=10, stroke_opacity=0.18))
+            self.panel["bands"] = self.overlay(bands)
+            tr = self.when(start, "every row", avail, 1.0)
+            tc = self.when(start, "every column", avail, 1.0)
+            rows, cols = bands[0::2], bands[1::2]
+            return [later(tr, LaggedStart(*(Create(m) for m in rows), lag_ratio=0.15, run_time=0.9)),
+                    later(max(tc, tr + 0.9), LaggedStart(*(Create(m) for m in cols), lag_ratio=0.15, run_time=0.9))]
+        (a1, b1), (a2, b2) = p["clash"]
+        ghost = nb["cells"][(a2, b2)]
+        q = ghost.get_center()
+        ring = Circle(radius=0.17, stroke_color=RED, stroke_width=3).move_to(q)
+        cross = text("✗", size=26, color=RED, weight=BOLD).move_to(q + xy(0.3, 0.0))
+        shared = p["shared"]
+        note = VGroup(text("both would hold", size=18, color=RED), self.mini_cards(shared, h=0.36, color=RED)).arrange(RIGHT, buff=0.15)
+        note.move_to(xy(1.0, -0.38))
+        self.panel["clash"] = self.overlay(VGroup(ring, cross, note))
+        t = self.when(start, "Two in a row", avail, 1.0)
+        t2 = self.when(start, "sharing five", avail, 0.6)
+        return [later(t, Create(ring, run_time=0.4)),
+                later(t + 0.3, Indicate(nb["cells"][(a1, b1)], color=RED, scale_factor=1.5, run_time=0.6)),
+                later(t2 - 0.3, FadeIn(note, run_time=0.4)), later(t2, FadeIn(cross, run_time=0.3))]
+
+    def visual_write_along(self, arg, p, start, end, avail):
+        self.play_graph("write_along", arg, p)
+        q = OBJ["count:johnson"]["quotient"]
+        phase = p["phase"]
+        if phase == "arrows":
+            # each count travels along its arrow as it is said (the Haynes technique)
+            gb = ArcBetweenPoints(GOLD_DISC + xy(0.45, 0.62), BLUE_DISC + xy(-1.05, 1.05), angle=-0.9)
+            bg = ArcBetweenPoints(BLUE_DISC + xy(-1.15, -0.95), GOLD_DISC + xy(0.5, -0.62), angle=-0.9)
+            bb = Arc(radius=0.42, start_angle=-0.3, angle=PI * 1.45, arc_center=BLUE_DISC + xy(1.35, 1.05))
+            gg = Arc(radius=0.3, start_angle=PI * 0.4, angle=PI * 1.45, arc_center=GOLD_DISC + xy(-0.7, 0.62))
+            arrows = {}
+            for key, path, color in (("gold_blue", gb, BLUE), ("blue_gold", bg, GOLD), ("blue_blue", bb, BLUE), ("gold_gold", gg, GOLD)):
+                path.set_stroke(color, 3)
+                path.add_tip(tip_length=0.15)
+                arrows[key] = path
+            labels = {"gold_blue": q[0][1], "blue_gold": q[1][0], "blue_blue": q[1][1], "gold_gold": q[0][0]}
+            words = {"blue_gold": "six gold", "blue_blue": "thirty blue", "gold_blue": "thirty-six", "gold_gold": "are all blue"}
+            anims = []
+            self.quot = {}
+            for key, path in arrows.items():
+                n = text(str(labels[key]), size=28, color=GOLD if key.endswith("gold") else BLUE, weight=BOLD)
+                n.move_to(path.point_from_proportion(0.0))
+                self.quot[key] = n
+                t = self.when(start, words[key], avail, 1.4)
+                anims += [later(t, Create(path, run_time=0.6)), later(t, FadeIn(n, run_time=0.15)),
+                          later(t + 0.05, MoveAlongPath(n, path.copy().pointwise_become_partial(path, 0, 0.55), run_time=0.9))]
+            self.panel["arrows"] = self.overlay(VGroup(*arrows.values(), *self.quot.values()))
+            return anims
+        if phase == "name":
+            return []
+        if phase == "matrix":
+            # the four counts slide into a 2 x 2 table: rows gold, blue; columns gold, blue
+            cells = {(0, 0): "gold_gold", (0, 1): "gold_blue", (1, 0): "blue_gold", (1, 1): "blue_blue"}
+            pos = {(r, c): MATRIX_C + xy((c - 0.5) * 0.95, (0.5 - r) * 0.7) for r in range(2) for c in range(2)}
+            lb = VGroup(Line(MATRIX_C + xy(-0.85, 0.65), MATRIX_C + xy(-0.85, -0.65)),
+                        Line(MATRIX_C + xy(-0.85, 0.65), MATRIX_C + xy(-0.7, 0.65)),
+                        Line(MATRIX_C + xy(-0.85, -0.65), MATRIX_C + xy(-0.7, -0.65))).set_stroke(INK, 3)
+            rb = lb.copy().flip(UP, about_point=MATRIX_C)
+            heads = VGroup(text("gold", size=16, color=GOLD).move_to(MATRIX_C + xy(-1.35, 0.35)),
+                           text("blue", size=16, color=BLUE).move_to(MATRIX_C + xy(-1.35, -0.35)),
+                           text("gold", size=16, color=GOLD).move_to(MATRIX_C + xy(-0.47, 0.95)),
+                           text("blue", size=16, color=BLUE).move_to(MATRIX_C + xy(0.47, 0.95)))
+            name = text("a 2 × 2 matrix", size=20, color=MUTED).move_to(MATRIX_C + xy(0, -1.05))
+            anims = [later(0.2, FadeIn(VGroup(lb, rb, heads), run_time=0.5))]
+            per = min(0.35, (avail - 2.0) / 4)
+            self.mat = {}
+            for k, (rc, key) in enumerate(cells.items()):
+                src = self.quot[key]
+                dst = text(str(q[rc[0]][rc[1]]), size=28, color=INK, weight=BOLD).move_to(pos[rc])
+                ghost = src.copy()
+                self.mat[rc] = ghost
+                anims.append(later(0.5 + per * k, Transform(ghost, dst, path_arc=-0.5, run_time=0.7, introducer=True)))
+            self.panel["matrix"] = self.overlay(VGroup(lb, rb, heads, name, *self.mat.values()))
+            return anims + [later(self.when(start, "matrix", avail, 0.4), FadeIn(name, run_time=0.4))]
+        if phase == "sums":
+            sums = VGroup(*(text(f"= {s}", size=24, color=GOLD).move_to(MATRIX_C + xy(1.45, (0.5 - r) * 0.7))
+                            for r, s in enumerate(p["row_sums"])))
+            self.panel["matrix"].add(sums)
+            t = self.when(start, "thirty-six", avail, 0.8)
+            return [later(t - 0.2, LaggedStart(*(FadeIn(s, shift=LEFT * 0.1) for s in sums), lag_ratio=0.4, run_time=0.8))]
+        raise NotImplementedError(f"write_along/{phase}")
+
+    def visual_morph_layout(self, arg, p, start, end, avail):
+        self.play_graph("morph_layout", arg, p)
+        return getattr(self, "layout_" + arg)(p, start, avail)
+
+    def layout_by_total(self, p, start, avail):
+        # forget the colors, then slide the dots into columns, one for each total
+        anims = []
+        for key in list(self.panel):
+            anims += self.drop(self.panel.pop(key), 0.0, 0.4)
+        tp = self.when(start, "only totals", avail, 0.8)
+        tm = self.when(start, "line the dots up", avail, 2.0)
+        self.axis = self.axis_group()
+        anims += [later(tp, dots_recolor(self.dots.values(), [PLAIN] * len(self.dots), 0.8)),
+                  later(tm, dots_move([self.dots[h] for h in self.hands], [self.col_xy[h] for h in self.hands],
+                                      min(2.0, avail - tm - 0.1), stagger=1.5)),
+                  later(tm + 0.4, FadeIn(self.axis, run_time=0.6))]
+        return anims
+
+    def layout_finale(self, p, start, avail):
+        return self.finale(p, start, avail)
+
+    def visual_orient_edges(self, arg, p, start, end, avail):
+        self.play_graph("orient_edges", arg, p)
+        A = self.graph.A
+        a0 = self.col_xy[A]
+        nbrs = sorted(self.bm.neighbors(A), key=lambda h: (sum(h), sorted(h)))
+        if p["phase"] == "edges":
+            self.marker = Circle(radius=0.13, stroke_color=GREEN, stroke_width=3).move_to(a0).set_z_index(FRONT + 0.2)
+            lab = text("first hand: 30", size=18, color=GREEN).move_to(xy(a0[0], 3.4))
+            self.edges_A = {h: Line(a0, self.col_xy[h], buff=0.05, stroke_color=MUTED, stroke_width=1.6, stroke_opacity=0.7) for h in nbrs}
+            self.panel["Aedges"] = self.overlay(VGroup(*self.edges_A.values()))
+            self.panel["Alab"] = self.overlay(lab)
+            self.add(self.marker)
+            t = self.when(start, "thirty", avail, 0.8)
+            t2 = self.when(start, "smaller card", avail, 1.0)
+            return [later(t, dots_recolor([self.dots[A]], [GREEN], 0.3)), later(t, GrowFromCenter(self.marker, run_time=0.4)),
+                    later(t + 0.2, FadeIn(lab, run_time=0.3)),
+                    later(min(t + 0.5, t2), LaggedStart(*(Create(e) for e in self.edges_A.values()), lag_ratio=0.02, run_time=1.0))]
+        # every edge gets an arrow toward the smaller total
+        self.arrows_A = {}
+        for h in nbrs:
+            q = self.col_xy[h]
+            down = sum(h) < sum(A)
+            self.arrows_A[h] = self.arrow(a0, q, GOLD, 2.2, 0.06, 0.11) if down else self.arrow(q, a0, BLUE, 1.6, 0.06, 0.1)
+        t = self.when(start, "an arrow", avail, 1.2)
+        old = self.panel.pop("Aedges")
+        self.overlays.remove(old)
+        down = [m for h, m in self.arrows_A.items() if sum(h) < sum(A)]
+        up = [m for h, m in self.arrows_A.items() if sum(h) > sum(A)]
+        self.panel["Aarrows"] = self.overlay(VGroup(*self.arrows_A.values()))
+        name = VGroup(text("directed edge", size=24, color=GOLD, weight=BOLD), text("an edge with an arrow", size=18, color=INK)).arrange(DOWN, buff=0.1)
+        name.move_to(xy(-4.9, 3.45))
+        note = text(f"{p['down']} downhill, {p['up']} uphill into it", size=18, color=MUTED).move_to(xy(-4.9, 2.7))
+        self.panel["dirnote"] = self.overlay(VGroup(note, name))
+        return [later(t, FadeAway(old, run_time=0.3)),
+                later(t, LaggedStart(*(GrowArrow(m) for m in down), lag_ratio=0.05, run_time=0.8)),
+                later(t + 0.5, LaggedStart(*(GrowArrow(m) for m in up), lag_ratio=0.04, run_time=0.8)),
+                later(self.when(start, "directed edge", avail, 0.4), FadeIn(name, run_time=0.4)),
+                later(t + 1.0, FadeIn(note, run_time=0.4))]
+
+    def visual_prune(self, arg, p, start, end, avail):
+        self.play_graph("prune", arg, p)
+        A = self.graph.A
+        low = [h for h in self.hands if sum(h) < 21]
+        lost = [self.bm.swap(A, tuple(m)) for m in p["lost_arrows"]]
+        cut = DashedLine(xy(self.column_x(20.5), AXIS_Y - 0.05), xy(self.column_x(20.5), 2.0), stroke_color=RED, stroke_width=2, dash_length=0.08)
+        t0 = self.when(start, "below twenty-one", avail, 0.8)
+        t1 = self.when(start, "Nineteen", avail, 0.8)
+        t2 = self.when(start, "Nine hundred five", avail, 0.6)
+        pos = xy(-4.55, 2.55)
+        m = text(f"{len(self.hands)}", size=34, color=GOLD, weight=BOLD).move_to(pos)
+        lab = text("legal hands", size=18, color=MUTED).move_to(pos + DOWN * 0.4)
+        self.panel["legal"] = self.overlay(VGroup(m, lab))
+        anims = self.drop_panel("dirnote", t=t0)
+        lost_labels = VGroup(*(text(f"{a} → {b}: {tot}", size=18, color=RED).move_to(self.col_xy[h] + xy(0.1, 0.55))
+                               for (a, b), tot, h in zip(p["lost_arrows"], p["lost_totals"], lost)))
+        self.panel["lost"] = self.overlay(lost_labels)
+        anims += [later(t0, Create(cut, run_time=0.4)), later(t0, FadeIn(VGroup(m, lab), run_time=0.3)),
+                  later(t0 + 0.2, FadeIn(lost_labels, run_time=0.3))]
+        for h in lost:
+            arr = self.arrows_A[h]
+            anims += [later(t0 + 0.2, arr.animate(run_time=0.3).set_color(RED)), later(t1 + 0.4, FadeAway(arr, run_time=0.5))]
+            self.panel["Aarrows"].remove(arr)
+        anims += [later(t1, dots_fade([self.dots[h] for h in low], 0.0, 0.9, stagger=1.0)),
+                  later(t1 + 0.6, FadeAway(lost_labels, run_time=0.4)),
+                  later(t2, Transform(m, text(f"{p['legal']}", size=34, color=GOLD, weight=BOLD).move_to(pos), run_time=0.4))]
+        self.panel["cut"] = self.overlay(cut)
+        self.overlays.remove(lost_labels)
+        self.panel.pop("lost")
+        return anims
+
+    def hl_downhill_path(self, p, start, avail):
+        if p.get("phase") == "name":
+            name = self.overlay(VGroup(text("no cycles", size=26, color=GOLD, weight=BOLD), text("(acyclic)", size=20, color=MUTED)).arrange(RIGHT, buff=0.2).move_to(xy(-4.3, 3.55)))
+            self.panel["acyclic"] = name
+            return [later(self.when(start, "has none", avail, 0.4), FadeIn(name, run_time=0.4))]
+        hs = self.graph._path([tuple(m) for m in p["moves"]])
+        anims = self.drop_panel("Aarrows", "Alab", t=0.1, run=0.5)
+        path = []
+        per = (min(avail, AUDIO[self.line_at[start]]["seconds"]) - 1.4) / len(hs[1:])
+        for k, (a, b) in enumerate(zip(hs, hs[1:])):
+            arr = self.arrow(self.col_xy[a], self.col_xy[b], GOLD, 4, 0.08, 0.16)
+            path.append(arr)
+            t = 0.7 + per * k
+            anims += [later(t, GrowArrow(arr, run_time=0.5)), later(t + 0.4, Indicate(self.dots[b], color=GOLD, scale_factor=2.0, run_time=0.5))]
+        self.panel["path"] = self.overlay(VGroup(*path))
+        return anims
+
+    def hl_bottom_up(self, p, start, avail):
+        bm, G = self.bm, self.graph
+        dec = G.decision()
+        if p.get("phase") == "rule":
+            rule = self.overlay(text("a hand loses exactly when none of its moves lands on a losing hand", size=20, color=INK).move_to(xy(0.3, 3.75)))
+            self.panel["rule"] = rule
+            return [later(0.3, FadeIn(rule, run_time=0.5))]
+        lo, hi = p["totals"]
+        if p.get("phase") == "sweep":
+            t0, per = self.sweep_schedule(avail)
+            anims = self.drop_panel("bu21", "bu22", "rule", "acyclic", "path", t=0.0, run=0.4)
+            if self.panel.get("arrows22") is not None:
+                anims += self.drop_panel("arrows22", t=0.0, run=0.4)
+            for t in range(lo, hi + 1):
+                lose, win = dec[t]
+                ms = [self.dots[h] for h in lose + win]
+                cols = [RED] * len(lose) + [GREEN] * len(win)
+                anims.append(later(t0 + per * (t - lo), dots_recolor(ms, cols, max(0.25, per * 1.5))))
+            pos = xy(-4.55, 2.55)
+            old = self.panel.pop("legal", None)
+            anims += self.drop(old, 0.0, 0.3)
+            m = text("11", size=34, color=RED, weight=BOLD).move_to(pos)
+            lab = text("losing hands", size=18, color=MUTED).move_to(pos + DOWN * 0.4)
+            self.panel["losing"] = self.overlay(VGroup(m, lab))
+            run = per * (hi - lo + 1)
+            values = [len(G.losing_upto(t)) for t in range(lo, hi + 1)]
+            anims += [later(0.1, FadeIn(VGroup(m, lab), run_time=0.3)), later(t0, counter_anim(m, values, run, size=34, color=RED, pos=pos))]
+            return anims
+        lose = [h for t in range(lo, hi + 1) for h in dec[t][0]]
+        win = [h for t in range(lo, hi + 1) for h in dec[t][1]]
+        if lo == 21:
+            anims = self.drop_panel("path", "acyclic", t=0.0, run=0.4)
+            t = self.when(start, "loses", avail, 0.8, frac=0.7)
+            tt = self.when(start, "no moves", avail, 0.8)
+            cap = self.overlay(text("21: no moves, so it loses", size=20, color=RED).move_to(xy(-4.3, 3.55)))
+            self.panel["bu21"] = cap
+            glow = SurroundingRectangle(VGroup(*(self.dots[h] for h in lose)), color=RED, buff=0.08, corner_radius=0.06, stroke_width=2)
+            self.panel["glow21"] = self.overlay(glow)
+            return anims + [later(0.3, Create(glow, run_time=0.5)), later(tt, FadeIn(cap, run_time=0.4)),
+                            later(t, dots_recolor([self.dots[h] for h in lose], [RED] * len(lose), 0.6, stagger=1.0))]
+        # 22: each hand sends an arrow into a losing hand, and turns green
+        losing = G.losing_upto(lo - 1)
+        arrows = []
+        for h in win:
+            k = next(k for k in G.moves(h) if k in losing)
+            arrows.append(self.arrow(self.col_xy[h], self.col_xy[k], GREEN, 2, 0.04, 0.08))
+        t = self.when(start, "move to a losing hand", avail, 1.6, frac=0.3)
+        tw = self.when(start, "so it wins", avail, 0.6)
+        cap = self.overlay(text("22: a move to a loser, so it wins", size=20, color=GREEN).move_to(xy(-4.3, 3.15)))
+        self.panel["bu22"] = cap
+        self.panel["arrows22"] = self.overlay(VGroup(*arrows))
+        anims = self.drop_panel("glow21", t=0.0, run=0.3)
+        return anims + [later(t, LaggedStart(*(GrowArrow(a) for a in arrows), lag_ratio=0.08, run_time=1.2)),
+                        later(tw, dots_recolor([self.dots[h] for h in win], [GREEN] * len(win), 0.5)),
+                        later(tw, FadeIn(cap, run_time=0.4))]
+
+    def sweep_schedule(self, avail):
+        return 0.4, (avail - 1.4) / 29
+
+    def visual_total_counter(self, arg, p, start, end, avail):
+        self.play_graph("total_counter", arg, p)
+        t = p["total"]
+        if self.panel.get("caret") is None:
+            caret = VGroup(Triangle(fill_color=GOLD, fill_opacity=1, stroke_width=0).scale(0.08).rotate(0),
+                           text("21", size=20, color=GOLD, weight=BOLD))
+            caret[0].move_to(xy(self.column_x(21), AXIS_Y - 0.5))
+            caret[1].move_to(xy(self.column_x(21), AXIS_Y - 0.72))
+            self.caret = caret
+            self.panel["caret"] = self.overlay(caret)
+            first = [later(0.2, FadeIn(caret, run_time=0.3))]
+        else:
+            first = []
+        caret = self.caret
+
+        def place(m, total):
+            m[0].move_to(xy(self.column_x(total), AXIS_Y - 0.5))
+            m[1].become(text(str(total), size=20, color=GOLD, weight=BOLD).move_to(xy(self.column_x(total), AXIS_Y - 0.72)))
+        if p.get("phase") == "sweep":
+            t0, per = self.sweep_schedule(avail)
+            lo = 23
+            shown = {}
+
+            def f(m, a):
+                total = min(t, lo + int(a * (t - lo + 1)))
+                if shown.get("t") != total:
+                    shown["t"] = total
+                    place(m, total)
+            return first + [later(t0, UpdateFromAlphaFunc(caret, f, run_time=per * (t - lo + 1)))]
+        if t == 21:
+            return first
+        return first + [later(0.2, UpdateFromAlphaFunc(caret, lambda m, a: place(m, t) if a > 0.5 else None, run_time=0.3))]
+
+    def hl_kernel(self, p, start, avail):
+        bm, G = self.bm, self.graph
+        K = G.losing_upto(51)
+        if p["phase"] == "arrows":
+            anims = self.drop_panel("ringnote", "losing", t=0.0, run=0.4)
+            reds = [self.dots[h] for h in self.hands if h in K]
+            anims += [later(0.3, dots_recolor(reds, [GOLD] * len(reds), 0.8))]
+            if self.rings is not None:
+                anims.append(later(0.6, FadeAway(self.rings, run_time=0.6)))
+                self.rings = None
+            # a few sample arrows: from green dots spread across the totals into the kernel
+            sample = []
+            for t in range(22, 52, 3):
+                hs = [h for h in self.graph.by_total()[t] if h in bm.LEGAL and h not in K]
+                if hs:
+                    h = hs[len(hs) // 2]
+                    k = next(k for k in G.moves(h) if k in K)
+                    sample.append((h, k))
+            arrows = [self.arrow(self.col_xy[h], self.col_xy[k], GOLD, 2.2, 0.05, 0.1) for h, k in sample]
+            self.panel["karrows"] = self.overlay(VGroup(*arrows))
+            t = self.when(start, "some move leads into them", avail, 1.4)
+            ti = self.when(start, "No move joins", avail, 0.5)
+            no = self.overlay(text("no move joins two gold dots", size=20, color=GOLD).move_to(xy(-4.3, 3.55)))
+            yes = self.overlay(text("every green dot has a move in", size=20, color=GREEN).move_to(xy(-4.3, 3.15)))
+            self.panel["knotes"] = VGroup(no, yes)
+            return anims + [later(ti + 0.3, FadeIn(no, run_time=0.4)),
+                            later(t, LaggedStart(*(GrowArrow(a) for a in arrows), lag_ratio=0.15, run_time=1.2)),
+                            later(t + 0.5, FadeIn(yes, run_time=0.4))]
+        # name: a kernel, in the graph sense
+        box = VGroup(text("a kernel", size=30, color=GOLD, weight=BOLD),
+                     text("no arrows inside it,", size=18, color=INK),
+                     text("an arrow into it from everywhere else", size=18, color=INK)).arrange(DOWN, buff=0.1)
+        box.move_to(xy(-4.35, 2.3))
+        self.panel["kname"] = self.overlay(box)
+        t = self.when(start, "called a kernel", avail, 0.5)
+        return [later(t, FadeIn(box[0], run_time=0.4)), later(self.when(start, "no arrows inside", avail, 0.4), FadeIn(box[1], run_time=0.4)),
+                later(self.when(start, "an arrow into it", avail, 0.4), FadeIn(box[2], run_time=0.4))]
+
+    def hl_repair_path(self, p, start, avail):
+        G = self.graph
+        hs = G._path([tuple(m) for m in p["moves"]])
+        anims = self.drop_panel("karrows", "knotes", "kname", t=0.0, run=0.4)
+        words = ["moved into the kernel", "must move out", "move back in"]
+        who = ["Pascal", "Ada", "Pascal"]
+        arrows = []
+        for k, (a, b) in enumerate(zip(hs, hs[1:])):
+            color = GOLD if p["in_kernel"][k + 1] else GREEN
+            arr = self.arrow(self.col_xy[a], self.col_xy[b], color, 4, 0.08, 0.16)
+            lab = text(f"{who[k]}: {p['moves'][k][0]} → {p['moves'][k][1]}", size=20, color=color, weight=BOLD).move_to(
+                xy(-4.6, 3.45 - 0.42 * k))
+            arrows.append(VGroup(arr, lab))
+            t = self.when(start, words[k], avail, 0.8)
+            anims += [later(t, GrowArrow(arr, run_time=0.5)), later(t + 0.2, FadeIn(lab, run_time=0.3))]
+        stuck = text("Ada: stuck at 21", size=20, color=RED, weight=BOLD).move_to(xy(-4.6, 3.45 - 0.42 * 3))
+        self.panel["repair"] = self.overlay(VGroup(*arrows, stuck))
+        return anims + [later(self.when(start, "stuck at twenty-one", avail, 0.4), FadeIn(stuck, run_time=0.4))]
+
+    def visual_line_up(self, arg, p, start, end, avail):
+        self.play_graph("line_up", arg, p)
+        if arg == "1to6_and_complement":
+            return self.lu_pair(p, start, avail)
+        return self.lu_eleven(p, start, avail)
+
+    def lu_pair(self, p, start, avail):
+        hands = p.get("hands") or [OBJ["hand:1to6"]["cards"], OBJ["hand:complement_1to6"]["cards"]]
+        if p.get("phase") == "hexads":
+            t1 = self.when(start, "is a hexad", avail, 0.5)
+            t2 = self.when(start, "always a hexad", avail, 0.5)
+            g1, g2 = self.pair
+            tags = VGroup(text("hexad ✓", size=24, color=GOLD).next_to(g1, DOWN, buff=0.3),
+                          text("hexad ✓", size=24, color=GOLD).next_to(g2, DOWN, buff=0.3))
+            link = DoubleArrow(g1.get_right() + RIGHT * 0.15, g2.get_left() + LEFT * 0.15, stroke_width=3, color=MUTED, tip_length=0.15)
+            lab = text("the six left out", size=18, color=MUTED).next_to(link, UP, buff=0.1)
+            n = len(self.bm.HEXADS)
+            every = text(f"for every hexad, the six left out make a hexad: {n} of {n} ✓", size=20, color=GOLD).move_to(xy(0, 1.5))
+            for m in (tags, link, lab, every):
+                m.set_z_index(FRONT + 0.5)
+            self.panel["pair"].add(tags, link, lab, every)
+            anims = [later(t1, FadeIn(tags[0], run_time=0.4)), later(t1 + 0.5, GrowFromCenter(link, run_time=0.4)),
+                     later(t1 + 0.6, FadeIn(lab, run_time=0.3)), later(t2, FadeIn(tags[1], run_time=0.4)),
+                     later(t2 + 0.3, FadeIn(every, run_time=0.4))]
+            for cards in hands:
+                anims.append(later(self.when(start, "both lose", avail, 0.6), Indicate(self.dots[frozenset(cards)], color=GOLD, scale_factor=2.5, run_time=0.6)))
+            return anims
+        anims = []
+        for key in list(self.panel):
+            anims += self.drop(self.panel.pop(key), 0.0, 0.4)
+        back = RoundedRectangle(width=10.6, height=2.5, corner_radius=0.2, fill_color=BG, fill_opacity=0.93,
+                                stroke_color=EDGE, stroke_width=1.5).move_to(xy(0, 2.35)).set_z_index(FRONT + 0.3)
+        gs = []
+        for cards, x in zip(hands, (-3.05, 3.05)):
+            g = VGroup(self.mini_cards(cards, h=0.5, color=GOLD), text(str(sum(cards)), size=30, weight=BOLD)).arrange(RIGHT, buff=0.2)
+            g.move_to(xy(x, 2.85)).set_z_index(FRONT + 0.4)
+            gs.append(g)
+        self.pair = gs
+        self.panel["pair"] = self.overlay(VGroup(back, *gs))
+        anims += [later(0.3, FadeIn(back, run_time=0.4))]
+        for cards, g in zip(hands, gs):
+            src = self.dots[frozenset(cards)].get_center()
+            ghost = g.copy().scale(0.05).move_to(src)
+            anims.append(later(0.6, Transform(ghost, g, run_time=0.9, introducer=True)))
+            self.panel["pair"].remove(g)
+            self.panel["pair"].add(ghost)
+        return anims
+
+    def lu_eleven(self, p, start, avail):
+        hands = p.get("hands") or OBJ["deal:redeal"]["hands_21"]
+        anims = []
+        for key in list(self.panel):
+            anims += self.drop(self.panel.pop(key), 0.0, 0.4)
+        if self.bar is not None:
+            anims.append(FadeAway(self.bar, run_time=0.5))
+            self.bar = None
+        rows = VGroup()
+        for k, cards in enumerate(hands):
+            col, row = (0, k) if k < 6 else (1, k - 6)
+            g = self.mini_cards(cards, h=0.4).move_to(xy(-2.6 + 5.2 * col, 3.45 - 0.56 * row))
+            rows.add(g)
+        tot = text("each totals 21", size=20, color=MUTED).move_to(xy(2.6, 0.62))
+        self.panel["eleven"] = self.overlay(rows, tot)
+        t = self.when(start, "ended at twenty-one", avail, 1.2)
+        tl = self.when(start, "all eleven", avail, 1.6)
+        anims += [later(t, LaggedStart(*(FadeIn(g, shift=RIGHT * 0.1) for g in rows), lag_ratio=0.1, run_time=1.0)),
+                  later(t + 0.5, FadeIn(tot, run_time=0.4))]
+        per = 1.2 / len(rows)
+        for k, g in enumerate(rows):
+            anims += [later(tl + per * k, recolor(c, GOLD, 0.3)) for c in g]
+        done = self.overlay(text(f"all {len(hands)}: hexads ✓", size=24, color=GOLD, weight=BOLD).move_to(xy(2.6, 0.15)))
+        self.panel["eleven_done"] = done
+        return anims + [later(min(tl + 1.4, avail - 0.5), FadeIn(done, run_time=0.4))]
+
+    def visual_recap_montage(self, arg, p, start, end, avail):
+        self.play_graph("recap_montage", arg, p)
+        # the columns shrink into a strip; the first game's hand returns to the table below it
+        anims = []
+        for key in list(self.panel):
+            anims += self.drop(self.panel.pop(key), 0.0, 0.4)
+        k, c = STRIP
+        top = xy(0, COL_BASE + 29 * COL_DY)
+        anims.append(dots_move([self.dots[h] for h in self.hands], [self.strip_pos(h) for h in self.hands], 1.0))
+        anims.append(self.axis.animate(run_time=1.0).scale(k, about_point=top).shift(c - top))
+        K = self.graph.losing_upto(51)
+        others = [self.dots[h] for h in self.hands if h not in K]
+        anims.append(later(0.2, dots_fade(others, 0.35, 0.6)))
+        hand = p["cards"]
+        cards = [label_card(str(v), 0.84).move_to(xy((i - 2.5) * 1.0, 0.55)) for i, v in enumerate(hand)]
+        total = text(str(sum(hand)), size=48, color=INK, weight=BOLD).move_to(xy(3.75, 0.52))
+        self.replay = {"cards": dict(zip(hand, cards)), "slots": list(hand), "total": total}
+        self.add(*cards)
+        for m in cards:
+            m.set_opacity(0)
+        self.add(total.set_opacity(0))
+        A = frozenset(hand)
+        # where the first hand's dot will be once the strip has formed
+        q = self.strip_pos(A)
+        if self.marker is None:
+            self.marker = Circle(radius=0.13, stroke_color=GREEN, stroke_width=3).set_z_index(FRONT + 0.2)
+            self.add(self.marker)
+        anims += [later(0.4, opacity_to(VGroup(*cards), 1.0, 0.6)), later(0.6, opacity_to(total, 1.0, 0.5)),
+                  later(0.9, self.marker.animate(run_time=0.5).move_to(q).scale(0.7).set_stroke(GREEN, 3, opacity=1))]
+        return anims
+
+    def strip_pos(self, h):
+        k, c = STRIP
+        top = xy(0, COL_BASE + 29 * COL_DY)
+        return top + (self.col_xy[h] - top) * k + (c - top)
+
+    def hl_hexads_glow(self, p, start, avail):
+        a, b = p["move"]
+        R = self.replay
+        i = R["slots"].index(a)
+        R["slots"][i] = b
+        old = R["cards"].pop(a)
+        hand = frozenset(R["slots"])
+        lid = self.line_at.get(start, "")
+        phrase = {(7, 5): "Seven for five", (11, 7): "Eleven for seven", (6, 3): "Six for three"}[(a, b)]
+        t = self.when(start, phrase, avail, 1.4)
+        new = label_card(str(b), 0.84).move_to(old.get_center())
+        R["cards"][b] = new
+        chip_ = self.overlay(chip(f"{a} → {b}", size=26, color=GOLD if p["hexad"] else INK).move_to(xy(-4.75, 0.72)))
+        anims = self.drop_panel("movechip", t=t, run=0.2)
+        self.panel["movechip"] = chip_
+        anims += [later(t, FadeIn(chip_, run_time=0.25)),
+                  later(t + 0.1, FadeOut(old, shift=DOWN * 0.4, run_time=0.35)),
+                  later(t + 0.35, FadeIn(new, shift=DOWN * 0.4, run_time=0.35)),
+                  later(t + 0.5, Transform(R["total"], text(str(sum(hand)), size=48, color=INK, weight=BOLD).move_to(R["total"]), run_time=0.3)),
+                  later(t + 0.3, self.marker.animate(run_time=0.5, path_arc=0.6).move_to(self.strip_pos(hand)))]
+        glow = GOLD if p["hexad"] else None
+        tg = t + 0.75
+        for v, c in R["cards"].items():
+            if c is new:
+                if glow:
+                    new[0].set_fill(GOLD, 0.92).set_stroke(GOLD)
+                    new[1].set_color(BG)
+            else:
+                anims.append(later(tg, recolor(c, glow, 0.35)))
+        anims.append(later(tg, Indicate(self.dots[hand], color=GOLD if glow else GREEN, scale_factor=2.4, run_time=0.6)))
+        self.marker_color = GOLD if glow else GREEN
+        anims.append(later(tg, self.marker.animate(run_time=0.3).set_stroke(self.marker_color)))
+        if p.get("stuck"):
+            st = self.overlay(text("21: Ada is stuck", size=24, color=RED, weight=BOLD).move_to(xy(4.9, 1.15)))
+            self.panel["stuck"] = st
+            anims.append(later(min(tg + 0.4, avail - 0.45), FadeIn(st, run_time=0.35)))
+        return anims
+
+    def visual_probability_bar(self, arg, p, start, end, avail):
+        self.play_graph("probability_bar", arg, p)
+        bm = self.bm
+        phase = p["phase"]
+        order = sorted(self.hands, key=lambda h: (sum(h), sorted(h)))
+        rows = 12                                    # filled column by column, so a split is a vertical cut
+        cols = -(-len(order) // rows)
+        pitch, size = 0.128, 0.108
+        origin = xy(-(cols - 1) * pitch / 2, 3.3)
+
+        def slot(k):
+            return origin + xy((k // rows) * pitch, -(k % rows) * pitch)
+        if phase == "all":
+            # everything from the replay goes; one small square for every deal
+            anims = []
+            for key in list(self.panel):
+                anims += self.drop(self.panel.pop(key), 0.0, 0.4)
+            gone = [self.dots[h] for h in self.hands] + [self.axis, self.marker] + list(self.replay["cards"].values()) + [self.replay["total"]]
+            anims.append(FadeAway(VGroup(*gone), run_time=0.6))
+            self.dots_on = False
+            self.sq = {h: Square(side_length=size, fill_color=BLUE, fill_opacity=0.85, stroke_width=0).move_to(slot(k))
+                       for k, h in enumerate(order)}
+            self.bar = VGroup(*self.sq.values())
+            for m in self.bar:
+                m.set_fill(opacity=0)
+            self.add(self.bar)
+            lab = text(f"{len(order)} deals", size=26, color=INK).move_to(xy(0, 3.8))
+            self.panel["barlab"] = self.overlay(lab)
+            t = self.when(start, "Deal at random", avail, 1.2)
+            return anims + [later(t, dots_fade(self.bar, 0.85, 1.0, stagger=3.0)),
+                            later(t + 0.4, FadeIn(lab, run_time=0.4))]
+        if phase == "redeal":
+            low = [h for h in order if sum(h) <= 21]
+            rest = [h for h in order if sum(h) > 21]
+            t = self.when(start, "Twenty-one or less", avail, 0.6)
+            td = self.when(start, "deal again", avail, 1.4)
+            tn = self.when(start, "eight hundred", avail, 0.5)
+            brace = BraceBetweenPoints(slot(0) + xy(-0.06, 0.1), slot(len(low) - 1 - (len(low) - 1) % rows) + xy(0.06 + pitch, 0.1), direction=UP, color=MUTED)
+            note = text(f"{len(low)} hands of 21 or less: deal again", size=18, color=MUTED).next_to(brace, UP, buff=0.08)
+            if note.get_left()[0] < -6.9:
+                note.shift(RIGHT * (-6.9 - note.get_left()[0]))
+            self.panel["low"] = self.overlay(VGroup(brace, note))
+            anims = [later(t, dots_recolor([self.sq[h] for h in low], ["#55607A"] * len(low), 0.4)),
+                     later(t + 0.2, FadeIn(VGroup(brace, note), run_time=0.4)),
+                     later(td, dots_fade([self.sq[h] for h in low], 0.0, 0.6)),
+                     later(td + 0.6, dots_move([self.sq[h] for h in rest], [slot(k) for k in range(len(rest))], 0.8)),
+                     later(tn, Transform(self.panel["barlab"], text(f"{len(rest)} deals", size=26, color=INK).move_to(xy(0, 3.8)), run_time=0.4))]
+            anims += self.drop_panel("low", t=td + 0.5)
+            self.bar_rest = rest
+            return anims
+        if phase == "split":
+            rest = self.bar_rest
+            gold = [h for h in rest if h in bm.HEXADS]
+            green = [h for h in rest if h not in bm.HEXADS]
+            t = self.when(start, "only on a hexad", avail, 1.0)
+            ts = self.when(start, "A hundred twenty-one", avail, 1.2)
+            new = green + gold
+            anims = [later(t, dots_recolor([self.sq[h] for h in gold], [GOLD] * len(gold), 0.6, stagger=1.0)),
+                     later(ts, dots_move([self.sq[h] for h in new], [slot(k) for k in range(len(new))], 1.0))]
+            anims.append(later(min(ts + 0.6, avail - 0.65), dots_recolor([self.sq[h] for h in green], [GREEN] * len(green), 0.6)))
+            k0 = len(green)
+            low_y = origin[1] - rows * pitch
+            xg0, xg1 = slot(0)[0], slot(k0 - 1)[0]
+            xl0, xl1 = slot(k0)[0], slot(len(new) - 1)[0]
+            bg = BraceBetweenPoints(xy(xg0 - 0.05, low_y), xy(xg1 + 0.05, low_y), direction=DOWN, color=GREEN)
+            bl = BraceBetweenPoints(xy(xl0 - 0.05, low_y), xy(xl1 + 0.05, low_y), direction=DOWN, color=GOLD)
+            lg = text(f"{len(green)}: the first player can win", size=18, color=GREEN).next_to(bg, DOWN, buff=0.1)
+            ll = text(f"{len(gold)} hexads", size=18, color=GOLD).next_to(bl, DOWN, buff=0.1)
+            self.panel["split"] = self.overlay(VGroup(bg, bl, lg, ll))
+            return anims + [later(min(ts + 1.0, avail - 0.5), FadeIn(VGroup(bg, bl, lg, ll), run_time=0.4))]
+        # fraction
+        tdef = self.when(start, "A chance", avail, 0.5)
+        tf = self.when(start, "773/894", avail, 0.5)
+        tp = self.when(start, "86.47%", avail, 0.5)
+        d = text("chance = winning deals ÷ all equally likely deals", size=22, color=MUTED).move_to(xy(0, 0.6))
+        f = text(p["fraction"], size=40, color=GREEN, weight=BOLD).move_to(xy(-1.4, -0.05))
+        pc = text(f"≈ {p['percent']}%", size=40, color=GREEN, weight=BOLD).next_to(f, RIGHT, buff=0.4)
+        self.panel["frac"] = self.overlay(VGroup(d, f, pc))
+        return [later(tdef, FadeIn(d, run_time=0.4)), later(tf, FadeIn(f, scale=1.2, run_time=0.4)), later(tp, FadeIn(pc, run_time=0.4))]
+
+    # -- One structure: one hand in all four of the series' pictures
+
+    def finale(self, p, start, avail):
+        bm = self.bm
+        phase = p["phase"]
+        H = sorted(self.graph.hand)
+        lit = GOLD
+        if phase == "cards":
+            anims = []
+            for key in list(self.panel):
+                anims += self.drop(self.panel.pop(key), 0.0, 0.4)
+            P = {}
+            # the cards
+            row = VGroup(*(label_card(str(v), 0.6) for v in range(12))).arrange(RIGHT, buff=0.06).move_to(QUAD["cards"])
+            P["cards"] = (row, {v: row[v] for v in range(12)}, text("the cards", size=18, color=MUTED).next_to(row, DOWN, buff=0.18))
+            # Curtis's kitten (card labels; repeated labels are the same card)
+            tri = OBJ["kitten:triangle"]["spots"]
+            kc = xy(0, 0)
+            cells = VGroup()
+            bylab = {}
+            for x, y, lab in tri:
+                c = label_card(str(lab), 0.42).move_to(kc + xy(x * 0.36, (y - 3) * 0.4))
+                cells.add(c)
+                bylab.setdefault(lab, []).append(c)
+            outline = Polygon(*(kc + xy(x * 0.36, (y - 3) * 0.4) for x, y in ((-5, 0), (5, 0), (0, 6))), stroke_color="#6687A9", stroke_width=2)
+            kit = VGroup(outline, cells).move_to(QUAD["kitten"])
+            P["kitten"] = (kit, bylab, text("Curtis's kitten", size=18, color=MUTED).next_to(kit, LEFT, buff=0.3))
+            # the MINIMOG
+            grid = VGroup()
+            bycell = {}
+            for r in range(3):
+                for c in range(4):
+                    v = bm.M[r][c]
+                    m = label_card(str(v), 0.52).move_to(QUAD["minimog"] + xy((c - 1.5) * 0.5, (1 - r) * 0.6))
+                    grid.add(m)
+                    bycell[v] = m
+            P["minimog"] = (grid, bycell, text("the MINIMOG", size=18, color=MUTED).next_to(grid, LEFT, buff=0.25))
+            # the graph: the hand's dot and its 36 edges
+            g, ends = ts.star(QUAD["graph"], 0.85)
+            g[2].set_color(PLAIN)
+            P["graph"] = (g, None, text("the graph", size=18, color=MUTED).next_to(g, RIGHT, buff=0.2))
+            self.pictures = VGroup(*(VGroup(v[0], v[2]) for v in P.values()))
+            self.pic = P
+            self.panel["pictures"] = self.overlay(self.pictures)
+            anims += [later(0.3, LaggedStart(*(FadeIn(m, scale=0.9) for m in self.pictures), lag_ratio=0.25, run_time=1.4))]
+            t0 = self.when(start, "Zero", avail, 2.0)
+            per = min(0.4, (avail - t0 - 0.45) / 6)
+            for k, v in enumerate(H):
+                anims.append(later(t0 + per * k, recolor(P["cards"][1][v], lit, 0.3)))
+            return anims
+        P = self.pic
+        if phase == "kitten":
+            t = self.when(start, "a square", avail, 0.8)
+            anims = []
+            for v in H:
+                anims += [later(t, recolor(c, lit, 0.4)) for c in P["kitten"][1][v]]
+            fam = text("a square and two corners", size=16, color=GOLD).next_to(P["kitten"][2], DOWN, buff=0.1)
+            self.panel["kfam"] = self.overlay(fam)
+            return anims + [later(t + 0.4, FadeIn(fam, run_time=0.3))]
+        if phase == "minimog":
+            t = self.when(start, "it spells", avail, 1.0, frac=0.4)
+            anims = [later(t, recolor(P["minimog"][1][v], lit, 0.4)) for v in H]
+            word = VGroup(*(digit(w, 22, GOLD) for w in p["word"]))
+            for c, m in enumerate(word):
+                m.move_to(QUAD["minimog"] + xy((c - 1.5) * 0.5, -1.05))
+            self.panel["kword"] = self.overlay(word)
+            tw = self.when(start, "two, one", avail, 1.0)
+            return anims + [later(tw, LaggedStart(*(FadeIn(m, shift=DOWN * 0.1) for m in word), lag_ratio=0.25, run_time=0.9))]
+        if phase == "graph":
+            g = P["graph"][0]
+            t = self.when(start, "gold dot", avail, 0.5)
+            lab = VGroup(text("a gold dot", size=16, color=GOLD), text("in the kernel", size=16, color=GOLD)).arrange(DOWN, buff=0.06, aligned_edge=LEFT)
+            lab.next_to(P["graph"][2], DOWN, buff=0.1, aligned_edge=LEFT)
+            self.panel["gkern"] = self.overlay(lab)
+            return [later(t, g[2].animate(run_time=0.4).set_color(GOLD).scale(1.5)), later(t + 0.3, FadeIn(lab, run_time=0.3))]
+        raise NotImplementedError(f"finale/{phase}")
+
+    def hl_one_structure(self, p, start, avail):
+        """Each picture gets a gold frame as it is named; then all four brighten together."""
+        P = self.pic
+        names = [("cards", "Cards"), ("kitten", "a kitten"), ("minimog", "a code"), ("graph", "a graph")]
+        anims, frames_ = [], VGroup()
+        for key, word in names:
+            box = SurroundingRectangle(P[key][0], color=GOLD, buff=0.12, corner_radius=0.12, stroke_width=2.5)
+            frames_.add(box)
+            anims.append(later(self.when(start, word, avail, 0.5), Create(box, run_time=0.45)))
+        self.panel["loop"] = self.overlay(frames_)
+        t = self.when(start, "Four pictures", avail, 0.8)
+        # "four pictures... of one thing": the four frames brighten together
+        return anims + [later(t, frames_.animate(run_time=0.8).set_stroke(GOLD, 5))]
+
 class Episode1(TableVisuals, EpisodeScene):
     pass
 
@@ -2690,4 +3959,8 @@ class Episode2(BoardVisuals, EpisodeScene):
 
 
 class Episode3(CodeVisuals, EpisodeScene):
+    pass
+
+
+class Episode4(GraphVisuals, EpisodeScene):
     pass

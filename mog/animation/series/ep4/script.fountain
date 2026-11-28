@@ -1,0 +1,407 @@
+Title: Kittens, MOGs, and Mathematical Blackjack
+Episode: 4. The Hidden Graph of the Game
+Credit: Written by
+Author: David Joyner, Claude (Anthropic) and ChatGPT (OpenAI)
+Source: ep4/outline.json; the mathematics is checked against math_objects.json
+Draft date: 2026-11-28
+Notes: Draft 1. The optional scene s03 (Nothing bigger) is left out of this cut for length; its draft dialogue is in the outline's gist. Each beat of the outline is named by a [[beat: sNN.bMM]] note on the action that opens it. Each dialogue line carries a stable [[line: sNN.bMM.lKK]] note; the audio, captions and cues.json refer to lines by these IDs. Never renumber a line: add a suffix (s03.b02.l01a) instead. Numbers are written as words in dialogue so they are spoken as words, except 773/894 and 86.47%, which pronunciation.json reads out. Every idea is shown, then named, before anyone relies on it: a dot and an edge, a neighbor and the degree, the graph, a set with no edges inside it, an equitable partition and its 2 x 2 matrix, an arrow (a directed edge), a cycle, a losing hand worked out from the bottom up, a kernel (in the graph sense only) and a probability. The words ring, field and group are kept off the screen.
+
+[[ PRODUCTION NOTE: The same tabletop as Episodes 1 to 3, seen from the front, with the kittens in the same seats: Sophie far left, Pascal left of center, Ada right of center, Euler far right. Euler draws the graph in the space above the table. The 924 hands are only ever shown as a count, as a block of small dots, or sorted into columns by total: never as a tangle of edges. Gold is a hexad, blue a hand that isn't one; in the game, red is a losing hand and green a winning one. Euler is working it out as he goes: he looks up at the graph while he talks, tilts his head, counts on his paw, and stops to think before the next step. ]]
+
+# s00. Main title
+
+[[ The series main title and the Episode 4 subtitle play here (titles/outline.json; scene s00). No dialogue. ]]
+
+# s01. Hands as dots
+
+INT. KITCHEN TABLE - EVENING
+
+[[#1 | BEAT: Hands as dots | OBJ: Euler turns the game into a picture | SETUP: none]]
+
+The six cards of the first game's opening hand lie face up in a row above the table: 0, 2, 4, 6, 7, 11. Euler gazes at them, head tilted. [[beat: s01.b01]]
+
+EULER
+Last time I asked why repairing wins. I think the answer isn't in the cards. It's in the hands. [[line: s01.b01.l01]]
+
+The six cards slide together and shrink into a single green dot.
+
+EULER
+So let's draw each hand as one dot. Here's our first. [[line: s01.b01.l02]]
+
+PASCAL
+Six cards, one dot? [[line: s01.b01.l03]]
+
+The 7 and the 5 appear beside the dot. They trade places, and a second dot appears, joined to the first by a line. [[beat: s01.b02]]
+
+EULER
+Swap seven for five, and you get a new hand. So, a new dot. [[line: s01.b02.l01]]
+
+EULER
+The two hands share five cards, so we join them with a line, called an edge. Dots joined by an edge are neighbors. [[line: s01.b02.l02]]
+
+SOPHIE
+Dots and lines. Now you're speaking my language. [[line: s01.b02.l03]]
+
+The second dot fades. Euler looks at the first one. [[beat: s01.b03]]
+
+EULER
+How many neighbors does our hand have? [[line: s01.b03.l01]]
+
+A pause for the viewer: how many neighbors does the first hand have?
+
+Down the left of a grid, the six cards of the hand appear one by one.
+
+EULER
+Six cards could go out... [[line: s01.b03.l02]]
+
+Along the top, the six cards of the pile.
+
+EULER
+...and six could come in. [[line: s01.b03.l03]]
+
+Edges sprout from the dot to the grid, one row at a time, and a counter climbs: 6, 12, 18, 24, 30, 36.
+
+EULER
+Six times six. Thirty-six neighbors. [[line: s01.b03.l04]]
+
+EULER
+That's called its degree. Every hand has degree thirty-six. [[line: s01.b03.l05]]
+
+The neighborhood shrinks to the left. [[beat: s01.b04]]
+
+PASCAL
+How many dots are there? [[line: s01.b04.l01]]
+
+Small dots fill a block, row after row, while a counter climbs to 924.
+
+EULER
+One for every hand. Nine hundred twenty-four. [[line: s01.b04.l02]]
+
+PASCAL
+Show me all the edges! [[line: s01.b04.l03]]
+
+Under the block: 924 × 36 ÷ 2 = 16,632 edges.
+
+EULER
+All sixteen thousand, six hundred thirty-two? We'll count them, not draw them. [[line: s01.b04.l04]]
+
+ADA
+Halved, because every edge has two ends. [[line: s01.b04.l05]]
+
+EULER
+Dots and edges make a graph. This one is the Johnson graph, J(12,6). [[line: s01.b04.l06]]
+
+SOPHIE
+The hidden graph of the game. [[line: s01.b04.l07]]
+
+# s02. No two hexads touch
+
+[[#2 | BEAT: No two hexads touch | OBJ: Euler proves the hexads keep apart | SETUP: none]]
+
+Across the block, 132 dots turn gold; the rest turn blue. [[beat: s02.b01]]
+
+EULER
+Now color the hexads gold, and the rest blue. Can two gold dots be neighbors? [[line: s02.b01.l01]]
+
+PASCAL
+Sure. With a hundred thirty-two, two must bump into each other. [[line: s02.b01.l02]]
+
+Five cards appear above the block, 1, 2, 3, 4, 5, with two empty places for a sixth card. [[beat: s02.b02]]
+
+EULER
+If two hexads were neighbors, they'd share five cards. Like these. [[line: s02.b02.l01]]
+
+SOPHIE
+But five cards call up only one more. I showed that last time. [[line: s02.b02.l02]]
+
+The five cards call up their sixth: the 6 flies into the first place. The second place is crossed out.
+
+EULER
+Exactly: these five call up only the six. So no edge joins two gold dots. [[line: s02.b02.l03]]
+
+The gold dots pulse; not one edge joins two of them. [[beat: s02.b03]]
+
+EULER
+A set of dots with no edges inside it is called an independent set. [[line: s02.b03.l01]]
+
+ADA
+And I checked all hundred thirty-two. [[line: s02.b03.l02]]
+
+PASCAL
+Antisocial, these hexads. [[line: s02.b03.l03]]
+
+# s04. Six neighbors each
+
+[[#4 | BEAT: Six neighbors each | OBJ: Euler counts the gold neighbors of every dot | SETUP: none]]
+
+The block steps aside, and the first hand's neighborhood returns: its dot, and the grid of thirty-six neighbors, rows for the card out, columns for the card in. [[beat: s04.b01]]
+
+EULER
+Back to our first hand. It isn't a hexad. How many of its neighbors are gold? [[line: s04.b01.l01]]
+
+The 0 goes dark. The five cards left call up the 1, and the neighbor in row 0, column 1 turns gold.
+
+EULER
+Let me see. Drop the zero. The five left call up the one: zero out, one in. A gold neighbor. [[line: s04.b01.l02]]
+
+One card at a time, the others drop out and their fives call up 10, 3, 8, 5 and 9. Six neighbors turn gold.
+
+EULER
+Drop each card in turn, and there's a gold neighbor every time. Six of them. [[line: s04.b01.l03]]
+
+ADA
+Zero for one, two for ten, four for three. My six repairs! [[line: s04.b01.l04]]
+
+EULER
+The same six. Every repair keeps five of the cards. [[line: s04.b01.l05]]
+
+Sophie studies the grid: one gold neighbor in each row and each column. [[beat: s04.b02]]
+
+SOPHIE
+One gold dot in every row, and in every column. [[line: s04.b02.l01]]
+
+Two gold dots try the same column; between them, five shared cards light up in red.
+
+EULER
+It has to be. Two in a row or a column would be two hexads sharing five cards. [[line: s04.b02.l02]]
+
+The grid shrinks into two discs: 132 gold dots and 792 blue ones, with arrows between them. [[beat: s04.b03]]
+
+EULER
+And that works for every blue dot: six gold neighbors, thirty blue. A gold dot's thirty-six neighbors are all blue. [[line: s04.b03.l01]]
+
+The counts travel along the arrows: 6 and 30 from blue, 36 and 0 from gold.
+
+EULER
+When every dot of one color has the same number of neighbors of each color, that's called an equitable partition. [[line: s04.b03.l02]]
+
+The four counts slide into a table with two rows and two columns: 0, 36 above; 6, 30 below.
+
+ADA
+Write the counts in two rows, two columns: a two by two matrix. [[line: s04.b03.l03]]
+
+SOPHIE
+And each row adds up to thirty-six. [[line: s04.b03.l04]]
+
+EULER
+The degree, of course. [[line: s04.b03.l05]]
+
+# s05. Downhill only
+
+[[#5 | BEAT: Downhill only | OBJ: Euler puts the game's rules on the graph | SETUP: none]]
+
+The matrix fades, and the block returns. The dots lose their colors and slide into columns, one for each total, 15 on the left to 51 on the right. [[beat: s05.b01]]
+
+EULER
+Now the game. It doesn't know about hexads, only totals. So line the dots up by total. [[line: s05.b01.l01]]
+
+In the column at 30, the first hand lights up, and edges reach out to its thirty-six neighbors. [[beat: s05.b02]]
+
+EULER
+Our first hand totals thirty. But a move takes a smaller card, so you can only go downhill. [[line: s05.b02.l01]]
+
+Every edge gains an arrow toward the smaller total: fifteen leave the hand to the left, and twenty-one point in from the right.
+
+EULER
+Give every edge an arrow toward the smaller total. That's called a directed edge. [[line: s05.b02.l02]]
+
+PASCAL
+Downhill only. Like a sled. [[line: s05.b02.l03]]
+
+The columns below 21 fade out, and a counter falls from 924 to 905. One arrow fades with them: 11 for 1, which ends at 20. [[beat: s05.b03]]
+
+EULER
+And no hand may go below twenty-one. Nineteen hands leave the game. Nine hundred five are left. [[line: s05.b03.l01]]
+
+PASCAL
+There goes my eleven for one. [[line: s05.b03.l02]]
+
+A chain of arrows runs left from the first hand, step by step. It never turns back. [[beat: s05.b04]]
+
+EULER
+Every arrow points downhill, so a path of arrows can never come back where it started. [[line: s05.b04.l01]]
+
+EULER
+A path that comes back is called a cycle. This graph has none. It's acyclic. [[line: s05.b04.l02]]
+
+ADA
+That's why every game ends. I said so in our very first game. [[line: s05.b04.l03]]
+
+The column at 21 glows, and its eleven dots turn red. [[beat: s05.b05]]
+
+EULER
+So work from the bottom up. At twenty-one there are no moves: the player to move is stuck, and loses. [[line: s05.b05.l01]]
+
+Each dot at 22 sends an arrow into a red dot, and turns green.
+
+EULER
+At twenty-two, every hand can move to a losing hand, so it wins. [[line: s05.b05.l02]]
+
+EULER
+All the way up: a hand loses exactly when none of its moves lands on a losing hand. [[line: s05.b05.l03]]
+
+PASCAL
+That's a lot of hands to check. [[line: s05.b05.l04]]
+
+# s06. The kernel
+
+[[#6 | BEAT: The kernel | OBJ: Euler finds the losing hands, and solves the mystery | PAYOFF: why_repair_wins, mystery_21_45, special_hands]]
+
+Euler looks along the columns. [[beat: s06.b01]]
+
+EULER
+Then let's check them all, in order. [[line: s06.b01.l01]]
+
+A pause for the viewer: how many losing hands will there be?
+
+Column by column, from 23 to 51, the dots turn red or green, and a counter of losing hands climbs: it stops at 132.
+
+ADA
+One hundred thirty-two losing hands. [[line: s06.b01.l02]]
+
+PASCAL
+That's how many hexads there are! [[line: s06.b01.l03]]
+
+A gold circle appears around every red dot, and around nothing else.
+
+EULER
+Not just as many. They are the hexads. [[line: s06.b01.l04]]
+
+The red dots turn gold. Arrows run from green dots into gold ones; none runs between two gold dots. [[beat: s06.b02]]
+
+EULER
+No move joins two of them: they're independent. And from every other legal hand, some move leads into them. [[line: s06.b02.l01]]
+
+EULER
+In a graph with arrows, a set like that is called a kernel: no arrows inside it, and an arrow into it from everywhere else. [[line: s06.b02.l02]]
+
+Pascal looks from the gold dots to Euler. [[beat: s06.b03]]
+
+PASCAL
+So that's why repairing wins? [[line: s06.b03.l01]]
+
+A green dot sends an arrow into the kernel; from there, an arrow out; then an arrow back in, down to 21.
+
+EULER
+Yes. Repair, and you've moved into the kernel. Your opponent must move out. You move back in, until they're stuck at twenty-one. [[line: s06.b03.l02]]
+
+Two hands rise out of the columns and sit side by side: 1 to 6, total 21, and 0, 7, 8, 9, 10, 11, total 45. [[beat: s06.b04]]
+
+SOPHIE
+And the mystery? Twenty-one and forty-five both lost. [[line: s06.b04.l01]]
+
+EULER
+One to six is a hexad. And the six cards any hexad leaves out are always a hexad too. So both lose. [[line: s06.b04.l02]]
+
+PASCAL
+The totals had nothing to do with it! [[line: s06.b04.l03]]
+
+ADA
+Only the hexads. [[line: s06.b04.l04]]
+
+EULER
+Mystery solved. [[line: s06.b04.l05]]
+
+# s07. Replay
+
+[[#7 | BEAT: Replay | OBJ: Pascal finally learns why he won | PAYOFF: pascal_skill]]
+
+The first game's opening hand returns to the table, with a strip of totals above it and its dot at 30. [[beat: s07.b01]]
+
+PASCAL
+Now replay our first game. I want to see this. [[line: s07.b01.l01]]
+
+Pascal swaps 7 for 5. The hand glows gold, and its dot jumps to 28. [[beat: s07.b02]]
+
+PASCAL
+Seven for five. Into the kernel! [[line: s07.b02.l01]]
+
+ADA
+And I had to move out of it. Every move from a hexad does. Eleven for seven. [[line: s07.b02.l02]]
+
+Ada swaps 11 for 7. The glow goes out; the dot drops to 24, blue.
+
+PASCAL
+Six for three. Back in! [[line: s07.b02.l03]]
+
+Pascal swaps 6 for 3. The hand glows gold at 21. Ada has nowhere to go.
+
+Ada stares at the cards. Pascal sits back, very pleased with himself. [[beat: s07.b03]]
+
+PASCAL
+Skill. [[line: s07.b03.l01]]
+
+ADA
+You won. You didn't know why. [[line: s07.b03.l02]]
+
+PASCAL
+(bowing)
+I do now. [[line: s07.b03.l03]]
+
+# s08. A lucky deal
+
+[[#8 | BEAT: A lucky deal | OBJ: Ada works out the chance of a winning deal | PAYOFF: every_21_hexad]]
+
+A bar of 924 small squares runs across the space above the table, one for every hand. [[beat: s08.b01]]
+
+ADA
+A fair question. Deal at random: who wins? [[line: s08.b01.l01]]
+
+The thirty squares for hands of 21 or less go gray and drop out.
+
+ADA
+Twenty-one or less is no game, so deal again. That leaves eight hundred ninety-four deals. [[line: s08.b01.l02]]
+
+ADA
+The first player loses only on a hexad. A hundred twenty-one of them are hexads. [[line: s08.b01.l03]]
+
+The bar splits: 773 green, 121 gold.
+
+ADA
+A chance is the share of equally likely ways that give it. Here, 773/894: 86.47%. [[line: s08.b01.l04]]
+
+PASCAL
+So go first, and repair! [[line: s08.b01.l05]]
+
+The bar fades. Eleven hands line up in two columns, every one totaling 21. [[beat: s08.b02]]
+
+EULER
+And every game we played ended at twenty-one. There are eleven such hands, and all eleven are hexads. [[line: s08.b02.l01]]
+
+PASCAL
+So every dead end was a special one. [[line: s08.b02.l02]]
+
+# s09. One structure
+
+[[#9 | BEAT: One structure | OBJ: The four pictures turn out to be one object | SETUP: none]]
+
+Four pictures gather above the table, one in each corner of a square: the cards, Curtis's kitten, the MINIMOG and the graph. One hand lights up in all four: 0, 2, 4, 5, 6, 11, the hand after Pascal's first move. [[beat: s09.b01]]
+
+EULER
+Here's Pascal's hand after his first move. Zero, two, four, five, six, eleven. [[line: s09.b01.l01]]
+
+SOPHIE
+In my kitten, it's a square and two corners. [[line: s09.b01.l02]]
+
+ADA
+In my MINIMOG, it spells two, one, zero, two. [[line: s09.b01.l03]]
+
+EULER
+And in the graph, it's a gold dot in the kernel. [[line: s09.b01.l04]]
+
+PASCAL
+And in my paws, it's a winner. [[line: s09.b01.l05]]
+
+Lines run from the hand in each picture to the same hand in the others, until the four are joined. [[beat: s09.b02]]
+
+EULER
+Cards, a kitten, a code and a graph. Four pictures... [[line: s09.b02.l01]]
+
+SOPHIE
+...of one thing. [[line: s09.b02.l02]]
+
+The four kittens look up at the pictures together.
+
+# s99. End credits
+
+[[ The end credits and "The End" play here (end_credits/outline.json; scene s99). No dialogue. ]]
