@@ -142,13 +142,13 @@ The kittens' guesses are settled on screen, never by assertion:
 
 These include the titles and credits.
 
-These are the outlines' targets. Episode 1, timed from its recorded dialogue (`make_timing.py`), runs 7:01; Episode 2 runs 7:50 and Episode 3 runs 7:07, and their scene targets are now their measured lengths.
+These are the outlines' targets. Episode 1, timed from its recorded dialogue (`make_timing.py`), runs 7:01; Episode 2 runs 7:50 and Episode 3 runs 7:08, and their scene targets are now their measured lengths.
 
 | Episode | Required scenes | With optional scenes | Target |
 |---|---|---|---|
 | 1. The Curious Game of Twenty-One | 7:43 | 7:43 | 7–8 min |
 | 2. The Geometry of a Kitten | 7:49 | 7:49 | 7–8 min |
-| 3. The Secret Code of the MINIMOG | 7:07 | 7:52 | 7–8 min |
+| 3. The Secret Code of the MINIMOG | 7:09 | 7:54 | 7–8 min |
 | 4. The Hidden Graph of the Game | 9:13 | 9:48 | 8–10 min |
 
 ## Files

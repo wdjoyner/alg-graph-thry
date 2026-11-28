@@ -485,7 +485,7 @@ class EpisodeScene(Scene):
         anims = []
         avail = secs(n)
         if s.get("pause") == "predict":
-            anims += self.pause_card(s["prompt"], avail)
+            anims += self.pause_card(s["prompt"], avail, s.get("at"))
         for v in step_visuals(s):
             verb, arg = split_visual(v)
             fn = getattr(self, "visual_" + verb, None)
@@ -517,10 +517,17 @@ class EpisodeScene(Scene):
             return []
         return [Succession(Wait(run_time=0.25), self.pulse(m, run=min(0.8, avail - 0.3)))]
 
-    def pause_card(self, prompt, avail):
+    def pause_card(self, prompt, avail, at=None):
+        """The viewer's pause: the prompt and a timer ring, at the top center unless
+        the cue gives 'at' (x, y), where it is kept inside the frame."""
         msg = text(prompt, size=30, color=GOLD, slant=ITALIC)
         ring = Circle(radius=0.2, stroke_color=GOLD, stroke_width=4)
         g = VGroup(ring, msg).arrange(RIGHT, buff=0.3).move_to(xy(0, 3.62))
+        if at is not None:
+            g.move_to(xy(*at))
+            room = 2 * min(config.frame_width / 2 - 0.25 - abs(at[0]), 7.0)
+            if g.width > room:
+                g.scale_to_fit_width(room)
         sweep = Arc(radius=0.2, start_angle=PI / 2, angle=TAU, stroke_color=BG, stroke_width=5).move_arc_center_to(ring.get_center())
         return [FadeIn(g, run_time=0.4),
                 Succession(Wait(run_time=0.4), Create(sweep, run_time=max(0.5, avail - 1.0), rate_func=linear)),
