@@ -54,6 +54,14 @@ from pam_link import CatGraph, CAT_POSES, flip_pose  # noqa: E402
 
 import title_scenes as ts                                  # noqa: E402
 SERIES_EPISODES = {e["number"]: e for e in json.loads((HERE / "series.json").read_text(encoding="utf-8"))["episodes"]}
+TEASER = "s98"                          # the "Next time" scene that closes Episodes 1-3, when present
+
+
+def story_frames(timing):
+    """Body frames up to the teaser (its transition in included), or the whole body."""
+    if TEASER in timing["scenes"]:
+        return timing["scenes"][TEASER]["start"] + timing["transition_frames"]
+    return timing["body_frames"]
 from title_scenes import BG, INK, MUTED, BLUE, GOLD, GREEN, PANEL, EDGE, FONT, card, text, xy  # noqa: E402
 from cue_tools import (Table, Board, Code, steps, step_visuals, split_visual, visual_params,  # noqa: E402
                        montage_games, deal_cards, parse_move, down_moves)
@@ -75,6 +83,7 @@ OBJ = load("math_objects.json")["objects"]
 OUTLINE = load(f"ep{EPISODE}/outline.json")
 CUES = load(f"ep{EPISODE}/cues.json")
 TIMING = load(f"ep{EPISODE}/timing.json")
+STORY_FRAMES = story_frames(TIMING)
 AUDIO = load(f"ep{EPISODE}/audio_manifest.json")["lines"]
 SCRIPT = parse(HERE / f"ep{EPISODE}" / "script.fountain")
 
@@ -222,12 +231,17 @@ class Actor:
         self.talk = []                      # (start, envelope)
         self.rng = random.Random(seed)
         self.blinks = set()
+        # Blinks up to the end of the story, then the breathing phase, then blinks
+        # on through the "Next time" teaser: adding the teaser leaves every frame
+        # of the story as it was.
         f = self.rng.randint(20, 90)
-        while f < TIMING["body_frames"] + 10:
-            for k in range(4):
-                self.blinks.add(f + k)
-            f += self.rng.randint(80, 170)
-        self.phase = self.rng.random() * 6.28
+        for horizon in (STORY_FRAMES, None):
+            while f < (horizon if horizon is not None else TIMING["body_frames"]) + 10:
+                for k in range(4):
+                    self.blinks.add(f + k)
+                f += self.rng.randint(80, 170)
+            if horizon is not None:
+                self.phase = self.rng.random() * 6.28
         self.chalk = None
         self.chalk_hold = None              # frame -> opacity, for a kitten that keeps her chalk
         self.breath = 0.010                 # breathing amplitude
