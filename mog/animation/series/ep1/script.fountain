@@ -3,8 +3,8 @@ Episode: 1. The Curious Game of Twenty-One
 Credit: Written by
 Author: David Joyner, Claude (Anthropic) and ChatGPT (OpenAI)
 Source: ep1/outline.json; the mathematics is checked against math_objects.json
-Draft date: 2026-11-28
-Notes: Draft 2: Pascal asks each kitten in turn whether they'll play, so every name is spoken early. Each beat of the outline is named by a [[beat: sNN.bMM]] note on the action that opens it. Each dialogue line carries a stable [[line: sNN.bMM.lKK]] note; the audio, captions and cues.json refer to lines by these IDs. Never renumber a line: add a suffix (s03.b02.l01a) instead. Card values are written as words in dialogue so they are spoken as words. Spoken respellings (Euler as "Oiler") live in pronunciation.json, not here.
+Draft date: 2026-11-29
+Notes: Draft 3 (after Carbon's review: the deal rule, a face-up pile, "out, in" for every move, Ada reads the 24-hand aloud, softer verdicts on 45). Draft 2: Pascal asks each kitten in turn whether they'll play, so every name is spoken early. Each beat of the outline is named by a [[beat: sNN.bMM]] note on the action that opens it. Each dialogue line carries a stable [[line: sNN.bMM.lKK]] note; the audio, captions and cues.json refer to lines by these IDs. Never renumber a line: add a suffix (s03.b02.l01a) instead. Card values are written as words in dialogue so they are spoken as words. Spoken respellings (Euler as "Oiler") live in pronunciation.json, not here.
 
 [[ PRODUCTION NOTE: The whole episode plays on one tabletop, seen from the front. Pascal sits left of center facing right and Ada right of center facing left: they are the two players. Sophie sits far left, Euler far right. The hand is a row of six cards in the middle of the table, the pile a row of six above it, and the hand's total is shown at the right end of the hand. ]]
 
@@ -71,7 +71,10 @@ ADA
 One hand for two players? [[line: s01.b02.l02]]
 
 PASCAL
-One hand. The other six cards are the pile. [[line: s01.b02.l03]]
+One hand. The other six cards are the pile, face up too. [[line: s01.b02.l03]]
+
+PASCAL
+And if the hand totals twenty-one or less, we deal again. [[line: s01.b02.l04]]
 
 # s02. The rules
 
@@ -174,10 +177,10 @@ Prove it. [[line: s03.b05.l03]]
 
 [[#4 | BEAT: The dead hand and its shadow | OBJ: Sophie finds a hand that loses at once; Euler finds its shadow | SETUP: every_21_hexad / mystery_21_45]]
 
-Sophie gathers the cards and deals a new hand: 1, 2, 3, 4, 5, 6. The rest go to the pile. The total reads 21. [[beat: s04.b01]]
+Sophie gathers the cards and lays out a hand: 1, 2, 3, 4, 5, 6. The rest go to the pile. The total reads 21. [[beat: s04.b01]]
 
 SOPHIE
-My turn to deal. One, two, three, four, five, six. [[line: s04.b01.l01]]
+Suppose the deal came out like this. One, two, three, four, five, six. [[line: s04.b01.l01]]
 
 ADA
 Twenty-one. [[line: s04.b01.l02]]
@@ -207,22 +210,22 @@ PASCAL
 Thirty moves! This one's mine. I go first. [[line: s04.b03.l01]]
 
 PASCAL
-Ten for one. Thirty-six. [[line: s04.b03.l02]]
+Ten out, one in. Thirty-six. [[line: s04.b03.l02]]
 
 A pause for the viewer: how should Ada answer?
 
 ADA
-Seven for three. Thirty-two. [[line: s04.b03.l03]]
+Seven out, three in. Thirty-two. [[line: s04.b03.l03]]
 
 MONTAGE - THE GAME PLAYS ITSELF OUT
 
 The cards fly. Pascal moves, Ada answers, the total falls, until Pascal has no legal move. A tally mark goes up for Ada. The cards reset to 0, 7, 8, 9, 10, 11.
 
 PASCAL
-Again! Eleven for one. Thirty-five. [[line: s04.b03.l04]]
+Again! Eleven out, one in. Thirty-five. [[line: s04.b03.l04]]
 
 ADA
-Ten for four. Twenty-nine. [[line: s04.b03.l05]]
+Ten out, four in. Twenty-nine. [[line: s04.b03.l05]]
 
 The cards fly again. Pascal is stuck again. A second tally mark.
 
@@ -238,7 +241,7 @@ We tried two of your thirty first moves. That's an experiment, not a proof. [[li
 Sophie sets the two hands side by side: 1 to 6, total 21, and 0, 7, 8, 9, 10, 11, total 45.
 
 SOPHIE
-Twenty-one loses. Forty-five loses. Why would those two be the same? [[line: s04.b04.l02]]
+Twenty-one loses. Forty-five looks like it loses too. Why would those two be the same? [[line: s04.b04.l02]]
 
 # s05. Pascal's conjecture
 
@@ -247,7 +250,7 @@ Twenty-one loses. Forty-five loses. Why would those two be the same? [[line: s04
 Pascal puffs out his chest. [[beat: s05.b01]]
 
 PASCAL
-Simple. Twenty-one and forty-five are the bad totals. Anything in between, I win. [[line: s05.b01.l01]]
+Simple. I misplayed. Twenty-one and forty-five are the bad totals. Anything in between, I win. [[line: s05.b01.l01]]
 
 EULER
 That's a conjecture. A guess we can test. [[line: s05.b01.l02]]
@@ -258,7 +261,7 @@ A conjecture that's right! [[line: s05.b01.l03]]
 Ada deals: 0, 1, 2, 4, 7, 10. The total reads 24. [[beat: s05.b02]]
 
 ADA
-Then try this one. Twenty-four. Right in between. Your move. [[line: s05.b02.l01]]
+Then try this one. Zero, one, two, four, seven, ten. Twenty-four. Right in between. Your move. [[line: s05.b02.l01]]
 
 PASCAL
 Only five legal moves? [[line: s05.b02.l02]]
@@ -268,19 +271,19 @@ A pause for the viewer: can Ada answer all five?
 The five moves fan out above the hand as branches. Under each, Ada's reply hangs, and each lands on 21. [[beat: s05.b03]]
 
 ADA
-Four for three? Then seven for five. Twenty-one. [[line: s05.b03.l01]]
+Four out, three in? Then seven out, five in. Twenty-one. [[line: s05.b03.l01]]
 
 ADA
-Seven for five? Then four for three. Twenty-one. [[line: s05.b03.l02]]
+Seven out, five in? Then four out, three in. Twenty-one. [[line: s05.b03.l02]]
 
 ADA
-Seven for six? Then ten for eight. Twenty-one. [[line: s05.b03.l03]]
+Seven out, six in? Then ten out, eight in. Twenty-one. [[line: s05.b03.l03]]
 
 ADA
-Ten for eight? Then four for three. Twenty-one. [[line: s05.b03.l04]]
+Ten out, eight in? Then four out, three in. Twenty-one. [[line: s05.b03.l04]]
 
 ADA
-Ten for nine? Then seven for five. Twenty-one. [[line: s05.b03.l05]]
+Ten out, nine in? Then seven out, five in. Twenty-one. [[line: s05.b03.l05]]
 
 Pascal deflates.
 

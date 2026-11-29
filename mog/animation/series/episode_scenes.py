@@ -811,10 +811,13 @@ class TableVisuals:
                                          fill_color=BG, fill_opacity=0.95, stroke_width=2)
             self.overlays.add(frame, title, before)
             seven = before[0][hand.index(7)]
-            gl = after[0][hand.index(7)].copy()
+            # the 28-hand was only played, not checked: it gets a question mark too
+            q = text("?", size=34, color=GOLD, weight=BOLD).next_to(frame, RIGHT, buff=0.2)
+            self.overlays.add(q)
             return [FadeIn(VGroup(frame, title, before), run_time=0.5),
                     Succession(Wait(run_time=1.0), Indicate(seven, color=GOLD, run_time=0.6),
-                               Transform(before, after, run_time=0.6))]
+                               Transform(before, after, run_time=0.6)),
+                    Succession(Wait(run_time=2.4), FadeIn(q, scale=1.5, run_time=0.4))]
         raise NotImplementedError(f"recap_montage:{arg}")
 
     def montage(self, p, avail):
