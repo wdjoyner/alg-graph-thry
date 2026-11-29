@@ -3604,7 +3604,7 @@ class GraphVisuals(CardLights):
                     sample.append((h, k))
             arrows = [self.arrow(self.col_xy[h], self.col_xy[k], GOLD, 2.2, 0.05, 0.1) for h, k in sample]
             self.panel["karrows"] = self.overlay(VGroup(*arrows))
-            t = self.when(start, "some move leads into them", avail, 1.4)
+            t = self.when(start, "some downhill move leads into them", avail, 1.4)
             ti = self.when(start, "No move joins", avail, 0.5)
             no = self.overlay(text("no move joins two gold dots", size=20, color=GOLD).move_to(xy(-4.3, 3.55)))
             yes = self.overlay(text("every green dot has a move in", size=20, color=GREEN).move_to(xy(-4.3, 3.15)))
