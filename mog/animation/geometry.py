@@ -29,8 +29,11 @@ class FanoSteiner(Chapter):
     def construct(self):
         diagram = fano().shift(LEFT*3.25)
         self.beat(VGroup(diagram, label("MINIMOGs and", 2.68,.75,49),
-                         label("Mathematical Blackjack", 2.68,.04,45,BLUE)),
-                  (10, label("7 points  •  7 lines", 2.68,-.96,29,GOLD)))
+                         label("Mathematical Blackjack", 2.68,.04,45,BLUE),
+                         label("Based on David Joyner’s Draft 4", 2.68,-.84,24,MUTED)),
+                  (4, label("Swap in a smaller card.", 2.68,-1.46,26,BLUE)),
+                  (8, label("Keep the total at least 21.", 2.68,-1.99,26,BLUE)),
+                  (12, label("No legal move means you lose.", 2.68,-2.52,25,GOLD)))
         self.beat(VGroup(fano(0,(1,4)).scale(.83).move_to(xy(-3,.15)),
                          label("1 and 4  →  2", -3,-2.28,34,GOLD)),
                   (7.4, VGroup(fano(6,(4,5)).scale(.83).move_to(xy(3,.15)),
@@ -89,12 +92,12 @@ class CurtisKitten(Chapter):
         triangle = Polygon(xy(-3.55,-2.3),xy(3.55,-2.3),xy(0,2.55),
                            color="#6687A9",stroke_width=2)
         digits = VGroup(*(label(name(v),x*.58,(y-3)*.66,29,
-                                GOLD if v in data.D else BLUE if v==6 else INK)
+                                GOLD if v in data.D else BLUE if v in data.REPEATED_POINTS else INK)
                           for x,y,v in data.TRIANGLE))
         self.beat(VGroup(triangle,digits),
                   (7, label("Distinguished points",4.65,1.1,24,MUTED)),
                   (8.5, label("∞, 0, 1",4.65,.49,40,GOLD)),
-                  (12, label("Repeated 6s mark\nthe same point.",-4.85,-.35,23,BLUE)))
+                  (12, label("6, 2, and 10 each\nappear three times.",-4.85,-.35,23,BLUE)))
         views = []
         for i, (corner, values) in enumerate(paper.projective_views.items()):
             x = (i-1)*4.29

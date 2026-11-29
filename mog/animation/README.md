@@ -1,15 +1,16 @@
 # MINIMOGs and Mathematical Blackjack
 
-A 7:34 narrated animation in six chapters with end credits, based on David Joyner’s *MINIMOGs and Mathematical Blackjack*, Draft 3. The film is a 1920 × 1080 H.264 MP4 at 30 fps with AAC narration, chapter markers, and selectable English captions. The separate SRT works in players that support sidecar captions.
+A 7:34 narrated animation in six chapters with end credits, based on David Joyner’s *Kittens, MOGs, and mathematical blackjack*, Draft 4. The film is a 1920 × 1080 H.264 MP4 at 30 fps with AAC narration, chapter markers, and selectable English captions. The separate SRT works in players that support sidecar captions.
 
 | File | Purpose |
 |---|---|
 | `minimogs-blackjack.mp4` | Finished film |
 | `minimogs-blackjack.srt` | English captions |
 | `narration.md` and `storyboard.md` | Full spoken script and global visual timing |
+| [`youtube-description.txt`](youtube-description.txt) | Copy-ready YouTube description |
 | `scenes.py` | Six Manim entry points |
 | `geometry.py`, `game.py`, and `visual.py` | Diagrams, scenes, and shared presentation |
-| `math_data.py` and `verify_draft3.py` | Animation data, exact example checks, and the supplied verifier |
+| `math_data.py` and `verify_draft3.py` | Animation data, exact example checks, and the original animation verifier |
 | `production.py` and `manim.cfg` | Narration, frame extraction, and encoding |
 
 ## Render from source
@@ -44,9 +45,9 @@ If you have the supplied narration and captions in `build/`, you can go directly
 
 ## Mathematical checks and credits
 
-`python math_data.py` runs the supplied Draft 3 verifier, retained verbatim as `verify_draft3.py` (MIT), and checks the examples introduced for the visuals. This includes Fano incidences, the two generator images, the kitten subsets, tetracode completions, all winning exchanges, the played sequence, and terminality at 21. The supplied verifier exhausts the 924 six-subsets and 905 legal game positions.
+`python math_data.py` runs the supplied Draft 3 verifier, retained verbatim as `verify_draft3.py` (MIT), and checks the examples introduced for the visuals. This includes Fano incidences, the two generator images, the kitten subsets, tetracode completions, all winning exchanges, the played sequence, and terminality at 21. The verifier exhausts the 924 six-subsets and 905 legal game positions. Run `python ../verify.py` for the Draft 4 paper’s verifier.
 
-Mathematical source and figure layouts adapted from David Joyner, *MINIMOGs and Mathematical Blackjack*, Draft 3 (2026), CC BY 4.0. The geometric diagrams and visual treatment were redrawn and animated in Manim.
+Mathematics and figure layouts adapted from David Joyner’s manuscript (CC BY 4.0). The original cut followed Draft 3. This revision was checked against Draft 4 and its standalone verifier. The geometric diagrams and visual treatment were redrawn and animated in Manim.
 
 [model]: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
 [config]: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
@@ -55,7 +56,7 @@ Mathematical source and figure layouts adapted from David Joyner, *MINIMOGs and 
 
 - Video authors: [David Joyner](https://github.com/wdjoyner) and [ChatGPT](https://chatgpt.com/) ([OpenAI on GitHub](https://github.com/openai)).
 - Animation package: [Manim Community Edition](https://github.com/ManimCommunity/manim).
-- Mathematics: [MINIMOGs and Mathematical Blackjack, Draft 3](https://github.com/wdjoyner/alg-graph-thry/tree/main/mog).
+- Mathematics: [Kittens, MOGs, and mathematical blackjack, Draft 4](https://github.com/wdjoyner/alg-graph-thry/tree/main/mog).
 
 ## Planned series
 

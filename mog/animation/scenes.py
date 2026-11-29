@@ -34,7 +34,7 @@ class EndCredits(Scene):
     def construct(self):
         self.camera.background_color = BG
         card = VGroup(
-            label("Based on David Joyner’s Draft 3", y=2.82, size=40, color=GOLD),
+            label("Based on David Joyner’s Draft 4", y=2.82, size=40, color=GOLD),
             label("Video authors", y=1.84, size=24, color=MUTED),
             label("David Joyner and ChatGPT", y=1.30, size=38),
             label("github.com/wdjoyner  •  chatgpt.com  •  github.com/openai", y=.73, size=26, color=BLUE),

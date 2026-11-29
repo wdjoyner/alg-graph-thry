@@ -21,7 +21,8 @@ class ConwayMINIMOG(Chapter):
         marked = {paper.M[r][c] for c,r in enumerate(word)}
         self.beat(VGroup(heading("ONE ROW IN EACH COLUMN"),
                          label("(b, a, a + b, a + 2b)   mod 3",y=.97,size=42,color=BLUE)),
-                  (5,grid(paper.M,-2.86,-.65,marked,step=.70)),
+                  (2,VGroup(grid(paper.M,-2.86,-.65,marked,step=.70),
+                            *(label(r,-4.62,.05-r*.70,22,MUTED) for r in range(3)))),
                   (7,label("a = 1,  b = 1",2.62,-.27,32)),
                   (9,label("(1, 1, 2, 0)",2.62,-1.06,37,GOLD)),
                   (12,foot("9 words   •   any two coordinates determine the word")))
@@ -34,9 +35,9 @@ class ConwayMINIMOG(Chapter):
                                    grid([(j,) for j in range(3)],x,.06,picks,step=.61),
                                    label(output,x,-1.35,40,GOLD)))
         self.beat(examples[1],(3,examples[2]),(5.8,examples[0]),(6.4,examples[3]),
-                  (9,foot("Specified rows must extend to one word.",BLUE)),
-                  (13,label("Always reject the occupancy multiset {0, 1, 2, 3}.",
-                            y=-2.05,size=28,color=RED)))
+                  (8,label("With counts {0, 1, 2, 3}, only two rows are specified.",
+                           y=-1.98,size=26,color=BLUE)),
+                  (12,foot("Any two fit a word, so reject this pattern separately.",RED)))
         self.beat(VGroup(heading("A = " + set_text(data.HAND)),
                          grid(paper.M,-3.38,.01,data.HAND)),
                   (3,label("Occupancies   (2, 1, 2, 1)",2.45,1.18,32)),
@@ -156,8 +157,8 @@ class Blackjack(Chapter):
         self.beat(VGroup(heading("THE KERNEL"),
                          label("905 legal hands",y=.93,size=43),
                          label("132 losing hands",y=.02,size=55,color=GREEN)),
-                  (6,label("No edges between hexads.",y=-.89,size=30)),
-                  (9,label("Every other legal hand has a move to a hexad.",y=-1.55,size=30)),
+                  (6,label("All hexads total at least 21 and are independent.",y=-.89,size=30)),
+                  (9,label("Every other legal hand has a downward move to a hexad.",y=-1.55,size=30)),
                   (14,foot("Small Witt design  •  Shuffle MINIMOG  •  Losing positions",BLUE)))
 
     @staticmethod

@@ -1,6 +1,6 @@
-# MINIMOGs and Mathematical Blackjack
+# Kittens, MOGs, and mathematical blackjack
 
-**David Joyner — Draft 3, corrected and expanded version (2026).**
+**David Joyner — Draft 4, corrected and expanded version (2026).**
 
 Original manuscript: May 29, 2000.
 
@@ -30,3 +30,5 @@ Run `python3 verify.py` with Python 3.8 or newer. The script checks the projecti
 Compile the TeX files using `pdflatex` (three passes for the main paper to resolve the table of contents and references). A TeX distribution containing the newtx fonts and TikZ is required.
 
 Draft 3 incorporates Claude’s referee report, repairs the finite-geometry figures, states a unified equivalence theorem, strengthens the graph and game results, and expands the exact verification.
+
+Draft 4 expands the background on Curtis’s Miracle Octad Generator and gives the blackjack example in standalone Python.

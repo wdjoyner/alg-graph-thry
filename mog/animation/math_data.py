@@ -13,6 +13,7 @@ TRIANGLE = ((0, 6, 11), (0, 5, 6), (-1, 4, 2), (1, 4, 10),
             (-2, 1, 10), (0, 1, 8), (2, 1, 2), (4, 1, 10),
             (-5, 0, 0), (5, 0, 1))
 D = frozenset(paper.projective_views)
+REPEATED_POINTS = frozenset({2, 6, 10})
 Q = paper.Q
 ALPHA_Q = frozenset(map(paper.translate, Q))
 BETA_Q = frozenset(map(paper.invert, Q))
@@ -57,6 +58,16 @@ def verify():
     assert Q == {i*i % 11 for i in range(11)}
     assert ALPHA_Q == {1, 2, 4, 5, 6, 10} and BETA_Q == {2, 6, 7, 8, 10, 11}
     assert {x for _, _, x in TRIANGLE} == paper.X
+    copies = Counter(v for _, _, v in TRIANGLE)
+    assert all(copies[v] == (3 if v in REPEATED_POINTS else 1) for v in paper.X)
+    parallel_classes = []
+    for view in paper.projective_views.values():
+        parallel_classes.append({
+            frozenset(line(view, a, b, i) for i in range(3))
+            for a, b in ((1, 0), (0, 1), (1, 1), (1, 2))
+        })
+    assert len(parallel_classes[0]) == 4
+    assert all(classes == parallel_classes[0] for classes in parallel_classes)
     assert all(set(view) == paper.X - D for view in paper.projective_views.values())
     assert len(AXIAL) == len(DIAGONAL) == 5
     assert line(V, 1, 1, 0) == {4, 6, 9}

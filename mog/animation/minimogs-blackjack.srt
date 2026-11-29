@@ -1,588 +1,600 @@
 1
-00:00:00,480 --> 00:00:03,069
+00:00:00,480 --> 00:00:03,092
 How can a diagram tell you which card to
 play?
 
 2
-00:00:03,219 --> 00:00:05,518
-We’ll get there by starting with seven
-points.
+00:00:03,242 --> 00:00:06,458
+In Mathematical Blackjack, players share
+six cards.
 
 3
-00:00:05,668 --> 00:00:10,370
-In the Fano plane, the triangle’s sides,
-its three medians, and the circle are all
+00:00:06,608 --> 00:00:10,579
+Swap one for a smaller card from the pile
+and keep the total at least twenty-one.
 
 4
-00:00:10,370 --> 00:00:10,718
-lines.
+00:00:10,729 --> 00:00:12,598
+If you can't move, you lose.
 
 5
-00:00:10,868 --> 00:00:13,504
-Each contains exactly three marked
-points.
+00:00:12,748 --> 00:00:15,151
+Our strategy starts with seven points.
 
 6
-00:00:17,480 --> 00:00:19,129
-Pick points one and four.
+00:00:17,480 --> 00:00:21,590
+The triangle’s sides, its medians, and
+the circle are all lines here.
 
 7
-00:00:19,279 --> 00:00:22,622
-Only one line contains both, and it
-supplies point two.
+00:00:21,740 --> 00:00:23,412
+Each contains three points.
 
 8
-00:00:22,772 --> 00:00:24,456
-Pick four and five instead.
+00:00:23,562 --> 00:00:24,723
+Pick one and four.
 
 9
-00:00:24,606 --> 00:00:27,160
-Their line is the circle, and it supplies
-six.
+00:00:24,873 --> 00:00:26,765
+Their line supplies point two.
 
 10
-00:00:27,310 --> 00:00:30,480
-The circle works just like any other line
-for this incidence rule.
+00:00:26,915 --> 00:00:28,181
+Pick four and five.
 
 11
-00:00:34,480 --> 00:00:37,522
+00:00:28,331 --> 00:00:31,500
+Their line is the circle, and it supplies
+point six.
+
+12
+00:00:34,480 --> 00:00:37,615
 Every pair appears exactly once among the
 seven triples.
 
-12
-00:00:37,672 --> 00:00:41,097
+13
+00:00:37,765 --> 00:00:41,410
 That is what the notation S of two,
 three, seven means.
 
-13
-00:00:41,247 --> 00:00:44,231
+14
+00:00:41,560 --> 00:00:44,602
 The first number tells us how many points
 we prescribe.
 
-14
-00:00:44,381 --> 00:00:46,273
+15
+00:00:44,752 --> 00:00:46,598
 The second gives the block size.
 
-15
-00:00:46,423 --> 00:00:49,140
+16
+00:00:46,748 --> 00:00:49,442
 The last gives the size of the entire
 point set.
 
-16
-00:00:51,480 --> 00:00:56,097
+17
+00:00:51,480 --> 00:00:56,231
 Now ask for six-point blocks on twelve
 points, with every five points in exactly
 
-17
-00:00:56,097 --> 00:00:56,681
+18
+00:00:56,231 --> 00:00:56,832
 one block.
 
-18
-00:00:56,831 --> 00:01:00,752
+19
+00:00:56,982 --> 00:01:01,057
 There are seven hundred ninety-two five-
 point subsets, and each block accounts
 
-19
-00:01:00,752 --> 00:01:01,557
+20
+00:01:01,057 --> 00:01:01,893
 for six of them.
 
-20
-00:01:01,707 --> 00:01:05,735
+21
+00:01:02,043 --> 00:01:06,153
 So the design must contain a hundred
 thirty-two blocks, called hexads.
 
-21
-00:01:08,480 --> 00:01:12,969
+22
+00:01:08,480 --> 00:01:12,832
 To construct the small Witt design, start
 with residues modulo eleven and one
 
-22
-00:01:12,969 --> 00:01:14,564
+23
+00:01:12,832 --> 00:01:14,378
 additional point, infinity.
 
-23
-00:01:14,714 --> 00:01:17,349
+24
+00:01:14,528 --> 00:01:17,268
 Highlight zero and the five nonzero
 squares.
 
-24
-00:01:17,499 --> 00:01:21,818
+25
+00:01:17,418 --> 00:01:21,760
 Together they give our seed set, Q, on
 this twelve-point projective line.
 
-25
-00:01:25,480 --> 00:01:27,442
-There are two ways to move the seed.
-
 26
-00:01:27,592 --> 00:01:30,599
+00:01:25,480 --> 00:01:27,779
+Two basic steps generate the entire
+orbit.
+
+27
+00:01:27,929 --> 00:01:31,017
 The first adds one modulo eleven, fixing
 infinity.
 
-27
-00:01:30,749 --> 00:01:34,859
-The second takes the negative reciprocal,
-interchanging zero and infinity.
-
 28
-00:01:35,009 --> 00:01:39,566
+00:01:31,167 --> 00:01:35,409
+The second takes the negative reciprocal
+modulo eleven and swaps zero and
+
+29
+00:01:35,409 --> 00:01:35,939
+infinity.
+
+30
+00:01:36,089 --> 00:01:40,687
 Each acts as a permutation of the twelve
 labels, so a six-point set remains a six-
 
-29
-00:01:39,566 --> 00:01:40,129
+31
+00:01:40,687 --> 00:01:41,255
 point set.
 
-30
-00:01:42,480 --> 00:01:45,127
+32
+00:01:42,480 --> 00:01:45,162
 Apply both permutations to each new set.
 
-31
-00:01:45,277 --> 00:01:48,961
+33
+00:01:45,312 --> 00:01:48,823
 Keep a set when it appears for the first
 time, and queue it for the same
 
-32
-00:01:48,961 --> 00:01:49,480
+34
+00:01:48,823 --> 00:01:49,317
 treatment.
 
-33
-00:01:49,630 --> 00:01:52,765
+35
+00:01:49,467 --> 00:01:52,544
 The process stops at a hundred thirty-two
 distinct sets.
 
-34
-00:01:52,915 --> 00:01:54,586
+36
+00:01:52,694 --> 00:01:54,343
 These are the orbit of the seed.
 
-35
-00:01:59,480 --> 00:02:03,776
+37
+00:01:59,480 --> 00:02:03,880
 Now delete one point in each possible way
 from every block and count the results.
 
-36
-00:02:03,926 --> 00:02:08,289
+38
+00:02:04,030 --> 00:02:08,345
 The verifier finds seven hundred ninety-
 two distinct five-point subsets, each
 
-37
-00:02:08,289 --> 00:02:09,139
+39
+00:02:08,345 --> 00:02:09,185
 occurring once.
 
-38
-00:02:09,289 --> 00:02:13,703
+40
+00:02:09,335 --> 00:02:13,708
 That exhausts the five-point subsets of
 twelve points and establishes the Steiner
 
-39
-00:02:13,703 --> 00:02:14,200
+41
+00:02:13,708 --> 00:02:14,200
 property.
 
-40
-00:02:16,480 --> 00:02:20,451
+42
+00:02:16,480 --> 00:02:20,346
 Curtis’s kitten gives us a geometric way
 to recognize those blocks.
 
-41
-00:02:20,601 --> 00:02:23,143
+43
+00:02:20,496 --> 00:02:23,108
 The corners are infinity, zero, and one.
 
-42
-00:02:23,293 --> 00:02:25,824
-The other labels are repeated around the
-triangle.
-
-43
-00:02:25,974 --> 00:02:30,189
-Whenever a label appears twice, the two
-appearances represent the same point.
-
 44
-00:02:33,480 --> 00:02:37,429
+00:02:23,258 --> 00:02:25,905
+Six, two, and ten each appear three
+times.
+
+45
+00:02:26,056 --> 00:02:28,842
+All copies of a label represent the same
+point.
+
+46
+00:02:33,480 --> 00:02:37,407
 At each corner, arrange the same nine
 ordinary points into a three-by-three
 
-45
-00:02:37,429 --> 00:02:39,831
+47
+00:02:37,407 --> 00:02:39,796
 affine plane over the field of three
 elements.
 
-46
-00:02:39,981 --> 00:02:41,722
+48
+00:02:39,946 --> 00:02:41,676
 Rows and columns are lines.
 
-47
-00:02:41,872 --> 00:02:46,596
+49
+00:02:41,826 --> 00:02:46,517
 The other two directions wrap around the
 grid, as the highlighted modular diagonal
 
-48
-00:02:46,596 --> 00:02:46,946
+50
+00:02:46,517 --> 00:02:46,864
 shows.
 
-49
-00:02:50,480 --> 00:02:51,885
+51
+00:02:50,480 --> 00:02:51,966
 Choose a row and a column.
 
-50
-00:02:52,035 --> 00:02:54,984
+52
+00:02:52,116 --> 00:02:54,891
 Their union has five points because they
 share one point.
 
-51
-00:02:55,134 --> 00:02:59,697
+53
+00:02:55,041 --> 00:02:59,557
 The two modular diagonal directions also
 give perpendicular pairs in this field.
 
-52
-00:02:59,847 --> 00:03:01,681
+54
+00:02:59,707 --> 00:03:01,553
 Either kind of union is a cross.
 
-53
-00:03:01,831 --> 00:03:03,990
+55
+00:03:01,703 --> 00:03:03,851
 The four points left over form a square.
 
-54
-00:03:07,480 --> 00:03:10,092
-A line plus all three corners gives a
-hexad.
-
-55
-00:03:10,242 --> 00:03:11,937
-So do two parallel lines.
-
 56
-00:03:12,087 --> 00:03:14,131
-A cross takes the corner of its own view.
+00:03:07,480 --> 00:03:10,580
+The views share twelve lines and four
+parallel classes.
 
 57
-00:03:14,281 --> 00:03:16,301
-A square takes the other two corners.
+00:03:10,730 --> 00:03:13,667
+Adding the corners to each line gives
+twelve hexads.
 
 58
-00:03:16,451 --> 00:03:20,978
-The four families have twelve, twelve,
-fifty-four, and fifty-four blocks,
+00:03:13,817 --> 00:03:15,733
+Parallel pairs give twelve more.
 
 59
-00:03:20,978 --> 00:03:22,802
-exactly the projective orbit.
+00:03:15,883 --> 00:03:20,149
+Each view adds eighteen crosses with its
+own corner, and eighteen squares with the
 
 60
-00:03:24,480 --> 00:03:27,975
+00:03:20,149 --> 00:03:20,887
+other corners.
+
+61
+00:03:21,037 --> 00:03:22,627
+That's fifty-four of each.
+
+62
+00:03:24,480 --> 00:03:27,923
 Conway’s MINIMOG puts the twelve points
 into a three-by-four array.
 
-61
-00:03:28,125 --> 00:03:30,923
+63
+00:03:28,073 --> 00:03:30,873
 Match the projective and shuffle arrays
 cell by cell.
 
-62
-00:03:31,073 --> 00:03:33,476
+64
+00:03:31,023 --> 00:03:33,488
 Infinity becomes zero, for example.
 
-63
-00:03:33,626 --> 00:03:37,656
-The geometry is carried along by this
-relabeling, and the new numbers will
-
-64
-00:03:37,656 --> 00:03:38,816
-serve as card values.
-
 65
-00:03:41,480 --> 00:03:45,474
-Each tetracode word specifies one row in
-each of the four columns.
+00:03:33,639 --> 00:03:35,928
+The same blocks now have card values.
 
 66
-00:03:45,624 --> 00:03:47,423
-Choose a and b modulo three.
+00:03:36,078 --> 00:03:39,749
+The shuffle numbering will make every
+hexad legal and give every other legal
 
 67
-00:03:47,573 --> 00:03:51,416
-The row indices are b, a, a plus b, and a
-plus twice b.
+00:03:39,749 --> 00:03:40,678
+hand a move to one.
 
 68
-00:03:51,566 --> 00:03:55,537
-There are nine words, and any two
-coordinates determine the entire word.
+00:03:41,480 --> 00:03:44,882
+Number the rows zero, one, and two from
+top to bottom.
 
 69
-00:03:58,480 --> 00:04:01,220
-In a column with one marked cell, read
-the marked row.
+00:03:45,032 --> 00:03:47,714
+A tetracode word chooses one row per
+column.
 
 70
-00:04:01,370 --> 00:04:03,750
-With two marked cells, read the missing
-row.
+00:03:47,864 --> 00:03:52,995
+The four entries are b, a, a plus b, and
+a plus twice b, modulo three.
 
 71
-00:04:03,900 --> 00:04:06,327
-Full and empty columns give wildcards.
+00:03:53,145 --> 00:03:54,980
+Any two entries determine the word.
 
 72
-00:04:06,477 --> 00:04:09,135
-The specified rows must fit one codeword.
+00:03:58,480 --> 00:04:01,266
+Read the single marked row or the single
+missing row.
 
 73
-00:04:09,285 --> 00:04:13,802
-A hand with column counts zero, one, two,
-and three is always rejected.
+00:04:01,416 --> 00:04:03,959
+Empty and full columns give wildcards.
 
 74
-00:04:15,480 --> 00:04:17,129
-Here is the hand we’ll play.
+00:04:04,109 --> 00:04:08,173
+Counts zero, one, two, and three leave
+just two rows specified.
 
 75
-00:04:17,279 --> 00:04:19,798
-The columns specify one, one, two, two.
+00:04:08,323 --> 00:04:12,340
+Any two fit a codeword, so we need a
+separate rule to reject that pattern.
 
 76
-00:04:19,948 --> 00:04:22,816
+00:04:15,480 --> 00:04:16,989
+Here is the hand we’ll play.
+
+77
+00:04:17,139 --> 00:04:19,844
+The columns specify one, one, two, two.
+
+78
+00:04:19,994 --> 00:04:23,048
 The first two entries force one, one,
 two, zero.
 
-77
-00:04:22,966 --> 00:04:26,112
+79
+00:04:23,198 --> 00:04:26,391
 The last column disagrees, so the hand is
 a nonhexad.
 
-78
-00:04:26,262 --> 00:04:28,979
+80
+00:04:26,541 --> 00:04:29,269
 We’ll look for a one-card exchange that
 repairs it.
 
-79
-00:04:32,480 --> 00:04:34,686
+81
+00:04:32,480 --> 00:04:34,872
 Turn each six-card hand into a vertex.
 
-80
-00:04:34,836 --> 00:04:37,646
+82
+00:04:35,022 --> 00:04:37,646
 Join two vertices if their hands share
 five cards.
 
-81
-00:04:37,796 --> 00:04:40,338
+83
+00:04:37,796 --> 00:04:40,570
 This is the Johnson graph J of twelve,
 six.
 
-82
-00:04:40,488 --> 00:04:42,717
+84
+00:04:40,720 --> 00:04:43,019
 It has nine hundred twenty-four vertices.
 
-83
-00:04:42,867 --> 00:04:47,163
+85
+00:04:43,169 --> 00:04:47,128
 Each hand has thirty-six neighbors, from
 six choices out and six choices in.
 
-84
-00:04:49,480 --> 00:04:53,598
+86
+00:04:49,480 --> 00:04:53,647
 Two hexads cannot share five cards,
 because those five would then have two
 
-85
-00:04:53,598 --> 00:04:54,276
+87
+00:04:53,647 --> 00:04:54,332
 completions.
 
-86
-00:04:54,426 --> 00:04:56,751
+88
+00:04:54,482 --> 00:04:56,648
 So the hexads form an independent set.
 
-87
-00:04:56,901 --> 00:05:01,954
+89
+00:04:56,798 --> 00:05:02,007
 Any independent set uses six distinct
 five-subsets per vertex, with no overlap
 
-88
-00:05:01,954 --> 00:05:03,069
+90
+00:05:02,007 --> 00:05:03,157
 between vertices.
 
-89
-00:05:03,219 --> 00:05:05,680
+91
+00:05:03,307 --> 00:05:05,674
 The resulting upper bound is a hundred
 thirty-two.
 
-90
-00:05:06,480 --> 00:05:10,991
+92
+00:05:06,480 --> 00:05:10,931
 For a nonhexad, remove any one of its six
 cards and complete the five remaining
 
-91
-00:05:10,991 --> 00:05:12,610
+93
+00:05:10,931 --> 00:05:12,529
 cards to their unique hexad.
 
-92
-00:05:12,760 --> 00:05:14,525
+94
+00:05:12,679 --> 00:05:14,362
 The six completions are distinct.
 
-93
-00:05:14,675 --> 00:05:19,063
+95
+00:05:14,512 --> 00:05:18,994
 So every nonhexad has six hexad neighbors
 and thirty nonhexad neighbors.
 
-94
-00:05:19,213 --> 00:05:22,429
+96
+00:05:19,144 --> 00:05:22,209
 Every hexad has thirty-six nonhexad
 neighbors.
 
-95
-00:05:23,480 --> 00:05:27,387
-The matrix records these counts per
-vertex, with rows for the starting class
-
-96
-00:05:27,387 --> 00:05:29,366
-and columns for the destination class.
-
 97
-00:05:29,516 --> 00:05:32,523
-For our hand, there are six exchanges to
-hexads.
+00:05:23,480 --> 00:05:25,605
+The matrix summarizes the neighbor
+counts.
 
 98
-00:05:32,673 --> 00:05:34,960
-Three increase the total and three
-decrease it.
+00:05:25,755 --> 00:05:30,421
+Our hand has six exchanges to hexads, and
+the sum tells us which ones we can
 
 99
-00:05:35,110 --> 00:05:36,945
-The direction will matter in the game.
+00:05:30,421 --> 00:05:31,293
+actually play.
 
 100
-00:05:40,480 --> 00:05:44,741
+00:05:31,443 --> 00:05:32,859
+Three would raise the total.
+
+101
+00:05:33,009 --> 00:05:36,097
+The other three lower it, and all stay
+above twenty-one.
+
+102
+00:05:40,480 --> 00:05:44,811
 Both players see the same six cards, and
 the other six are in a shared pile.
 
-101
-00:05:44,891 --> 00:05:48,734
+103
+00:05:44,961 --> 00:05:48,769
 On your turn, replace one card with a
 smaller card from the pile.
 
-102
-00:05:48,884 --> 00:05:50,916
+104
+00:05:48,919 --> 00:05:50,869
 Keep the new total at least twenty-one.
 
-103
-00:05:51,066 --> 00:05:53,283
+105
+00:05:51,019 --> 00:05:53,283
 If you have no legal move, you lose.
 
-104
-00:05:57,480 --> 00:05:59,082
+106
+00:05:57,480 --> 00:05:59,047
 Our hand totals thirty.
 
-105
-00:05:59,232 --> 00:06:03,876
+107
+00:05:59,197 --> 00:06:04,126
 The three decreasing moves to hexads are
 four to three, seven to five, and eleven
 
-106
-00:06:03,876 --> 00:06:04,341
+108
+00:06:04,126 --> 00:06:04,619
 to nine.
 
-107
-00:06:04,491 --> 00:06:07,834
+109
+00:06:04,769 --> 00:06:08,043
 Their new totals are twenty-nine, twenty-
 eight, and twenty-eight.
 
-108
-00:06:07,984 --> 00:06:10,237
+110
+00:06:08,193 --> 00:06:10,237
 Each leaves the opponent a losing
 position.
 
-109
-00:06:10,387 --> 00:06:11,908
+111
+00:06:10,387 --> 00:06:12,047
 Let’s play seven to five.
 
-110
-00:06:14,480 --> 00:06:17,139
+112
+00:06:14,480 --> 00:06:17,023
 At twenty-eight, Player Two holds a
 hexad.
 
-111
-00:06:17,289 --> 00:06:21,724
+113
+00:06:17,173 --> 00:06:21,735
 Its odd-man-out pattern extends to the
 codeword two, one, zero, two.
 
-112
-00:06:21,874 --> 00:06:24,823
+114
+00:06:21,885 --> 00:06:24,649
 In this play, Player Two swaps eleven for
 seven.
 
-113
-00:06:24,973 --> 00:06:29,281
+115
+00:06:24,799 --> 00:06:29,065
 The total falls to twenty-four, and the
 resulting hand has the prohibited column
 
-114
-00:06:29,281 --> 00:06:29,663
+116
+00:06:29,065 --> 00:06:29,443
 counts.
 
-115
-00:06:31,480 --> 00:06:33,651
+117
+00:06:31,480 --> 00:06:33,489
 Player One replaces six with three.
 
-116
-00:06:33,801 --> 00:06:37,946
+118
+00:06:33,639 --> 00:06:37,516
 Now the total is exactly twenty-one, and
 the hand is a hexad again.
 
-117
-00:06:38,096 --> 00:06:41,486
+119
+00:06:37,666 --> 00:06:41,091
 Every exchange to a smaller card would go
 below the threshold.
 
-118
-00:06:41,636 --> 00:06:44,817
+120
+00:06:41,241 --> 00:06:44,364
 Player Two has no legal move, so Player
 One wins.
 
-119
-00:06:48,480 --> 00:06:52,565
+121
+00:06:48,480 --> 00:06:52,409
 Direct every edge toward the smaller
 total and keep the vertices at twenty-one
 
-120
-00:06:52,565 --> 00:06:53,043
+122
+00:06:52,409 --> 00:06:52,869
 or above.
 
-121
-00:06:53,193 --> 00:06:56,606
+123
+00:06:53,019 --> 00:06:56,351
 Totals strictly decrease, so there are no
 directed cycles.
 
-122
-00:06:56,756 --> 00:06:58,602
+124
+00:06:56,501 --> 00:06:58,196
 Process hands in increasing total.
 
-123
-00:06:58,752 --> 00:07:02,525
-A hand is losing exactly when none of its
-legal successors is losing.
-
-124
-00:07:05,480 --> 00:07:10,106
-Across all nine hundred five legal hands,
-the recursion finds exactly the hundred
-
 125
-00:07:10,106 --> 00:07:11,610
-thirty-two shuffle hexads.
+00:06:58,346 --> 00:07:02,036
+A hand is losing for the player to move
+if none of the legal moves leaves the
 
 126
-00:07:11,760 --> 00:07:15,708
-There are no edges between them, and
-every other legal hand has a move into
+00:07:02,036 --> 00:07:03,152
+opponent a losing hand.
 
 127
-00:07:15,708 --> 00:07:15,975
-them.
+00:07:05,480 --> 00:07:08,208
+The check covers all nine hundred five
+legal hands.
 
 128
-00:07:16,125 --> 00:07:20,815
-That makes them the kernel, and explains
-why repairing the design wins the game.
+00:07:08,358 --> 00:07:12,004
+With the shuffle numbers, all hundred
+thirty-two hexads are legal.
+
+129
+00:07:12,154 --> 00:07:16,624
+None is adjacent to another, and every
+other legal hand can move down to one.
+
+130
+00:07:16,774 --> 00:07:17,668
+That's the kernel.
+
+131
+00:07:17,818 --> 00:07:19,362
+Move to a hexad to win.
