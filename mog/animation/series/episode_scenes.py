@@ -1343,6 +1343,10 @@ class BoardVisuals(CardLights):
         new_caps = VGroup(*(text("picture at " + str(d), size=18, color=MUTED).move_to(cap)
                             for (d, _), cap in zip(self.board.views(), self.captions)))
         anims.append(later(avail - 1.4, Transform(self.captions, new_caps, run_time=0.6)))
+        # the three corners, now 0, 6 and 1, flash as Sophie names them
+        t = p.get("corners_at", avail - 1.6)
+        anims += [later(t + 0.45 * i, Indicate(self.corner_cards[i][0], color=GOLD, scale_factor=1.35, run_time=0.6))
+                  for i in range(3)]
         return anims
 
     def visual_summon_completion(self, arg, p, start, end, avail):
@@ -1523,14 +1527,17 @@ class BoardVisuals(CardLights):
     hl_column = hl_diagonal = hl_modular_diagonal = hl_row
 
     def hl_cross(self, arg, p, avail):
+        """A cross lights gold (upright: a row and a column; slanted: the two diagonals);
+        a square lights blue beside the gold cross it is left over from."""
         i = self.view_index(p["picture"])
-        cross = self.board.parts_points(p["picture"], [((1, 0), p.get("row", 0)), ((0, 1), p.get("column", 0))])
-        pts = cross if arg == "cross" else set(self.board.view_dict()[p["picture"]]) - cross
+        cross = self.board.parts_points(p["picture"], self.board.cross_parts(p))
         prev = self.panel.pop("line", None)
         out = [FadeAway(prev, run_time=0.3)] if prev is not None else []
-        color = GOLD if arg == "cross" else BLUE
-        cards = {c: color for c in self.cells_of(i, pts)}
-        return out + self.light(cards, run=0.5, keep=(arg == "square"))
+        cards = {c: GOLD for c in self.cells_of(i, cross)}
+        if arg == "square":
+            square = set(self.board.view_dict()[p["picture"]]) - cross
+            cards.update({c: BLUE for c in self.cells_of(i, square)})
+        return out + self.light(cards, run=0.5)
 
     hl_square = hl_cross
 

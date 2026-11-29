@@ -3,7 +3,8 @@
   "Episode 2 cues: what happens on screen in each beat, step by step, keyed by the beat IDs of ep2/outline.json and ep2/script.fountain.",
   "Step forms as in ep1/cues.json.  A visual may carry 'delay' (seconds after its step starts) and 'phase' (which part of a multi-step visual plays now).",
   "The diagrams are drawn from math_objects.json and from build_math_objects.py's definitions, never from sets typed here.  Sets and counts written in a cue ('points', 'completes', 'result', 'hexad', 'count', 'total', ...) are claims: check_outline.py recomputes each one and stops on a mismatch.",
-  "The board holds one diagram at a time (Fano plane, Euler's clock, the kitten triangle, the three views); morph_layout changes it, cell by cell where the labels carry over.  Euler's twelve points are drawn as a clock: hours 0 to 10 round the dial, infinity at the center where the hand is pinned."
+  "The board holds one diagram at a time (Fano plane, Euler's clock, the kitten triangle, the three views); morph_layout changes it, cell by cell where the labels carry over.  Euler's twelve points are drawn as a clock: hours 0 to 10 round the dial, infinity at the center where the hand is pinned.",
+  "Draft 3: a cross is upright (a row and a column) or slanted (the two diagonals); highlight:cross takes \"kind\": \"slanted\" with diagonals i and j."
  ],
  "cue_format": 1,
  "episode": 2,
@@ -146,6 +147,7 @@
   ],
   "s05.b05": [
    {"line": "s05.b05.l01", "with": [{"visual": "highlight:cross", "picture": 11, "row": 0, "column": 0, "points": [2, 3, 5, 6, 10]}]},
+   {"line": "s05.b05.l01a", "with": [{"visual": "highlight:cross", "kind": "slanted", "picture": 11, "i": 2, "j": 0, "points": [3, 5, 6, 7, 8]}, "react:sophie_paw_up"]},
    {"line": "s05.b05.l02", "with": [{"visual": "highlight:square", "picture": 11, "row": 0, "column": 0, "points": [4, 7, 8, 9]}]},
    {"hold": 0.8}
   ],
@@ -156,7 +158,7 @@
    {"line": "s06.b02.l01", "with": [{"visual": "highlight:family_parallel", "hexad": [3, 5, 6, 8, 9, 10], "count": 12}]}
   ],
   "s06.b03": [
-   {"line": "s06.b03.l01", "with": [{"visual": "highlight:family_cross", "hexad": [2, 3, 5, 6, 10, 11], "count": 54}, "react:sophie_paw_up"]}
+   {"line": "s06.b03.l01", "with": [{"visual": "highlight:family_cross", "hexad": [2, 3, 5, 6, 10, 11], "count": 54, "upright": 9, "slanted": 9}, "react:sophie_paw_up"]}
   ],
   "s06.b04": [
    {"line": "s06.b04.l01", "with": [{"visual": "highlight:family_square", "hexad": [0, 1, 4, 7, 8, 9], "count": 54}]}

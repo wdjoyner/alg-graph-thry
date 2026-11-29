@@ -199,6 +199,12 @@ class Board:
     def family_example(self, name):
         return self.obj["kitten:projective"]["family_examples"][name]
 
+    def cross_parts(self, p):
+        """The two lines of the cross a cue names: upright (row, column) or slanted (diagonals i, j)."""
+        if p.get("kind", "upright") == "slanted":
+            return [((1, 1), p.get("i", 0)), ((1, 2), p.get("j", 0))]
+        return [((1, 0), p.get("row", 0)), ((0, 1), p.get("column", 0))]
+
     def hand_parts(self, key):
         """(family, picture, parts) of an Episode 1 hand in the card-labeled kitten."""
         return self.bm.decompose(frozenset(self.obj[key]["cards"]), self.bm.VIEWS)
@@ -326,9 +332,11 @@ class Board:
                 errs.append(f"math_objects.json's {arg} is {ex['points']}, the view gives {got}")
             return errs + self._claim(p, "points", got)
         if arg in ("cross", "square"):
+            # an upright cross is a row and a column; a slanted one, the two diagonals
             errs = self._need("views")
-            parts = [((1, 0), p.get("row", 0)), ((0, 1), p.get("column", 0))]
-            cross = self.parts_points(p.get("picture"), parts)
+            cross = self.parts_points(p.get("picture"), self.cross_parts(p))
+            if len(cross) != 5:
+                errs.append("the two lines of a cross must meet in exactly one point")
             got = sorted(cross if arg == "cross" else set(self.view_dict()[p.get("picture")]) - cross)
             return errs + self._claim(p, "points", got)
         if arg.startswith("family_"):
@@ -343,6 +351,12 @@ class Board:
                 errs.append(f"{arg}: the example is not in the ring's orbit")
             count = len({hx for f, _, _, hx in bm.kitten_parts(bm.PROJECTIVE_VIEWS) if f == ex["family"]})
             self.lit = frozenset(ex["hexad"])
+            if "upright" in p or "slanted" in p:
+                # crosses in one picture, by the directions of their two lines
+                kinds = {d: len({hx for f, pic, ps, hx in bm.kitten_parts(bm.PROJECTIVE_VIEWS)
+                                 if f == ex["family"] and pic == ex["picture"] and ps[0][0] == d})
+                         for d in ((1, 0), (1, 1))}
+                errs += self._claim(p, "upright", kinds[(1, 0)]) + self._claim(p, "slanted", kinds[(1, 1)])
             return errs + self._claim(p, "hexad", ex["hexad"]) + self._claim(p, "count", count)
         if arg == "ep1_hands":
             errs = self._need("views")

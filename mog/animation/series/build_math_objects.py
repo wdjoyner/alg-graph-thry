@@ -423,6 +423,8 @@ def build_episode2(objects):
     cross = view_line(v, (1, 0), 0) | view_line(v, (0, 1), 0)
     ex["cross"] = {"picture": INF, "parts": [[[1, 0], 0], [[0, 1], 0]], "points": sorted(cross)}
     ex["square"] = {"picture": INF, "parts": [[[1, 0], 0], [[0, 1], 0]], "points": sorted(set(v) - cross)}
+    slanted = view_line(v, (1, 1), 2) | view_line(v, (1, 2), 0)     # the two diagonals through the middle cell
+    ex["slanted_cross"] = {"picture": INF, "parts": [[[1, 1], 2], [[1, 2], 0]], "points": sorted(slanted)}
     corners = sorted(PROJECTIVE_VIEWS)
     fams = {}
     wanted = {"family_line": (0, [((1, 0), 0)]), "family_parallel": (1, [((1, 0), 0), ((1, 0), 2)]),
@@ -445,6 +447,11 @@ def build_episode2(objects):
         "families_disjoint": sum(map(len, family_sets)) == len(set.union(*family_sets)),
         "union_is_orbit": set.union(*family_sets) == ORBIT,
         "crosses_per_picture": len({hx for f, p, _, hx in every if f == 2 and p == INF}),
+        # a cross is two crossing lines: a row and a column (upright), or the two diagonals (slanted)
+        "upright_crosses_per_picture": len({hx for f, p, ps, hx in every
+                                            if f == 2 and p == INF and ps[0][0] == (1, 0)}),
+        "slanted_crosses_per_picture": len({hx for f, p, ps, hx in every
+                                            if f == 2 and p == INF and ps[0][0] == (1, 1)}),
         "examples": ex,
         "family_examples": fams,
         "note": "Curtis's kitten in projective labels (11 = infinity); views list [corner, nine labels, rows top to bottom]"}
