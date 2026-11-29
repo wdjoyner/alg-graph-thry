@@ -1,4 +1,4 @@
-"""Plant wrong claims in Episodes 3 and 4's cues and make sure the checker catches each one.
+"""Plant wrong claims in Episodes 2, 3 and 4's cues and make sure the checker catches each one.
 
     python test_cue_claims.py               # every planted error must be caught
     python test_cue_claims.py --episode 4   # one episode only
@@ -68,6 +68,39 @@ CUE_CASES = [
     ("s06.b03", "highlight:7_5", None, "readings", [None, 1, 2, 2]),
     ("s06.b03", "assemble_codeword:fits", None, "word", [2, 1, 0, 1]),
     ("s06.b03", "reveal_count:three_of_fourteen", None, "legal_moves", 13),
+]
+
+# Episode 2: Sophie's board (cue_tools.Board)
+CUE_CASES_2 = [
+    ("s02.b01", "highlight:lines", None, "line_size", 4),
+    ("s02.b02", "summon_completion:fano_1_4", "complete", "completes", [3]),
+    ("s02.b03", "summon_completion:fano_4_5", "complete", "completes", [7]),
+    ("s03.b01", "reveal_count:s_2_3_7", None, "v", 8),
+    ("s03.b03", "reveal_count:792_over_6", "blocks", "blocks", 131),
+    ("s04.b01", "clock_mod:11", "add_one", "shows", [10, 1, 1]),
+    ("s04.b02", "highlight:seed", None, "points", [0, 1, 3, 4, 5, 8]),
+    ("s04.b03", "point_ring:translate", None, "result", [1, 2, 4, 5, 6, 9]),
+    ("s04.b03", "point_ring:invert", None, "result", [0, 2, 6, 7, 8, 10]),
+    ("s04.b04", "reveal_count:orbit_132", None, "total", 131),
+    ("s04.b05", "reveal_count:fives_792", None, "each_once", False),
+    ("s04.b05", "summon_completion:ring_five", "complete", "completes", [6]),
+    ("s05.b02", "highlight:repeats", None, "copies", 2),
+    ("s05.b04", "highlight:modular_diagonal", None, "points", [4, 6, 8]),
+    ("s05.b04", "clock_mod:3", None, "shows", [2, 1, 1]),
+    ("s05.b05", "highlight:cross", None, "j", 1),                    # the slanted cross, other diagonal
+    ("s05.b05", "highlight:square", None, "points", [3, 7, 8, 9]),
+    ("s06.b03", "highlight:family_cross", None, "slanted", 8),
+    ("s06.b03", "highlight:family_cross", None, "count", 18),
+    ("s06.b05", "reveal_count:12_12_54_54", "sum", "total", 133),
+    ("s07.b02", "highlight:ep1_hands", None, "family", 2),
+]
+
+OBJECT_CASES_2 = [
+    ("fano", "completions.1,4", 3),
+    ("seed:Q", "points.5", 8),
+    ("ring:projective", "translate_seed.0", 0),
+    ("orbit:Q", "layers.3", 6),
+    ("count:design", "five_subsets", 793),
 ]
 
 # Episode 4: Euler's graph (cue_tools.Graph)
@@ -179,7 +212,8 @@ def run(cues, objects, n=3):
     return simulate(outline, cues, objects, cast, reactions)
 
 
-EPISODES = {3: (CUE_CASES, [], OBJECT_CASES, ("s05.b02", "assemble_codeword:forced", None, "word", [1, 1, 0, 2])),
+EPISODES = {2: (CUE_CASES_2, [], OBJECT_CASES_2, ("s04.b03", "point_ring:translate", None, "result", [1, 2, 4, 5, 6, 9])),
+            3: (CUE_CASES, [], OBJECT_CASES, ("s05.b02", "assemble_codeword:forced", None, "word", [1, 1, 0, 2])),
             4: (CUE_CASES_4, MOVE_CASES_4, OBJECT_CASES_4, ("s08.b01", "probability_bar", "fraction", "fraction", "774/894"))}
 
 

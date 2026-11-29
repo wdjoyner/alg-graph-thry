@@ -278,16 +278,16 @@
     },
     {
      "id": "s05.b05",
-     "purpose": "A row plus a column is a cross; the four points left over are a square",
+     "purpose": "A row plus a column is a cross, and so are the two diagonals (a slanted cross); the four points a cross leaves over are a square",
      "epistemic": "definition",
      "shows": ["cross_square"],
      "names": ["cross_square"],
      "math": [
-      {"ref": "kitten:projective", "claim": {"examples.cross.points": [2, 3, 5, 6, 10], "examples.square.points": [4, 7, 8, 9]}}
+      {"ref": "kitten:projective", "claim": {"examples.cross.points": [2, 3, 5, 6, 10], "examples.slanted_cross.points": [3, 5, 6, 7, 8], "examples.square.points": [4, 7, 8, 9]}}
      ],
      "visual": ["highlight:cross", "highlight:square"],
-     "gist": "SOPHIE: A row plus a column makes a cross. The four left over make a square.",
-     "lines": ["s05.b05.l01", "s05.b05.l02"]
+     "gist": "SOPHIE: A row plus a column makes a cross. Two diagonals running opposite ways make a slanted cross. The four points a cross leaves over make a square.",
+     "lines": ["s05.b05.l01", "s05.b05.l01a", "s05.b05.l02"]
     }
    ]
   },
@@ -323,13 +323,13 @@
     },
     {
      "id": "s06.b03",
-     "purpose": "Family 3: a cross plus its own corner, 3 x 18 = 54 hexads",
+     "purpose": "Family 3: a cross plus its own corner; 9 upright and 9 slanted crosses in each grid, 3 x 18 = 54 hexads",
      "epistemic": "computation",
      "math": [
-      {"ref": "kitten:projective", "claim": {"family_examples.family_cross.in_orbit": true, "families.2": 54, "crosses_per_picture": 18}}
+      {"ref": "kitten:projective", "claim": {"family_examples.family_cross.in_orbit": true, "families.2": 54, "crosses_per_picture": 18, "upright_crosses_per_picture": 9, "slanted_crosses_per_picture": 9}}
      ],
      "visual": ["highlight:family_cross"],
-     "gist": "SOPHIE: Three: a cross, plus its own corner. Fifty-four.",
+     "gist": "SOPHIE: Three: a cross, plus its own corner. Nine upright and nine slanted crosses in each grid: eighteen, in three grids fifty-four.",
      "lines": ["s06.b03.l01"]
     },
     {
@@ -370,7 +370,7 @@
    "beats": [
     {
      "id": "s07.b01",
-     "purpose": "Relabel the points as card values: the shuffle labeling",
+     "purpose": "Relabel the points as card values: the corners become 0, 6 and 1, and the other nine follow the shuffle labeling's table",
      "epistemic": "definition",
      "shows": ["shuffle_labeling"],
      "names": ["shuffle_labeling"],
@@ -379,7 +379,7 @@
       {"ref": "orbit:Q", "claim": {"relabeled_equals_card_hexads": true}}
      ],
      "visual": ["morph_layout:projective_to_shuffle"],
-     "gist": "SOPHIE: Give every point a card value. Infinity becomes zero, zero becomes six. The shuffle labeling.",
+     "gist": "SOPHIE: Infinity becomes zero, zero becomes six, one stays one: the corners are now zero, six and one. The other nine follow this table: the shuffle labeling.",
      "lines": ["s07.b01.l01", "s07.b01.l02"]
     },
     {
@@ -461,10 +461,14 @@
    "target_seconds": 11,
    "summary": "Ada pitches Episode 3, \"The Secret Code of the MINIMOG\", over its title card, and Pascal undercuts it.",
    "beats": [
-    {"id": "s98.b01", "purpose": "Ada pitches the next episode; Pascal undercuts it", "epistemic": "comedy",
+    {
+     "id": "s98.b01",
+     "purpose": "Ada pitches the next episode; Pascal undercuts it",
+     "epistemic": "comedy",
      "visual": ["title_card:next_episode"],
      "gist": "ADA: Next time: the better way. I have a system. PASCAL: She always has a system.",
-     "lines": ["s98.b01.l01", "s98.b01.l02"]}
+     "lines": ["s98.b01.l01", "s98.b01.l02"]
+    }
    ]
   },
   {
