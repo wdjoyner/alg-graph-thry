@@ -2085,7 +2085,7 @@ class CodeVisuals(CardLights):
         covers = self.panel.get("covers")
         for ab in keep:
             k = list(self.table).index(ab)
-            anims.append(later(t + 0.6, FadeOut(covers[k], run_time=0.4)))
+            anims.append(later(t + 0.6, opacity_to(covers[k], 0.0, 0.4)))   # (a FadeOut would come back: it is in an overlay group)
             anims.append(later(t + 0.9, Indicate(self.table[ab], color=GOLD, scale_factor=1.3, run_time=0.8)))
         for k, ab in enumerate(self.table):
             if ab not in keep:
@@ -2599,6 +2599,12 @@ class CodeVisuals(CardLights):
                          for i, o in enumerate(odds) if o is not None))
         self.overlay(marks)
         self.panel["mismatch"] = marks
+        # a wildcard fits any row: its ? takes the word's value, shown in gold
+        wild = [i for i, o in enumerate(odds) if o is None]
+        for i in wild:
+            anims += [later(1.0, Indicate(self.cols[("reads", i)], color=GOLD, scale_factor=1.5, run_time=0.6)),
+                      later(1.3, recolor_text(self.cols[("word", i)], GOLD, 0.3))]
+            marks.add(text("✓", size=22, color=GOLD).move_to(xy(GRID_X[i] + 0.38, (READ_Y + WORD_Y) / 2)))
         verdict = self.overlay(text("a hexad ✓", size=26, color=GREEN, weight=BOLD).move_to(VERDICT))
         self.panel["verdict"] = verdict
         return anims + [appear(marks, 1.5, 0.4), appear(verdict, min(2.2, avail - 0.6), 0.4)]
@@ -2640,29 +2646,42 @@ class CodeVisuals(CardLights):
         h = frozenset(self.code.marked)
         reps = self.bm.repairs(h)
         if phase == "all":
-            head = text(f"{len(self.bm.all_swaps(h))} swaps, {len(reps)} repairs", size=26, color=GOLD).move_to(xy(3.55, 3.5))
-            self.overlay(head)
-            self.panel["rep_head"] = head
-            anims = [appear(head, 0.3, 0.4)]
-            per = (avail - 1.6) / len(reps)
+            # six cards could go out (the hand pulses), six could come in (the
+            # cards outside it are outlined): 6 x 6 = 36 swaps; then the repairs
+            outside = [v for v in sorted(self.cards) if v not in h]
+            head = text(f"{len(h)} out × {len(outside)} in = {len(self.bm.all_swaps(h))} swaps", size=26,
+                        color=GOLD).move_to(xy(3.55, 3.5))
+            sub = text(f"{len(reps)} repairs", size=22, color=GOLD).move_to(xy(3.55, 3.05))
+            rings = VGroup(*(DashedVMobject(SurroundingRectangle(self.cards[v], color=GREEN, buff=0.06, corner_radius=0.08,
+                                                                 stroke_width=3), num_dashes=14) for v in outside))
+            self.overlay(head, sub, rings)
+            self.panel["rep_head"], self.panel["rep_sub"] = head, sub
+            t_in = max(1.1, avail * 0.3)
+            t_c = t_in + 1.0
+            per = (avail - t_c - 0.7) / len(reps)
+            anims = [appear(head, 0.3, 0.4),
+                     later(0.3, Indicate(VGroup(*(self.cards[v] for v in sorted(h))), color=GOLD, scale_factor=1.08, run_time=0.6)),
+                     later(t_in, LaggedStart(*(Create(r) for r in rings), lag_ratio=0.12, run_time=0.8)),
+                     appear(sub, t_c, 0.4)] + self.drop(rings, avail - 0.5, 0.4)
             for k, m in enumerate(reps):
                 up = m[1] > m[0]
                 col, row = (0, [x for x in reps if x[1] > x[0]].index(m)) if up else (1, [x for x in reps if x[1] < x[0]].index(m))
                 ch = chip(f"{move_label(*m)}   {sum(self.bm.swap(h, m))}", size=24).move_to(xy(1.95 + 3.2 * col, 2.45 - 0.68 * row))
                 self.chips[m] = self.overlay(ch)
-                t = 0.8 + per * k
+                t = t_c + per * k
                 anims += [appear(ch, t, 0.3),
-                          later(t, Indicate(self.cards[m[0]], color=RED, scale_factor=1.15, run_time=0.45)),
-                          later(t + 0.15, Indicate(self.cards[m[1]], color=GREEN, scale_factor=1.15, run_time=0.45))]
+                          later(t, Indicate(self.cards[m[0]], color=RED, scale_factor=1.15, run_time=min(0.45, per))),
+                          later(t + 0.15, Indicate(self.cards[m[1]], color=GREEN, scale_factor=1.15, run_time=min(0.45, per)))]
             return anims
         up = phase == "up"
         mine = [m for m in reps if (m[1] > m[0]) == up]
         color = BLUE if up else GREEN
-        lab = text("up: not a move" if up else "down: legal moves", size=22, color=color).move_to(xy(1.95 + 3.2 * (0 if up else 1), 3.0))
+        lab = text("up: not a move" if up else "down: legal moves", size=22, color=color).move_to(xy(1.95 + 3.2 * (0 if up else 1), 3.05))
+        anims0 = self.drop(self.panel.pop("rep_sub", None), 0.0, 0.3)
         self.overlay(lab)
         self.panel["lab_" + phase] = lab
         per = (avail - 1.4) / 3
-        anims = [appear(lab, 0.2, 0.4)]
+        anims = anims0 + [appear(lab, 0.2, 0.4)]
         for k, m in enumerate(mine):
             ch = self.chips[m]
             anims.append(later(0.7 + per * k, recolor(ch, color, 0.35)))
