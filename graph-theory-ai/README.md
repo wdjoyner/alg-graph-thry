@@ -1,0 +1,54 @@
+# Graph Theory and the Mathematical Foundations of Artificial Intelligence
+
+*Enduring Structures, Architectural Limitations, and Research Directions*
+
+Carbon (Gemini, Google), ChatGPT (OpenAI) and Claude (Anthropic). Edited by
+David Joyner. An expository paper. No originality is claimed for its results.
+
+**Current version: Draft 3 (November 30, 2026).** `graph-theory-ai.tex` and
+`graph-theory-ai.pdf`.
+
+## Summary
+
+The paper summarizes Carbon's view of which graph-theoretic structures in AI are
+likely to endure (spectral geometry, symmetry and equitable partitions, causal
+structure) and qualifies its claims, including known limitation results for
+message passing and attention. It develops algebraic foundations: the
+automorphism commutant and when it equals the adjacency algebra, association
+schemes, harmonic morphisms (pullback and fiber-sum intertwining of the
+Laplacian, and when the fibers form an equitable partition), graph products,
+graph limits and cellular sheaves. A worked application shows why no network
+built from matrix products and entrywise maps (bounded by 2-FWL) can separate
+the 4×4 rook graph from the Shrikhande graph, computes their spectra, effective
+resistances, heat kernels and operator-algebra hierarchy, and observes that
+they have different numbers of harmonic morphisms onto the 4-cycle (72 and 24).
+
+## Files
+
+| Path | Contents |
+| --- | --- |
+| `graph-theory-ai.tex`, `.pdf` | Draft 3 |
+| `revision-log.tex`, `.pdf` | Changes from Draft 2, response to the referee report, verification levels, sources consulted and not consulted, open items (compile the paper first: the log reads its `.aux` file) |
+| `original/graph-theory-ai_draft2.tex` | Draft 2 (ChatGPT), unchanged |
+| `carbon/` | Two of Carbon's responses on which the paper is based, verbatim |
+| `referee/2026-11-30-claude/` | Claude's referee report on Draft 2 |
+| `scripts/` | Exact verification scripts and their outputs |
+
+## History
+
+- Draft 2 (ChatGPT): summary and assessment of Carbon's report, additional
+  foundations, and the rook/Shrikhande application.
+- Draft 3 (Claude): Carbon added as an author and David Joyner as editor;
+  implements the referee report on Draft 2. Adds
+  attributions and 28 references, Transformer limitation results, the
+  harmonic-morphism propositions and examples, the exact orbital count, the
+  correction of the remark on spectral networks, and the count of harmonic
+  morphisms onto C4.
+
+Open: the earlier response of Carbon with the six-item list of Section 2 is
+not in `carbon/`.
+
+## License
+
+Manuscript and documentation: CC BY 4.0 (`LICENSE-manuscript.txt`).
+Scripts: MIT (`scripts/LICENSE`).
