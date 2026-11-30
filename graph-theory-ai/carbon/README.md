@@ -6,10 +6,10 @@ November 30, 2026.
 
 | File | Contents | Used in the paper |
 | --- | --- | --- |
-| `carbon_two-pillars.md` | Why two pillars should outlast current architectures: (1) spectral gaps, expanders and effective resistance (Jacobian sensitivity bound, Cheeger inequality, Alon–Boppana and Ramanujan graphs, commute times, total effective resistance), and (2) equivariance, isomorphism and partition hierarchies (Bell-number dimension of S_n-equivariant layers, equitable partitions and the 1-WL ceiling, fractional isomorphism, the k-WL and logic hierarchy) | Sections 2 and 3 |
-| `carbon_coherent-algebras-srg.md` | Why 2-FWL networks fail on strongly regular graphs with equal parameters: coherent configurations and coherent algebras, the equivalence of 2-FWL with the coherent closure, PPGNs, the 3-dimensional closure of an SRG, and the 4×4 rook graph versus the Shrikhande graph | Section 6 |
+| `carbon_two-pillars.md` | Why two pillars should outlast current architectures: (1) spectral gaps, expanders and effective resistance (Jacobian sensitivity bound, Cheeger inequality, Alon–Boppana and Ramanujan graphs, commute times, total effective resistance), and (2) equivariance, isomorphism and partition hierarchies (Bell-number dimension of S_n-equivariant layers, equitable partitions and the 1-WL ceiling, fractional isomorphism, the k-WL and logic hierarchy) | Sections 3 and 4 |
+| `carbon_coherent-algebras-srg.md` | Why 2-FWL networks fail on strongly regular graphs with equal parameters: coherent configurations and coherent algebras, the equivalence of 2-FWL with the coherent closure, PPGNs, the 3-dimensional closure of an SRG, and the 4×4 rook graph versus the Shrikhande graph | Section 7 |
 
-Section 2 of the paper lists six intersections between graph theory and AI
+Section 3 of the paper lists six intersections between graph theory and AI
 and three "central pillars," drawn from Carbon's assessment. That list is not
 in either file. It presumably comes from an earlier response of Carbon that is
 not in the repository.

@@ -144,3 +144,44 @@ All of these are correct as stated, with the qualification noted:
 - The symmetric Bose–Mesner algebra is commutative and simultaneously diagonalizable. Correct.
 - `ker L_F ≅ H^0`. Correct.
 - Neural sheaf diffusion "does not universally eliminate oversmoothing." Reasonable, but it needs a citation or a one-line reason (for example, sheaves with trivial `H^0` force every feature to decay to zero).
+
+---
+
+## Addendum (November 30, 2026): verification levels and verdicts
+
+This report was written before David Joyner supplied his style guide
+(`joyner-math-paper-style-guide.md`), whose Section 7 asks referees to state a
+verification level for each point and to give each issue one of four verdicts.
+This addendum supplies both for the items above. It does not change the report.
+
+Levels: 1 = independent derivation or exact computation, 2 = checked against a
+source actually consulted, 3 = memory. Verdicts: correct, misprint, fixable
+gap, false.
+
+| Item | Verdict | Level | Note |
+| --- | --- | --- | --- |
+| Section 2 computations (all rows of the table) | correct | 1 | Exact scripts in `scripts/` |
+| M1 attribution | fixable gap | 2–3 | Sources for Giraldo et al., Pearce-Crump–Knottenbelt, Azizian–Lelarge consulted later (Level 2); Maron et al. 2019 Level 3 |
+| M2 spectral remark | false (as stated) | 1 and 2 | Level 1 from the paper's own computation; Zhang–Zhao–Maron, Corollary 4.5, consulted |
+| M3 harmonic morphisms | fixable gap | 1 | Identities proved and checked on 1,664 maps |
+| M4 hypothesis of the invariance theorem | fixable gap | 1 | |
+| M5 coverage | fixable gap | 2–3 | Transformer results Level 2 (abstracts, later full texts), others Level 3 |
+| M6 Carbon's assessment | fixable gap | — | Two of Carbon's responses since added in `carbon/` |
+| minor 1 (orbitals) | misprint-level imprecision ("at least four", exactly four) | 1 | |
+| minor 2 (commutant equality) | fixable gap | 1 | |
+| minor 3, 5, 8 (wording) | fixable gap | — | |
+| minor 4 (self-loops) | fixable gap | 1 | |
+| minor 6 (2-WL/2-FWL) | misprint | — | |
+| minor 7 (factorization) | fixable gap | 1 | |
+| minor 9–11 (presentation) | fixable gap | — | |
+| minor 12 (voice, disclosure) | fixable gap | — | |
+| minor 13 (spelling) | correct | — | |
+| Section 5 claims of Sections 3–4 | correct | 1 | |
+
+Violations of Sections 1–6 of the style guide in Draft 2 that the report did
+not mention: no literature review, background, summary of results or glossary
+(Section 2); missing orienting paragraphs and examples in several sections
+(rules 3.2, 3.3); undefined symbols Q, K, d_k (3.5); citation keys not of the
+author-year form (1.7); citations without theorem numbers (4.3); no statement
+that AI review is not an independent certification (5.4). These were addressed
+in Draft 4.

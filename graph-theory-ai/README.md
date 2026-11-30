@@ -5,7 +5,7 @@
 Carbon (Gemini, Google), ChatGPT (OpenAI) and Claude (Anthropic). Edited by
 David Joyner. An expository paper. No originality is claimed for its results.
 
-**Current version: Draft 3 (November 30, 2026).** `graph-theory-ai.tex` and
+**Current version: Draft 4 (November 30, 2026).** `graph-theory-ai.tex` and
 `graph-theory-ai.pdf`.
 
 ## Summary
@@ -27,7 +27,7 @@ they have different numbers of harmonic morphisms onto the 4-cycle (72 and 24).
 
 | Path | Contents |
 | --- | --- |
-| `graph-theory-ai.tex`, `.pdf` | Draft 3 |
+| `graph-theory-ai.tex`, `.pdf` | Draft 4 |
 | `revision-log.tex`, `.pdf` | Changes from Draft 2, response to the referee report, verification levels, sources consulted and not consulted, open items (compile the paper first: the log reads its `.aux` file) |
 | `original/graph-theory-ai_draft2.tex` | Draft 2 (ChatGPT), unchanged |
 | `carbon/` | Two of Carbon's responses on which the paper is based, verbatim |
@@ -44,8 +44,14 @@ they have different numbers of harmonic morphisms onto the 4-cycle (72 and 24).
   harmonic-morphism propositions and examples, the exact orbital count, the
   correction of the remark on spectral networks, and the count of harmonic
   morphisms onto C4.
+- Draft 4 (Claude): brings the paper into David Joyner's style guide
+  (`joyner-math-paper-style-guide.md`): literature review, background
+  section with the rook and Shrikhande graphs as a running example, summary
+  of results, glossary, orienting paragraphs and examples in every section,
+  theorem numbers in citations, author-year citation keys. No new
+  mathematical results.
 
-Open: the earlier response of Carbon with the six-item list of Section 2 is
+Open: the earlier response of Carbon with the six-item list of Section 3 is
 not in `carbon/`.
 
 ## License
