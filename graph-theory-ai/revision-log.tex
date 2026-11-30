@@ -15,22 +15,200 @@
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\Aut}{\operatorname{Aut}}
 
-\title{Revision log\\[4pt]\large ``Graph Theory and the Mathematical Foundations of Artificial Intelligence'', Draft~3}
+\title{Revision log\\[4pt]\large ``Graph Theory and the Mathematical Foundations of Artificial Intelligence'', Draft~4}
 \author{Claude (Anthropic)\\\small for David Joyner, editor}
 \date{November 30, 2026}
 
 \begin{document}
 \maketitle
 
-This log records the changes from Draft~2 to Draft~3, the response to each item of the referee report on Draft~2, the verification level of each new or changed statement, and the sources consulted and not consulted. Draft~2 was written by ChatGPT. The referee report on Draft~2 and Draft~3 were written by Claude at David Joyner's request on November 30, 2026. The report is in \texttt{referee/2026-11-30-claude/}, and Draft~2 is kept unchanged in \texttt{original/}. Statement and section numbers refer to Draft~3 (they are generated from \texttt{graph-theory-ai.aux}, so compile the paper first). Draft~2 had no numbered statements.
+This log records the changes from Draft~2 to Draft~3 and from Draft~3 to Draft~4, the response to each item of the referee report on Draft~2, the verification level of each new or changed statement, the AI usage, and the sources consulted and not consulted. Draft~2 was written by ChatGPT. The referee report on Draft~2, Draft~3 and Draft~4 were written by Claude at David Joyner's request on November 30, 2026. The report is in \texttt{referee/2026-11-30-claude/}, and Draft~2 is kept unchanged in \texttt{original/}. Draft~2 had no numbered statements.
+
+Cross-references to the paper are generated from its labels (compile the paper first, since this log reads \texttt{graph-theory-ai.aux}), so they show the numbers of the current draft, Draft~4, also in the sections of this log written for Draft~3. Section~\ref{sec:concordance} gives the Draft~3 numbers.
 
 \textbf{Verification levels.} Level~1: independent derivation or exact computation (the scripts in \texttt{scripts/}). Level~2: the cited source, or its abstract or first page, was consulted on November 30, 2026. Level~3: stated from memory of the literature, not checked against the source.
 
-\section{Summary of changes}
+\section{Draft 3 to Draft 4}\label{sec:d3d4}
+
+Draft~4 brings the paper into David Joyner's style guide (\texttt{joyner-math-paper-style-guide.md}, Draft~2 of November 11, 2026), following an audit of Draft~3 against it. It adds no new mathematical result. David Joyner ruled on three points: either \texttt{mathptmx} or \texttt{newtx} is acceptable (\texttt{mathptmx} is kept), the citation keys are converted to author initials plus year (rule~1.7), and the literature review is a subsection of the Introduction while the background is a new section.
+
+\subsection{Changes}
+\begin{itemize}
+\item \textbf{Introduction.} New opening paragraph, a paragraph stating the main results and their kind, an organization paragraph, Section~\ref{P-sec:literature} (Literature review, by theme, with where each literature enters the paper), and the notation as a table (Section~\ref{P-sec:notation}).
+\item \textbf{Background.} New Section~\ref{P-sec:background} with four subsections, each with an example: graph matrices and diffusion (Example~\ref{P-ex:k4}, $K_4$), color refinement (Example~\ref{P-ex:c6-2k3}, $C_6$ and $K_3\sqcup K_3$), automorphisms and Cayley graphs (Examples~\ref{P-ex:c4-cayley} and~\ref{P-ex:running}), and neural networks on graphs, which now defines $Q$, $K$, $V$ and $d_k$ (Example~\ref{P-ex:attention2}).
+\item \textbf{Running example.} The rook and Shrikhande graphs are defined in Example~\ref{P-ex:running}, with Figure~\ref{P-fig:cayley} moved there from Section~\ref{P-sec:rook}, and reappear in Examples~\ref{P-ex:c6-2k3}, \ref{P-ex:running-intersections} and Sections~\ref{P-sec:importance} and~\ref{P-sec:srg}.
+\item \textbf{Orienting paragraphs} (rule~3.2) at the start of Sections~\ref{P-sec:assess} and~\ref{P-sec:additional} and of every subsection that began with a formula.
+\item \textbf{New examples} (rule~3.3): Examples~\ref{P-ex:running-intersections}, \ref{P-ex:path-cycle} (resistance in paths and cycles), \ref{P-ex:attention-collapse} (iterated attention), \ref{P-ex:weights} (weight symmetries of a two-unit network) and~\ref{P-ex:c4-commutant} (the commutant of $C_4$), and an example sentence in Section~\ref{P-sec:importance}.
+\item \textbf{Summary of results and open questions} (rule~2.7): Section~\ref{P-sec:summary} replaces the Conclusion. It sorts the results into proved here, proved with an exhaustive computation, known and cited, and computed, and lists the open questions. The six pillars and the suggested first project are kept there.
+\item \textbf{Glossary} (rule~2.8): $28$ self-contained entries, before the Acknowledgments.
+\item \textbf{Verification section} moved before the summary. It now cites the scripts by commit \texttt{892de7f} (rule~8.4) and gives an example of a check. The scripts are unchanged, so their internal numbering is that of Draft~3 (see \texttt{scripts/README.md}).
+\item \textbf{Acknowledgments} (rules~5.4 and~5.5): they now state that AI review is not an independent certification of the results and that further details on the AI usage are in this log, and they describe Claude's Draft~4 changes.
+\item \textbf{Citations} (rules~1.7 and~4.3): keys and labels converted to author initials plus year (table below), the bibliography sorted by label, and theorem, corollary, proposition or section numbers added to the citations whose sources were consulted (Section~\ref{sec:d4sources}).
+\end{itemize}
+
+\subsection{Conformance with the style guide}
+\begin{longtable}{@{}p{0.2\textwidth}p{0.72\textwidth}@{}}
+\toprule
+Rule & Status in Draft 4\\\midrule\endhead
+1.1--1.6, 1.8 & Conform (12pt Times via \texttt{mathptmx}, letter, 1-inch margins, clean pdflatex build with no warnings or overfull boxes, \texttt{\textbackslash ref} and \texttt{\textbackslash cite} throughout, numbering within sections, operators via \texttt{\textbackslash operatorname}).\\
+1.7 & Conforms after conversion.\\
+1.9 & All labels of Draft~3 kept.\\
+2.1--2.10 & Conform: abstract with disclosure, Introduction, Literature review (1.1), Background (Section~2), Notation (1.2), body, Summary (Section~10), Glossary, Acknowledgments, References.\\
+3.1--3.8 & Conform. Every section and subsection opens with an orienting sentence or paragraph. Sections~2 to~7 and~9 each have an example, Section~\ref{P-sec:srg} being a worked example throughout. Sections~8 and~10 are lists of questions and of results. Symbols are defined at first use. There are no semicolons in the prose.\\
+4.1, 4.2, 4.4, 4.5 & Conform (statuses visible in Section~\ref{P-sec:summary}, exhaustive exact computations, Carbon's claims checked independently).\\
+4.3 & Partly. Locators were added for the $17$ sources whose full text could be reached. The others are listed in Section~\ref{sec:d4sources} as not consulted.\\
+5.1--5.5 & Conform. The author line lists the AI systems, at David Joyner's request, with David Joyner as editor. A version for submission to arXiv or a journal would need the AI credit moved to the Acknowledgments.\\
+6 & Not applicable (a new paper, not a revision of an older one).\\
+7 & The referee report on Draft~2 predates the style guide. An addendum in \texttt{referee/2026-11-30-claude/} supplies the verification levels and verdicts that rule~7 asks for.\\
+8.1--8.5 & Conform. 8.6 not applicable.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Concordance of numbers}\label{sec:concordance}
+\begin{longtable}{@{}lll@{}}
+\toprule
+Kind & Draft 3 & Draft 4\\\midrule\endhead
+Definition & 4.3 & 5.4\\
+Example & -- & 2.1\\
+Example & -- & 2.2\\
+Example & -- & 2.3\\
+Example & -- & 2.4\\
+Example & -- & 2.5\\
+Example & -- & 3.1\\
+Example & 3.1 & 4.1\\
+Example & -- & 4.2\\
+Example & -- & 4.3\\
+Example & 3.2 & 4.4\\
+Example & -- & 4.5\\
+Example & -- & 5.2\\
+Example & 4.2 & 5.3\\
+Example & 4.6 & 5.7\\
+Example & 4.7 & 5.8\\
+Example & 4.8 & 5.9\\
+Figure & 4 & 1\\
+Figure & 1 & 2\\
+Figure & 2 & 3\\
+Figure & 3 & 4\\
+Figure & 5 & 5\\
+Figure & 6 & 6\\
+Proposition & 4.1 & 5.1\\
+Proposition & 4.4 & 5.5\\
+Proposition & 4.5 & 5.6\\
+Proposition & 6.3 & 7.3\\
+Proposition & 6.4 & 7.4\\
+Question & 7.1 & 8.1\\
+Remark & 6.2 & 7.2\\
+Section & 1 & 1\\
+Section & -- & 1.1\\
+Section & 1.1 & 1.2\\
+Section & -- & 2\\
+Section & -- & 2.1\\
+Section & -- & 2.2\\
+Section & -- & 2.3\\
+Section & -- & 2.4\\
+Section & 2 & 3\\
+Section & 3 & 4\\
+Section & 3.1 & 4.1\\
+Section & 3.2 & 4.2\\
+Section & 3.3 & 4.3\\
+Section & 3.4 & 4.4\\
+Section & 3.5 & 4.5\\
+Section & 3.6 & 4.6\\
+Section & 4 & 5\\
+Section & 4.1 & 5.1\\
+Section & 4.2 & 5.2\\
+Section & 4.3 & 5.3\\
+Section & 4.4 & 5.4\\
+Section & 4.5 & 5.5\\
+Section & 4.6 & 5.6\\
+Section & 5 & 6\\
+Section & 6 & 7\\
+Section & 6.1 & 7.1\\
+Section & 6.2 & 7.2\\
+Section & 6.3 & 7.3\\
+Section & 6.4 & 7.4\\
+Section & 6.5 & 7.5\\
+Section & 6.6 & 7.6\\
+Section & 6.7 & 7.7\\
+Section & 6.8 & 7.8\\
+Section & 6.9 & 7.9\\
+Section & 8 (Conclusion) & replaced by Section~10 (Summary of results)\\
+Section & 7 & 8\\
+Section & 9 & 9\\
+Section & -- & 10\\
+Table & 1 & 1\\
+Theorem & 6.1 & 7.1\\
+\bottomrule
+\end{longtable}
+
+\subsection{Citation keys}
+\begin{longtable}{@{}ll@{}}
+\toprule
+Draft 3 key & Draft 4 key\\\midrule\endhead
+\texttt{alonyahav} & \texttt{AY21}\\
+\texttt{azizian} & \texttt{AL21}\\
+\texttt{bn} & \texttt{BN09}\\
+\texttt{cover} & \texttt{Ba22}\\
+\texttt{black} & \texttt{BWN+23}\\
+\texttt{sheaf} & \texttt{BDC+22}\\
+\texttt{bcn} & \texttt{BCN89}\\
+\texttt{cfi} & \texttt{CFI92}\\
+\texttt{dehaan} & \texttt{dHCW20}\\
+\texttt{dell} & \texttt{DGR18}\\
+\texttt{dong} & \texttt{DCL21}\\
+\texttt{frasca} & \texttt{FBB+22}\\
+\texttt{geerts} & \texttt{GR22}\\
+\texttt{geshkovski} & \texttt{GLP+25}\\
+\texttt{giraldo} & \texttt{GSB+23}\\
+\texttt{griewank} & \texttt{GW08}\\
+\texttt{hansenghrist} & \texttt{HG19}\\
+\texttt{hechtnielsen} & \texttt{He90}\\
+\texttt{higman} & \texttt{Hi87}\\
+\texttt{koller} & \texttt{KF09}\\
+\texttt{lovasz} & \texttt{Lo12}\\
+\texttt{ign} & \texttt{MBS+19a}\\
+\texttt{ppgn} & \texttt{MBS+19b}\\
+\texttt{mj} & \texttt{MJ26}\\
+\texttt{merrill} & \texttt{MS23}\\
+\texttt{wl} & \texttt{MLM+23}\\
+\texttt{morris} & \texttt{MRF+19}\\
+\texttt{navon} & \texttt{NSA+23}\\
+\texttt{oono} & \texttt{OS20}\\
+\texttt{pearcecrump} & \texttt{PK24}\\
+\texttt{pearl} & \texttt{Pe09}\\
+\texttt{rsu} & \texttt{RSU94}\\
+\texttt{ruiz} & \texttt{RCR20}\\
+\texttt{topping} & \texttt{TDC+22}\\
+\texttt{urakawa} & \texttt{Ur00}\\
+\texttt{wl68} & \texttt{WL68}\\
+\texttt{xu} & \texttt{XHL+19}\\
+\texttt{zzm} & \texttt{ZZM24}\\
+\bottomrule
+\end{longtable}
+
+\subsection{Sources consulted for Draft 4}\label{sec:d4sources}
+On November 30, 2026, the full text (arXiv PDF or HTML) of the following sources was consulted to find the numbered statement behind each citation (Level~2). The paper now cites: \cite{DGR18} Theorem~3, \cite{ZZM24} Corollary~4.5 (from Theorem~4.3), \cite{FBB+22} Corollary~7 (whose footnote confirms that their $k$-WL is $(k-1)$-FWL), \cite{AL21} Proposition~13 (the folklore form, Appendix~C.6), \cite{DCL21} Theorem~2.3, \cite{OS20} Corollary~2 (stated for a general dynamical system, while the GCN form is their Theorem~2, whose statement was not read), \cite{GLP+25} Theorems~4.3, 5.1 and~6.1 (arXiv numbering, since the numbering in the Bulletin version was not checked), \cite{GSB+23} Theorem~3, \cite{TDC+22} Definition~1 and Theorem~4, \cite{BWN+23} Theorem~3.3, \cite{XHL+19} Lemma~2 and Theorem~3, \cite{MBS+19a} Theorem~3, \cite{PK24} Theorem~4.27, \cite{RCR20} Theorem~2, \cite{BN09} Section~2.1 (section title only), \cite{Ur00} Section~2 (first pages), and \cite{MS23} Theorem~2 (from the paper's own summary of its main result).
+
+The convention point in Section~\ref{P-sec:remedy}, that the $k$-WL of \cite{DGR18} is the folklore-type refinement, so that 2-FWL corresponds to treewidth two, is Level~3: the consulted text does not define its $k$-WL beyond ``coloring $k$-tuples.''
+
+For Carbon's claim on total effective resistance (Section~\ref{sec:carbonresp}), \cite{BWN+23} has the identity $R_{\mathrm{tot}}=n\operatorname{tr}(L^+)$ (Theorem~3.9) and the effect of adding one edge (Theorem~4.1), which supports greedy rewiring as a method but not as provably optimal.
+
+Still not consulted (no locator in the paper): \cite{WL68}, \cite{CFI92}, \cite{RSU94}, \cite{Hi87}, \cite{BCN89}, \cite{Pe09}, \cite{KF09}, \cite{Lo12}, \cite{GW08}, \cite{He90}, \cite{NSA+23}, \cite{dHCW20}, \cite{GR22}, \cite{AY21}, \cite{MLM+23}, \cite{MRF+19}, \cite{MBS+19b} (theorem numbers not reached in the HTML), \cite{HG19} (statement not reached), \cite{BDC+22}, \cite{Ba22}, and \cite{MJ26}.
+
+\section{AI usage}\label{sec:aiusage}
+\begin{itemize}
+\item \textbf{Gemini (Carbon), November 2026.} Wrote the assessment on which the paper is based, including the two responses in \texttt{carbon/}. Author.
+\item \textbf{ChatGPT, November 2026.} Wrote Drafts~1 and~2. Author.
+\item \textbf{Claude, November 30, 2026.} Refereed Draft~2 (report in \texttt{referee/}), wrote Draft~3 (attributions, new propositions, examples, scripts), revised the authorship and the voice of Section~\ref{P-sec:intersections} at David Joyner's request, audited Draft~3 against the style guide, and wrote Draft~4. Checked its own new mathematics by proof and by the scripts, and Carbon's claims against the paper and the sources (Section~\ref{sec:carbonresp}). Author.
+\item \textbf{David Joyner.} Initiated the project, put the questions to each system, made the editorial rulings recorded in this log, and merged the drafts into the repository. Editor.
+\end{itemize}
+No AI review in this project is an independent certification of the results.
+
+\section{Draft 2 to Draft 3: summary of changes}
 
 \begin{itemize}
 \item \textbf{Authorship and disclosure.} The authors are now Carbon (Gemini), ChatGPT and Claude, in the order in which they contributed, and David Joyner is named as editor, at his request. (Draft~2 listed ChatGPT as author, ``with a summary of an assessment by Carbon.'') The abstract now opens with an AI-disclosure paragraph and an explicit statement that the paper is expository. An Acknowledgments section describes each system's contribution and David Joyner's role. The first-person singular of Draft~2 (``I agree'') is replaced by impersonal wording, since Carbon, whose assessment is being qualified, is now an author.
-\item \textbf{Attribution.} Known results are now attributed: Theorem~\ref{P-thm:invariance} to \cite{ppgn,azizian,geerts}, Proposition~\ref{P-prop:srg} as classical, the 2-FWL/coherent-closure dictionary to \cite{wl68,higman}, the oversmoothing/oversquashing trade-off to Giraldo et al., the $\Aut(G)$-equivariant layers to Pearce-Crump and Knottenbelt. Twenty-eight references were added.
+\item \textbf{Attribution.} Known results are now attributed: Theorem~\ref{P-thm:invariance} to \cite{MBS+19b,AL21,GR22}, Proposition~\ref{P-prop:srg} as classical, the 2-FWL/coherent-closure dictionary to \cite{WL68,Hi87}, the oversmoothing/oversquashing trade-off to Giraldo et al., the $\Aut(G)$-equivariant layers to Pearce-Crump and Knottenbelt. Twenty-eight references were added.
 \item \textbf{Voice of Section~\ref{P-sec:intersections}.} At David Joyner's request, since Carbon is now an author, Section~2 is retitled ``Six intersections between graph theory and AI'' (it was ``Summary of Carbon's assessment'') and rewritten in a neutral voice (``One may identify six principal intersections\ldots''). The abstract, the Introduction, Section~\ref{P-sec:weights}, the opening of Section~\ref{P-sec:srg} and the Conclusion were changed in the same way. Carbon's role is stated in the abstract's disclosure paragraph and the Acknowledgments. Section~\ref{P-sec:intersections} now says that the claim that dense attention is transitional is qualified in Section~\ref{P-sec:weights}, so that the two sections no longer read as disagreeing.
 \item \textbf{New mathematics.} Propositions~\ref{P-prop:equality}, \ref{P-prop:pullback} (adjacency and fiber-sum identities added to the pullback identity of Draft~2), \ref{P-prop:equitable-fibers}, \ref{P-prop:c4count}, Definition~\ref{P-def:harmonic}, Remark~\ref{P-rem:converse}, Question~\ref{P-q:harmonic-counts}, and Examples~\ref{P-ex:c4heat}, \ref{P-ex:confounding}, \ref{P-ex:hamming}, \ref{P-ex:harmonic-srg}, \ref{P-ex:cycles}, \ref{P-ex:sheaf}.
 \item \textbf{New sections.} Section~\ref{P-sec:harmonic-c4} (harmonic morphisms onto the $4$-cycle) and Section~\ref{P-sec:verification} (verification). Sections~\ref{P-sec:transformers}, \ref{P-sec:causality} and~\ref{P-sec:weights} were expanded.
@@ -39,14 +217,14 @@ This log records the changes from Draft~2 to Draft~3, the response to each item 
 \item \textbf{Fonts.} \texttt{newtxtext,newtxmath} replaced by \texttt{mathptmx} (the style guide's Times fallback), with \texttt{amssymb} for $\square$, because newtx is not installed in the build environment.
 \end{itemize}
 
-\section{Response to the referee report on Draft 2}
+\section{Draft 2 to Draft 3: response to the referee report}
 
 \begin{longtable}{@{}p{0.07\textwidth}p{0.36\textwidth}p{0.49\textwidth}@{}}
 \toprule
 Item & Report & Response in Draft 3\\\midrule\endhead
 M1 & Known results presented without attribution. Projects 2--4 have literature. & Attributions added after Theorem~\ref{P-thm:invariance} and Proposition~\ref{P-prop:srg}, in the opening paragraph of Section~\ref{P-sec:srg}, and in Section~\ref{P-sec:projects}. Section~\ref{P-sec:oversmoothing} now cites Giraldo et al.\ and says what remains open.\\
-M2 & ``Eigenvector information may distinguish'' is misleading. & Rewritten (last paragraph of Section~\ref{P-sec:resistance}): permutation-invariant spectral data lie in $\mathcal W(G)$, and eigenspace-projection networks are strictly weaker than 2-FWL \cite{zzm}. Only non-invariant eigenvector choices can separate the graphs.\\
-M3.1 & Harmonic morphisms: definitions and references. & Definition~\ref{P-def:harmonic}, citations \cite{urakawa,bn,mj}.\\
+M2 & ``Eigenvector information may distinguish'' is misleading. & Rewritten (last paragraph of Section~\ref{P-sec:resistance}): permutation-invariant spectral data lie in $\mathcal W(G)$, and eigenspace-projection networks are strictly weaker than 2-FWL \cite{ZZM24}. Only non-invariant eigenvector choices can separate the graphs.\\
+M3.1 & Harmonic morphisms: definitions and references. & Definition~\ref{P-def:harmonic}, citations \cite{Ur00,BN09,MJ26}.\\
 M3.2 & Pooling identity missing. & Proposition~\ref{P-prop:pullback} now includes $\phi_*L_G=L_H\phi_*M_\phi$ and the constant-multiplicity heat identity for $\phi_*$. The text notes that $\sigma$ does not commute with fiber sums.\\
 M3.3 & Normalized operators. & Paragraph ``Normalized operators'' and the counterexample at the end of Example~\ref{P-ex:harmonic-srg}. The adjacency identity $A_G\phi^*=M_\phi\phi^*A_H+N_\phi\phi^*$ was added to Proposition~\ref{P-prop:pullback} to explain it.\\
 M3.4 & Link to equitable partitions. & Proposition~\ref{P-prop:equitable-fibers}.\\
@@ -56,21 +234,21 @@ M5 & Coverage: Transformer limitations, weight symmetries, causality, Table~1, m
 M6 & Carbon's assessment not available to the reader. & Done in part. Two of Carbon's responses, supplied by David Joyner, are in \texttt{carbon/}, and the Acknowledgments point to them. The six-item list of Section~\ref{P-sec:intersections} is in neither file (Section~\ref{sec:carbonresp} of this log).\\
 m1 & Exactly four orbitals. & Done, with $|\Aut|=1152$ and $192$, suborbit lengths, $\Delta_2=0$ and $1$, and the non-uniformity of the extra orbital operator.\\
 m2 & Partial answer to ``when is $\C[A]$ the commutant?'' & Proposition~\ref{P-prop:equality}.\\
-m3 & Unclear sentence on 1-WL across graphs. & Replaced by the fractional-isomorphism statement \cite{rsu}.\\
+m3 & Unclear sentence on 1-WL across graphs. & Replaced by the fractional-isomorphism statement \cite{RSU94}.\\
 m4 & Self-loops in GCN operators. & Section~\ref{P-sec:oversmoothing} and Example~\ref{P-ex:c4heat}.\\
-m5 & Rooted 1-WL sentence. & Rewritten in Section~\ref{P-sec:remedy}, with \cite{frasca}.\\
-m6 & 2-WL versus 2-FWL. & Notation fixed in Section~\ref{P-sec:notation}; Section~\ref{P-sec:schemes} now says 2-FWL and points to Section~\ref{P-sec:pair}.\\
+m5 & Rooted 1-WL sentence. & Rewritten in Section~\ref{P-sec:remedy}, with \cite{FBB+22}.\\
+m6 & 2-WL versus 2-FWL. & Notation fixed in Section~\ref{P-sec:notation}. Section~\ref{P-sec:schemes} now says 2-FWL and points to Section~\ref{P-sec:pair}.\\
 m7 & Factorization invisible to 2-FWL. & Added to Section~\ref{P-sec:products}, together with the projection $G\square H\to G$ as a harmonic morphism.\\
 m8 & Wording of dimensions in the hierarchy. & Algebras named explicitly.\\
 m9 & Cross-references, numbering. & Done.\\
 m10 & Rook figure legibility. & Redrawn: straight segments for consecutive squares, arcs on opposite sides for distance two and three.\\
 m11 & Bar chart. & Removed.\\
 m12 & Voice and AI disclosure. & Done (see Section~1 of this log).\\
-m13 & Spelling. & American English throughout; ``Characterisation'' kept as a published title.\\
+m13 & Spelling. & American English throughout. ``Characterisation'' is kept as a published title.\\
 \bottomrule
 \end{longtable}
 
-\section{New and changed statements: verification}
+\section{Draft 2 to Draft 3: verification of new and changed statements}
 
 \begin{longtable}{@{}p{0.27\textwidth}p{0.11\textwidth}p{0.54\textwidth}@{}}
 \toprule
@@ -78,10 +256,10 @@ Statement & Level & Notes\\\midrule\endhead
 Example~\ref{P-ex:c4heat} & 1 & Hand computation.\\
 Oono--Suzuki, rank collapse, clustering, circuit complexity (Sections~\ref{P-sec:oversmoothing}, \ref{P-sec:transformers}) & 2 / 3 & Geshkovski et al.\ and Merrill--Sabharwal: Level~2 (abstracts and journal records). Oono--Suzuki and Dong et al.: Level~3.\\
 Fractional isomorphism (Section~\ref{P-sec:equitable}) & 3 & Ramana--Scheinerman--Ullman, from memory.\\
-d-separation, Markov equivalence, back-door criterion (Section~\ref{P-sec:causality}) & 3 & Standard, from memory of \cite{pearl}.\\
+d-separation, Markov equivalence, back-door criterion (Section~\ref{P-sec:causality}) & 3 & Standard, from memory of \cite{Pe09}.\\
 Example~\ref{P-ex:confounding} & 1 & Hand computation.\\
 Weight symmetries (Section~\ref{P-sec:weights}) & 1 & Direct verification from $\tanh(-x)=-\tanh x$ and $\sigma(\lambda x)=\lambda\sigma(x)$.\\
-Proposition~\ref{P-prop:equality} & 1 & Proof in the paper. Part (b) uses the standard fact that distance matrices of a distance-regular graph are polynomials in $A$ (Level~3, \cite{bcn}).\\
+Proposition~\ref{P-prop:equality} & 1 & Proof in the paper. Part (b) uses the standard fact that distance matrices of a distance-regular graph are polynomials in $A$ (Level~3, \cite{BCN89}).\\
 Example~\ref{P-ex:hamming} & 1 & Standard spectrum of $Q_d$.\\
 Proposition~\ref{P-prop:pullback} & 1 & Proof in the paper. Checked on 1{,}664 harmonic maps (\texttt{check\_harmonic.py}).\\
 Proposition~\ref{P-prop:equitable-fibers} & 1 & Proof in the paper. Checked on the same 1{,}664 maps, with no mismatch.\\
@@ -98,9 +276,9 @@ Proposition~\ref{P-prop:c4count} & 1 & Two independent exhaustive computations: 
 \bottomrule
 \end{longtable}
 
-\section{Sources}
+\section{Draft 2 to Draft 3: sources}
 
-\textbf{Consulted (abstract, first page, or bibliographic record), November 30, 2026:} Zhang--Zhao--Maron \cite{zzm}, Giraldo et al.\ \cite{giraldo}, Pearce-Crump--Knottenbelt \cite{pearcecrump}, Geshkovski et al.\ \cite{geshkovski}, Merrill--Sabharwal \cite{merrill}, Topping et al.\ \cite{topping}, Urakawa \cite{urakawa}, Baker--Norine \cite{bn}, Hansen--Ghrist \cite{hansenghrist}, Azizian--Lelarge \cite{azizian}.
+\textbf{Consulted (abstract, first page, or bibliographic record), November 30, 2026:} Zhang--Zhao--Maron \cite{ZZM24}, Giraldo et al.\ \cite{GSB+23}, Pearce-Crump--Knottenbelt \cite{PK24}, Geshkovski et al.\ \cite{GLP+25}, Merrill--Sabharwal \cite{MS23}, Topping et al.\ \cite{TDC+22}, Urakawa \cite{Ur00}, Baker--Norine \cite{BN09}, Hansen--Ghrist \cite{HG19}, Azizian--Lelarge \cite{AL21}.
 
 \textbf{Not consulted (cited from memory):} Weisfeiler--Leman 1968, Cai--F\"urer--Immerman, Ramana, Scheinerman and Ullman, Oono--Suzuki, Alon--Yahav, Dong, Cordonnier and Loukas, Pearl, Koller--Friedman, Hecht-Nielsen, Navon et al., Griewank--Walther, Maron et al.\ (both papers), de Haan--Cohen--Welling, Frasca et al., Geerts--Reutter, Lov\'asz, Ruiz--Chamon--Ribeiro, and Melles--Joyner. Bibliographic details for these (in particular page numbers) should be checked before any submission. No full text of any source was read.
 
@@ -124,26 +302,45 @@ The six-item list of intersections and the three ``central pillars'' listed in S
 \item Question~\ref{P-q:harmonic-counts}: where harmonic-morphism counts sit in the Weisfeiler--Leman hierarchy. A first experiment: test whether 3-FWL separates graphs with different counts $h_{C_4}$, and compute $h_H$ for other small targets on strongly regular graphs with equal parameters.
 \end{itemize}
 
-\begin{thebibliography}{99}
-\bibitem{azizian} W. Azizian and M. Lelarge, ICLR 2021.
-\bibitem{bcn} A. E. Brouwer, A. M. Cohen, A. Neumaier, \emph{Distance-Regular Graphs}, 1989.
-\bibitem{bn} M. Baker and S. Norine, IMRN 2009.
-\bibitem{frasca} F. Frasca et al., NeurIPS 2022.
-\bibitem{geerts} F. Geerts and J. L. Reutter, ICLR 2022.
-\bibitem{geshkovski} B. Geshkovski et al., Bull. AMS 62 (2025).
-\bibitem{giraldo} J. H. Giraldo et al., CIKM 2023.
-\bibitem{hansenghrist} J. Hansen and R. Ghrist, J. Appl. Comput. Topol. 2019.
-\bibitem{higman} D. G. Higman, Linear Algebra Appl. 93 (1987).
-\bibitem{merrill} W. Merrill and A. Sabharwal, TACL 2023.
-\bibitem{mj} C. Melles and D. Joyner, Springer Nature 2026.
-\bibitem{pearcecrump} E. Pearce-Crump and W. J. Knottenbelt, ICML 2024.
-\bibitem{pearl} J. Pearl, \emph{Causality}, 2nd ed., 2009.
-\bibitem{ppgn} H. Maron et al., NeurIPS 2019.
-\bibitem{rsu} M. V. Ramana, E. R. Scheinerman, D. Ullman, Discrete Math. 1994.
-\bibitem{topping} J. Topping et al., ICLR 2022.
-\bibitem{urakawa} H. Urakawa, Glasgow Math. J. 42 (2000).
-\bibitem{wl68} B. Weisfeiler and A. Leman, 1968.
-\bibitem{zzm} B. Zhang, L. Zhao, H. Maron, ICML 2024.
+\begin{thebibliography}{MBS+19a}
+\bibitem[AL21]{AL21} W. Azizian and M. Lelarge, ICLR 2021.
+\bibitem[AY21]{AY21} U. Alon and E. Yahav, ICLR 2021.
+\bibitem[Ba22]{Ba22} J. Bamberger, TAG-ML 2022.
+\bibitem[BCN89]{BCN89} A. E. Brouwer, A. M. Cohen, A. Neumaier, \emph{Distance-Regular Graphs}, 1989.
+\bibitem[BDC+22]{BDC+22} C. Bodnar et al., NeurIPS 2022.
+\bibitem[BN09]{BN09} M. Baker and S. Norine, IMRN 2009.
+\bibitem[BWN+23]{BWN+23} M. Black et al., ICML 2023.
+\bibitem[CFI92]{CFI92} J.-Y. Cai, M. F\"urer, N. Immerman, Combinatorica 1992.
+\bibitem[DCL21]{DCL21} Y. Dong, J.-B. Cordonnier, A. Loukas, ICML 2021.
+\bibitem[DGR18]{DGR18} H. Dell, M. Grohe, G. Rattan, ICALP 2018.
+\bibitem[dHCW20]{dHCW20} P. de Haan, T. Cohen, M. Welling, NeurIPS 2020.
+\bibitem[FBB+22]{FBB+22} F. Frasca et al., NeurIPS 2022.
+\bibitem[GLP+25]{GLP+25} B. Geshkovski et al., Bull. AMS 62 (2025).
+\bibitem[GR22]{GR22} F. Geerts and J. L. Reutter, ICLR 2022.
+\bibitem[GSB+23]{GSB+23} J. H. Giraldo et al., CIKM 2023.
+\bibitem[GW08]{GW08} A. Griewank and A. Walther, SIAM 2008.
+\bibitem[He90]{He90} R. Hecht-Nielsen, 1990.
+\bibitem[HG19]{HG19} J. Hansen and R. Ghrist, J. Appl. Comput. Topol. 2019.
+\bibitem[Hi87]{Hi87} D. G. Higman, Linear Algebra Appl. 93 (1987).
+\bibitem[KF09]{KF09} D. Koller and N. Friedman, MIT Press 2009.
+\bibitem[Lo12]{Lo12} L. Lov\'asz, AMS 2012.
+\bibitem[MBS+19a]{MBS+19a} H. Maron, H. Ben-Hamu, N. Shamir, Y. Lipman, ICLR 2019.
+\bibitem[MBS+19b]{MBS+19b} H. Maron, H. Ben-Hamu, H. Serviansky, Y. Lipman, NeurIPS 2019.
+\bibitem[MJ26]{MJ26} C. Melles and D. Joyner, Springer Nature 2026.
+\bibitem[MLM+23]{MLM+23} C. Morris et al., JMLR 2023.
+\bibitem[MRF+19]{MRF+19} C. Morris et al., AAAI 2019.
+\bibitem[MS23]{MS23} W. Merrill and A. Sabharwal, TACL 2023.
+\bibitem[NSA+23]{NSA+23} A. Navon et al., ICML 2023.
+\bibitem[OS20]{OS20} K. Oono and T. Suzuki, ICLR 2020.
+\bibitem[Pe09]{Pe09} J. Pearl, \emph{Causality}, 2nd ed., 2009.
+\bibitem[PK24]{PK24} E. Pearce-Crump and W. J. Knottenbelt, ICML 2024.
+\bibitem[RCR20]{RCR20} L. Ruiz, L. Chamon, A. Ribeiro, NeurIPS 2020.
+\bibitem[RSU94]{RSU94} M. V. Ramana, E. R. Scheinerman, D. Ullman, Discrete Math. 1994.
+\bibitem[TDC+22]{TDC+22} J. Topping et al., ICLR 2022.
+\bibitem[Ur00]{Ur00} H. Urakawa, Glasgow Math. J. 42 (2000).
+\bibitem[WL68]{WL68} B. Weisfeiler and A. Leman, 1968.
+\bibitem[XHL+19]{XHL+19} K. Xu et al., ICLR 2019.
+\bibitem[ZZM24]{ZZM24} B. Zhang, L. Zhao, H. Maron, ICML 2024.
 \end{thebibliography}
 
 Full bibliographic data are in the paper.
