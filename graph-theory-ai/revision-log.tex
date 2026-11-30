@@ -16,7 +16,7 @@
 \newcommand{\Aut}{\operatorname{Aut}}
 
 \title{Revision log\\[4pt]\large ``Graph Theory and the Mathematical Foundations of Artificial Intelligence'', Draft~3}
-\author{Claude (Anthropic), for David Joyner}
+\author{Claude (Anthropic)\\\small for David Joyner, editor}
 \date{November 30, 2026}
 
 \begin{document}
@@ -29,7 +29,7 @@ This log records the changes from Draft~2 to Draft~3, the response to each item 
 \section{Summary of changes}
 
 \begin{itemize}
-\item \textbf{Authorship and disclosure.} Claude is added as second author. The abstract now opens with an AI-disclosure paragraph and an explicit statement that the paper is expository. An Acknowledgments section describes the contributions of Carbon (Gemini), ChatGPT and Claude, and David Joyner's role. The first-person singular of Draft~2 (``I agree'') is replaced by ``we.''
+\item \textbf{Authorship and disclosure.} The authors are now Carbon (Gemini), ChatGPT and Claude, in the order in which they contributed, and David Joyner is named as editor, at his request. (Draft~2 listed ChatGPT as author, ``with a summary of an assessment by Carbon.'') The abstract now opens with an AI-disclosure paragraph and an explicit statement that the paper is expository. An Acknowledgments section describes each system's contribution and David Joyner's role. The first-person singular of Draft~2 (``I agree'') is replaced by impersonal wording, since Carbon, whose assessment is being qualified, is now an author.
 \item \textbf{Attribution.} Known results are now attributed: Theorem~\ref{P-thm:invariance} to \cite{ppgn,azizian,geerts}, Proposition~\ref{P-prop:srg} as classical, the 2-FWL/coherent-closure dictionary to \cite{wl68,higman}, the oversmoothing/oversquashing trade-off to Giraldo et al., the $\Aut(G)$-equivariant layers to Pearce-Crump and Knottenbelt. Twenty-eight references were added.
 \item \textbf{New mathematics.} Propositions~\ref{P-prop:equality}, \ref{P-prop:pullback} (adjacency and fiber-sum identities added to the pullback identity of Draft~2), \ref{P-prop:equitable-fibers}, \ref{P-prop:c4count}, Definition~\ref{P-def:harmonic}, Remark~\ref{P-rem:converse}, Question~\ref{P-q:harmonic-counts}, and Examples~\ref{P-ex:c4heat}, \ref{P-ex:confounding}, \ref{P-ex:hamming}, \ref{P-ex:harmonic-srg}, \ref{P-ex:cycles}, \ref{P-ex:sheaf}.
 \item \textbf{New sections.} Section~\ref{P-sec:harmonic-c4} (harmonic morphisms onto the $4$-cycle) and Section~\ref{P-sec:verification} (verification). Sections~\ref{P-sec:transformers}, \ref{P-sec:causality} and~\ref{P-sec:weights} were expanded.
@@ -52,7 +52,7 @@ M3.4 & Link to equitable partitions. & Proposition~\ref{P-prop:equitable-fibers}
 M3.5 & Example tying Sections 4.3 and 6. & Example~\ref{P-ex:harmonic-srg}. The report's suggestion that the two quotients ``look different'' led to Section~\ref{P-sec:harmonic-c4}: in fact both graphs map harmonically onto $C_4$, but in different numbers (Proposition~\ref{P-prop:c4count}).\\
 M4 & Hypothesis of the invariance theorem imprecise. Converse. Diagonal-dependent maps. & ``Algebraic isomorphism'' is now defined (bijection of basis relations preserving intersection numbers) and the theorem is stated with it. Remark~\ref{P-rem:converse} gives the converse. Diagonal-dependent entrywise maps and diagonal/off-diagonal readouts are included.\\
 M5 & Coverage: Transformer limitations, weight symmetries, causality, Table~1, missing references. & ``Known limitations'' in Section~\ref{P-sec:transformers} (rank collapse, clustering, circuit complexity). Sign-flip and positive-scaling symmetries in Section~\ref{P-sec:weights}, with the cheap-gradient principle. Section~\ref{P-sec:causality} adds d-separation, Markov equivalence, the back-door criterion, Example~\ref{P-ex:confounding} and the treewidth of exact inference. Table~\ref{P-tab:importance}: the ``Extremal graph theory'' row (no supporting text) was removed, ``Very high'' is now used for four rows instead of six, and each row points to its section. The missing references were added.\\
-M6 & Carbon's assessment not available to the reader. & \textbf{Not done.} The assessment was not supplied with Draft~2, so it could not be added. Section~\ref{P-sec:carbon} now says it is unpublished. It should be added to \texttt{referee/} when available.\\
+M6 & Carbon's assessment not available to the reader. & Done in part. Two of Carbon's responses, supplied by David Joyner, are in \texttt{carbon/}, and Section~\ref{P-sec:carbon} describes them. The six-item list summarized in Section~\ref{P-sec:carbon} is in neither file (Section~\ref{sec:carbonresp} of this log).\\
 m1 & Exactly four orbitals. & Done, with $|\Aut|=1152$ and $192$, suborbit lengths, $\Delta_2=0$ and $1$, and the non-uniformity of the extra orbital operator.\\
 m2 & Partial answer to ``when is $\C[A]$ the commutant?'' & Proposition~\ref{P-prop:equality}.\\
 m3 & Unclear sentence on 1-WL across graphs. & Replaced by the fractional-isomorphism statement \cite{rsu}.\\
@@ -103,10 +103,23 @@ Proposition~\ref{P-prop:c4count} & 1 & Two independent exhaustive computations: 
 
 \textbf{Not consulted (cited from memory):} Weisfeiler--Leman 1968, Cai--F\"urer--Immerman, Ramana, Scheinerman and Ullman, Oono--Suzuki, Alon--Yahav, Dong, Cordonnier and Loukas, Pearl, Koller--Friedman, Hecht-Nielsen, Navon et al., Griewank--Walther, Maron et al.\ (both papers), de Haan--Cohen--Welling, Frasca et al., Geerts--Reutter, Lov\'asz, Ruiz--Chamon--Ribeiro, and Melles--Joyner. Bibliographic details for these (in particular page numbers) should be checked before any submission. No full text of any source was read.
 
+\section{Carbon's responses}\label{sec:carbonresp}
+
+{\sloppy Two responses by Carbon were added on November 30, 2026, verbatim, in \texttt{carbon/}: \texttt{carbon\_two-pillars.md} (spectral gaps, expanders and effective resistance, and equivariance and partition hierarchies) and \texttt{carbon\_coherent-algebras-srg.md} (coherent algebras, 2-FWL and strongly regular graphs). They were read against Draft~3. The paper agrees with them except on the following points, which it states differently or does not adopt.\par}
+
+\begin{itemize}
+\item \emph{Total effective resistance.} \texttt{carbon\_two-pillars.md} says that minimizing the total effective resistance by greedy edge additions is ``convex-relaxable and provably optimal for relieving bottlenecks in any diffusive message-passing architecture.'' Minimizing total effective resistance over edge \emph{weights} is a convex problem, but greedy edge addition is a heuristic, and no single objective governs every architecture. The paper makes no such claim (Section~\ref{P-sec:expanders}).
+\item \emph{Pointwise MLPs.} \texttt{carbon\_coherent-algebras-srg.md} says that pointwise MLPs ``approximate arbitrary polynomials under the Hadamard product.'' For the invariance theorem no approximation is needed: any entrywise map preserves the coherent algebra (proof of Theorem~\ref{P-thm:invariance}).
+\item \emph{Rooted 1-WL picture.} The same file explains the failure of 2-FWL by saying that it ``essentially runs 1-WL relative to every fixed root vertex.'' This is a useful picture but not a characterization. The paper uses homomorphism counts of treewidth at most two and the marking experiments of Section~\ref{P-sec:remedy}.
+\item \emph{Spectral postscript.} The same file concludes that spectral GNNs cannot separate co-parametric strongly regular graphs. The paper agrees for invariant spectral features and adds that labeling-dependent eigenvector features can (Section~\ref{P-sec:resistance}).
+\item \emph{In-line correction.} The file's first expression for $\bar A^2$ has wrong coefficients, which the text itself flags and recomputes. The recomputed formula agrees with Section~\ref{P-sec:strongreg}.
+\end{itemize}
+
+The six-item list of intersections and the three ``central pillars'' summarized in Section~\ref{P-sec:carbon} appear in neither file. They presumably come from an earlier response of Carbon that is not in the repository.
+
 \section{Open items}
 \begin{itemize}
-\item Carbon's assessment should be added to \texttt{referee/} (item M6).
-\item The author line lists ChatGPT and Claude. David Joyner may wish to decide whether he appears as an author.
+\item The earlier response of Carbon containing the six-item list of Section~\ref{P-sec:carbon}, if it exists, should be added to \texttt{carbon/}.
 \item Question~\ref{P-q:harmonic-counts}: where harmonic-morphism counts sit in the Weisfeiler--Leman hierarchy. A first experiment: test whether 3-FWL separates graphs with different counts $h_{C_4}$, and compute $h_H$ for other small targets on strongly regular graphs with equal parameters.
 \end{itemize}
 

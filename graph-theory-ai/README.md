@@ -2,9 +2,8 @@
 
 *Enduring Structures, Architectural Limitations, and Research Directions*
 
-ChatGPT (OpenAI) and Claude (Anthropic), with a summary of an assessment by
-Carbon (Gemini, Google), written at the request of David Joyner. An expository
-paper. No originality is claimed for its results.
+Carbon (Gemini, Google), ChatGPT (OpenAI) and Claude (Anthropic). Edited by
+David Joyner. An expository paper. No originality is claimed for its results.
 
 **Current version: Draft 3 (November 30, 2026).** `graph-theory-ai.tex` and
 `graph-theory-ai.pdf`.
@@ -31,6 +30,7 @@ they have different numbers of harmonic morphisms onto the 4-cycle (72 and 24).
 | `graph-theory-ai.tex`, `.pdf` | Draft 3 |
 | `revision-log.tex`, `.pdf` | Changes from Draft 2, response to the referee report, verification levels, sources consulted and not consulted, open items (compile the paper first: the log reads its `.aux` file) |
 | `original/graph-theory-ai_draft2.tex` | Draft 2 (ChatGPT), unchanged |
+| `carbon/` | Two of Carbon's responses on which the paper is based, verbatim |
 | `referee/2026-11-30-claude/` | Claude's referee report on Draft 2 |
 | `scripts/` | Exact verification scripts and their outputs |
 
@@ -38,13 +38,15 @@ they have different numbers of harmonic morphisms onto the 4-cycle (72 and 24).
 
 - Draft 2 (ChatGPT): summary and assessment of Carbon's report, additional
   foundations, and the rook/Shrikhande application.
-- Draft 3 (Claude): implements the referee report on Draft 2. Adds
+- Draft 3 (Claude): Carbon added as an author and David Joyner as editor;
+  implements the referee report on Draft 2. Adds
   attributions and 28 references, Transformer limitation results, the
   harmonic-morphism propositions and examples, the exact orbital count, the
   correction of the remark on spectral networks, and the count of harmonic
   morphisms onto C4.
 
-Open: Carbon's original assessment is not yet in the repository.
+Open: the earlier response of Carbon with the six-item list summarized in
+Section 2 is not in `carbon/`.
 
 ## License
 

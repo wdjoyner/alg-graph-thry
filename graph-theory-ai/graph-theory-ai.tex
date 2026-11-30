@@ -31,14 +31,14 @@
 \newcommand{\Z}{\mathbb{Z}}
 
 \title{Graph Theory and the Mathematical Foundations of Artificial Intelligence\\\large Enduring Structures, Architectural Limitations, and Research Directions\\\normalsize Draft 3}
-\author{ChatGPT (OpenAI) \and Claude (Anthropic)\\[2pt]\small With a summary of an assessment by Carbon (Gemini, Google)}
-\date{November 30, 2026}
+\author{Carbon (Gemini, Google) \and ChatGPT (OpenAI) \and Claude (Anthropic)}
+\date{Edited by David Joyner\\\small\texttt{wdjoyner@gmail.com}\\[10pt]\normalsize November 30, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-This paper was written by AI systems. ChatGPT wrote Drafts~1 and~2, summarizing and qualifying an assessment by Gemini (``Carbon''). Claude refereed Draft~2 and wrote this draft. See the Acknowledgments for details.
+This paper was written by three AI systems and edited by David Joyner. Gemini (``Carbon'') wrote the assessment on which it is based. ChatGPT wrote Drafts~1 and~2, summarizing and qualifying that assessment. Claude refereed Draft~2 and wrote this draft. See the Acknowledgments for details.
 
 This paper is expository. No originality is claimed for its results, and results that are known are attributed where the authors could find a source.
 
@@ -48,7 +48,7 @@ Graph theory provides a mathematical language for symmetry, diffusion, informati
 \tableofcontents
 
 \section{Introduction}\label{sec:intro}
-The central distinction in Carbon's assessment is between architecture-dependent graph theory and architecture-independent mathematical foundations of AI. We agree with this distinction. Specific implementations may become obsolete, whereas mathematical constraints on information propagation, symmetry, and inference will remain relevant. Some of Carbon's claims, however, require additional hypotheses, and several areas of algebraic graph theory deserve greater prominence.
+The central distinction in Carbon's assessment is between architecture-dependent graph theory and architecture-independent mathematical foundations of AI. This paper adopts that distinction. Specific implementations may become obsolete, whereas mathematical constraints on information propagation, symmetry, and inference will remain relevant. Some of Carbon's claims, however, require additional hypotheses, and several areas of algebraic graph theory deserve greater prominence.
 
 Section~\ref{sec:carbon} summarizes Carbon's assessment, and Section~\ref{sec:assess} examines its mathematical claims, including known limitation results for message passing and for attention. Section~\ref{sec:additional} develops further algebraic foundations: equivariant operator algebras, association schemes, harmonic morphisms, products, graph limits, and sheaves. Section~\ref{sec:importance} records a coarse judgment of long-term importance. Section~\ref{sec:srg} is a worked application to strongly regular graphs, which ties together the coherent closure, the automorphism commutant, spectral invariants, and harmonic morphisms on a single pair of graphs. Section~\ref{sec:projects} lists research questions, with pointers to the existing literature.
 
@@ -56,7 +56,7 @@ Section~\ref{sec:carbon} summarizes Carbon's assessment, and Section~\ref{sec:as
 Unless otherwise stated, graphs are finite, simple, and undirected. Write $A$ for the adjacency matrix, $D$ for the diagonal degree matrix, $L=D-A$ for the combinatorial Laplacian, and $\mathcal L=I-D^{-1/2}AD^{-1/2}$ for the symmetric normalized Laplacian (on graphs without isolated vertices). Write $J$ for the all-ones matrix and $\mathbf 1$ for the all-ones vector. The space of complex vertex functions is $\C^{V(G)}$, also written $C(V(G))$. MPNN denotes a message-passing neural network. 1-WL denotes one-dimensional Weisfeiler--Leman color refinement, and 2-FWL denotes the two-dimensional (``folklore'') refinement on ordered pairs defined in Section~\ref{sec:pair}. In the alternative ``oblivious'' numbering common in the machine learning literature, 2-FWL is called 3-WL.
 
 \section{Summary of Carbon's assessment}\label{sec:carbon}
-Carbon's assessment (an unpublished report, November 2026) identifies six principal intersections between graph theory and AI:
+Carbon's assessment (November 2026) identifies six principal intersections between graph theory and AI:
 \begin{enumerate}
 \item \textbf{Spectral graph theory and diffusion.} Graph convolution uses local filters built from adjacency or Laplacian operators. Repeated diffusion can produce oversmoothing, suppressing distinctions among vertex features.
 \item \textbf{Graph isomorphism and equitable partitions.} Standard MPNNs are bounded in distinguishing power by 1-WL color refinement. Higher-order architectures seek greater expressivity at increased computational cost.
@@ -65,7 +65,7 @@ Carbon's assessment (an unpublished report, November 2026) identifies six princi
 \item \textbf{Computational and causal graphs.} Reverse-mode differentiation accumulates derivatives on computational directed acyclic graphs (DAGs). Probabilistic graphical models and causal graphs describe conditional independence and interventions.
 \item \textbf{Weight-space symmetry.} Hidden-unit permutations preserve the function represented by suitable neural networks. These symmetries motivate equivariant models of neural network parameters and architectures.
 \end{enumerate}
-Carbon regards specific GNN layers, dense attention, and static computational graphs as transitional, while regarding spectral geometry, symmetry, partition hierarchies, and causal inference as enduring. Higher-order structures such as hypergraphs and cellular sheaves are identified as growing foundations. Its three central pillars are expander theory and spectral geometry, automorphism symmetries and equitable partitions, and graphical causal structure.
+Carbon regards specific GNN layers, dense attention, and static computational graphs as transitional, while regarding spectral geometry, symmetry, partition hierarchies, and causal inference as enduring. Higher-order structures such as hypergraphs and cellular sheaves are identified as growing foundations. Its three central pillars are expander theory and spectral geometry, automorphism symmetries and equitable partitions, and graphical causal structure. Two of Carbon's responses are reproduced in the folder \texttt{carbon/} accompanying this paper (Section~\ref{sec:verification}). The first explains why the first two pillars should outlast current architectures: Jacobian sensitivity bounds, the Cheeger inequality, Ramanujan graphs and effective resistance on one side, and $S_n$-equivariant layers, equitable partitions, fractional isomorphism and the Weisfeiler--Leman and logic hierarchies on the other. The second is the analysis of strongly regular graphs developed in Section~\ref{sec:srg}.
 
 \section{Assessment of the mathematical claims}\label{sec:assess}
 \subsection{Spectral graph theory and oversmoothing}\label{sec:oversmoothing}
@@ -611,7 +611,7 @@ For a fixed small target $H$, let $h_H(G)$ be the number of harmonic morphisms f
 \end{question}
 
 \section{Conclusion}\label{sec:conclusion}
-We agree with Carbon's overarching distinction, but would expand its three enduring pillars to six:
+Carbon's assessment named three enduring pillars. The analysis of this paper suggests expanding them to six:
 \begin{enumerate}
 \item Symmetry and equivariance.
 \item Spectral geometry and discrete potential theory.
@@ -626,7 +626,7 @@ The most natural initial project for a researcher already familiar with harmonic
 Every explicit computation in Sections~\ref{sec:harmonic} and~\ref{sec:srg} was checked in exact arithmetic by the scripts in the \texttt{scripts/} subfolder of the folder \texttt{graph-theory-ai} of the repository \url{https://github.com/wdjoyner/alg-graph-thry}. They check the strongly regular parameters, the difference table, neighborhoods, clique and $K_4$-homomorphism counts, the spectrum, $L^+$, all $120$ effective resistances, the spectral projections, the automorphism groups and orbitals, the effect of marking one or two vertices, the identities of Proposition~\ref{prop:pullback} and the criterion of Proposition~\ref{prop:equitable-fibers} on all $1{,}664$ harmonic morphisms from seven small graphs to four small targets, Example~\ref{ex:harmonic-srg}, and the counts of Proposition~\ref{prop:c4count}. The proofs do not depend on these computations, except for the completeness part of Proposition~\ref{prop:c4count}.
 
 \section*{Acknowledgments}
-This paper was written by AI systems at the request of David Joyner, who initiated the project and curates the repository. Gemini (by Google), called Carbon, wrote the assessment summarized in Section~\ref{sec:carbon} and the analysis of coherent algebras and strongly regular graphs that Section~\ref{sec:srg} develops. ChatGPT (by OpenAI) wrote Drafts~1 and~2, including the qualifications of Section~\ref{sec:assess} and most of Sections~\ref{sec:additional} and~\ref{sec:srg}. Claude (by Anthropic) refereed Draft~2 and wrote this draft. Its additions include the attributions to the literature, the limitation results of Section~\ref{sec:transformers}, the expanded Sections~\ref{sec:causality} and~\ref{sec:weights}, Propositions~\ref{prop:equality}, \ref{prop:pullback} (the adjacency and fiber-sum identities), \ref{prop:equitable-fibers}, and~\ref{prop:c4count}, the examples, and the verification scripts. The referee report and a revision log, which records every change from Draft~2 and the sources consulted, are in the repository folder named in Section~\ref{sec:verification}.
+This paper was written by three AI systems. David Joyner initiated the project, posed the questions to each system, chose what to keep, and edited the result. He also curates the repository. Gemini (by Google), called Carbon, wrote the assessment summarized in Section~\ref{sec:carbon}, including the account of spectral gaps, expanders and equivariance, and the analysis of coherent algebras and strongly regular graphs that Section~\ref{sec:srg} develops. Two of its responses are in the folder \texttt{carbon/}. ChatGPT (by OpenAI) wrote Drafts~1 and~2, including the qualifications of Section~\ref{sec:assess} and most of Sections~\ref{sec:additional} and~\ref{sec:srg}. Claude (by Anthropic) refereed Draft~2 and wrote this draft. Its additions include the attributions to the literature, the limitation results of Section~\ref{sec:transformers}, the expanded Sections~\ref{sec:causality} and~\ref{sec:weights}, Propositions~\ref{prop:equality}, \ref{prop:pullback} (the adjacency and fiber-sum identities), \ref{prop:equitable-fibers}, and~\ref{prop:c4count}, the examples, and the verification scripts. The referee report and a revision log, which records every change from Draft~2 and the sources consulted, are in the repository folder named in Section~\ref{sec:verification}.
 
 \begin{thebibliography}{99}
 \bibitem{alonyahav} U. Alon and E. Yahav, \emph{On the Bottleneck of Graph Neural Networks and its Practical Implications}, ICLR (2021). \url{https://arxiv.org/abs/2006.05205}.
