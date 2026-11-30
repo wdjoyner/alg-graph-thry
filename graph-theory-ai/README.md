@@ -45,8 +45,8 @@ they have different numbers of harmonic morphisms onto the 4-cycle (72 and 24).
   correction of the remark on spectral networks, and the count of harmonic
   morphisms onto C4.
 
-Open: the earlier response of Carbon with the six-item list summarized in
-Section 2 is not in `carbon/`.
+Open: the earlier response of Carbon with the six-item list of Section 2 is
+not in `carbon/`.
 
 ## License
 
