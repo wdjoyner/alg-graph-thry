@@ -1,0 +1,473 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{newtxtext,newtxmath}
+\usepackage{amsmath}
+\usepackage{tikz,booktabs,tabularx,array}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\softmax}{\operatorname{softmax}}
+\title{Graph Theory and the Mathematical Foundations of Artificial Intelligence\\\large Enduring Structures, Architectural Limitations, and Research Directions\\\normalsize Draft 2}
+\author{ChatGPT (OpenAI)\\\small With a summary of an assessment by Carbon}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Graph theory provides a mathematical language for symmetry, diffusion, information propagation, expressivity, and causal inference in artificial intelligence. This AI-generated discussion summarizes an assessment by Carbon, qualifies its mathematical claims, and develops additional connections with representation theory, coherent configurations, harmonic graph morphisms, graph products, graph limits, and cellular sheaves. Particular attention is given to research directions that remain meaningful independently of current neural network architectures. A worked application develops the coherent-algebra obstruction to distinguishing the rook and Shrikhande graphs, including spectral and resistance calculations. The proposed research questions are not claims of novelty.
+\end{abstract}
+\tableofcontents
+\section{Introduction}
+The central distinction in Carbon's assessment is between architecture-dependent graph theory and architecture-independent mathematical foundations of AI. I agree with this distinction. Specific implementations may become obsolete, whereas mathematical constraints on information propagation, symmetry, and inference will remain relevant. Some of Carbon's claims, however, require additional hypotheses, and several significant areas of algebraic graph theory deserve greater prominence.
+
+\subsection{Notation}
+Unless otherwise stated, graphs are finite, simple, and undirected. Write $A$ for the adjacency matrix, $D$ for the diagonal degree matrix, $L=D-A$ for the combinatorial Laplacian, and $\mathcal L=I-D^{-1/2}AD^{-1/2}$ for the symmetric normalized Laplacian (on graphs without isolated vertices). The space of complex vertex functions is $\mathbb C^{V(G)}$. MPNN denotes a message-passing neural network; WL denotes Weisfeiler--Leman refinement.
+
+\section{Summary of Carbon's assessment}
+Carbon identifies six principal intersections between graph theory and AI:
+\begin{enumerate}
+\item \textbf{Spectral graph theory and diffusion.} Graph convolution uses local filters built from adjacency or Laplacian operators. Repeated diffusion can produce oversmoothing, suppressing distinctions among vertex features.
+\item \textbf{Graph isomorphism and equitable partitions.} Standard MPNNs are bounded in distinguishing power by one-dimensional WL color refinement. Higher-order architectures seek greater expressivity at increased computational cost.
+\item \textbf{Expanders, curvature, and bottlenecks.} Oversquashing arises when large neighborhoods must communicate through narrow channels using fixed-dimensional representations. Spectral gaps, Cheeger constants, discrete Ricci curvature, and effective resistance provide tools for analyzing or modifying these channels.
+\item \textbf{Attention as a directed graph.} A self-attention head determines an input-dependent weighted directed graph. Sparse attention can reduce the cost of dense attention while retaining useful communication paths.
+\item \textbf{Computational and causal graphs.} Reverse-mode differentiation accumulates derivatives on computational directed acyclic graphs (DAGs). Probabilistic graphical models and causal graphs describe conditional independence and interventions.
+\item \textbf{Weight-space symmetry.} Hidden-unit permutations preserve the function represented by suitable neural networks. These symmetries motivate equivariant models of neural network parameters and architectures.
+\end{enumerate}
+Carbon regards specific GNN layers, dense attention, and static computational graphs as transitional, while regarding spectral geometry, symmetry, partition hierarchies, and causal inference as enduring. Higher-order structures such as hypergraphs and cellular sheaves are identified as growing foundations. Its three central pillars are expander theory and spectral geometry, automorphism symmetries and equitable partitions, and graphical causal structure.
+
+\section{Assessment of the mathematical claims}
+\subsection{Spectral graph theory and oversmoothing}
+For a connected graph with at least two vertices, the discrete heat equation
+\[
+\frac{df}{dt}=-\mathcal L f,\qquad f(t)=e^{-t\mathcal L}f(0)
+\]
+converges as $t\to\infty$ to the orthogonal projection onto $\ker\mathcal L=\operatorname{span}(D^{1/2}\mathbf 1)$. This is a useful model of oversmoothing in simple linear GNNs.
+
+There are qualifications. Discrete operator powers require appropriate spectral conditions; bipartite graphs can cause oscillations for non-lazy random walks. Nonlinear activations, learned weights, residual connections, and normalization can alter limiting behavior. A large spectral gap accelerates heat diffusion, which may be desirable for communication but undesirable for preserving distinctions. For discrete-time mixing, the absolute nontrivial spectral radius also matters.
+
+\textbf{Oversmoothing and oversquashing can introduce competing mathematical objectives.} Improving connectivity may mitigate one while exacerbating the other. Quantifying this trade-off is a promising research program.
+
+\subsection{Equitable partitions and Weisfeiler--Leman theory}
+An equitable partition $V(G)=C_1\sqcup\cdots\sqcup C_k$ has the property that
+\[
+b_{ij}=|N(v)\cap C_j|
+\]
+is independent of the choice of $v\in C_i$. If $S$ is its characteristic matrix, equitability is equivalent to $AS=SB$, where $B=(b_{ij})$ is the quotient matrix. Consequently,
+\[
+p(A)S=Sp(B)
+\]
+for every polynomial $p$. Thus polynomial graph computations descend to quotient graphs on the cell-constant subspace.
+
+The standard MPNN expressivity bound holds with compatible initial features and permutation-invariant aggregation and readout. Across different graphs, compatible stable colors and their multiplicities are necessary; merely having equitable partitions is not sufficient. With uniform initial features, standard MPNNs cannot distinguish the graphs in Figure~\ref{fig:wl}, since both are 3-regular on six vertices. Yet they are nonisomorphic, as their triangle counts differ.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=.95,vertex/.style={circle,draw,fill=black!15,inner sep=2.6pt}]
+\foreach \i in {0,1,2}{\node[vertex] (a\i) at (0,\i) {}; \node[vertex] (b\i) at (2,\i) {};}
+\foreach \i in {0,1,2}{\foreach \j in {0,1,2}{\draw (a\i)--(b\j);}}
+\node[align=center] at (1,-.65) {$K_{3,3}$\\No triangles};
+\begin{scope}[xshift=5cm]
+\node[vertex] (p0) at (0,0) {}; \node[vertex] (p1) at (1.4,0) {}; \node[vertex] (p2) at (.7,1.5) {};
+\node[vertex] (q0) at (.7,.5) {}; \node[vertex] (q1) at (2.1,.5) {}; \node[vertex] (q2) at (1.4,2) {};
+\draw (p0)--(p1)--(p2)--cycle (q0)--(q1)--(q2)--cycle;
+\foreach \i in {0,1,2}{\draw (p\i)--(q\i);}
+\node[align=center] at (1,-.65) {$C_3\square K_2$\\Two triangles};
+\end{scope}
+\end{tikzpicture}
+\caption{Two 3-regular graphs on six vertices indistinguishable by 1-WL with uniform initial colors. Each has nine edges.}\label{fig:wl}
+\end{figure}
+
+Deeper connections include fractional isomorphism, graph coverings, universal covering trees, and tree homomorphism counts. These are enduring algebraic questions; see \cite{wl,cover,xu,morris}.
+
+\subsection{Expanders, effective resistance, and discrete curvature}
+For a connected unweighted graph, effective resistance is
+\[
+R_{\mathrm{eff}}(u,v)=(e_u-e_v)^{\mathsf T}L^+(e_u-e_v),
+\]
+where $L^+$ is the Moore--Penrose pseudoinverse. The random-walk commute time is
+\[
+C(u,v)=2|E|R_{\mathrm{eff}}(u,v).
+\]
+Effective resistance provides insight into oversquashing \cite{black}, but bounds on neural sensitivity depend on architectural and analytical hypotheses. Negative discrete Ricci curvature can diagnose bottlenecks, but does not characterize every bottleneck. Ramanujan graphs achieve an optimal asymptotic spectral bound for fixed-degree regular graph families, not every conceivable measure of communication quality. Adding expander edges may also destroy meaningful locality or symmetry.
+
+An unresolved design problem is how to preserve the mathematical structure of data while introducing enough connectivity for efficient computation. Oversquashing itself is not universally exponential: its rate depends on topology, depth, and the neural operators involved.
+
+\subsection{Transformers as weighted directed graphs}
+For a single attention head,
+\[
+P=\softmax\left(\frac{QK^{\mathsf T}}{\sqrt{d_k}}\right)
+\]
+is row-stochastic when softmax is applied row-wise. This admits an interpretation as a Markov transition operator on a weighted digraph. However, a Transformer is not simply a Markov chain: attention depends on evolving features, value transformations need not preserve positivity, and residual and feed-forward operations introduce other dynamics.
+
+A useful abstraction is a nonlinear state-dependent family of operators,
+\[
+X_{t+1}=F_t(X_t,P_t(X_t)).
+\]
+This connects Transformers to nonautonomous dynamical systems, products of stochastic matrices, nonlinear spectral theory, and time-dependent weighted graphs. Causal attention includes self-loops; removing them yields a DAG. Sparse attention has linear edge-processing cost only when the number of attended pairs is linear and the implementation exploits that sparsity.
+
+\subsection{Causality and graphical models}
+The distinction between
+\[
+P(Y\mid X=x)\quad\text{and}\quad P(Y\mid\operatorname{do}(X=x))
+\]
+is fundamental. However, structural assumptions need not always be encoded by a DAG; cyclic structural causal models and other formalisms exist. It is the mathematics of causality and conditional independence that endures, rather than any one representation.
+
+\subsection{Computational graphs and weight-space symmetry}
+For compatible layers and coordinatewise activations, hidden-unit permutation matrices act by
+\[
+W_\ell\longmapsto P_\ell W_\ell P_{\ell-1}^{\mathsf T},
+\]
+with biases transformed accordingly and input/output coordinates fixed. This preserves the represented function. Carbon correctly highlights these symmetries. I am less confident in predictions that dense attention or backpropagation will disappear: neither is simply an artifact of GPU hardware. Reverse-mode automatic differentiation rests on fundamental chain-rule and computational-complexity principles.
+
+\section{Additional mathematical foundations}
+\subsection{Representation theory and equivariant operators}
+Let $\Gamma=\Aut(G)$ act on $\mathbb C^{V(G)}$ via the permutation representation $\rho$. A linear operator $T$ is equivariant precisely when
+\[
+T\rho(g)=\rho(g)T,\qquad g\in\Gamma.
+\]
+The equivariant operator algebra is the commutant $\End_\Gamma(\mathbb C^{V(G)})$. If
+\[
+\mathbb C^{V(G)}\cong\bigoplus_{\pi\in\widehat\Gamma}V_\pi\otimes\mathbb C^{m_\pi},
+\]
+then Schur's lemma gives
+\[
+\End_\Gamma(\mathbb C^{V(G)})\cong\bigoplus_{\pi:\,m_\pi>0}M_{m_\pi}(\mathbb C).
+\]
+Conventional adjacency-polynomial filters lie in the potentially much smaller algebra
+\[
+\mathbb C[A]\subseteq\End_\Gamma(\mathbb C^{V(G)}).
+\]
+When is this inclusion an equality? Which additional operators improve expressivity? Can irreducible representations provide natural feature channels or reduce training complexity? How do multiplicities influence information preservation? One must also distinguish equivariance for a fixed graph from equivariance under relabeling across a family of graphs.
+
+\subsection{Association schemes and coherent configurations}
+Association schemes have adjacency operators $A_0=I,A_1,\ldots,A_d$ satisfying
+\[
+A_iA_j=\sum_k p_{ij}^k A_k.
+\]
+Instead of using only $p(A)$, one can consider filters in the adjacency algebra,
+\[
+T=\sum_{i=0}^d\theta_i A_i.
+\]
+For symmetric association schemes, the Bose--Mesner algebra is commutative and simultaneously diagonalizable. Intersection numbers, primitive idempotents, and eigenmatrices provide a structured framework for parameter sharing and interpretable operators. Coherent configurations generalize this setting and connect with pair refinement (2-WL). Potential applications include symmetry-aware neural operators and expressivity bounds.
+
+\subsection{Harmonic graph morphisms and multiscale learning}
+Let $\phi:G\to H$ be a harmonic graph morphism, allowing collapsed edges, with horizontal multiplicity $m_\phi(v)$. Its pullback is
+\[
+\phi^*:C(V(H))\to C(V(G)),\qquad \phi^*f=f\circ\phi.
+\]
+For combinatorial Laplacians, the defining local balance condition yields
+\[
+L_G\phi^*=M_\phi\phi^*L_H,
+\]
+where $M_\phi$ multiplies by $m_\phi(v)$. Indeed, collapsed edges contribute zero, and each target edge incident to $\phi(v)$ has the same number of horizontal lifts incident to $v$.
+
+For graph coverings, $m_\phi=1$ and exact intertwining follows. More generally, if $m_\phi=c$ is constant, diffusion intertwines with rescaled time:
+\[
+e^{-tL_G}\phi^*=\phi^*e^{-ctL_H}.
+\]
+If all multiplicities are positive, replacing $L_G$ by $M_\phi^{-1}L_G$ also gives exact intertwining, though this modified operator need not be symmetric in the ordinary counting inner product.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=3.6cm and 3.7cm]
+\node (h1) {$C(V(H))$};
+\node[right=of h1] (h2) {$C(V(H))$};
+\node[below=of h1,yshift=1.5cm] (g1) {$C(V(G))$};
+\node[below=of h2,yshift=1.5cm] (g2) {$C(V(G))$};
+\draw[->] (h1)--node[above] {$e^{-tL_H}$} (h2);
+\draw[->] (g1)--node[below] {$e^{-tL_G}$} (g2);
+\draw[->] (h1)--node[left] {$\phi^*$} (g1);
+\draw[->] (h2)--node[right] {$\phi^*$} (g2);
+\end{tikzpicture}
+\caption{Exact diffusion intertwining for a graph covering, or any morphism satisfying $L_G\phi^*=\phi^*L_H$. Computation on the coarse graph followed by pullback agrees with diffusion on pulled-back features.}\label{fig:intertwine}
+\end{figure}
+
+Applications include pooling, hierarchical networks, multiscale learning, structure-preserving compression, and transfer of operators. Pointwise nonlinearities commute with ordinary pullback. For instance, if $T_G\phi^*=\phi^*T_H$, then a layer $X\mapsto\sigma(T_G X W+\mathbf1 b^{\mathsf T})$ commutes with pullback when the same weights and bias are used on both graphs. Compositions retain this property. This establishes exact compatibility on pulled-back features, not preservation of arbitrary fine-scale information.
+
+\subsection{Graph products and compositional learning}
+For the Cartesian product, the combinatorial Laplacian satisfies
+\[
+L_{G\square H}=L_G\otimes I+I\otimes L_H.
+\]
+The summands commute, so
+\[
+e^{-tL_{G\square H}}=e^{-tL_G}\otimes e^{-tL_H}.
+\]
+This suggests efficient learning on product structures. The broader question is whether knowledge learned on simple structures can be combined to solve problems on more complicated ones without retraining the entire system. Graph products provide a natural laboratory for compositional generalization, although factorization of a linear heat operator does not imply factorization of arbitrary nonlinear networks.
+
+\subsection{Graph limits and infinite graphs}
+Models trained on finite graphs are often expected to generalize to larger graphs. Graphons and dense graph limits, Benjamini--Schramm convergence, local weak convergence of sparse graphs, spectral measures of infinite graphs, universal covering trees, and operator convergence all supply mathematical frameworks for studying this issue. Different limiting regimes require different hypotheses. Stability and convergence of learned operators are important questions, particularly when depth or graph size increases.
+
+\subsection{Cellular sheaves, cohomology, and discrete Hodge theory}
+For a cellular sheaf $\mathcal F$ on a graph with inner products on its stalks, the coboundary operator is
+\[
+\delta:C^0(G;\mathcal F)\to C^1(G;\mathcal F).
+\]
+Its sheaf Laplacian is $L_{\mathcal F}=\delta^*\delta$, and
+\[
+\ker L_{\mathcal F}=\ker\delta\cong H^0(G;\mathcal F).
+\]
+The kernel consists of globally compatible sections. Adjacent vertices need not agree literally; they need only agree after applying restriction maps. This is useful for distributed reasoning with distinct local coordinate systems, representations, or information types. Neural sheaf diffusion \cite{sheaf} enriches the space of possible limiting representations but does not universally eliminate oversmoothing.
+
+\section{Long-term significance}
+Table~\ref{tab:importance} records a research judgment, not an established ranking or prediction. In particular, dense attention and backpropagation may persist in changed implementations.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{.34\textwidth}p{.13\textwidth}X@{}}
+\toprule Area & Importance & Principal contribution\\\midrule
+Representation theory and equivariance & Very high & Symmetry, parameter sharing, expressivity\\
+Spectral graph theory & Very high & Diffusion, stability, propagation\\
+Equitable partitions and coherent configurations & Very high & Expressivity and indistinguishability\\
+Expanders and spectral geometry & Very high & Efficient communication\\
+Discrete potential theory & Very high & Energy, resistance, harmonicity\\
+Graph morphisms and coverings & High & Structure preservation, multiscale computation\\
+Causal and probabilistic graphs & Very high & Inference, uncertainty, intervention\\
+Cellular sheaves and Hodge theory & High & Local-to-global compatibility\\
+Graph limits and infinite graphs & High & Generalization across graph sizes\\
+Graph products & High & Compositional computation\\
+Extremal graph theory & High & Optimal communication structures\\
+Treewidth and graph decompositions & High & Complexity and efficient inference\\
+Specific GNN architectures & Uncertain & Architecture-specific implementations\\\bottomrule
+\end{tabularx}
+\caption{Prospective long-term importance of graph-theoretic foundations.}\label{tab:importance}
+\end{table}
+
+\section{A worked application: Strongly regular graphs and neural expressivity}
+\label{sec:srg}
+This section develops Carbon's subsequent analysis of coherent algebras and strongly regular graphs. The point is to exhibit an exact obstruction to graph classification, not a failure of optimization. The obstruction depends on the operations and initial features allowed in the model. The algebraic argument also illustrates the same intertwining principle that appeared earlier in the discussion of harmonic graph morphisms.
+
+\subsection{Coherent configurations and coherent algebras}
+Let $V$ be a finite set of size $n$. A coherent configuration is a partition $\{R_0,\ldots,R_{d-1}\}$ of $V^2$ into nonempty relations such that the diagonal is a union of classes, transposition permutes the classes, and the intersection numbers
+\[
+ p_{ij}^k=\#\{w:(u,w)\in R_i,\ (w,v)\in R_j\},\qquad (u,v)\in R_k,
+\]
+are independent of the chosen pair in $R_k$. A configuration with the diagonal as one class is homogeneous; a homogeneous configuration with symmetric relations is a symmetric association scheme.
+
+Let $C_i$ be the indicator matrix of $R_i$. Then
+\[
+\sum_i C_i=J,\qquad C_i\circ C_j=\delta_{ij}C_i,
+\qquad C_i C_j=\sum_k p_{ij}^k C_k,
+\]
+where $J$ is the all-ones matrix and $\circ$ denotes entrywise (Hadamard) multiplication. The span of the $C_i$ is a coherent algebra: a complex matrix subalgebra containing $I,J$ and closed under transposition and Hadamard multiplication. Equivalently, one may use the usual conjugate-transpose convention for coherent algebras. The indicator basis makes these properties transparent. Intersections of coherent algebras remain coherent, so a graph with adjacency matrix $A$ generates a unique smallest such algebra $\mathcal W(G)$, called its coherent closure. See \cite{higman,bcn,wl}.
+
+\subsection{Pair refinement and coherent closure}
+We use the following explicit convention for folklore two-dimensional Weisfeiler--Leman refinement (2-FWL). Initially the color of $(u,v)$ records whether $u=v$, whether they are adjacent, or whether they are distinct and nonadjacent. With $c_t$ the current coloring, the next color encodes
+\[
+ \left(c_t(u,v),\ \{\!\{(c_t(u,w),c_t(w,v)):w\in V\}\!\}\right).
+\]
+Here the double braces denote a multiset, and the encoding is injective and consistent across graphs. Terminology varies: this correlated pair update is also called classical 2-WL; in an alternative coordinatewise convention it has the graph distinguishing power of 3-WL. We use the displayed update rather than rely on the index alone.
+
+If $C_i$ are the current color indicators, the multiplicity of $(i,j)$ at $(u,v)$ is $(C_iC_j)_{uv}$. Refinement splits classes according to these entries. The new indicators can be recovered by entrywise polynomial interpolation on the finitely many distinct entry values, using $J$ as the Hadamard identity. Thus every refinement indicator lies in $\mathcal W(G)$. Conversely, stabilization implies that all products $C_iC_j$ are constant on every stable class; transposition closure follows inductively from the update. The stable indicators therefore span a coherent algebra containing $A$. Minimality gives equality with $\mathcal W(G)$. Stabilization refers to the partition, not to literal equality of successive hash labels.
+
+\subsection{A neural-network invariance theorem}
+Consider a pair-feature network with matrix channels $X_1,\ldots,X_d$. Its initial channels are $I,A,B$, where $B=J-I-A$, or fixed combinations of these. Allowed operations are matrix multiplication, linear combinations of channels, constants times $I$ or $J$, transpose, and shared entrywise maps on channel vectors. A final invariant readout uses traces and total entry sums, followed by a shared function. This includes the relevant matrix-product and pointwise operations of PPGN-type architectures \cite{ppgn}, but is not a claim about every model described as a spectral or pair network.
+
+\textbf{Theorem.} All intermediate channels lie in $\mathcal W(G)$. If two coherent closures are isomorphic by a map taking the initial indicators to their counterparts, preserving both products, transpose, $I,J$, and trace, then the networks have identical readouts for shared parameters.
+
+\emph{Proof.} The linear and matrix operations preserve the algebra by definition. Each channel is constant on every coherent relation, so any shared pointwise map on the channel vector is also constant on each relation. In particular, no polynomial approximation or smoothness hypothesis is required. A coherent-basis isomorphism preserves these pointwise maps exactly, since it transports the vector of coefficients on each relation. More generally a Hadamard algebra isomorphism permutes its primitive Hadamard idempotents, which are precisely the relation indicators. Induction over layers proves intertwining. Total entry sums are $\operatorname{tr}(JX)$, so both types of readout are preserved. $\square$
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, node distance=22mm and 36mm]
+\node (a) {$\mathcal W(G)^d$};
+\node[right=of a] (b) {$\mathcal W(H)^d$};
+\node[below=of a] (c) {$\mathcal W(G)^e$};
+\node[below=of b] (d) {$\mathcal W(H)^e$};
+\draw[->] (a)--node[above]{$\Phi^d$}(b);
+\draw[->] (c)--node[below]{$\Phi^e$}(d);
+\draw[->] (a)--node[left]{layer}(c);
+\draw[->] (b)--node[right]{layer}(d);
+\end{tikzpicture}
+\caption{Coherent-algebra intertwining of shared neural layers.}
+\end{figure}
+
+\subsection{Strong regularity and the three-dimensional obstruction}
+A finite simple graph, neither complete nor edgeless, is strongly regular with parameters $(n,k,\lambda,\mu)$ if it is $k$-regular and the number of common neighbors of distinct vertices is $\lambda$ for adjacent pairs and $\mu$ for nonadjacent pairs. Equivalently,
+\[
+ AJ=JA=kJ,\qquad A^2=kI+\lambda A+\mu B.
+\]
+Since $B=J-I-A$, expanding products and using $J^2=nJ$ gives
+\begin{align*}
+ A^2&=kI+\lambda A+\mu B,\\
+ AB=BA&=(k-\lambda-1)A+(k-\mu)B,\\
+ B^2&=(n-k-1)I+(n-2k+\lambda)A\\
+ &\qquad +(n-2k+\mu-2)B.
+\end{align*}
+The last formula also follows from the complement parameters $(n,n-k-1,n-2k+\mu-2,n-2k+\lambda)$.
+
+\textbf{Proposition.} For a finite simple graph neither complete nor edgeless, the following are equivalent: (i) strong regularity; (ii) $\operatorname{span}\{I,A,B\}$ is a coherent algebra; (iii) the initial three-class pair partition is stable under 2-FWL.
+
+\emph{Proof.} The multiplication formulas and disjoint supports prove (i)$\Rightarrow$(ii). Closure implies that every pair count in the refinement rule is already constant on the initial classes, proving (ii)$\Rightarrow$(iii). Stability implies $A^2$ is constant on each of the three classes; its diagonal entries are degrees and its other entries count common neighbors. This proves (iii)$\Rightarrow$(i). $\square$
+
+In particular, $\dim\mathcal W(G)=3$. For two strongly regular graphs with identical parameters, the map $I_G\mapsto I_H$, $A_G\mapsto A_H$, $B_G\mapsto B_H$ is a coherent-algebra isomorphism preserving trace and $J$. The theorem gives identical readouts on the two graphs. Every channel at every depth has the form
+\[
+ X_r^{(t)}=a_r^{(t)}I+b_r^{(t)}A+c_r^{(t)}B,
+\]
+with the same three coefficients on both graphs. Width and depth do not remove this obstruction. Additional initial features not transported by the isomorphism may do so.
+
+\subsection{The rook graph and the Shrikhande graph}
+Both graphs are Cayley graphs on $\mathbb Z_4^2$, with connection sets
+\begin{align*}
+ \Omega_R&=\{(\pm1,0),(2,0),(0,\pm1),(0,2)\},\\
+ \Omega_S&=\{(\pm1,0),(0,\pm1),(1,1),(-1,-1)\}.
+\end{align*}
+Vertices $x,y$ are adjacent exactly when $y-x\in\Omega$. The rook graph is $K_4\square K_4=L(K_{4,4})$: two squares of a $4\times4$ board are adjacent when they share a row or column. The Shrikhande graph uses horizontal, vertical, and one diagonal direction, with wraparound modulo four.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=.76, dot/.style={circle,fill=black,inner sep=1.7pt}]
+\foreach \x in {0,...,3}{\foreach \y in {0,...,3}{\coordinate (r\x\y) at (\x,\y);}}
+\foreach \x in {0,...,3}{\foreach \a in {0,...,2}{\foreach \b in {1,...,3}{\ifnum\a<\b\relax\draw[gray] (r\x\a) to[bend left=13] (r\x\b);\draw[gray] (r\a\x) to[bend left=13] (r\b\x);\fi}}}
+\foreach \x in {0,...,3}{\foreach \y in {0,...,3}{\node[dot] at (r\x\y) {};}}
+\node at (1.5,-.85) {Rook graph};
+\begin{scope}[xshift=6cm]
+\foreach \x in {0,...,3}{\foreach \y in {0,...,3}{\coordinate (s\x\y) at (\x,\y);}}
+\foreach \x in {0,...,3}{\foreach \y in {0,...,3}{\pgfmathtruncatemacro{\xx}{mod(\x+1,4)}\pgfmathtruncatemacro{\yy}{mod(\y+1,4)}\ifnum\x=3\relax\draw[gray] (s\x\y) to[bend right=25] (s\xx\y);\else\draw[gray] (s\x\y)--(s\xx\y);\fi\ifnum\y=3\relax\draw[gray] (s\x\y) to[bend left=25] (s\x\yy);\else\draw[gray] (s\x\y)--(s\x\yy);\fi\draw[gray,dashed] (s\x\y) to[bend left=8] (s\xx\yy);}}
+\foreach \x in {0,...,3}{\foreach \y in {0,...,3}{\node[dot] at (s\x\y) {};}}
+\node at (1.5,-.85) {Shrikhande graph};
+\end{scope}
+\end{tikzpicture}
+\caption{Full Cayley graphs on a $4\times4$ array. Dashed lines in the Shrikhande graph indicate diagonal-direction edges; crossings are not vertices.}
+\end{figure}
+
+Each graph is 6-regular. In the rook graph adjacent squares have two common neighbors in their shared row or column, and nonadjacent squares have the two opposite corners of their rectangle. For the Shrikhande graph, common-neighbor counts equal $|\Omega_S\cap(d+\Omega_S)|$ for nonzero $d$. To verify all cases, the six elements of $\Omega_S$ have 30 ordered differences between distinct elements. Grouping differences by their first coordinate $a$ and second coordinate $b$ gives the following table, whose entry at $(0,0)$ counts only distinct elements:
+\[
+\begin{array}{c|rrrr}a\backslash b&0&1&2&3\\\hline
+0&0&2&2&2\\1&2&2&2&2\\2&2&2&2&2\\3&2&2&2&2
+\end{array}
+\]
+Thus both graphs have parameters $(16,6,2,2)$.
+
+They are not isomorphic. At the origin, the rook neighborhood is two disjoint triangles. In the Shrikhande graph the neighborhood is the cycle
+\[
+ (1,0),(1,1),(0,1),(3,0),(3,3),(0,3),(1,0).
+\]
+Consecutive differences lie in $\Omega_S$; no chords can occur because each neighbor has exactly two neighbors in the neighborhood. Both graphs are vertex transitive by translation, so these local types hold everywhere.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=.85, dot/.style={circle,fill=black,inner sep=2pt}]
+\coordinate (v) at (1.5,-.6);
+\foreach \i/\x/\y in {1/0/0,2/1/0,3/.5/1,4/2/0,5/3/0,6/2.5/1}{\coordinate (a\i) at (\x,\y);\draw[dashed,gray] (v)--(a\i);}
+\draw[thick] (a1)--(a2)--(a3)--cycle (a4)--(a5)--(a6)--cycle;
+\foreach \i in {1,...,6}{\node[dot] at (a\i) {};}
+\node[dot,label=below:$v$] at (v) {};
+\node at (1.5,-1.35) {$K_3\sqcup K_3$};
+\begin{scope}[xshift=6cm]
+\foreach \i in {1,...,6}{\coordinate (b\i) at ({60*\i}:1.15);\draw[dashed,gray] (0,0)--(b\i);}
+\draw[thick] (b1)--(b2)--(b3)--(b4)--(b5)--(b6)--cycle;
+\foreach \i in {1,...,6}{\node[dot] at (b\i) {};}
+\node[dot,label=below right:$v$] at (0,0) {};
+\node at (0,-1.65) {$C_6$};
+\end{scope}
+\end{tikzpicture}
+\caption{Neighborhoods of a vertex in the rook graph (left) and Shrikhande graph (right). Dashed edges join the root to its neighbors.}
+\end{figure}
+
+The rook graph has exactly eight copies of $K_4$, one for each row or column. Any clique containing a pair of distinct squares in the same row must lie entirely in that row, and similarly for columns. The Shrikhande graph has no $K_4$, since its neighborhoods are triangle-free, but it has triangles. Thus the clique numbers are four and three, respectively. Nevertheless, the pair-refinement theorem proves that the two graphs cannot be distinguished by the specified network.
+
+\subsection{Higher-order expressivity and a remedy}
+Under the correlated pair-refinement convention, equivalence is characterized by equal homomorphism counts from graphs of treewidth at most two \cite{dell}. This includes triangles but not $K_4$, which has treewidth three. An injective copy of $K_4$ in a loopless graph contributes $4!$ homomorphisms, so the two graphs have respectively 192 and zero homomorphisms from $K_4$. Higher-order correlated refinement on triples is sufficient to distinguish them. Another remedy is to mark the two endpoints of an edge and inspect the adjacency of their two common neighbors. In the rook graph the common neighbors are adjacent; in the Shrikhande graph they are not. Such a procedure is outside the hypotheses of the pair-algebra theorem. Merely running rooted 1-WL is not a general characterization of 2-FWL.
+
+\subsection{Spectral and resistance invariants}
+For both graphs, $A^2=4I+2J$. On $\mathbf1^\perp$, $A^2=4I$; on the constant vector $A$ has eigenvalue six. The trace and dimension equations give the multiplicities
+\[
+ \operatorname{Spec}(A)=\{6^{(1)},2^{(6)},(-2)^{(9)}\}.
+\]
+In particular, $\operatorname{tr}(A^3)/6=32$ triangles in each graph. The combinatorial Laplacian $L=6I-A$ has eigenvalues $0,4,8$ with multiplicities $1,6,9$. Its pseudoinverse is
+\[
+ L^+=\frac{3}{16}I+\frac{1}{32}A-\frac{3}{128}J.
+\]
+Indeed, multiplication gives $LL^+=I-J/16$, while $L^+\mathbf1=0$ and $L^+$ is symmetric. Thus for distinct vertices
+\[
+ R_{\rm eff}(u,v)=(e_u-e_v)^TL^+(e_u-e_v)
+ =\begin{cases}5/16,&u\sim v,\\3/8,&u\not\sim v.\end{cases}
+\]
+There are 48 unordered adjacent pairs and 72 unordered nonadjacent pairs in each graph. The commute-time identity $C(u,v)=2|E|R_{\rm eff}(u,v)$ gives 30 and 36, respectively.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.07cm,y=.8cm]
+\draw[fill=gray!35] (0,1) rectangle (48,1.55);
+\draw[fill=gray!35] (0,0) rectangle (72,.55);
+\node[left] at (0,1.27) {$5/16$ (adjacent)};
+\node[left] at (0,.27) {$3/8$ (nonadjacent)};
+\node[right] at (48,1.27) {48};\node[right] at (72,.27) {72};
+\end{tikzpicture}
+\caption{Effective resistance distribution in either graph, counting unordered pairs.}
+\end{figure}
+
+The heat kernel is likewise determined by the three spectral projections. With $P_0=J/16$ and $P_{\pm}=\tfrac12(I-P_0\pm(A-6P_0)/2)$, it is
+\[
+ e^{-tL}=P_0+e^{-4t}P_++e^{-8t}P_-.
+\]
+All these operators lie in the coherent algebra and are transported by its canonical isomorphism. This does not mean that their matrices are identical up to vertex relabeling: the adjacency pattern is still present. Nor does it exclude all spectral networks; extra positional features, eigenvector information, or operations outside the coherent algebra may distinguish the graphs.
+
+\subsection{A hierarchy of operator algebras}
+The preceding results suggest the nested algebras
+\[
+ \mathbb C[A]\subseteq\mathcal W(G)\subseteq
+ \End_{\Aut(G)}(\mathbb C^{V(G)})\subseteq M_n(\mathbb C).
+\]
+The middle inclusion holds because the automorphism commutant is the span of the orbital indicator matrices (the orbits on ordered vertex pairs), hence is itself a coherent algebra containing $A$. For undirected graphs the first dimension is the number of distinct adjacency eigenvalues. The last commutant dimension equals the number of orbitals, or the sum of squares of the multiplicities of the irreducible constituents of the vertex permutation representation.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\draw[rounded corners,fill=gray!4] (-5,-2.6) rectangle (5,2.6);
+\node at (0,2.25) {Full matrix algebra $M_n(\mathbb C)$};
+\draw[rounded corners,fill=gray!10] (-4.5,-2.25) rectangle (4.5,1.8);
+\node at (0,1.43) {Automorphism commutant};
+\draw[rounded corners,fill=gray!16] (-4,-1.9) rectangle (4,.95);
+\node at (0,.57) {Coherent algebra $\mathcal W(G)$};
+\draw[rounded corners,fill=gray!23] (-3.5,-1.55) rectangle (3.5,.08);
+\node at (0,-.73) {Adjacency algebra $\mathbb C[A]$};
+\end{tikzpicture}
+\caption{Hierarchy of graph operator algebras. Inclusions need not be strict.}
+\end{figure}
+
+Define the dimension gaps
+\begin{align*}
+ \Delta_1(G)&=\dim\mathcal W(G)-\dim\mathbb C[A],\\
+ \Delta_2(G)&=\dim\End_{\Aut(G)}(\mathbb C^{V(G)})-\dim\mathcal W(G).
+\end{align*}
+For the two examples, $\Delta_1=0$. The rook graph has three orbitals, since row and column permutations and coordinate interchange are transitive on each of the three pair classes. In the Shrikhande graph, nonadjacent pairs split into at least two orbitals: the two common neighbors of the origin and $(2,0)$ are nonadjacent, as are those for other order-two differences, whereas the common neighbors of the origin and $(1,2)$ are adjacent (namely $(1,1)$ and $(0,1)$). Hence its commutant has dimension at least four. The coherent algebra does not see this distinction, because it requires testing a relation between two intermediate vertices. These gaps are classical algebraic quantities, not complete measures of neural expressivity. Their use as diagnostics of possible operator restrictions, and their behavior under graph products and coverings, are promising questions for SageMath and GAP experiments.
+
+\section{Suggested research projects}
+The following directions build on algebraic graph theory, finite group representation theory, and harmonic morphisms. A dedicated literature review is required before asserting novelty.
+\begin{enumerate}
+\item \textbf{Harmonic morphisms and structure-preserving GNNs.} Characterize layers commuting with harmonic pullback, investigate exact multiscale architectures, and distinguish exact from approximate intertwining. The natural starting point is the Laplacian identity of Section 4.3, followed by nonlinear layers and estimates on perturbations of the intertwining relation.
+\item \textbf{Representation-theoretic expressivity.} Compare adjacency, coherent, and full commutant algebras, determining what their operators permit networks to distinguish. Separate fixed-graph automorphism equivariance from uniform graph-isomorphism equivariance.
+\item \textbf{Spectral trade-offs between oversmoothing and oversquashing.} Investigate simultaneous optimization of spectral gaps, resistance, feature preservation, and communication cost. Seek sharp bounds and impossibility results under explicit model assumptions.
+\item \textbf{Neural networks on association schemes.} Develop Bose--Mesner algebra filters and study expressivity on distance-regular and strongly regular graphs. SageMath experiments could guide conjectures.
+\item \textbf{Graph products and compositional neural operators.} Investigate when learning on Cartesian products, Cayley graphs, and other structured families can be reduced to constituent structures using tensor products and representation theory.
+\end{enumerate}
+
+\section{Conclusion}
+I agree with Carbon's overarching distinction, but would expand its three enduring pillars to six:
+\begin{enumerate}
+\item Symmetry and equivariance.
+\item Spectral geometry and discrete potential theory.
+\item Combinatorial expressivity and indistinguishability.
+\item Graph morphisms and structure-preserving computation.
+\item Local-to-global compatibility and topology.
+\item Causality and conditional independence.
+\end{enumerate}
+The most natural initial project for a researcher already familiar with harmonic graph morphisms is \emph{Harmonic Morphisms, Equitable Partitions, and Structure-Preserving Neural Operators on Graphs}. Such an article could develop classical intertwining results, examine consequences for nonlinear neural computations, and conclude with computational examples and open problems. Its value would be to connect established algebraic graph theory to AI without depending on the longevity of any particular architecture.
+
+\begin{thebibliography}{99}
+\bibitem{wl} C. Morris et al., \emph{Weisfeiler and Leman Go Machine Learning: The Story So Far}, Journal of Machine Learning Research 24 (2023). \url{https://www.jmlr.org/papers/v24/22-0240.html}.
+\bibitem{cover} J. Bamberger, \emph{A Topological Characterisation of Weisfeiler--Leman Equivalence Classes}, Proceedings of the Topological, Algebraic, and Geometric Learning Workshops (2022). \url{https://proceedings.mlr.press/v196/bamberger22a.html}.
+\bibitem{xu} K. Xu, W. Hu, J. Leskovec, and S. Jegelka, \emph{How Powerful Are Graph Neural Networks?}, ICLR (2019). \url{https://arxiv.org/abs/1810.00826}.
+\bibitem{morris} C. Morris et al., \emph{Weisfeiler and Leman Go Neural: Higher-order Graph Neural Networks}, AAAI (2019). \url{https://arxiv.org/abs/1810.02244}.
+\bibitem{black} M. Black, Z. Wan, A. Nayyeri, and Y. Wang, \emph{Understanding Oversquashing in GNNs through the Lens of Effective Resistance}, ICML (2023). \url{https://proceedings.mlr.press/v202/black23a.html}.
+\bibitem{sheaf} C. Bodnar et al., \emph{Neural Sheaf Diffusion: A Topological Perspective on Heterophily and Oversmoothing in GNNs}, NeurIPS (2022). \url{https://arxiv.org/abs/2202.04579}.
+\bibitem{higman} D. G. Higman, \emph{Coherent Algebras}, Linear Algebra and its Applications 93 (1987), 209--239.
+\bibitem{bcn} A. E. Brouwer, A. M. Cohen, and A. Neumaier, \emph{Distance-Regular Graphs}, Springer (1989).
+\bibitem{dell} H. Dell, M. Grohe, and G. Rattan, \emph{Lov\'asz Meets Weisfeiler and Leman}, ICALP (2018). \url{https://arxiv.org/abs/1802.08876}.
+\bibitem{ppgn} H. Maron, H. Ben-Hamu, H. Serviansky, and Y. Lipman, \emph{Provably Powerful Graph Networks}, NeurIPS (2019). \url{https://arxiv.org/abs/1905.11136}.
+\end{thebibliography}
+\end{document}
