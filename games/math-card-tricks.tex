@@ -1,1 +1,365 @@
- 
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\numberwithin{equation}{section}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+
+\newcommand{\zzz}{\mathbb{Z}}
+
+\title{Mathematics of Some Simple Card Tricks\thanks{Based on the author’s March 28, 2021 exposition.}\\\large Corrected and expanded version: Draft 2}
+\author{David Joyner\\\texttt{wdjoyner@gmail.com}}
+\date{Original draft: 2021. Corrected and expanded draft: 2026}
+
+\begin{document}
+
+\maketitle
+\begin{abstract}
+This revision was prepared with assistance from ChatGPT (see the Acknowledgments). We explain seven card tricks using modular arithmetic and the Chinese Remainder Theorem. We then interpret the stack as a directed Cayley cycle and as a Hamiltonian cycle in a directed product of cycles. A general criterion describes when analogous stacks visit every card.
+\end{abstract}
+\tableofcontents
+\section{Introduction}
+
+We present seven card tricks based on the system of Si Stebbins, a magician who described his methods in a pamphlet \cite{St98}. The main idea is to arrange a deck so that each card determines its successor. The resulting cyclic order survives cuts of the deck. For example, seeing the nine of diamonds reveals that the queen of clubs comes next.
+
+\subsection{Literature review}
+Stebbins's pamphlet \cite[Tricks 1--2]{St98} gives practical instructions for the stack and for recovering missing cards. The present exposition adapts those procedures to an explicit modular model. The author's 2021 blog post \cite{Jo21} explains the same algebraic idea. The graph-theoretic section below develops the cycle interpretation and a generalized stack criterion. The numbering of tricks here follows this manuscript, not necessarily the pamphlet.
+
+\subsection{Background and notation}
+Write $\zzz/m\zzz$ for integers modulo $m$, with addition followed by reduction modulo $m$. For example, $12+3=2$ modulo $13$. The Chinese Remainder Theorem says that residues modulo coprime integers determine a unique residue modulo their product. For example, $x\equiv 1\pmod{13}$ and $x\equiv 2\pmod{4}$ give $x\equiv14\pmod{52}$.
+
+We use $G$ for the group of card labels, $g=(3,1)$ for the successor increment, $c_j$ for the card at zero-based position $j$, and $(a,\alpha)$ for a card's rank and suit. The notation $\gcd$ denotes greatest common divisor and $\operatorname{lcm}$ denotes least common multiple.
+
+\section{The System of Si Stebbins}
+
+In stacking the cards (face down), put the 6 of Hearts ($6\heartsuit$) first (on top), the 9 of Spades ($9\spadesuit$) next (so it lies immediately below the $6\heartsuit$ in the deck), and so on to the end, reading across each row from left to right as indicated in the table below\footnote{The pamphlet \cite{St98} uses the reversed ordering.}.
+
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Hearts ($\heartsuit$) & Spades ($\spadesuit$) & Diamonds ($\diamondsuit$) & Clubs ($\clubsuit$) \\
+\midrule
+6 & 9 & Queen & 2 \\
+5 & 8 & Jack & Ace \\
+4 & 7 & 10 & King \\
+3 & 6 & 9 & Queen \\
+2 & 5 & 8 & Jack \\
+Ace & 4 & 7 & 10 \\
+King & 3 & 6 & 9 \\
+Queen & 2 & 5 & 8 \\
+Jack & Ace & 4 & 7 \\
+10 & King & 3 & 6 \\
+9 & Queen & 2 & 5 \\
+8 & Jack & Ace & 4 \\
+7 & 10 & King & 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{A Mathematical Version of this System}
+
+Following the mnemonic \textbf{CH}a\textbf{S}e\textbf{D}, identify Clubs ($\clubsuit$) with $0$, Hearts ($\heartsuit$) with $1$, Spades ($\spadesuit$) with $2$, and Diamonds ($\diamondsuit$) with $3$. Therefore, the suits may be identified with the additive group $\zzz/4\zzz = \{0, 1, 2, 3\}$. For the ranks, identify King with $0$, Ace with $1$, $2$ with $2$, \dots, $10$ with $10$, Jack with $11$, and Queen with $12$. Therefore, the ranks may be identified with the additive group $\zzz/13\zzz = \{0, 1, 2, \dots, 12\}$.
+
+In this way, each card is represented as an ordered pair $(a, \alpha)$ in the finite abelian group
+\[
+G = \zzz/13\zzz \times \zzz/4\zzz.
+\]
+Note that in the numerical table below, we have moved the 4th column of the previous table to the 1st column and shifted its entries down by one row (wrapping the bottom-right card $3\clubsuit = (3,0)$ to the very top of the deck). Because a single-card cut preserves the cyclic order of the deck, the sequential cyclic ordering is identical.
+
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$0$ ($\clubsuit$) & $1$ ($\heartsuit$) & $2$ ($\spadesuit$) & $3$ ($\diamondsuit$) \\
+\midrule
+3 & 6 & 9 & 12 \\
+2 & 5 & 8 & 11 \\
+1 & 4 & 7 & 10 \\
+0 & 3 & 6 & 9 \\
+12 & 2 & 5 & 8 \\
+11 & 1 & 4 & 7 \\
+10 & 0 & 3 & 6 \\
+9 & 12 & 2 & 5 \\
+8 & 11 & 1 & 4 \\
+7 & 10 & 0 & 3 \\
+6 & 9 & 12 & 2 \\
+5 & 8 & 11 & 1 \\
+4 & 7 & 10 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Moving one card down the deck adds $g=(3,1)\in G$. Its coordinate orders are 13 and 4, so its order is $\operatorname{lcm}(13,4)=52$. Thus $g$ generates $G\cong\zzz/52\zzz$. If the top card is $c_0=(a_0,\alpha_0)$, the card $k$ steps below it is
+\begin{equation}\label{eq:successor}
+ c_k=c_0+kg.
+\end{equation}
+Indices may be reduced modulo 52.
+
+\section{Rules}
+
+The algebraic structure $c_{k+1} = c_k + (3, 1)$ immediately yields the operational rules of the Si Stebbins stack. For example, if you spot the Ace of Clubs ($A\clubsuit$), then you know that $13$ cards later\footnote{If you reach the bottom of the deck, continue counting from the top card.} is the Ace of Hearts ($A\heartsuit$), $13$ cards after that is the Ace of Spades ($A\spadesuit$), and $13$ cards after that is the Ace of Diamonds ($A\diamondsuit$).
+
+\subsection{Rule 1: ``Shuffling'' (Cutting the Deck)}
+
+When shuffling, never riffle or mix the cards. Instead, perform only straight cuts: split the face-down deck into two packets---lifting the ``top half'' to the right and leaving the ``bottom half'' on the left---and place the left (bottom) stack on top of the right (top) stack. This rotates the deck cyclically while preserving the relative ordering. Cutting $k$ cards from the top to the bottom gives the new sequence
+\[
+ c'_j=c_{j+k}=c_j+kg.
+\]
+An individual card at position $j$ moves to position $j-k\pmod{52}$. Magicians often perform a rapid series of such cuts as a ``false shuffle.''
+
+\subsection{Rule 2: ``Successive Cards''}
+
+As you move from one card to the next down the deck, the rank increases by $3 \pmod{13}$ and the suit advances by $1 \pmod{4}$ according to the \textbf{CH}a\textbf{S}e\textbf{D} sequence ($\clubsuit \to \heartsuit \to \spadesuit \to \diamondsuit \to \clubsuit$).
+
+\subsection{Rule 3: ``Spacing of Equal Ranks''}
+
+Since $13 \cdot (3, 1) = (39, 13) \equiv (0, 1)$ in $\zzz/13\zzz \times \zzz/4\zzz$, cards of the same denomination (e.g., all four Aces) are spaced exactly $13$ cards apart and run in the \textbf{CH}a\textbf{S}e\textbf{D} order of suits: Clubs ($\clubsuit$), Hearts ($\heartsuit$), Spades ($\spadesuit$), Diamonds ($\diamondsuit$).
+
+\section{Trick 1}
+
+\emph{A player picks a card from the deck and keeps it hidden from you. You name that card.}
+
+\medskip
+This trick can be set up in more than one way. For example, you can either:
+\begin{itemize}
+\item spread the cards behind your back in such a manner that when the card is drawn, you separate the deck at that point and bring the two parts in front of you as a ``top'' and a ``bottom'' stack (or simply cut at the break so the card above the drawn card moves to the bottom of the deck), or
+\item hand the deck to the player, let them draw a card from the middle---separating the deck into a ``top'' stack and a ``bottom'' stack---and have the player return the two stacks separately.
+\end{itemize}
+
+You know that the card the player has drawn must be the card immediately following the bottom card of the top stack. If the bottom card of the top stack is $(a, \alpha) \in G$ and the drawn card is $(b, \beta)$, then
+\[
+b \equiv a + 3 \pmod{13}, \qquad \beta \equiv \alpha + 1 \pmod{4}.
+\]
+
+\begin{example}
+A player draws a card and you observe that the bottom card of the top stack is the 9 of Diamonds ($9\diamondsuit$), which corresponds to $(a, \alpha) = (9, 3)$.
+
+\textbf{Solution:} Using the first congruence above, add $3$ to $9$ to obtain $12$, which represents the Queen. Using the second congruence, add $1$ to Diamonds ($3$) to obtain $4 \equiv 0 \pmod{4}$, which represents Clubs ($\clubsuit$). Thus, the drawn card is the Queen of Clubs ($Q\clubsuit$).
+\end{example}
+
+\section{Trick 2}
+
+\emph{A player takes one or more cards (in sequence) from the middle of the deck. You tell them how many cards were selected and name every card.}
+
+\medskip
+As in Trick 1, you can either:
+\begin{itemize}
+\item spread the cards behind your back so that when the packet of consecutive cards is drawn all at once, you separate the deck at that break into a ``top'' and a ``bottom'' stack, or
+\item let the player remove a consecutive block of cards from the middle of the deck, separating the remainder into a ``top'' and a ``bottom'' stack, and have them return the two stacks separately.
+\end{itemize}
+
+Look at the bottom card of the top stack, say $(a, \alpha)$, and the top card of the bottom stack, say $(b, \beta)$. If $n$ consecutive cards were removed between them, then $(b, \beta)$ lies $n + 1$ steps after $(a, \alpha)$ in the stack, so $(b, \beta) = (a, \alpha) + (n + 1)(3, 1)$. Thus, the number $n$ of selected cards satisfies
+\[
+3n \equiv b - a - 3 \equiv b - a + 10 \pmod{13}, \qquad n \equiv \beta - \alpha - 1 \pmod{4}.
+\]
+Since $9 \cdot 3 = 27 \equiv 1 \pmod{13}$, multiplying the first congruence by $9$ simplifies it to
+\[
+n \equiv 9(b - a) - 1 \pmod{13}.
+\]
+The Chinese Remainder Theorem gives a unique residue modulo 52. Both remaining stacks are nonempty, so $1\le n\le 50$. This determines $n$ uniquely. Explicitly, since $40 \equiv 1 \pmod{13}$ and $13 \equiv 1 \pmod{4}$, one can even write the closed-form formula
+\[
+n \equiv 40\bigl(9(b - a) - 1\bigr) + 13(\beta - \alpha - 1) \pmod{52}.
+\]
+Once $n$ is known, you name the $n$ drawn cards in sequence starting from $(a + 3, \alpha + 1)$ by repeatedly applying Rule 2.
+
+\begin{example}
+You find the bottom card of the top stack to be the Queen of Clubs ($Q\clubsuit$), so $(a, \alpha) = (12, 0)$, and the top card of the bottom stack to be the 7 of Clubs ($7\clubsuit$), so $(b, \beta) = (7, 0)$. Therefore,
+\[
+3n \equiv 7 - 12 + 10 = 5 \pmod{13} \quad \text{and} \quad n \equiv 0 - 0 - 1 = -1 \equiv 3 \pmod{4}.
+\]
+Multiplying the first congruence by $9$ gives $n \equiv 45 \equiv 6 \pmod{13}$. Testing values of the form $13q + 6$ (namely $6, 19, 32, 45$) modulo $4$, we find that the unique solution in a 52-card deck\footnote{The online transcription of the pamphlet gives 17, but also refers to the third card rather than the immediate endpoint. We use the explicit endpoint convention stated here.} is $n = 19$.
+\end{example}
+
+\section{Trick 3}
+
+\emph{A player picks a number of consecutive cards from the deck and, without looking at them, puts them into their pocket. You name each card in their pocket and have them remove the cards one at a time.}
+
+\medskip
+This uses the method of Trick 2. The player places the entire selected packet into their pocket sight unseen. To predict the withdrawal sequence, require them to preserve the order and orientation of the packet. Knowing the bottom card of the top stack and the top card of the bottom stack, you determine how many cards were taken and call them out one by one from $(a + 3, \alpha + 1)$ onward as the player pulls them from their pocket.
+
+\section{Trick 4}
+
+\emph{A player draws a card, places it in their pocket without looking at it, and you guide them into naming their own card.}
+
+\medskip
+Use the setup of Trick 1, having the player place the drawn card directly into their pocket without looking at it. As in Trick 1, you secretly know the identity of the card. You now force the player to ``guess'' their own card using classic magician's choice (\emph{equivoque}):
+
+\begin{itemize}
+\item \textbf{Forcing the suit:} First, name all four suits (Spades, Diamonds, Clubs, and Hearts) and ask the player to choose any two of them.
+\begin{itemize}
+\item If the two chosen suits include the suit you know they have, say ``Good, we keep those two,'' and ask them to pick one of them. If they pick the target suit, respond, ``You picked ---!'' (naming that suit). If not, respond, ``Which leaves --- in your pocket!''
+\item If the two chosen suits do \emph{not} include the suit they have, say, ``Good, we discard those two, leaving ---'' (naming the two remaining suits). Then ask them to pick one of those remaining two suits. If they pick the target suit, respond, ``You picked ---!'' If not, respond, ``Which leaves --- in your pocket!''
+\end{itemize}
+
+\item \textbf{Forcing the rank:} Next, name three ranks including the one you know is in their pocket. For instance, suppose you know the card is the Ace of Diamonds ($A\diamondsuit$). Ask the player to choose two of the following three cards: the Ace, King, and Queen of Diamonds.
+\begin{itemize}
+\item If they choose the King and Queen, simply say, ``Eliminating those leaves the Ace of Diamonds in your pocket!''
+\item If they choose two cards that include the Ace (say, the Ace and King), say, ``We keep those two---now choose one of them.'' If they choose the Ace, declare that the Ace of Diamonds is the card in their pocket; if they choose the King, say, ``Eliminating the King leaves the Ace of Diamonds in your pocket!''
+\end{itemize}
+\end{itemize}
+
+\section{Trick 5}
+
+\emph{Deal or fan through the face-down deck until the player tells you to stop, and name the card you stopped on.}
+
+\medskip
+Hold the deck behind your back (or square it casually in front of you), first glimpsing the bottom card of the deck. By Rule 2, adding $3 \pmod{13}$ to the bottom card's rank and advancing one suit in \textbf{CH}a\textbf{S}e\textbf{D} gives you the top card of the deck. As you pass cards one by one from the top of the deck, silently advance by $+3$ in rank and $+1$ in suit for each card passed. When the player says stop, name the card currently in hand, before advancing to the next card.
+
+\section{Trick 6}
+
+\emph{The player names any card in the deck, and you immediately tell them its exact position from the top of the deck.}
+
+\medskip
+Have the player call out any card $(b, \beta) \in G$. Secretly glimpse the bottom card of the deck, say $(z, \zeta) \in G$. Because the top card (at position $k = 1$) is $(z, \zeta) + (3, 1)$, the card at position $k$ from the top ($1 \le k \le 52$) is given directly by
+\[
+(b, \beta) = (z, \zeta) + k(3, 1).
+\]
+Therefore, $k$ is the unique integer in $\{1, 2, \dots, 52\}$ satisfying
+\[
+3k \equiv b - z \pmod{13}, \qquad k \equiv \beta - \zeta \pmod{4}.
+\]
+Multiplying the first congruence by $9$ gives the equivalent form
+\[
+k \equiv 9(b - z) \pmod{13}.
+\]
+(Note: If one instead counts how many cards lie \emph{strictly above} $(b, \beta)$, that number is $k - 1$; for $k\geq 2$, applying the Trick 2 gap formula between the top card $(a, \alpha) = (z + 3, \zeta + 1)$ and $(b, \beta)$ counts the $n = k - 2$ cards strictly between the top card and $(b, \beta)$.)
+
+\begin{example}
+The player calls for the 4 of Diamonds ($4\diamondsuit$), so $(b, \beta) = (4, 3)$. You glance at the bottom card of the deck and see the 3 of Hearts ($3\heartsuit$), so $(z, \zeta) = (3, 1)$. Using the position congruences above, we obtain
+\[
+k \equiv 9(4 - 3) = 9 \pmod{13} \quad \text{and} \quad k \equiv 3 - 1 = 2 \pmod{4}.
+\]
+Checking $9, 22, 35, 48$ modulo $4$, the unique solution is $k = 22$. Thus, the 4 of Diamonds is the $22$nd card from the top of the deck (with $21$ cards lying above it, and $20$ cards strictly between the top card $6\spadesuit$ and $4\diamondsuit$).
+\end{example}
+
+\section{Trick 7}
+
+\emph{Have the player cut the deck into three piles, select one of the piles, and state a number $m$ (no larger than the size of that pile). You then guide them into naming the $m$th card from the top of their chosen pile.}
+
+\medskip
+First, give the deck a series of straight cuts as per Rule 1, secretly noting the bottom card $(z_1, \zeta_1)$ before placing the deck on the table. (By Rule 2, you also know the top card of the deck.)
+
+Now have the player cut the deck into three piles---say Pile 1 (the original top section), Pile 2 (the middle section), and Pile 3 (the original bottom section)---and ask which pile they wish to use. You can always determine the card $(z, \zeta)$ that immediately preceded the top card of their chosen pile:
+\begin{itemize}
+\item If they choose Pile 1 (the original top section), $(z, \zeta)$ is simply the original bottom card $(z_1, \zeta_1)$ you glimpsed before the cuts.
+\item If they choose Pile 2 or Pile 3, casually pick up the discarded piles as if squaring them away and glimpse the bottom card of the pile that originally sat directly above their chosen pile.
+\end{itemize}
+
+Once you know the preceding card $(z, \zeta)$, the $m$th card from the top of the chosen pile is simply
+\[
+(z, \zeta) + m(3, 1) = \bigl(z + 3m \bmod 13,\; \zeta + m \bmod 4\bigr).
+\]
+After computing this card mentally (often aided by Rule 3 when $m$ is close to $13$), proceed as in Trick 4 to have the player ``guess'' the card at position $m$.
+
+\begin{example}
+The player cuts the deck into three piles and selects a pile. By casually glimpsing the bottom card of the preceding pile while clearing the unused packets, you discover that the cards in the chosen pile immediately follow the King of Spades ($K\spadesuit$), so $(z, \zeta) = (0, 2)$. You ask the player to name a number between $1$ and $15$ (after confirming that the pile has at least 15 cards), and they say $m = 11$.
+
+\textbf{Solution:} By Rule 3, the $13$th card after the King of Spades ($K\spadesuit$) would be the King of Diamonds ($K\diamondsuit$). Since $m = 11$ is two cards earlier in the stack, you simply step backward two cards from $(0, 3)$ by subtracting $2(3, 1) = (6, 2)$:
+\[
+(0 - 6, \; 3 - 2) \equiv (7, 1) \pmod{13, 4},
+\]
+which is the 7 of Hearts ($7\heartsuit$). (Equivalently, $(0, 2) + 11(3, 1) = (33, 13) \equiv (7, 1)$.) Finally, follow the procedure of Trick 4 to guide the player into naming the 7 of Hearts.
+\end{example}
+
+\section{Graph-theoretic interpretations}\label{sec:graphs}
+The seven tricks share a common geometric structure: a directed cycle with 52 vertices. Viewing cards as vertices makes the role of cuts, missing packets, and positions particularly transparent.
+
+\subsection{Cayley cycles and directed distance}
+For an additive group $G$ and an element $g$, the directed Cayley graph has vertex set $G$ and arcs $x\to x+g$. Since $g=(3,1)$ generates $G$, its Cayley graph is precisely the directed cycle $\vec C_{52}$. Every vertex has one successor and one predecessor. A cut changes the starting vertex but not the directed cycle. A missing packet in Trick 2 is the interior of a directed path between two distinct endpoints, as illustrated below.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
+\foreach \i in {0,...,51}{\fill ({90-360/52*\i}:2) circle (1pt);}
+\foreach \i in {0,...,51}{\draw[->,thin] ({90-360/52*\i}:2) -- ({90-360/52*(\i+1)}:2);}
+\draw[very thick,blue,->] (90:2) arc (90: {90-360*5/52}:2);
+\node[above] at (90:2.1) {$x$};
+\node[right] at ({90-360*5/52}:2.1) {$y$};
+\node at (0,0) {$\vec C_{52}$};
+\end{tikzpicture}
+
+A directed cycle with a highlighted five-step path. Its interior contains four cards.
+\end{center}
+
+For $x=(a,\alpha)$ and $y=(b,\beta)$, let $d^+(x,y)$ be the least nonnegative number of forward steps from $x$ to $y$. The CRT gives
+\begin{equation}\label{eq:distance}
+ d^+(x,y)=[360(b-a)+13(\beta-\alpha)]_{52},
+\end{equation}
+where $[t]_{52}$ is the representative in $\{0,\ldots,51\}$. Indeed, modulo 13 the expression equals $9(b-a)$, and modulo 4 it equals $\beta-\alpha$. These are exactly the residues of the step count. For distinct endpoints in Trick 2 the number removed is $d^+(x,y)-1$. Trick 6 instead uses the positive representative (replace zero by 52), measuring from the bottom card. For example, from the queen of clubs to the seven of clubs the distance is 20, so 19 cards are missing.
+
+\subsection{A Hamiltonian cycle on a torus}
+A Hamiltonian cycle visits every vertex once before returning to its start. Relabel ranks by $r=9a\pmod{13}$. The successor now sends $(r,\alpha)$ to $(r+1,\alpha+1)$. This is the simultaneous-step or direct product of the directed cycles $\vec C_{13}$ and $\vec C_4$. The rectangle below represents the product with opposite boundaries identified. Each diagonal arrow advances both coordinates, including wraparound at the boundary. The coprimality of 13 and 4 ensures that the diagonal trajectory visits all 52 vertices.
+
+\begin{center}
+\begin{tikzpicture}[x=.40cm,y=.65cm,>=Stealth]
+\foreach \r in {0,...,12}{\foreach \s in {0,...,3}{\fill (\r,\s) circle (1.6pt);}}
+\foreach \r in {0,...,11}{\foreach \s in {0,...,2}{\draw[->,blue!70!black] (\r,\s)--(\r+1,\s+1);}}
+\foreach \r in {0,...,12}{\node[below,font=\scriptsize] at (\r,-.15) {\r};}
+\foreach \s in {0,...,3}{\node[left,font=\scriptsize] at (-.15,\s) {\s};}
+\draw[dashed] (-.5,-.5) rectangle (12.5,3.5);
+\node[above,font=\small] at (6,3.6) {Opposite boundaries identified};
+\node[below,font=\small] at (6,-.7) {Rank coordinate $r$};
+\end{tikzpicture}
+
+The direct product of directed cycles (wraparound arrows omitted for clarity).
+\end{center}
+
+This is not the Cartesian product graph, whose edges change only one coordinate at a time. The projections onto the rank and suit cycles are graph coverings: every vertex has one incoming and one outgoing arc, mapped bijectively to the corresponding arcs downstairs. The fibers have sizes 4 and 13, respectively. Rule 3 describes the return to a rank fiber after 13 steps. In particular, the four cards of a fixed rank form a directed four-cycle under the 13-step successor map.
+
+\subsection{Generalized decks and cycle decomposition}
+Suppose there are $R$ ranks and $S$ suits, and choose an increment $(u,v)$ in $\zzz/R\zzz\times\zzz/S\zzz$. Its directed Cayley graph is a disjoint union of cycles of common length
+\begin{equation}\label{eq:order}
+ L=\operatorname{lcm}\left(\frac{R}{\gcd(R,u)},\frac{S}{\gcd(S,v)}\right).
+\end{equation}
+There are $RS/L$ components. To prove this, a return after $t$ steps occurs precisely when $R\mid tu$ and $S\mid tv$. The smallest positive such $t$ is the displayed least common multiple. Each orbit has that length, and the orbits partition the vertex set. Consequently a full-stack cycle exists exactly when $\gcd(R,u)=\gcd(S,v)=\gcd(R,S)=1$. Indeed, $L$ is at most the product of the coordinate orders, which is at most $RS$. Equality requires both coordinate orders to be maximal and coprime.
+
+For example, choosing six ranks and four suits with increment $(1,1)$ gives two cycles of length 12. Their vertices are distinguished by the parity of the difference of the coordinates. A single cyclic successor rule of this translation form cannot traverse all 24 cards. This contrasts with the ordinary deck.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+\foreach \j in {0,1}{\begin{scope}[xshift=\j*4cm]
+\foreach \i in {0,...,11}{\node[circle,draw,inner sep=1.4pt,fill=white] at ({90-30*\i}:1.35) {};\draw[->] ({90-30*\i}:1.35)--({90-30*(\i+1)}:1.35);}
+\node at (0,0) {$\vec C_{12}$};
+\end{scope}}
+\end{tikzpicture}
+
+Two components for six ranks and four suits.
+\end{center}
+
+\subsection{Decision trees and forcing}
+Trick 4 uses a different graph: a rooted tree of possible responses. At each node the performer retains the subset containing the known target. For example, if the target suit is diamonds and the player chooses clubs and hearts, the performer discards the chosen pair. The remaining pair contains diamonds. After the next choice, the performer retains diamonds whether it is chosen or not. Thus all terminal branches of the adaptive procedure identify the same target. This is a strategy tree, not a search for an unknown card.
+
+\section{Summary of results}
+The modular model supplies a successor, a gap-counting formula, and an inverse position formula. The Cayley cycle explains why cuts preserve the stack. The direct product explains the rank and suit periodicities. Equation~\eqref{eq:order} gives the precise criterion for extending the construction to other deck sizes. For example, every rank increment coprime to 13 combined with either odd suit increment generates a full cycle for a standard deck. A possible further direction is to study nontranslation successor rules and the Hamiltonian cycles they produce.
+
+\section{Glossary}
+\begin{description}
+\item[Cayley graph.] A graph whose vertices are group elements and whose edges encode multiplication or addition by fixed generators. Here the single generator gives a directed cycle.
+\item[Chinese Remainder Theorem.] A theorem reconstructing an integer residue from residues modulo pairwise coprime moduli. It converts rank and suit differences into a unique step count.
+\item[Directed distance.] The minimum number of arcs in a directed walk between vertices. On a directed cycle it measures forward, not necessarily shortest undirected, travel.
+\item[Graph covering.] A graph map inducing bijections on local incoming and outgoing arcs. The rank and suit projections here are examples.
+\item[Hamiltonian cycle.] A cycle visiting every vertex exactly once before returning to its initial vertex. The 52-card stack gives such a cycle.
+\item[Direct product.] The graph product in which an arc requires an arc in both coordinates simultaneously. It differs from the Cartesian product, where only one coordinate changes.
+\item[Orbit.] The set reached by repeatedly applying a transformation. The generalized deck partitions into orbits of its successor.
+\item[Equivoque.] A performance technique in which the meaning of a spectator's choice is assigned adaptively. It is modeled here by a target-preserving strategy tree.
+\end{description}
+
+\section*{Acknowledgments}
+ChatGPT (OpenAI) assisted with mathematical refereeing, exposition, and the new graph-theoretic interpretations and diagrams. AI review is not an independent certification of the results. Further details are recorded in the revision log.
+
+\begin{thebibliography}{99}
+
+\bibitem[St98]{St98}
+S. Stebbins, \emph{Card Tricks and the Way They Are Performed}, booklet, circa 1898 (date of the system); later editions exist. Online transcription: \url{https://www.sistebbins.com/si-stebbins-original-card-tricks.html}.
+\bibitem[Jo21]{Jo21} D. Joyner, \emph{A mathematical card trick}, Yet Another Mathblog, March 28, 2021. \url{https://yetanothermathblog.com/2021/03/28/a-mathematical-card-trick/}.
+
+\end{thebibliography}
+
+\end{document}
