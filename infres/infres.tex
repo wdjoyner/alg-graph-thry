@@ -68,14 +68,14 @@
 
 \title{Inflation-restriction in non-abelian cohomology:\\
 centralizer obstructions, Weil groups, and voltage graphs\\[4pt]
-\large Draft 5. Corrected and expanded version}
+\large Draft 6. Corrected and expanded version}
 \author{David Joyner\thanks{This expository paper corrects and expands an
 undated, unpublished manuscript of the first author, ``Notes on the
 inflation-restriction sequence in non-abelian cohomology'' (file
 \texttt{infres.tex}, written in \AmS-\TeX\ while he was at the U.S.\ Naval
 Academy). Drafts~1 to~3 of this revision were prepared on November 26,
 2026. The present title was adopted in Draft~3. Draft~4 (November 27, 2026) reorganizes and expands the geometric
-exposition. Draft~5 (November 27, 2026) adds the motivating discussion.}\\
+exposition. Draft~5 (November 27, 2026) adds the motivating discussion. Draft~6 (December 1, 2026) adds elementary examples and revises the abstract and organization.}\\
 \texttt{wdjoyner@gmail.com}
 \and Claude\thanks{An AI system developed by Anthropic (model Claude
 Fable~5.2). Its contributions are described in the Acknowledgments.}}
@@ -85,57 +85,98 @@ Fable~5.2). Its contributions are described in the Acknowledgments.}}
 \maketitle
 
 \begin{abstract}
-The second author of this paper is an AI system (Claude, by Anthropic),
-which revised, corrected and expanded the first author's original
-manuscript. Two other AI systems acted as referees: Gemini (by Google)
-for the original manuscript and ChatGPT (by OpenAI) for Draft~1. Several
-results of this paper were proposed in ChatGPT's report. See the
-Acknowledgments for details. ChatGPT also reviewed Draft~3 and
-reorganized and expanded the exposition in Draft~4. Gemini suggested the
-motivating discussion that was added in Draft~5.
+This paper was revised and expanded with the assistance of AI systems,
+as described in the Acknowledgments.
 
-This paper is expository. No originality is claimed for its results.
-
-Let $1\to N\to W\to\Gamma\to 1$ be an extension of groups with $N$ abelian,
-for example the relative Weil group $W_{E/F}$ of a finite Galois extension
-$E/F$ of $p$-adic fields, with $N=E^\times$ and $\Gamma=\Gal(E/F)$. Let $A$
-be a group on which $\Gamma$ acts, for example the complex dual group of a
-reductive group over $F$. We give a self-contained account of the
-non-abelian inflation-restriction sequence
-\[
-1\to H^1(\Gamma,A)\to H^1(W,A)\to H^1(N,A)^\Gamma ,
-\]
-and we determine the image of the restriction map. A homomorphism
-$\phi:N\to A$ whose conjugacy class is $\Gamma$-invariant is the restriction
-of a $1$-cocycle of $W$ if and only if a class $\partial\phi$ is neutral, where
-$\partial\phi$ lies in Springer's non-abelian $H^2$ of $\Gamma$ with
-coefficients in the \emph{centralizer} of $\phi(N)$ in $A$. The fibers of the
-restriction map are described by twisting. We show by examples that the
-centralizer cannot be replaced by $A$. The class $\partial\phi$ is the
-class of a canonical extension of $\Gamma$ by the centralizer, built
-without choices, and in this form the criterion holds for an arbitrary
-normal subgroup $N$, abelian or not. Finally we recast the criterion in
-terms of voltage and gain graphs: the Cayley graph of $W$ on chosen lifts is the derived
-graph of a voltage assignment on the Cayley graph of $\Gamma$, the
-extension $W$ is recovered from the monodromy of this covering on the
-first homology of the Cayley graph of $\Gamma$, and $\phi$ extends exactly
-when a gain function on the Cayley graph of $\Gamma$ has the holonomy
-prescribed by $\phi$ around each defining relator of $\Gamma$. A running
-example, the Weil group of $\Q_3(i)/\Q_3$, is computed in detail.
+We give a self-contained account of the non-abelian inflation-restriction
+sequence and the obstruction to extending a homomorphism from a normal
+subgroup to a $1$-cocycle of the ambient group. The obstruction is expressed
+as a class in non-abelian second cohomology with coefficients in the
+centralizer of the image of the homomorphism. Equivalently, it is the
+obstruction to splitting a canonical group extension. We describe the
+fibers of restriction by twisting and, for abelian kernels, give a
+graph-theoretic formulation using voltage graphs, gain graphs, monodromy,
+and holonomy. Elementary finite-group examples illustrate the general
+theory, while a running example involving a relative Weil group
+illustrates its application to Langlands parameters. The paper is
+expository, and no originality is claimed for its results.
 \end{abstract}
 
 \tableofcontents
 
 \section{Introduction}\label{sec:intro}
 
-\subsection{Setting and motivation}
+\subsection{Setting and motivation}\label{ss:motivation}
 
 This paper is about one concrete extension problem. Let
 $1\to N\to W\to\Gamma\to1$ be an extension of groups, let $A$ be a group
 on which $\Gamma$ acts, and let $\phi:N\to A$ be a homomorphism.
 \emph{When is $\phi$ the restriction to $N$ of a $1$-cocycle of $W$ with
 values in $A$?} When the action is trivial, the question is when $\phi$
-extends to a homomorphism $W\to A$. A necessary condition is easy to
+extends to a homomorphism $W\to A$. Here are four elementary cases.
+Write $p:W\to\Gamma$ for the quotient map. A $1$-cocycle is a map
+$f:W\to A$ satisfying
+\[
+ f(uv)=f(u)\,\act{p(u)}{f(v)},
+\]
+where the superscript denotes the given action on $A$ by automorphisms.
+
+\paragraph{Direct product with trivial action.}
+Let $W=N\times\Gamma$ and $A=\Gamma$, with trivial action. Every
+homomorphism $\phi:N\to A$ extends: set
+\[
+ f(n,g)=\phi(n).
+\]
+This is a homomorphism, being the composite of the projection onto $N$
+and $\phi$. The same argument works for any coefficient group $A$ with
+trivial action.
+
+\paragraph{Direct product with conjugation action.}
+Keep $W=N\times\Gamma$ and $A=\Gamma$, but let $\act{g}{a}=gag^{-1}$.
+Every $\phi$ still extends, now by
+\[
+ f(n,g)=\phi(n)g^{-1}.
+\]
+Indeed,
+\[
+ f(n,g)\,\act{g}{f(m,h)}
+ =\phi(n)g^{-1}g\phi(m)h^{-1}g^{-1}
+ =\phi(nm)(gh)^{-1}=f(nm,gh).
+\]
+This need not be a homomorphism, but it is a $1$-cocycle.
+
+\paragraph{A nonsplit cyclic extension.}
+Let $W=\langle s\rangle=C_4$, $N=\langle s^2\rangle=C_2$,
+$\Gamma=W/N=C_2$, and $A=N$ with trivial action. Here $C_k$ denotes
+a cyclic group of order $k$. Take $\phi$ to be the identity on $N$.
+If a homomorphism $f:W\to A$ extended $\phi$, then
+\[
+ s^2=\phi(s^2)=f(s^2)=f(s)^2=1,
+\]
+a contradiction. The conjugacy class of $\phi$ is invariant, since both
+$W$ and $A$ are abelian, but no extension exists.
+
+\paragraph{A split extension with no invariant class.}
+Let $W=S_3$, the symmetric group on three letters, with presentation
+\[
+ W=\langle r,s\mid r^3=s^2=1,\ srs^{-1}=r^{-1}\rangle.
+\]
+Take $N=\langle r\rangle=C_3$, $\Gamma=C_2$, and $A=N$ with trivial
+action. Again let $\phi$ be the identity. A homomorphism extending
+$\phi$ would satisfy
+\[
+ r=f(s)r f(s)^{-1}=r^{-1},
+\]
+since $A$ is abelian. This contradicts the order of $r$. Although $W$
+is a split extension, conjugation by $s$ changes $\phi$ to its inverse,
+which is not conjugate to $\phi$ in $A$.
+
+The first two cases give explicit extensions. The third shows that
+invariance of the conjugacy class is not sufficient, and the fourth
+shows that splitting of $W$ is not sufficient. We now explain the
+general obstruction.
+
+A necessary condition is easy to
 find: the $A$-conjugacy class of $\phi$ must be $\Gamma$-invariant. Then
 each $g\in\Gamma$ has a \emph{transporter}, an element of $A$ that
 realizes on $\phi$ the action of $g$ on $N$. But the transporters of
@@ -279,61 +320,6 @@ examples, written for a reader who knows what a group extension and a
 cocycle are but is not a specialist in non-abelian cohomology or in the
 Langlands correspondence. Where a statement is quoted from the literature
 and not proved here, this is said (\S\ref{ss:proved}).
-
-\subsection{Notation and conventions}\label{ss:notation}
-
-The basic objects are related by the exact sequence
-\[
-1\longrightarrow N\overset{i}{\longrightarrow}W
-\overset{p}{\longrightarrow}\Gamma\longrightarrow1.
-\]
-The quotient $\Gamma=W/N$ records the cosets of the kernel $N$ in $W$; it is not in general a subgroup of $W$. A section chooses one representative of each coset, but need not be a homomorphism. In the arithmetic application $N=E^\times$ and $\Gamma=\Gal(E/F)$, whereas $A$ is a separate coefficient group. The action of $W$ on $A$ factors through $p$, so $N$ acts trivially on $A$. The extension problem asks whether a homomorphism $\phi:N\to A$ can be realized as the restriction of a crossed homomorphism on $W$.
-
-The following table collects the notation of the whole paper, including
-symbols that are introduced only in later sections. Each symbol is also
-defined where it is first used.
-
-\begin{center}
-\begin{tabular}{@{}p{0.37\textwidth}p{0.57\textwidth}@{}}
-\toprule
-Symbol & Meaning \\
-\midrule
-$1\to N\overset{i}{\to}W\overset{p}{\to}\Gamma\to1$ & the extension,
-$N$ its kernel, $\Gamma$ its quotient \\
-$A$, $\alpha$, $\act{g}{a}$ & coefficient group, action of $\Gamma$ on $A$,
-$\alpha(g)(a)$ \\
-$\overline{\alpha}$ & class of $\alpha$ modulo inner automorphisms \\
-$s$, $\sigma$ & section of $p$ with $s(1)=1$, its factor set
-$\sigma(g,h)=s(g)s(h)s(gh)^{-1}$ \\
-$Z^1(G,A)$, $H^1(G,A)$, $[f]$ & $1$-cocycles, cohomology set, class of $f$ \\
-$\infl$, $\res$ & inflation and restriction \\
-$\phi$, $[\phi]$ & a homomorphism $N\to A$, its conjugacy class \\
-$g\cdot\phi$ & $x\mapsto\act{g}{\phi(\act{g^{-1}}{x})}$ \\
-$C_\phi$ & centralizer of $\phi(N)$ in $A$ \\
-$T_\phi(g)$ & transporter:
-$\{b: b\,\act{g}{\phi(x)}\,b^{-1}=\phi(\act{g}{x})\ \forall x\}$ \\
-$E_\phi$ & stabilizer of $\phi$ in $A\rtimes\Gamma$, an extension of
-$\Gamma$ by $C_\phi$ \\
-$\kappa_\phi$ & kernel (outer action) of $\Gamma$ on $C_\phi$ \\
-$(u_b,\beta_b)$ & $2$-cocycle of $E_\phi$ for a choice $b(g)\in T_\phi(g)$ \\
-$\partial\phi$ & obstruction class in $H^2(\Gamma,C_\phi,\kappa_\phi)$ \\
-$\mathcal{O}_\phi$ & obstruction extension of $\Gamma$ by $C_\phi$ \\
-$B_\phi$, $D_\phi$ & stabilizer of $\phi$ in $A\rtimes W$, graph of $\phi$
-(Section~\ref{sec:nonabelian}) \\
-$\beta_f$, ${}_fC_\phi$ & action of $\Gamma$ on $C_\phi$ twisted by a
-cocycle $f$ \\
-$\overline{S}$, $s_t$, $S$ & generators of $\Gamma$, lifts to $W$,
-$S=\{s_t\}$ \\
-$\fr$, $\rel$, $\rel_{\mathrm{ab}}$ & free group on $\overline{S}$,
-relations $\ker(\fr\to\Gamma)$, its abelianization \\
-$\lambda_W$, $\nu$ & $\fr\to W$, $t\mapsto s_t$, monodromy
-$\nu=\lambda_W|_{\rel}:\rel\to N$ \\
-$\theta_c$ & gain function $\theta_c(g,t)=\act{g}{c(t)}$ on
-$\Cay(\Gamma,\overline{S})$ \\
-$D_4$, $Q_8$ & dihedral and quaternion groups of order $8$ \\
-\bottomrule
-\end{tabular}
-\end{center}
 
 \subsection{A first example}\label{ss:first}
 
@@ -663,8 +649,8 @@ computations.
 
 \subsection{Organization}
 
-The Introduction includes the notation and literature review.
-Section~\ref{sec:background} collects algebraic background: factor sets,
+The Introduction includes the literature review and elementary motivating examples.
+Section~\ref{sec:background} collects notation, conventions, and algebraic background: factor sets,
 the relative Weil group, non-abelian $H^1$ and Springer's $H^2$.
 Section~\ref{sec:graph-foundations} develops voltage graphs, the covering associated with an extension, and reconstruction from monodromy. Section~\ref{sec:infres} treats inflation and restriction.
 Section~\ref{sec:obstruction} constructs the obstruction class and proves
@@ -676,7 +662,7 @@ questions. Each of Sections~\ref{sec:background} to~\ref{sec:langlands}
 ends with the corresponding part of the running example. A glossary, the
 acknowledgments and the references are at the end.
 
-\section{Background and conventions}\label{sec:background}
+\section{Background}\label{sec:background}
 
 This section collects what the rest of the paper needs: the description
 of a group extension by a factor set, the structure of the relative Weil
@@ -689,6 +675,61 @@ Section~\ref{sec:graph-foundations} and refer back as needed.
 Throughout, $1\to N\overset{i}{\to}W\overset{p}{\to}\Gamma\to1$ is an exact
 sequence of groups with $N$ abelian. We identify $N$ with $i(N)$. The group
 $N$ is written multiplicatively.
+
+\subsection{Notation and conventions}\label{ss:notation}
+
+The basic objects are related by the exact sequence
+\[
+1\longrightarrow N\overset{i}{\longrightarrow}W
+\overset{p}{\longrightarrow}\Gamma\longrightarrow1.
+\]
+The quotient $\Gamma=W/N$ records the cosets of the kernel $N$ in $W$; it is not in general a subgroup of $W$. A section chooses one representative of each coset, but need not be a homomorphism. In the arithmetic application $N=E^\times$ and $\Gamma=\Gal(E/F)$, whereas $A$ is a separate coefficient group. The action of $W$ on $A$ factors through $p$, so $N$ acts trivially on $A$. The extension problem asks whether a homomorphism $\phi:N\to A$ can be realized as the restriction of a crossed homomorphism on $W$.
+
+The following table collects the notation of the whole paper, including
+symbols that are introduced only in later sections. Each symbol is also
+defined where it is first used.
+
+\begin{center}
+\begin{tabular}{@{}p{0.37\textwidth}p{0.57\textwidth}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$1\to N\overset{i}{\to}W\overset{p}{\to}\Gamma\to1$ & the extension,
+$N$ its kernel, $\Gamma$ its quotient \\
+$A$, $\alpha$, $\act{g}{a}$ & coefficient group, action of $\Gamma$ on $A$,
+$\alpha(g)(a)$ \\
+$\overline{\alpha}$ & class of $\alpha$ modulo inner automorphisms \\
+$s$, $\sigma$ & section of $p$ with $s(1)=1$, its factor set
+$\sigma(g,h)=s(g)s(h)s(gh)^{-1}$ \\
+$Z^1(G,A)$, $H^1(G,A)$, $[f]$ & $1$-cocycles, cohomology set, class of $f$ \\
+$\infl$, $\res$ & inflation and restriction \\
+$\phi$, $[\phi]$ & a homomorphism $N\to A$, its conjugacy class \\
+$g\cdot\phi$ & $x\mapsto\act{g}{\phi(\act{g^{-1}}{x})}$ \\
+$C_\phi$ & centralizer of $\phi(N)$ in $A$ \\
+$T_\phi(g)$ & transporter:
+$\{b: b\,\act{g}{\phi(x)}\,b^{-1}=\phi(\act{g}{x})\ \forall x\}$ \\
+$E_\phi$ & stabilizer of $\phi$ in $A\rtimes\Gamma$, an extension of
+$\Gamma$ by $C_\phi$ \\
+$\kappa_\phi$ & kernel (outer action) of $\Gamma$ on $C_\phi$ \\
+$(u_b,\beta_b)$ & $2$-cocycle of $E_\phi$ for a choice $b(g)\in T_\phi(g)$ \\
+$\partial\phi$ & obstruction class in $H^2(\Gamma,C_\phi,\kappa_\phi)$ \\
+$\mathcal{O}_\phi$ & obstruction extension of $\Gamma$ by $C_\phi$ \\
+$B_\phi$, $D_\phi$ & stabilizer of $\phi$ in $A\rtimes W$, graph of $\phi$
+(Section~\ref{sec:nonabelian}) \\
+$\beta_f$, ${}_fC_\phi$ & action of $\Gamma$ on $C_\phi$ twisted by a
+cocycle $f$ \\
+$\overline{S}$, $s_t$, $S$ & generators of $\Gamma$, lifts to $W$,
+$S=\{s_t\}$ \\
+$\fr$, $\rel$, $\rel_{\mathrm{ab}}$ & free group on $\overline{S}$,
+relations $\ker(\fr\to\Gamma)$, its abelianization \\
+$\lambda_W$, $\nu$ & $\fr\to W$, $t\mapsto s_t$, monodromy
+$\nu=\lambda_W|_{\rel}:\rel\to N$ \\
+$\theta_c$ & gain function $\theta_c(g,t)=\act{g}{c(t)}$ on
+$\Cay(\Gamma,\overline{S})$ \\
+$D_4$, $Q_8$ & dihedral and quaternion groups of order $8$ \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \subsection{Extensions and factor sets}
 
@@ -3950,10 +3991,14 @@ formulation of the obstruction (Section~\ref{sec:graph}), and expanded
 the summary with diagrams and comparison tables.
 \item \emph{Claude (Anthropic)} prepared Draft~5. It checked the
 motivating notes of Gemini against the results and examples of the
-paper and wrote the passages that incorporate them: \S1.1, the opening
+paper and wrote the passages that incorporate them: \S\ref{ss:motivation}, the opening
 paragraphs of Sections~\ref{sec:graph-foundations} to~\ref{sec:graph},
 Remark~\ref{rem:bottomup} and the first subsection of
 Section~\ref{sec:questions}. Draft~5 adds no new result.
+\item \emph{ChatGPT (OpenAI)} prepared Draft~6 under the first author's
+direction. It supplied and independently checked four elementary
+motivating examples, shortened the abstract, and consolidated notation
+and conventions in the background section.
 \end{itemize}
 The first author wrote the original manuscript, directed the revision,
 and is responsible for the content. Review by AI systems is not an
