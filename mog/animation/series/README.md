@@ -92,9 +92,9 @@ Euler is working it out as he goes: he looks up at the graph while he talks, til
 
 **Six neighbors each.** Back to the first hand's grid of 36 neighbors. Drop the 0, and the five cards left call up the 1: zero out, one in is a gold neighbor. Each card in turn gives one more; Ada recognizes her six repairs from Episode 3, and every repair keeps five of the cards, so these are all of them. Sophie sees one gold dot in every row and every column; Euler: two in a line would be two hexads sharing five cards. The same argument works for every blue dot (6 gold neighbors, 30 blue), and a gold dot's 36 neighbors are all blue. The dots gather into a gold disc and a blue disc, and each count travels along its arrow as it is said: an equitable partition. The four counts slide into a 2 × 2 matrix, [[0, 36], [6, 30]], whose rows each add up to 36, the degree.
 
-**Downhill only.** The game knows only totals, so the dots lose their colors and line up in columns by total, 15 to 51. The first hand's edges get arrows toward the smaller total, directed edges: 15 leave it downhill and 21 point into it. The 19 hands below 21 leave the game, taking Pascal's 11 for 1 with them, and 905 legal hands remain. Every arrow points downhill, so no path of arrows comes back: no cycles (acyclic), which is why every game ends, as Ada said in Episode 1. So work from the bottom up: at 21 there are no moves, so those hands lose (red); every hand at 22 can move to one, so it wins (green). A hand loses exactly when none of its moves lands on a losing hand.
+**Downhill only.** The game knows only totals, so the dots lose their colors and line up in columns by total, 15 to 51. Every swap changes the total, so each of the first hand's edges gets an arrow toward the smaller total, a directed edge: 15 leave it downhill and 21 point into it. The 19 hands below 21 leave the game, taking Pascal's 11 for 1 with them, and 905 legal hands remain. Every arrow points downhill, so no path of arrows comes back: no cycles (acyclic), which is why every game ends, as Ada said in Episode 1. So work from the bottom up: at 21 there are no moves, so those hands lose (red); every hand at 22 can move to one, so it wins (green). A hand loses exactly when none of its moves lands on a losing hand.
 
-**The kernel.** *Viewers are asked how many hands lose.* Column by column, from 23 to 51, the dots turn red or green while a counter of losing hands climbs to 132, and a gold circle appears around every red dot and around nothing else: the losing hands are exactly the hexads. No move joins two of them, and from every other legal hand some move leads into them: in a graph with arrows, that is a kernel. Repairing wins because it moves into the kernel, the opponent must move out, and the repairer moves back in until the opponent is stuck at 21 (the only total with no moves). **The mystery is solved:** 1 to 6 is a hexad, and the six cards any hexad leaves out always make a hexad, so 21 and 45 both lose. The totals had nothing to do with it.
+**The kernel.** *Viewers are asked how many hands lose.* Column by column, from 23 to 51, the dots turn red or green while a counter of losing hands climbs to 132, and a gold circle appears around every red dot and around nothing else: the losing hands are exactly the hexads. No move joins two of them, and from every other legal hand some downhill move leads into them (the sweep has just checked it): in a graph with arrows, that is a kernel. Repairing wins because it moves into the kernel, the opponent must move out, and the repairer moves back in until the opponent is stuck at 21 (the only total with no moves). **The mystery is solved:** 1 to 6 is a hexad, and the six cards any hexad leaves out always make a hexad, so 21 and 45 both lose. The totals had nothing to do with it.
 
 **Replay.** Episode 1's game again, with the graph shrunk to a strip above the table and the hand's dot moving along it. Pascal's 7 for 5 lands in the kernel and the cards glow gold; Ada has to move out (11 for 7); his 6 for 3 lands on a hexad again, at 21, and Ada is stuck. Pascal: "Skill." Ada: "You won. You didn't know why." Pascal: "I do now." *(Payoff: skill or luck.)*
 
@@ -147,14 +147,14 @@ The kittens' guesses are settled on screen, never by assertion:
 
 These include the titles and credits.
 
-These are the outlines' targets. Episode 1, timed from its recorded dialogue (`make_timing.py`), runs 7:11; Episode 2 runs 8:12 and Episode 3 runs 7:21, each with its "Next time" teaser; Episode 4 runs 8:41. Their scene targets are now their measured lengths. Episode 4's optional scene, "Nothing bigger", would take it to 9:07, over its 8–9 minute budget, so it is left out of the first cut.
+These are the outlines' targets. Episode 1, timed from its recorded dialogue (`make_timing.py`), runs 7:11; Episode 2 runs 8:12 and Episode 3 runs 7:21, each with its "Next time" teaser; Episode 4 runs 8:44. Their scene targets are now their measured lengths. Episode 4's optional scene, "Nothing bigger", would take it to 9:11, over its 8–9 minute budget, so it is left out of the first cut.
 
 | Episode | Required scenes | With optional scenes | Target |
 |---|---|---|---|
 | 1. The Curious Game of Twenty-One | 7:54 | 7:54 | 7–8 min |
 | 2. The Geometry of a Kitten | 8:12 | 8:12 | 7–8 min |
 | 3. The Secret Code of the MINIMOG | 7:24 | 8:09 | 7–8 min |
-| 4. The Hidden Graph of the Game | 8:40 | 9:07 | 8–9 min |
+| 4. The Hidden Graph of the Game | 8:44 | 9:11 | 8–9 min |
 
 ## Files
 
