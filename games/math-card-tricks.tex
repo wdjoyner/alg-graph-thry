@@ -498,7 +498,9 @@ The successive images of the entire position set are $\{8,\ldots,14\}$, $\{10,11
 \foreach \v/\x in {10/-2,12/2}{\node[draw,circle] (n\v) at (\x,-1) {\v};\draw[->] (n\v)--(n11);}
 \foreach \v/\x/\p in {8/-3/10,9/-1/10,13/1/12,14/3/12}{\node[draw,circle] (n\v) at (\x,-2) {\v};\draw[->] (n\v)--(n\p);}
 \foreach \t/\x/\p in {1--3/-3/8,4--6/-1/9,16--18/1/13,19--21/3/14}{\node[draw] (a\p) at (\x,-3) {\t};\draw[->] (a\p)--(n\p);}
-\node[below] at (0,-1) {7 maps to 10; 15 maps to 12};
+\node[draw,circle] (n7) at (-.4,-1.65) {7};
+\node[draw,circle] (n15) at (.4,-1.65) {15};
+\draw[->] (n7)--(n10);\draw[->] (n15)--(n12);
 \end{tikzpicture}
 
 Grouped leaves represent individual vertices with the same outgoing arc.
@@ -566,7 +568,7 @@ For a uniformly random deal, revealing any unrevealed position chosen using only
 The last-exit criterion links the game to directed spanning trees and the BEST theorem; the probability proof above does not require that theorem.
 
 \section{Accordion solitaire and state reduction}\label{sec:accordion}
-Accordion is related to the historical Idle Year patience game. We use the full-layout variant \cite{AccRules}; its exact historical equivalence to the older game is not asserted.
+Accordion is related to the historical Idle Year patience game listed by Dick \cite[p.~51]{Di83}. We use the full-layout variant \cite{AccRules}; its exact historical equivalence to the older game is not asserted.
 
 \subsection{Rules and animation}
 Lay all 52 cards face up in one row of singleton piles, indexed from left to right starting at 1. For a pile at index $i$, a move may place the whole pile on top of pile $i-1$ or $i-3$, provided that index exists and the two exposed top cards agree in rank or suit. Preserve the moving pile's internal order; its top card becomes the combined pile's top card. Delete the vacated position and close the gap immediately. Repeat until one pile remains (win) or no move is legal (loss). When several moves are possible, the player chooses; a deterministic demonstration may choose the leftmost source, then the shorter jump.
@@ -585,7 +587,7 @@ Two legal moves in the initial five-card example.
 The current legal-move graph has piles as vertices. The complete state graph instead has ordered configurations as vertices and legal moves as arcs. Each move reduces the pile count by one, so this state graph is acyclic. A winning configuration is reachable exactly when a directed path leads to a one-pile state. This is a natural setting for depth-first search with memoization. The exposed-card sequence alone suffices for legal-move decisions, although animation must preserve all physical cards.
 
 \section{Golf solitaire and constrained paths}\label{sec:golf}
-Golf has several variants. We specify a no-wrap version in which kings and queens may follow one another in either direction \cite{GolfRules}. The exact historical priority of this variant is not claimed.
+Golf has several variants. We specify a no-wrap version in which kings and queens may follow one another in either direction \cite{GolfRules}. The exact historical priority of this variant is not claimed. For historical patience games more broadly, see Cadogan \cite{Ca14}.
 
 \subsection{Rules and animation}
 Shuffle a standard deck. Deal 35 cards face up into seven columns of five, row by row. Within each column the last card dealt is exposed and eligible for removal. The remaining 17 cards form a face-down stock. Turn the first stock card over to start the waste. A legal tableau move transfers an exposed card onto the waste if its rank differs by exactly one from the current waste top, with ace equal to 1 and king equal to 13. Ignore suits. There is no wraparound between ace and king. Expose the next card in that column. Alternatively, turn the next stock card onto the waste; the old waste top becomes unavailable. No redeal is allowed. Win by clearing the tableau; lose when the stock is empty and no tableau move remains.
@@ -692,6 +694,8 @@ Take the ace through nine of clubs. Lay nine placeholders in a T: a horizontal r
 \begin{tikzpicture}[every node/.style={draw,minimum size=.7cm}]
 \foreach \x/\n in {-2/1,-1/2,0/5,1/8,2/9}{\node (h\n) at (\x,0) {\n};}
 \foreach \y/\n in {1/3,2/4,3/6,4/7}{\node (v\n) at (0,-\y) {\n};}
+\draw (h1)--(h2)--(h5)--(h8)--(h9);
+\draw (h5)--(v3)--(v4)--(v6)--(v7);
 \end{tikzpicture}
 
 An equal-sum labeling of the T-shaped tree.
@@ -727,7 +731,7 @@ The first card encodes suit and reference rank; the next three encode distance.
 \end{center}
 
 \subsection{Bipartite matchings}
-For an $N$-card deck, construct a bipartite graph with five-element hands on the left and ordered four-card messages on the right. Join a hand to each message consisting of four of its cards. Every left vertex has degree $5!=120$; every right vertex has degree $N-4$. For any set $S$ of hands, counting incident edges gives
+For an $N$-card deck, construct a bipartite graph with five-element hands on the left and ordered four-card messages on the right. Join a hand to each message consisting of four of its cards. Every left vertex has degree $5!=120$; every right vertex has degree $N-4$. For any set $S$ of hands, write $N(S)$ for its set of neighboring messages. Counting incident edges gives
 \[
  120|S|\le (N-4)|N(S)|.
 \]
@@ -755,11 +759,17 @@ The additional games illustrate functional digraphs, Euler circuits, acyclic sta
 \item[Hamiltonian cycle.] A cycle visiting every vertex exactly once before returning to its initial vertex. The 52-card stack gives such a cycle.
 \item[Direct product.] The graph product in which an arc requires an arc in both coordinates simultaneously. It differs from the Cartesian product, where only one coordinate changes.
 \item[Orbit.] The set reached by repeatedly applying a transformation. The generalized deck partitions into orbits of its successor.
+\item[Functional digraph.] A directed graph with one outgoing arc per vertex, representing a function on a finite set. Iteration follows the arcs toward a cycle.
+\item[Euler circuit.] A closed trail using every arc exactly once. Unlike a Hamiltonian cycle, it may revisit vertices.
+\item[State graph.] A graph whose vertices are complete game configurations and whose arcs are legal moves. A winning play is a path to a winning state.
+\item[Directed spanning tree.] Here a tree directed toward a root, with a unique directed path from every other vertex to that root.
+\item[Matching.] A set of edges with pairwise disjoint endpoints. A matching saturates a vertex set if every vertex in that set meets one matching edge.
+\item[Hypergraph.] A set of vertices with edges that may contain more than two vertices. Cribbage scoring subsets provide an example.
 \item[Equivoque.] A performance technique in which the meaning of a spectator's choice is assigned adaptively. It is modeled here by a target-preserving strategy tree.
 \end{description}
 
 \section*{Acknowledgments}
-Carbon provided a detailed referee report on the March 2021 original, identifying the erroneous second solution in Trick 2, the counting and setup ambiguities in Trick 6, the omitted forcing branch in Trick 4, and numerous expository and typographical issues. ChatGPT (OpenAI) independently reviewed the mathematical corrections, revised the exposition, and developed the graph-theoretic interpretations and TikZ diagrams. Both reports are preserved in the repository. AI review is not an independent certification of the results. Further details are recorded in the revision log.
+Carbon provided a detailed referee report on the March 2021 original, identifying the erroneous second solution in Trick 2, the counting and setup ambiguities in Trick 6, the omitted forcing branch in Trick 4, and numerous expository and typographical issues. ChatGPT (OpenAI) independently reviewed the mathematical corrections, revised the exposition, and developed the graph-theoretic interpretations and TikZ diagrams, including the additional games and animation protocols in Draft 5. Both reports are preserved in the repository. AI review is not an independent certification of the results. Further details are recorded in the revision log.
 
 \begin{thebibliography}{99}
 
@@ -778,9 +788,11 @@ R. Hammack, W. Imrich, and S. Klav\v{z}ar, \emph{Handbook of Product Graphs}, 2n
 
 \bibitem[Ho76]{Ho76} Professor Hoffmann (A. J. Lewis), \emph{Modern Magic}, 1876.
 \bibitem[Ho90]{Ho90} Professor Hoffmann, \emph{More Magic}, 1890, section on the twenty-seven card trick.
-\bibitem[Ba92]{Ba92} W. W. Rouse Ball, \emph{Mathematical Recreations and Essays}, first edition 1892 (published initially as \emph{Mathematical Recreations and Problems of Past and Present Times}); later editions discuss Gergonne.
+\bibitem[Ba92]{Ba92} W. W. Rouse Ball, \emph{Mathematical Recreations and Essays}, originally published in 1892 under a different title; see the discussion of Gergonne's pile problem in the later public-domain edition, \url{https://www.gutenberg.org/ebooks/26839}.
 \bibitem[Kn97]{Kn97} D. E. Knuth, \emph{The Art of Computer Programming}, vol. 1, 3rd ed., Addison-Wesley, 1997, section on trees.
 \bibitem[WeClock]{WeClock} E. W. Weisstein, \emph{Clock Solitaire}, MathWorld, \url{https://mathworld.wolfram.com/ClockSolitaire.html}.
+\bibitem[Di83]{Di83} W. B. Dick, \emph{Dick's Games of Patience; or, Solitaire with Cards}, 1883, p.~51 (The Idle Year).
+\bibitem[Ca14]{Ca14} Lady Adelaide Cadogan, \emph{Illustrated Games of Solitaire or Patience}, revised edition including American games, 1914, \url{https://www.gutenberg.org/ebooks/21642}.
 \bibitem[AccRules]{AccRules} \emph{Rules for Accordion}, Solitaire Till Dawn, \url{https://www.semicolon.com/Solitaire/Rules/Accordion.html}.
 \bibitem[GolfRules]{GolfRules} \emph{How to Play Golf Solitaire}, Soliteur, \url{https://soliteur.com/docs/how-to-play/golf/}.
 \bibitem[DGK83]{DGK83} P. Diaconis, R. L. Graham, and W. M. Kantor, The mathematics of perfect shuffles, \emph{Advances in Applied Mathematics} 4 (1983), 175--196.
