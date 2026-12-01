@@ -16,7 +16,7 @@
 
 \newcommand{\zzz}{\mathbb{Z}}
 
-\title{Mathematics of Some Simple Card Tricks\thanks{Based on the author’s March 28, 2021 exposition.}\\\large Corrected and expanded version: Draft 4}
+\title{Mathematics of Some Simple Card Tricks\thanks{Based on the author’s March 28, 2021 exposition.}\\\large Corrected and expanded version: Draft 5}
 \author{David Joyner\\\texttt{wdjoyner@gmail.com}}
 \date{Original draft: 2021. Corrected and expanded draft: 2026}
 
@@ -24,7 +24,7 @@
 
 \maketitle
 \begin{abstract}
-This revision was prepared with assistance from Carbon and ChatGPT (see the Acknowledgments). We explain seven card tricks using modular arithmetic and the Chinese Remainder Theorem. We then interpret the stack as a directed Cayley cycle and as a directed product of cycles (itself a Hamiltonian cycle). A general criterion describes when analogous stacks visit every card.
+This revision was prepared with assistance from Carbon and ChatGPT (see the Acknowledgments). We explain seven card tricks using modular arithmetic and the Chinese Remainder Theorem. We then interpret the stack as a directed Cayley cycle and as a directed product of cycles (itself a Hamiltonian cycle). A general criterion describes when analogous stacks visit every card. Further examples develop functional digraphs, Euler circuits, state graphs, permutation digraphs, graph labeling, and bipartite matchings. Explicit action sequences support visual demonstrations.
 \end{abstract}
 \tableofcontents
 \section{Introduction}
@@ -462,8 +462,289 @@ Trick 4 uses a different graph: a rooted tree of possible responses. At each nod
 \subsection{Further reading}
 For elementary graph terminology and connections between graph theory and other areas of mathematics, see Joyner and Melles \cite[Chapter 1, pp.~1--39]{JM17}. Their Chapter 6 (pp.~245--302) develops Cayley graphs in the context of bent functions and codes. For a systematic treatment of directed graphs, paths, cycles, and algorithms, see Bang-Jensen and Gutin \cite{BG09}. For graph products, including products of directed graphs, see Hammack, Imrich, and Klavzar \cite[Chapter 32]{HIK11}. These are background references rather than sources for the card-trick derivations proved here.
 
+
+\section{Animation conventions}\label{sec:animation}
+The following conventions describe a deterministic visual demonstration rather than a particular animation engine. Use a unique identifier for each physical card, even when two cards share a rank. Store a deck as a list from top to bottom; a pile is an ordered list in the same convention. Use separate variables for the actual card identity and its visibility to the spectator. Unless specified otherwise, moving a packet preserves its internal order. In a diagram, a dashed arc is a boundary or an abbreviated path, not an extra legal move.
+
+Each demonstration has a setup, a sequence of atomic actions, and a final assertion. An animation should show the physical action first and then highlight the corresponding graph vertex, arc, or state. At each decision, display the legal choices; a scripted example may select one explicitly. Do not silently shuffle, reverse, or duplicate a card. For a randomized demonstration record the initial permutation or random seed. For a magic effect, distinguish the performer's private information from the spectator's view.
+
+For the seven Stebbins tricks, initialize the numerical table in the mathematical version of the system in row-major order, face down. Use straight cuts only. Let $c_j$ be the initial card at zero-based position $j$; when a cut is performed, update the list and its indices. The following reproducible examples use the numerical table, beginning at $3\clubsuit$, except where an explicitly stated cut is required.
+\begin{enumerate}
+\item Missing Card: remove the unique $Q\clubsuit$, hiding its face; split at the gap and inspect its predecessor $9\diamondsuit$. Highlight the successor arc, then reveal the removed card. The card identity, rather than an assumed index, determines the removal.
+\item Missing Packet: find $Q\clubsuit$, remove the next 19 cards as one hidden packet, and expose the next remaining card $7\clubsuit$. In a linear deck rotate first, if necessary, so both endpoints are present in the remaining nonempty piles. Show the path length 20, then reveal the 19 interior cards in order.
+\item Pocket Parade: rotate to put $9\diamondsuit$ on top; leave it in the upper pile. Remove the next three cards as an ordered packet. Move the packet to a pocket; withdraw $Q\clubsuit$, $2\heartsuit$, $5\spadesuit$ in that order. Keep $8\diamondsuit$ as the lower endpoint.
+\item Magician's Choice: hide $A\diamondsuit$ using the same predecessor procedure. Choose clubs and hearts; discard them. Choose spades; discard it. Offer ace, king, queen of diamonds; choose ace and king, then king; discard king and reveal ace. The performer knows the target before the questions begin.
+\item Stop and Reveal: rotate the stack so $3\clubsuit$ is bottom. Move the top cards one at a time into a dealt area; stop after the third card and reveal $Q\diamondsuit$. Do not advance the counter after the stop.
+\item Name and Locate: rotate so $3\heartsuit$ is bottom. Have the spectator name $4\diamondsuit$. Calculate position 22; count 21 cards above it and reveal the next card.
+\item Three-Pile Prediction: rotate so $K\spadesuit$ is bottom, split the deck into packets of lengths 15, 17, 20, and choose the first packet and position 11. Reveal the prediction $7\heartsuit$ through the forcing procedure and finally turn over the actual eleventh card.
+\end{enumerate}
+
+\section{The 21-card trick and Gergonne's trick}\label{sec:gergonne}
+These related effects use repeated dealing into columns instead of a predetermined cyclic stack. Historical accounts include Hoffmann's nineteenth-century conjuring books and the discussion of Gergonne in Rouse Ball \cite{Ho76,Ho90,Ba92}. We give explicit order-preserving conventions; these are our mathematical presentation, not a transcription of a historical text.
+
+\subsection{The middle-card effect}
+Take 21 distinct cards in any order. A spectator privately selects one. Deal face up into three columns, left to right, row by row, so the card at position $j$ is in row $\lceil j/3\rceil$. Ask which column contains the target, without asking its identity. Collect each column from top row to bottom row, maintaining this order in the resulting packet. Form a new deck with the indicated packet between the other two packets, using left-to-right order for the other packets. Repeat the deal, question, and collection three times. Turn over the eleventh card.
+
+The target position changes by the map
+\begin{equation}\label{eq:21map}
+ f(j)=7+\left\lceil j/3\right\rceil.
+\end{equation}
+The successive images of the entire position set are $\{8,\ldots,14\}$, $\{10,11,12\}$, and $\{11\}$. Thus $f^3(j)=11$ for every initial position. The functional digraph has an attracting fixed point, with every other vertex directed toward it.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small},x=1.35cm,y=1.2cm]
+\node[draw,circle] (n11) at (0,0) {11};
+\draw[->] (n11) edge[loop above] (n11);
+\foreach \v/\x in {10/-2,12/2}{\node[draw,circle] (n\v) at (\x,-1) {\v};\draw[->] (n\v)--(n11);}
+\foreach \v/\x/\p in {8/-3/10,9/-1/10,13/1/12,14/3/12}{\node[draw,circle] (n\v) at (\x,-2) {\v};\draw[->] (n\v)--(n\p);}
+\foreach \t/\x/\p in {1--3/-3/8,4--6/-1/9,16--18/1/13,19--21/3/14}{\node[draw] (a\p) at (\x,-3) {\t};\draw[->] (a\p)--(n\p);}
+\node[below] at (0,-1) {7 maps to 10; 15 maps to 12};
+\end{tikzpicture}
+
+Grouped leaves represent individual vertices with the same outgoing arc.
+\end{center}
+
+\paragraph{Animation example.} Use the first 21 cards of a rank-major deck (ace through king; suits clubs, hearts, spades, diamonds within each rank). Mark the card at position 2 privately. Its positions after the collections are 8, 10, and 11. Display the three columns on every round, highlight the reported column, move the three intact packets to their new order, and show the graph transition. Reveal only at the end.
+
+\subsection{A specified destination with 27 cards}
+Use 27 distinct cards, three columns of nine, and zero-based positions $p=0,\ldots,26$. Let $q$ be the desired final position, and write
+\[
+ q=q_0+3q_1+9q_2,\qquad q_i\in\{0,1,2\}.
+\]
+In round $i+1$, place the indicated column in packet slot $q_i$, counting slots from zero; fill the other slots in their original left-to-right order. Deal and gather as before, preserving each column's order. The update is
+\[
+ p_{i+1}=9q_i+\lfloor p_i/3\rfloor.
+\]
+After three rounds, $p_3=q_0+3q_1+9q_2=q$, regardless of $p_0$. Each round discards one ternary digit of the unknown starting position and inserts a controlled digit. A rooted ternary tree describes the 27 possible sequences of packet-slot choices; it is not the functional graph of one fixed map.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,x=1cm,y=1cm,every node/.style={font=\small}]
+\node[draw,circle] (root) at (0,0) {};
+\foreach \i in {0,1,2}{
+\node[draw,circle,inner sep=2pt] (a\i) at ({3*(\i-1)},-1) {};
+\draw[->] (root)--node[above,sloped]{\i} (a\i);
+\foreach \j in {0,1,2}{
+\node[draw,circle,inner sep=1.5pt] (b\i\j) at ({3*(\i-1)+\j-1},-2) {};
+\draw[->] (a\i)--(b\i\j);
+\foreach \k in {0,1,2}{\fill ({3*(\i-1)+\j-1+.25*(\k-1)},-3) circle (1pt);
+\draw (b\i\j)--({3*(\i-1)+\j-1+.25*(\k-1)},-3);}}}
+\end{tikzpicture}
+
+The 27 leaves encode all possible destinations.
+\end{center}
+\paragraph{Animation example.} Start with the first 27 cards of the rank-major deck. Select initial position $p_0=5$ (sixth card), and ask for final position 8 (one-based). Then $q=7=1+3\cdot2+9\cdot0$. Place the chosen column in slots 1, 2, 0 in that order. The target positions, zero-based, are $5,10,21,7$. Display the digits as they are used and reveal the eighth card. For $b$ columns and $b^h$ cards the same recurrence with $b^{h-1}$ in place of 9 gives any destination after $h$ rounds.
+
+\section{Clock solitaire and Eulerian digraphs}\label{sec:clock}
+Clock solitaire is a mechanical game with a particularly direct graph model. Our rules are a standard modern form; the date of this exact form has not been established here. The win probability is discussed by Knuth and in the mathematical literature \cite{Kn97,WeClock}.
+
+\subsection{Rules and animation}
+Shuffle a standard deck. Deal four cards face down into each of 13 piles, in four rounds through ranks ace, two, through king. Arrange the first twelve piles around a clock and the king pile at its center. Treat each pile as a queue in top-to-bottom order. Start at the king pile. Remove its next face-down card, turn it over, and place it in a separate face-up display beside the pile corresponding to its rank. Move the cursor to that rank pile and repeat. Stop when the indicated pile has no face-down card. Win exactly when all 52 cards have been revealed. Face-up cards are never reused.
+
+For a fully reproducible winning demonstration, assign pile $r$ the four cards of rank $r+1$ modulo 13, with king followed by ace. Within each pile use suit order clubs, hearts, spades, diamonds. The cursor follows the rank cycle four times, beginning and ending at king. A losing demonstration assigns each pile the four cards of its own rank: the game stops after four kings. Highlight the cursor and the next arc at each turn, and display the number of revealed cards.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
+\foreach \r in {1,...,12}{\node[draw,rectangle] (p\r) at ({90-30*\r}:2.4) {\r};}
+\node[draw,rectangle] (k) at (0,0) {K};
+\draw[->,thick] (k)--(p1);
+\foreach \r in {1,...,11}{\pgfmathtruncatemacro{\t}{\r+1}\draw[->] (p\r)--(p\t);}
+\draw[->,thick] (p12)--(k);
+\end{tikzpicture}
+
+The winning demonstration has four parallel copies of each displayed arc.
+\end{center}
+
+\subsection{Graph model and probability}
+A card in pile $u$ of rank $v$ is a directed arc $u\to v$. Loops and parallel arcs are permitted. Each vertex has four incoming and four outgoing arcs. The game traverses arcs in their prescribed order, never reusing an arc. Balance implies that it can stop only at the starting vertex (king): at a different terminal vertex the walk would have used one more incoming than outgoing arc, impossible if all four outgoing arcs had already been used. Winning is equivalent to the resulting trail being an Euler circuit, a closed trail using every arc exactly once.
+
+For each vertex other than king, mark its last outgoing arc. The game wins if and only if these twelve arcs form a directed spanning tree toward king. To prove necessity, note that if the last exit from $u$ leads to $v\ne K$, the last exit from $v$ must occur later; hence there is no cycle away from king. For sufficiency, suppose the walk stops early at king. The unused arcs form a balanced digraph because the used trail is closed. Every vertex with an unused outgoing arc has its last outgoing arc unused; following the marked tree toward king forces king to have an unused incoming and therefore an unused outgoing arc, a contradiction.
+
+For a uniformly random deal, revealing any unrevealed position chosen using only previous reveals gives a uniformly random remaining card. If the game stops early, continue revealing arbitrary unused positions, solely for this probability argument. The resulting sequence is a uniform permutation. Before the stop, each king revealed directs the cursor back to king; the fourth king is exactly the stopping reveal because the king pile has then been exhausted. Thus the game wins precisely when the fourth king is the final card in the extended sequence. Consequently
+\[
+ \Pr(\text{win})=\frac{4}{52}=\frac1{13}.
+\]
+The last-exit criterion links the game to directed spanning trees and the BEST theorem; the probability proof above does not require that theorem.
+
+\section{Accordion solitaire and state reduction}\label{sec:accordion}
+Accordion is related to the historical Idle Year patience game. We use the full-layout variant \cite{AccRules}; its exact historical equivalence to the older game is not asserted.
+
+\subsection{Rules and animation}
+Lay all 52 cards face up in one row of singleton piles, indexed from left to right starting at 1. For a pile at index $i$, a move may place the whole pile on top of pile $i-1$ or $i-3$, provided that index exists and the two exposed top cards agree in rank or suit. Preserve the moving pile's internal order; its top card becomes the combined pile's top card. Delete the vacated position and close the gap immediately. Repeat until one pile remains (win) or no move is legal (loss). When several moves are possible, the player chooses; a deterministic demonstration may choose the leftmost source, then the shorter jump.
+
+A small illustrative layout is $5\clubsuit,8\heartsuit,J\spadesuit,5\diamondsuit,9\diamondsuit$. First move pile 4 onto pile 1 by rank. The new row is $5\diamondsuit,8\heartsuit,J\spadesuit,9\diamondsuit$. Then move pile 4 onto pile 1 by suit. The remaining three piles are stuck. For a full winning demonstration, use a deck grouped in four suit blocks, with adjacent blocks joined by matching ranks: clubs ace through king, hearts king through ace, spades ace through king, diamonds king through ace. Repeatedly move the second pile onto the first. Every move is legal and the 52 cards end in one pile.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={draw,minimum width=1cm,font=\small}]
+\foreach \i/\c in {0/5\clubsuit,1/8\heartsuit,2/J\spadesuit,3/5\diamondsuit,4/9\diamondsuit}{\node (c\i) at (1.6*\i,0) {$\c$};}
+\draw[->,thick] (c3) to[bend right=40] node[draw=none,above]{same rank} (c0);
+\draw[->] (c4) to[bend left=35] node[draw=none,below]{same suit} (c3);
+\end{tikzpicture}
+
+Two legal moves in the initial five-card example.
+\end{center}
+The current legal-move graph has piles as vertices. The complete state graph instead has ordered configurations as vertices and legal moves as arcs. Each move reduces the pile count by one, so this state graph is acyclic. A winning configuration is reachable exactly when a directed path leads to a one-pile state. This is a natural setting for depth-first search with memoization. The exposed-card sequence alone suffices for legal-move decisions, although animation must preserve all physical cards.
+
+\section{Golf solitaire and constrained paths}\label{sec:golf}
+Golf has several variants. We specify a no-wrap version in which kings and queens may follow one another in either direction \cite{GolfRules}. The exact historical priority of this variant is not claimed.
+
+\subsection{Rules and animation}
+Shuffle a standard deck. Deal 35 cards face up into seven columns of five, row by row. Within each column the last card dealt is exposed and eligible for removal. The remaining 17 cards form a face-down stock. Turn the first stock card over to start the waste. A legal tableau move transfers an exposed card onto the waste if its rank differs by exactly one from the current waste top, with ace equal to 1 and king equal to 13. Ignore suits. There is no wraparound between ace and king. Expose the next card in that column. Alternatively, turn the next stock card onto the waste; the old waste top becomes unavailable. No redeal is allowed. Win by clearing the tableau; lose when the stock is empty and no tableau move remains.
+
+A compact demonstration uses three columns, listed from buried to exposed: $(8\spadesuit,7\diamondsuit)$, $(10\heartsuit,9\clubsuit)$, $(4\clubsuit,5\heartsuit)$. The initial waste is $6\clubsuit$ and the remaining stock is $6\diamondsuit$. Play $7\diamondsuit,8\spadesuit,9\clubsuit,10\heartsuit$, draw $6\diamondsuit$, then play $5\heartsuit,4\clubsuit$. The tableau is empty. This is a reduced teaching instance, not a full standard deal.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={draw,minimum width=.9cm,font=\small}]
+\foreach \i/\c in {0/6,1/7,2/8,3/9,4/10}{\node (a\i) at (1.4*\i,0) {\c};}
+\foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[->,thick] (a\i)--(a\j);}
+\node (b) at (1.4,-1.5) {5};\node (c) at (0,-1.5) {4};
+\draw[->] (a0)--(b);\draw[->] (b)--(c);
+\end{tikzpicture}
+
+A rank-adjacency graph with two possible runs from rank 6.
+\end{center}
+
+Ignoring accessibility, the graph on physical cards joins two cards when their ranks differ by one. A run is a simple path because a card cannot be played twice. Clearing a stock-free unconstrained tableau in one run would require a Hamiltonian path starting from the waste card in the corresponding induced graph. The actual game additionally imposes precedence constraints within columns and permits stock resets; the exact solution model is therefore a state graph, not merely a Hamiltonian path problem. A state consists of the remaining column lengths, the stock cursor, and the current waste top. Each move decreases the total number of unused tableau and stock cards, so the state graph is acyclic.
+
+\section{Perfect shuffles and permutation digraphs}\label{sec:shuffle}
+The perfect out-shuffle is an exact interleaving of two equal packets. The mathematical literature includes Diaconis, Graham, and Kantor \cite{DGK83}. We give our own derivation and visual instructions.
+
+\subsection{Rules and animation}
+Start with a deck numbered from 0 (top) to 51 (bottom), using rank-major card order. Split at 26 into upper packet $A$ and lower packet $B$. Interleave by taking $A_0,B_0,A_1,B_1,\ldots,A_{25},B_{25}$ in that order. Do not reverse either packet. Perform eight out-shuffles in total. The final list must equal the initial list. An in-shuffle instead starts with $B_0$ and then $A_0$.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
+\foreach \i in {0,...,3}{
+\node[draw] (a\i) at (0,-.7*\i) {$A_\i$};
+\node[draw] (b\i) at (2,-.7*\i) {$B_\i$};
+\node[draw] (c\i) at (5,-.7*\i) {$A_\i\;B_\i$};
+\draw[->] (a\i)--(c\i);\draw[->] (b\i)--(c\i);}
+\end{tikzpicture}
+
+A four-card-per-packet illustration of the interleaving order.
+\end{center}
+
+For a 52-card out-shuffle the old position $i$ moves to
+\[
+ O(i)=\begin{cases}2i\bmod51,&0\le i<51,\\51,&i=51.\end{cases}
+\]
+Since $2^8\equiv1\pmod{51}$ and no smaller positive exponent works (the order divides 8, and $2^4=16\not\equiv1$), the permutation has order eight. Its cycle lengths are six 8-cycles, one 2-cycle, and two fixed points. Indeed, for residues modulo 51 the nonzero multiples of 17 give the 2-cycle; the remaining 48 nonzero residues not divisible by 17 have order eight under multiplication by 2, as reduction modulo 17 shows. The fixed points are 0 and 51.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
+\foreach \j in {0,...,5}{
+\begin{scope}[shift={({mod(\j,3)*3},{-floor(\j/3)*2.5})}]
+\foreach \i in {0,...,7}{\draw[->] ({90-45*\i}: .85)--({90-45*(\i+1)}:.85);\fill ({90-45*\i}:.85) circle (1.5pt);}
+\node at (0,0) {8};
+\end{scope}}
+\node[draw,circle] (a) at (1,-5) {17};\node[draw,circle] (b) at (2.3,-5) {34};
+\draw[->,bend left] (a) to (b);\draw[->,bend left] (b) to (a);
+\node[draw,circle] (c) at (4.5,-5) {0};\node[draw,circle] (d) at (6,-5) {51};
+\draw[->] (c) edge[loop above] (c);\draw[->] (d) edge[loop above] (d);
+\end{tikzpicture}
+
+The nine components of the out-shuffle permutation digraph.
+\end{center}
+The animation should label each card by its original index and track one complete orbit, for instance $1,2,4,8,16,32,13,26,1$. Combining cuts and perfect shuffles gives an action of a permutation group; the resulting Schreier graph has positions as vertices and labeled arcs for the chosen generators.
+
+\section{The Josephus prediction}\label{sec:josephus}
+This is a card realization of the classical Josephus elimination problem \cite{WeJosephus}. The performance described here is our adaptation, not an attribution of a particular historical card routine.
+
+Arrange eight distinct face-down cards in a circle, positions 1 through 8 clockwise. Start counting at position 1. Count the current card as one, remove the next surviving card (count two), and resume counting at the successor of the removed card. Continue until one card remains. The removal order is $2,4,6,8,3,7,5$, leaving 1. To make a prediction, place a known card at position 1 and announce it before the procedure begins.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+\foreach \i in {1,...,8}{\node[draw,circle] (v\i) at ({90-45*(\i-1)}:1.7) {\i};}
+\foreach \i in {1,...,8}{\pgfmathtruncatemacro{\j}{mod(\i,8)+1}\draw[->] (v\i)--(v\j);}
+\node at (0,0) {count 2};
+\end{tikzpicture}
+
+Delete vertex 2 first and splice its incoming and outgoing arcs.
+\end{center}
+The graph is a directed cycle that shrinks after each deletion. With zero-based labels, the survivor $J(n,k)$ for step $k$ satisfies
+\[
+ J(1,k)=0,\qquad J(n,k)=(J(n-1,k)+k)\bmod n.
+\]
+After removing position $k-1$ modulo $n$, relabel the successor as zero; translating the reduced answer back adds $k$ modulo $n$. This proves the recurrence. For step two and $n=2^a$, the first round removes all odd zero-based positions and reduces to the same problem on half as many vertices. Induction leaves position zero. Animate the cursor, deletion, spliced arc, and new counting start separately.
+
+\section{Cribbage scoring as a weighted incidence graph}\label{sec:cribbage}
+Cribbage is a historical game with several variants. We isolate its hand-scoring phase, using the standard six-card game's scoring rules \cite{CribRules}. This is not a complete simulation of pegging, dealing strategy, or the crib.
+
+Deal six cards to each of two players, alternating from the nondealer. Each discards two cards to a separate dealer's crib. Cut the remaining deck to expose one shared starter. The four retained cards and starter form the five-card scoring set. For the score demonstration below, omit the other player's hand and the crib. Assign pip values ace $=1$, numbers as printed, and face cards $=10$. Award two points for every distinct subset summing to 15 and two for each pair of equal ranks. Award points for each distinct maximal run of at least three consecutive ranks, with one point per card in the run; a duplicated rank creates distinct choices of the physical card. A four-card hand of one suit earns four flush points, or five if the starter shares that suit. A jack in the hand matching the starter's suit earns one point. The crib's flush rule differs (all five must match).
+
+For example, use retained cards $5\clubsuit,5\heartsuit,5\spadesuit,J\diamondsuit$ and starter $5\diamondsuit$. Highlight each of the four jack-five subsets and the four three-five subsets, scoring 16. Highlight all six equal-rank pairs, scoring 12. The jack matches the starter's suit, scoring one. There are no runs or flushes: the total is 29.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={draw,circle,font=\small}]
+\foreach \i/\c in {0/5\clubsuit,1/5\heartsuit,2/5\spadesuit,3/5\diamondsuit}{\node (v\i) at ({90-90*\i}:1.45) {$\c$};}
+\foreach \i/\j in {0/1,0/2,0/3,1/2,1/3,2/3}{\draw[thick] (v\i)--(v\j);}
+\end{tikzpicture}
+
+The equal-rank pair graph is $K_4$ and contributes 12 points.
+\end{center}
+The pair graph has one vertex per physical card and an edge of weight two for each equal-rank pair. All fifteen-scoring subsets form hyperedges of weight two; ordinary edges alone cannot encode triples. Equivalently, use a bipartite incidence graph with a vertex for each scoring combination and an edge to each participating card. The total is the sum of combination weights, not a maximum matching: scoring subsets can overlap. An animation should display a running subtotal and highlight each combination separately.
+
+\section{Dudeney's card-labeling puzzle}\label{sec:dudeney}
+Dudeney's public-domain collection \cite{Du17} includes a T-shaped card arrangement puzzle. We present a small worked labeling instance using the same basic constraint.
+
+Take the ace through nine of clubs. Lay nine placeholders in a T: a horizontal row of five, and a vertical column of five sharing the center of the horizontal row. Assign the nine cards bijectively to the placeholders, so the sums of the ranks on the two lines are equal. There is no suit condition. Count the intersection in each sum. To demonstrate, place the five at the intersection, then place 1, 2, 8, 9 in the four other horizontal positions and 3, 4, 6, 7 in the other vertical positions. Both sums are 25.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={draw,minimum size=.7cm}]
+\foreach \x/\n in {-2/1,-1/2,0/5,1/8,2/9}{\node (h\n) at (\x,0) {\n};}
+\foreach \y/\n in {1/3,2/4,3/6,4/7}{\node (v\n) at (0,-\y) {\n};}
+\end{tikzpicture}
+
+An equal-sum labeling of the T-shaped tree.
+\end{center}
+The underlying graph is a tree formed from two paths sharing a vertex. The constraint is a vertex-labeling condition on the two paths, not the usual definition of a magic graph labeling. If the intersection label is $t$ and the common sum is $s$, summing both path constraints gives $2s=45+t$. Hence $t$ must be odd. This necessary condition is a useful pruning rule in an exhaustive search. Animate placing the center first, then the remaining labels, checking the two running sums. For a solver, enumerate odd center labels and four-element subsets of the remaining labels; test equality of the two complementary sums.
+
+\section{Fitch Cheney's five-card communication trick}\label{sec:cheney}
+This later effect appeared in print in 1950 according to Kleber \cite{Kl02}. The original publication is not assumed to be in the public domain. The following independent mathematical exposition and original diagram describe the mechanism, not the wording or illustrations of that publication.
+
+\subsection{Rules and animation}
+Two performers agree on the cyclic rank order ace, two, through king and a total order on cards: compare ranks first (ace low), then suits clubs, hearts, spades, diamonds. A spectator selects five distinct cards and shows them only to the assistant. The assistant chooses two of the same suit (guaranteed by the pigeonhole principle). Orient the pair as key and hidden card so that the forward cyclic rank distance from key to hidden lies in $\{1,\ldots,6\}$. Display the key first. Sort the other three cards into low, middle, high according to the agreed total order; permute them to encode the distance using the lexicographic table below.
+\begin{center}
+\begin{tabular}{c|cccccc}
+Distance&1&2&3&4&5&6\\
+Order&LMH&LHM&MLH&MHL&HLM&HML
+\end{tabular}
+\end{center}
+The magician sees only the four displayed cards in order. Decode the permutation of the last three cards and advance the key rank by that distance, retaining its suit.
+
+For example, select $2\heartsuit,7\heartsuit,3\clubsuit,9\spadesuit,K\diamondsuit$. The assistant uses $2\heartsuit$ as key and hides $7\heartsuit$ (distance 5). The other three in sorted order are $3\clubsuit,9\spadesuit,K\diamondsuit$, so display the key followed by $K\diamondsuit,3\clubsuit,9\spadesuit$. The magician reads HLM, decodes 5, and names $7\heartsuit$. The animation must conceal the hidden card from the magician's view until the final reveal, while an explanatory overlay may show the audience the private encoding.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={draw,font=\small}]
+\node (key) at (0,0) {$2\heartsuit$};
+\node (h) at (1.9,0) {$K\diamondsuit$};
+\node (l) at (3.8,0) {$3\clubsuit$};
+\node (m) at (5.7,0) {$9\spadesuit$};
+\node[dashed] (target) at (8,0) {$7\heartsuit$};
+\draw[->,thick] (key) to[bend left=30] node[draw=none,above]{HLM: advance 5} (target);
+\end{tikzpicture}
+
+The first card encodes suit and reference rank; the next three encode distance.
+\end{center}
+
+\subsection{Bipartite matchings}
+For an $N$-card deck, construct a bipartite graph with five-element hands on the left and ordered four-card messages on the right. Join a hand to each message consisting of four of its cards. Every left vertex has degree $5!=120$; every right vertex has degree $N-4$. For any set $S$ of hands, counting incident edges gives
+\[
+ 120|S|\le (N-4)|N(S)|.
+\]
+For $5\le N\le124$, Hall's theorem guarantees a matching saturating all hands. A fixed matching is an encoding scheme, and its inverse decodes the hidden card. For $N>124$, the global cardinality inequality fails, so no such scheme exists. This shows that 124 is the largest deck size for this communication protocol \cite{Kl02}. The practical 52-card procedure above does not require constructing the enormous matching.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={draw,circle,font=\small}]
+\foreach \i in {1,2,3}{\node (h\i) at (0,-\i) {$H_\i$};\node (m\i) at (4,-\i) {$M_\i$};}
+\foreach \i/\j in {1/2,1/3,2/1,2/3,3/1,3/2}{\draw[gray] (h\i)--(m\j);}
+\foreach \i in {1,2,3}{\draw[very thick] (h\i)--(m\i);}
+\end{tikzpicture}
+
+A schematic incidence graph with a saturating matching highlighted.
+\end{center}
+
 \section{Summary of results}
-The modular model supplies a successor, a gap-counting formula, and an inverse position formula. The Cayley cycle explains why cuts preserve the stack. The direct product explains the rank and suit periodicities. Equation~\eqref{eq:order} gives the precise criterion for extending the construction to other deck sizes. For example, every rank increment coprime to 13 combined with either odd suit increment generates a full cycle for a standard deck. A possible further direction is to study nontranslation successor rules and the Hamiltonian cycles they produce.
+The additional games illustrate functional digraphs, Euler circuits, acyclic state graphs, constrained paths, permutation actions, elimination, weighted incidence graphs, labeling, and matchings. The modular model supplies a successor, a gap-counting formula, and an inverse position formula. The Cayley cycle explains why cuts preserve the stack. The direct product explains the rank and suit periodicities. Equation~\eqref{eq:order} gives the precise criterion for extending the construction to other deck sizes. For example, every rank increment coprime to 13 combined with either odd suit increment generates a full cycle for a standard deck. A possible further direction is to study nontranslation successor rules and the Hamiltonian cycles they produce.
 
 \section{Glossary}
 \begin{description}
@@ -495,6 +776,18 @@ J. Bang-Jensen and G. Gutin, \emph{Digraphs: Theory, Algorithms and Applications
 \bibitem[HIK11]{HIK11}
 R. Hammack, W. Imrich, and S. Klav\v{z}ar, \emph{Handbook of Product Graphs}, 2nd ed., CRC Press, 2011.
 
+\bibitem[Ho76]{Ho76} Professor Hoffmann (A. J. Lewis), \emph{Modern Magic}, 1876.
+\bibitem[Ho90]{Ho90} Professor Hoffmann, \emph{More Magic}, 1890, section on the twenty-seven card trick.
+\bibitem[Ba92]{Ba92} W. W. Rouse Ball, \emph{Mathematical Recreations and Essays}, first edition 1892 (published initially as \emph{Mathematical Recreations and Problems of Past and Present Times}); later editions discuss Gergonne.
+\bibitem[Kn97]{Kn97} D. E. Knuth, \emph{The Art of Computer Programming}, vol. 1, 3rd ed., Addison-Wesley, 1997, section on trees.
+\bibitem[WeClock]{WeClock} E. W. Weisstein, \emph{Clock Solitaire}, MathWorld, \url{https://mathworld.wolfram.com/ClockSolitaire.html}.
+\bibitem[AccRules]{AccRules} \emph{Rules for Accordion}, Solitaire Till Dawn, \url{https://www.semicolon.com/Solitaire/Rules/Accordion.html}.
+\bibitem[GolfRules]{GolfRules} \emph{How to Play Golf Solitaire}, Soliteur, \url{https://soliteur.com/docs/how-to-play/golf/}.
+\bibitem[DGK83]{DGK83} P. Diaconis, R. L. Graham, and W. M. Kantor, The mathematics of perfect shuffles, \emph{Advances in Applied Mathematics} 4 (1983), 175--196.
+\bibitem[WeJosephus]{WeJosephus} E. W. Weisstein, \emph{Josephus Problem}, MathWorld, \url{https://mathworld.wolfram.com/JosephusProblem.html}.
+\bibitem[CribRules]{CribRules} International Cribbage Association, \emph{The Rules of the Game}, \url{https://www.internationalcribbageassociation.org/rules/}.
+\bibitem[Du17]{Du17} H. E. Dudeney, \emph{Amusements in Mathematics}, 1917, card puzzles, \url{https://www.gutenberg.org/ebooks/16713}.
+\bibitem[Kl02]{Kl02} M. Kleber, The best card trick, \emph{Mathematical Intelligencer} 24 (2002), no. 1, \url{https://courses.csail.mit.edu/6.042/pub/Kleber-cardTrick.pdf}.
 \end{thebibliography}
 
 \end{document}
