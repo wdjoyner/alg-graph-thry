@@ -16,7 +16,7 @@
 
 \newcommand{\zzz}{\mathbb{Z}}
 
-\title{Mathematics of Some Simple Card Tricks\thanks{Based on the author’s March 28, 2021 exposition.}\\\large Corrected and expanded version: Draft 3}
+\title{Mathematics of Some Simple Card Tricks\thanks{Based on the author’s March 28, 2021 exposition.}\\\large Corrected and expanded version: Draft 4}
 \author{David Joyner\\\texttt{wdjoyner@gmail.com}}
 \date{Original draft: 2021. Corrected and expanded draft: 2026}
 
@@ -123,7 +123,7 @@ As you move from one card to the next down the deck, the rank increases by $3 \p
 
 Since $13 \cdot (3, 1) = (39, 13) \equiv (0, 1)$ in $\zzz/13\zzz \times \zzz/4\zzz$, cards of the same denomination (e.g., all four Aces) are spaced exactly $13$ cards apart and run in the \textbf{CH}a\textbf{S}e\textbf{D} order of suits: Clubs ($\clubsuit$), Hearts ($\heartsuit$), Spades ($\spadesuit$), Diamonds ($\diamondsuit$).
 
-\section{Trick 1}
+\section{Trick 1: The Missing Card}
 
 \emph{A player picks a card from the deck and keeps it hidden from you. You name that card.}
 
@@ -145,7 +145,21 @@ A player draws a card and you observe that the bottom card of the top stack is t
 \textbf{Solution:} Using the first congruence above, add $3$ to $9$ to obtain $12$, which represents the Queen. Using the second congruence, add $1$ to Diamonds ($3$) to obtain $4 \equiv 0 \pmod{4}$, which represents Clubs ($\clubsuit$). Thus, the drawn card is the Queen of Clubs ($Q\clubsuit$).
 \end{example}
 
-\section{Trick 2}
+\subsection*{Graph-theoretic interpretation}
+In the directed card cycle defined in Section~\ref{sec:graphs}, a vertex represents a card and an arc represents one successor step. Knowing the predecessor determines the missing vertex uniquely. In the example, the missing queen of clubs is the unique out-neighbor of the nine of diamonds.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={draw,rounded corners,minimum width=1.5cm,minimum height=.8cm}]
+\node (a) {$9\diamondsuit$};
+\node[dashed,right=1cm of a] (b) {$Q\clubsuit$};
+\node[right=1cm of b] (c) {$2\heartsuit$};
+\draw[->] (a)--(b); \draw[->] (b)--(c);
+\end{tikzpicture}
+
+The dashed vertex is the missing card.
+\end{center}
+
+\section{Trick 2: The Missing Packet}
 
 \emph{A player takes one or more cards (in sequence) from the middle of the deck. You tell them how many cards were selected and name every card.}
 
@@ -178,14 +192,49 @@ You find the bottom card of the top stack to be the Queen of Clubs ($Q\clubsuit$
 Multiplying the first congruence by $9$ gives $n \equiv 45 \equiv 6 \pmod{13}$. Testing values of the form $13q + 6$ (namely $6, 19, 32, 45$) modulo $4$, we find that the unique solution in a 52-card deck\footnote{The online transcription of the pamphlet gives 17, but also refers to the third card rather than the immediate endpoint. We use the explicit endpoint convention stated here.} is $n = 19$.
 \end{example}
 
-\section{Trick 3}
+\subsection*{Graph-theoretic interpretation}
+The removed packet is the interior of the unique simple directed path from the observed predecessor $x$ to the observed successor $y$ in the card cycle. If the path has $n+1$ arcs, it has $n$ interior vertices. Thus $n=d^+(x,y)-1$, where $d^+$ is the forward directed distance (see Equation~\eqref{eq:distance}). In the example, the path from $Q\clubsuit$ to $7\clubsuit$ has 20 arcs.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
+\node[draw,circle] (a) at (0,0) {$x$};
+\node[draw,dashed,circle] (b) at (1.7,0) {$v_1$};
+\node[draw,dashed,circle] (c) at (3.4,0) {$v_2$};
+\node (d) at (4.7,0) {$\cdots$};
+\node[draw,dashed,circle] (e) at (6,0) {$v_n$};
+\node[draw,circle] (f) at (7.7,0) {$y$};
+\draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d); \draw[->] (d)--(e); \draw[->] (e)--(f);
+\draw[<->] (1.7,-.7)--node[below]{removed packet} (6,-.7);
+\end{tikzpicture}
+
+The observed endpoints determine all interior vertices.
+\end{center}
+
+\section{Trick 3: The Pocket Parade}
 
 \emph{A player picks a number of consecutive cards from the deck and, without looking at them, puts them into their pocket. You name each card in their pocket and have them remove the cards one at a time.}
 
 \medskip
 This uses the method of Trick 2. The player places the entire selected packet into their pocket sight unseen. To predict the withdrawal sequence, require them to preserve the order and orientation of the packet. Knowing the bottom card of the top stack and the top card of the bottom stack, you determine how many cards were taken and call them out one by one from $(a + 3, \alpha + 1)$ onward as the player pulls them from their pocket.
 
-\section{Trick 4}
+\subsection*{Graph-theoretic interpretation}
+Trick 3 uses the same path reconstruction as Trick 2, but the order of the vertices now matters. Starting from the known predecessor $x$, the performer enumerates the interior vertices by repeated successor steps. For example, if three cards following $9\diamondsuit$ are pocketed, the predicted withdrawal sequence is $Q\clubsuit$, $2\heartsuit$, $5\spadesuit$, provided the packet is withdrawn in its original order.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
+\node[draw] (a) at (0,0) {$9\diamondsuit$};
+\node[draw,fill=black!8] (b) at (2,0) {$Q\clubsuit$};
+\node[draw,fill=black!8] (c) at (4,0) {$2\heartsuit$};
+\node[draw,fill=black!8] (d) at (6,0) {$5\spadesuit$};
+\node[draw] (e) at (8,0) {$8\diamondsuit$};
+\draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d); \draw[->] (d)--(e);
+\node[below=.3cm of b] {first}; \node[below=.3cm of c] {second}; \node[below=.3cm of d] {third};
+\end{tikzpicture}
+
+The shaded vertices are withdrawn in path order.
+\end{center}
+
+\section{Trick 4: The Magician's Choice}
 
 \emph{A player draws a card, places it in their pocket without looking at it, and you guide them into naming their own card.}
 
@@ -206,14 +255,52 @@ Use the setup of Trick 1, having the player place the drawn card directly into t
 \end{itemize}
 \end{itemize}
 
-\section{Trick 5}
+\subsection*{Graph-theoretic interpretation}
+Unlike the preceding tricks, this part of the performance uses a rooted strategy tree. Each node records the remaining candidates, and each branch represents a possible spectator response. The performer maintains the invariant that the remaining set contains the known target. The diagram groups responses according to whether they contain the target suit (diamonds); each leaf is a separate terminal history, even though all have the same label. The rank choice uses the same principle.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small,align=center}]
+\node[draw] (root) at (0,0) {Choose two suits};
+\node[draw] (l) at (-3,-1.7) {Keep chosen pair};
+\node[draw] (r) at (3,-1.7) {Keep other pair};
+\draw[->] (root)--node[above left]{contains $\diamondsuit$} (l);
+\draw[->] (root)--node[above right]{excludes $\diamondsuit$} (r);
+\foreach \p/\xx in {l/-3,r/3}{
+\node[draw] (\p-a) at (\xx-1.2,-3.7) {$\diamondsuit$};
+\node[draw] (\p-b) at (\xx+1.2,-3.7) {$\diamondsuit$};
+\draw[->] (\p)--node[left,sloped]{keep choice} (\p-a);
+\draw[->] (\p)--node[right,sloped]{discard choice} (\p-b);}
+\end{tikzpicture}
+
+Each pair contains diamonds. The next response either selects diamonds or eliminates the other suit.
+\end{center}
+
+\section{Trick 5: Stop and Reveal}
 
 \emph{Deal or fan through the face-down deck until the player tells you to stop, and name the card you stopped on.}
 
 \medskip
 Hold the deck behind your back (or square it casually in front of you), first glimpsing the bottom card of the deck. By Rule 2, adding $3 \pmod{13}$ to the bottom card's rank and advancing one suit in \textbf{CH}a\textbf{S}e\textbf{D} gives you the top card of the deck. As you pass cards one by one from the top of the deck, silently advance by $+3$ in rank and $+1$ in suit for each card passed. When the player says stop, name the card currently in hand, before advancing to the next card.
 
-\section{Trick 6}
+\subsection*{Graph-theoretic interpretation}
+The performer follows a directed walk, starting at the successor of the bottom card $z$. The spectator supplies a stopping position $k$, and the performer identifies the current vertex $z+kg$. No search or random transition is involved: only the stopping position is unknown in advance. For example, with $z=3\clubsuit$, stopping on the third card gives $Q\diamondsuit$.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={draw,rounded corners,font=\small}]
+\node (a) at (0,0) {$3\clubsuit$};
+\node (b) at (2,0) {$6\heartsuit$};
+\node (c) at (4,0) {$9\spadesuit$};
+\node[very thick,fill=black!10] (d) at (6,0) {$Q\diamondsuit$};
+\node (e) at (8,0) {$2\clubsuit$};
+\draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d); \draw[->,dashed] (d)--(e);
+\node[draw=none,below=.25cm of a] {bottom};
+\node[draw=none,below=.25cm of d] {stop};
+\end{tikzpicture}
+
+The solid arrows trace the walk up to the stopping vertex.
+\end{center}
+
+\section{Trick 6: Name and Locate}
 
 \emph{The player names any card in the deck, and you immediately tell them its exact position from the top of the deck.}
 
@@ -240,7 +327,25 @@ k \equiv 9(4 - 3) = 9 \pmod{13} \quad \text{and} \quad k \equiv 3 - 1 = 2 \pmod{
 Checking $9, 22, 35, 48$ modulo $4$, the unique solution is $k = 22$. Thus, the 4 of Diamonds is the $22$nd card from the top of the deck (with $21$ cards lying above it, and $20$ cards strictly between the top card $6\spadesuit$ and $4\diamondsuit$).
 \end{example}
 
-\section{Trick 7}
+\subsection*{Graph-theoretic interpretation}
+This is the inverse of the position-to-card map in Trick 5. The graph distance from the top vertex to the named card is $k-1$. Equivalently, from the bottom vertex use the positive representative of the forward step count modulo 52: when the target is the bottom card itself, its position is 52 rather than zero. In the worked example there are 21 arcs from the top card to the target.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
+\node[draw] (z) at (0,0) {$3\heartsuit$};
+\node[draw] (a) at (2.5,0) {$6\spadesuit$};
+\node[draw] (b) at (5,0) {$9\diamondsuit$};
+\node (m) at (6.3,0) {$\cdots$};
+\node[draw,very thick] (y) at (8,0) {$4\diamondsuit$};
+\draw[->] (z)--(a); \draw[->] (a)--(b); \draw[->] (b)--(m); \draw[->] (m)--(y);
+\draw[<->] (2.5,-.7)--node[below]{21 steps} (8,-.7);
+\node[above=.2cm of z] {bottom}; \node[above=.2cm of a] {position 1}; \node[above=.2cm of y] {position 22};
+\end{tikzpicture}
+
+The ellipsis abbreviates the intervening directed path.
+\end{center}
+
+\section{Trick 7: The Three-Pile Prediction}
 
 \emph{Have the player cut the deck into three piles, select one of the piles, and state a number $m$ (no larger than the size of that pile). You then guide them into naming the $m$th card from the top of their chosen pile.}
 
@@ -269,8 +374,26 @@ The player cuts the deck into three piles and selects a pile. By casually glimps
 which is the 7 of Hearts ($7\heartsuit$). (Equivalently, $(0, 2) + 11(3, 1) = (33, 13) \equiv (7, 1)$.) Finally, follow the procedure of Trick 4 to guide the player into naming the 7 of Hearts.
 \end{example}
 
+\subsection*{Graph-theoretic interpretation}
+Cutting the deck into three nonempty piles deletes three boundary arcs of the directed cycle, leaving three vertex-disjoint directed paths. The preceding vertex $z$ of the selected path determines its first vertex $z+g$ and hence its $m$th vertex $z+mg$. For the first pile, $z$ is the original bottom card. For either other pile, it is the last vertex of the immediately preceding pile. The final revelation then uses the strategy tree of Trick 4.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
+\foreach \p/\xx in {1/0,2/3.8,3/7.6}{
+\node[draw,circle,inner sep=2pt] (a\p) at (\xx,0) {$a_\p$};
+\node (m\p) at (\xx+1,0) {$\cdots$};
+\node[draw,circle,inner sep=2pt] (b\p) at (\xx+2,0) {$b_\p$};
+\draw[->] (a\p)--(m\p); \draw[->] (m\p)--(b\p);
+\node[above=.2cm of m\p] {Pile \p};}
+\draw[->,dashed] (b1)--(a2); \draw[->,dashed] (b2)--(a3);
+\draw[->,dashed] (b3) to[out=-90,in=-90,looseness=.8] (a1);
+\end{tikzpicture}
+
+The dashed arcs are the three deleted boundaries. Each displayed pile is schematic.
+\end{center}
+
 \section{Graph-theoretic interpretations}\label{sec:graphs}
-The seven tricks share a common geometric structure: a directed cycle with 52 vertices. Viewing cards as vertices makes the role of cuts, missing packets, and positions particularly transparent.
+The seven tricks have local graph interpretations in their respective sections. Here we synthesize the common structure: a directed cycle with 52 vertices, together with a strategy tree for the forcing procedure. Viewing cards as vertices makes the role of cuts, missing packets, and positions particularly transparent.
 
 \subsection{Cayley cycles and directed distance}
 For an additive group $G$ and an element $g$, the directed Cayley graph has vertex set $G$ and arcs $x\to x+g$. Since $g=(3,1)$ generates $G$, its Cayley graph is precisely the directed cycle $\vec C_{52}$. Every vertex has one successor and one predecessor. A cut changes the starting vertex but not the directed cycle. A missing packet in Trick 2 is the interior of a directed path between two distinct endpoints, as illustrated below.
@@ -336,6 +459,9 @@ Two components for six ranks and four suits.
 \subsection{Decision trees and forcing}
 Trick 4 uses a different graph: a rooted tree of possible responses. At each node the performer retains the subset containing the known target. For example, if the target suit is diamonds and the player chooses clubs and hearts, the performer discards the chosen pair. The remaining pair contains diamonds. After the next choice, the performer retains diamonds whether it is chosen or not. Thus all terminal branches of the adaptive procedure identify the same target. This is a strategy tree, not a search for an unknown card.
 
+\subsection{Further reading}
+For elementary graph terminology and connections between graph theory and other areas of mathematics, see Joyner and Melles \cite[Chapter 1, pp.~1--39]{JM17}. Their Chapter 6 (pp.~245--302) develops Cayley graphs in the context of bent functions and codes. For a systematic treatment of directed graphs, paths, cycles, and algorithms, see Bang-Jensen and Gutin \cite{BG09}. For graph products, including products of directed graphs, see Hammack, Imrich, and Klavzar \cite[Chapter 32]{HIK11}. These are background references rather than sources for the card-trick derivations proved here.
+
 \section{Summary of results}
 The modular model supplies a successor, a gap-counting formula, and an inverse position formula. The Cayley cycle explains why cuts preserve the stack. The direct product explains the rank and suit periodicities. Equation~\eqref{eq:order} gives the precise criterion for extending the construction to other deck sizes. For example, every rank increment coprime to 13 combined with either odd suit increment generates a full cycle for a standard deck. A possible further direction is to study nontranslation successor rules and the Hamiltonian cycles they produce.
 
@@ -359,6 +485,15 @@ Carbon provided a detailed referee report on the March 2021 original, identifyin
 \bibitem[St98]{St98}
 S. Stebbins, \emph{Card Tricks and the Way They Are Performed}, booklet, circa 1898 (date of the system); later editions exist. Online transcription: \url{https://www.sistebbins.com/si-stebbins-original-card-tricks.html}.
 \bibitem[Jo21]{Jo21} D. Joyner, \emph{A mathematical card trick}, Yet Another Mathblog, March 28, 2021. \url{https://yetanothermathblog.com/2021/03/28/a-mathematical-card-trick/}.
+
+\bibitem[JM17]{JM17}
+W. D. Joyner and C. G. Melles, \emph{Adventures in Graph Theory}, Birkh\"auser, Cham, 2017 (print edition 2018). \url{https://doi.org/10.1007/978-3-319-68383-6}.
+
+\bibitem[BG09]{BG09}
+J. Bang-Jensen and G. Gutin, \emph{Digraphs: Theory, Algorithms and Applications}, 2nd ed., Springer, 2009. \url{https://doi.org/10.1007/978-1-84800-998-1}.
+
+\bibitem[HIK11]{HIK11}
+R. Hammack, W. Imrich, and S. Klav\v{z}ar, \emph{Handbook of Product Graphs}, 2nd ed., CRC Press, 2011.
 
 \end{thebibliography}
 
