@@ -16,7 +16,7 @@
 
 \newcommand{\zzz}{\mathbb{Z}}
 
-\title{Mathematics of Some Simple Card Tricks\thanks{Based on the author’s March 28, 2021 exposition.}\\\large Corrected and expanded version: Draft 2}
+\title{Mathematics of Some Simple Card Tricks\thanks{Based on the author’s March 28, 2021 exposition.}\\\large Corrected and expanded version: Draft 3}
 \author{David Joyner\\\texttt{wdjoyner@gmail.com}}
 \date{Original draft: 2021. Corrected and expanded draft: 2026}
 
@@ -24,7 +24,7 @@
 
 \maketitle
 \begin{abstract}
-This revision was prepared with assistance from ChatGPT (see the Acknowledgments). We explain seven card tricks using modular arithmetic and the Chinese Remainder Theorem. We then interpret the stack as a directed Cayley cycle and as a Hamiltonian cycle in a directed product of cycles. A general criterion describes when analogous stacks visit every card.
+This revision was prepared with assistance from Carbon and ChatGPT (see the Acknowledgments). We explain seven card tricks using modular arithmetic and the Chinese Remainder Theorem. We then interpret the stack as a directed Cayley cycle and as a directed product of cycles (itself a Hamiltonian cycle). A general criterion describes when analogous stacks visit every card.
 \end{abstract}
 \tableofcontents
 \section{Introduction}
@@ -164,7 +164,7 @@ Since $9 \cdot 3 = 27 \equiv 1 \pmod{13}$, multiplying the first congruence by $
 \[
 n \equiv 9(b - a) - 1 \pmod{13}.
 \]
-The Chinese Remainder Theorem gives a unique residue modulo 52. Both remaining stacks are nonempty, so $1\le n\le 50$. This determines $n$ uniquely. Explicitly, since $40 \equiv 1 \pmod{13}$ and $13 \equiv 1 \pmod{4}$, one can even write the closed-form formula
+The Chinese Remainder Theorem gives a unique residue modulo 52. Both remaining stacks are nonempty, so $1\le n\le 50$. This determines $n$ uniquely for the observed endpoints. In particular, the next integer solution after $19$ in the example below is $71$, outside the admissible range. Explicitly, since $40 \equiv 1 \pmod{13}$ and $13 \equiv 1 \pmod{4}$, one can even write the closed-form formula
 \[
 n \equiv 40\bigl(9(b - a) - 1\bigr) + 13(\beta - \alpha - 1) \pmod{52}.
 \]
@@ -352,7 +352,7 @@ The modular model supplies a successor, a gap-counting formula, and an inverse p
 \end{description}
 
 \section*{Acknowledgments}
-ChatGPT (OpenAI) assisted with mathematical refereeing, exposition, and the new graph-theoretic interpretations and diagrams. AI review is not an independent certification of the results. Further details are recorded in the revision log.
+Carbon provided a detailed referee report on the March 2021 original, identifying the erroneous second solution in Trick 2, the counting and setup ambiguities in Trick 6, the omitted forcing branch in Trick 4, and numerous expository and typographical issues. ChatGPT (OpenAI) independently reviewed the mathematical corrections, revised the exposition, and developed the graph-theoretic interpretations and TikZ diagrams. Both reports are preserved in the repository. AI review is not an independent certification of the results. Further details are recorded in the revision log.
 
 \begin{thebibliography}{99}
 
