@@ -1,0 +1,62 @@
+
+name: Compile LaTeX
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'games/math-card-tricks.tex'
+      - '.github/workflows/compile-latex.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: compile-latex-main
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            texlive-latex-extra \
+            texlive-fonts-extra \
+            texlive-science \
+            texlive-pictures \
+            latexmk
+
+      - name: Compile manuscript
+        working-directory: games
+        run: |
+          latexmk -pdf -interaction=nonstopmode \
+            -halt-on-error -file-line-error \
+            math-card-tricks.tex
+
+      - name: Check LaTeX warnings
+        working-directory: games
+        run: |
+          grep -E 'Overfull|undefined|LaTeX Warning' \
+            math-card-tricks.log || true
+
+      - name: Commit updated PDF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add games/math-card-tricks.pdf
+
+          if git diff --cached --quiet; then
+            echo "No PDF changes."
+          else
+            git commit -m "Automatically compile card tricks PDF"
+            git push origin main
+          fi
