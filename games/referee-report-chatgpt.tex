@@ -1,0 +1,55 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,tikz}
+\title{Referee Report: Mathematics of Some Simple Card Tricks}
+\author{ChatGPT (OpenAI)}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\section{Scope and verdict}
+The December 2026 manuscript is mathematically sound after minor corrections. This report records the original ChatGPT review and its follow-up comparison with Carbon's report on the March 2021 manuscript. The original, Carbon's report, the style guide, and Draft 2 were consulted. The mathematical checks below are independent derivations (Level 1). Historical citations were not independently rechecked in the follow-up.
+\section{Correctness}
+Write $G=\mathbb Z/13\mathbb Z\times\mathbb Z/4\mathbb Z$ and $g=(3,1)$. Its coordinate orders are 13 and 4, so $g$ generates $G$.
+\begin{enumerate}
+\item Rules 1--3: correct. Cutting the top $k$ cards to the bottom gives $c'_j=c_{j+k}=c_j+kg$, whereas an individual card moves from position $j$ to position $j-k$ modulo 52. Thirteen steps add $(0,1)$. The numerical table is a one-card cyclic rotation of the first table.
+\item Trick 1: correct provided the preceding card can be inspected. The missing card is $x+g$.
+\item Trick 2: correct in Draft 2. The original's second solution 31 is false, as Carbon observed. If $x=(a,\alpha)$ and $y=(b,\beta)$ bound a removed packet of $n$ cards, then $y=x+(n+1)g$. Thus
+\[ n\equiv40(9(b-a)-1)+13(\beta-\alpha-1)\pmod{52}. \]
+The coefficients have the required residues modulo 13 and 4. The example gives $n\equiv19\pmod{52}$. The next positive solution is 71, and only 19 is admissible when $1\le n\le50$.
+\item Trick 3: fixable gap. The pocketed packet must preserve order and orientation for sequential revelation.
+\item Trick 4: correct after supplying the omitted forcing branch identified by Carbon. The retained subset always contains the target. Restricting the rank choices to three is theatrical rather than a deduction about the other ten ranks.
+\item Trick 5: correct. Name the current card before advancing.
+\item Trick 6: the original wording and counting convention are ambiguous. Carbon's correction is valid. A spectator names a card $y$; if $z$ is the bottom card, then $y=z+kg$ for $1\le k\le52$. The example gives position 22, with 21 cards above it and 20 strictly between it and the top card. The gap formula $k-2$ applies only when $k\ge2$.
+\item Trick 7: correct with pile order preserved and the chosen position no larger than the actual pile size. The example gives $(0,2)+11(3,1)=(7,1)$ in $G$.
+\end{enumerate}
+\section{Graph-theoretic additions}
+The directed Cayley graph with arcs $x\to x+g$ is a directed 52-cycle. Cuts are rotations, missing packets are path interiors, and positions are directed distances. For the least nonnegative residue $[t]_{52}$,
+\[d^+(x,y)=[360(b-a)+13(\beta-\alpha)]_{52}.\]
+Reduction modulo 13 and 4 proves the formula. For distinct endpoints in Trick 2, $n=d^+(x,y)-1$. Trick 6 uses the positive representative instead.
+\begin{center}
+\begin{tikzpicture}
+\foreach \i in {0,...,51}{
+\draw[->] ({90-360*\i/52}:2.5)--({90-360*(\i+1)/52}:2.5);
+\fill ({90-360*\i/52}:2.5) circle (1.3pt);}
+\node at (0,0) {$\vec C_{52}$};
+\end{tikzpicture}
+\end{center}
+Relabeling rank by $r=9a$ modulo 13 gives the direct (not Cartesian) product $\vec C_{13}\times\vec C_4\cong\vec C_{52}$. The coordinate projections are directed graph coverings of degrees 4 and 13.
+For $R$ ranks, $S$ suits, and increment $(u,v)$, the common cycle length is
+\[L=\operatorname{lcm}\left(\frac R{\gcd(R,u)},\frac S{\gcd(S,v)}\right).\]
+A return requires $R\mid tu$ and $S\mid tv$. There are $RS/L$ cycles. A single cycle occurs exactly when the coordinate orders are maximal and coprime. Six ranks and four suits with increment $(1,1)$ give two 12-cycles.
+\begin{center}
+\begin{tikzpicture}
+\foreach \k in {0,1}{\begin{scope}[xshift=\k*4cm]
+\foreach \i in {0,...,11}{\draw[->] ({90-30*\i}:1.4)--({90-30*(\i+1)}:1.4);\fill ({90-30*\i}:1.4) circle (1.7pt);}
+\node at (0,0) {$\vec C_{12}$};\end{scope}}
+\end{tikzpicture}
+\end{center}
+Trick 4 instead admits a rooted strategy-tree interpretation: every branch retains the known target.
+\section{Readability and style}
+Retain the article class, 12-point Times, US Letter, one-inch margins, pdfLaTeX, abstract with AI disclosure, numbered draft, introduction with background and literature review, notation, summary, glossary, and acknowledgments. Display the successor identity, CRT reconstruction, position formula, and cycle-length theorem. Replace the original lengthy Trick 6 setup with the bottom-card formula above. Explain the one-card rotation between tables, and separate physical instructions from algebra. Qualify the historical discrepancy in Stebbins's example because counting conventions may differ.
+\section{Recommendation}
+Accept after the stated corrections. Draft 2 already implements the principal mathematical corrections identified by Carbon. Draft 3 explicitly credits Carbon and clarifies CRT uniqueness. Future directions include graph powers, error detection, permutation groups, and the spectrum of the successor permutation. The follow-up does not certify compilation or visual inspection of Draft 3.
+\end{document}
