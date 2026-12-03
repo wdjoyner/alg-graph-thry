@@ -15,18 +15,34 @@
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\Aut}{\operatorname{Aut}}
 
-\title{Revision log\\[4pt]\large ``Graph Theory and the Mathematical Foundations of Artificial Intelligence'', Draft~4}
-\author{Claude (Anthropic)\\\small for David Joyner, editor}
-\date{November 30, 2026}
+\title{Revision log\\[4pt]\large ``Graph Theory and the Mathematical Foundations of Artificial Intelligence'', Draft~5}
+\author{Claude (Anthropic) and ChatGPT (OpenAI)\\\small for David Joyner, editor}
+\date{December 3, 2026}
 
 \begin{document}
 \maketitle
 
-This log records the changes from Draft~2 to Draft~3 and from Draft~3 to Draft~4, the response to each item of the referee report on Draft~2, the verification level of each new or changed statement, the AI usage, and the sources consulted and not consulted. Draft~2 was written by ChatGPT. The referee report on Draft~2, Draft~3 and Draft~4 were written by Claude at David Joyner's request on November 30, 2026. The report is in \texttt{referee/2026-11-30-claude/}, and Draft~2 is kept unchanged in \texttt{original/}. Draft~2 had no numbered statements.
+This log records the changes from Draft~2 to Draft~3, from Draft~3 to Draft~4, and from Draft~4 to Draft~5, the response to each item of the referee report on Draft~2, the verification level of each new or changed statement, the AI usage, and the sources consulted and not consulted. Draft~2 was written by ChatGPT. The referee report on Draft~2, Draft~3 and Draft~4 were written by Claude at David Joyner's request on November 30, 2026. The report is in \texttt{referee/2026-11-30-claude/}, and Draft~2 is kept unchanged in \texttt{original/}. Draft~2 had no numbered statements.
 
-Cross-references to the paper are generated from its labels (compile the paper first, since this log reads \texttt{graph-theory-ai.aux}), so they show the numbers of the current draft, Draft~4, also in the sections of this log written for Draft~3. Section~\ref{sec:concordance} gives the Draft~3 numbers.
+Cross-references to the paper are generated from its labels (compile the paper first, since this log reads \texttt{graph-theory-ai.aux}), so they show the numbers of the current draft, Draft~5, also in the sections of this log written for Draft~3. Section~\ref{sec:concordance} gives the Draft~3 numbers.
 
 \textbf{Verification levels.} Level~1: independent derivation or exact computation (the scripts in \texttt{scripts/}). Level~2: the cited source, or its abstract or first page, was consulted on November 30, 2026. Level~3: stated from memory of the literature, not checked against the source.
+
+\section{Draft 4 to Draft 5}
+On December 3, 2026, David Joyner requested a new draft in response to two reports by Carbon (Gemini), with a particular request to correct Figure~\ref{P-fig:wl} and to substantially enlarge the glossary. ChatGPT edited the manuscript. The following records the disposition of the suggestions; it does not constitute independent certification of the entire manuscript.
+
+\begin{itemize}
+\item \textbf{Figure~\ref{P-fig:wl}.} Replaced the oblique triangular prism by nested triangles connected by three radial edges, drawing each of the nine edges individually. This avoids the shaped-node path-closing issue and unnecessary crossings. The crossing convention is explicit in the caption. The edge list specifies two triangles and three matching edges, so all six degrees are three (Level~1, combinatorial inspection; the new PDF has not yet been rendered). Figure~1 retains the existing caption convention that consecutive collinear vertices are joined by individual edges.
+\item \textbf{Proposition~\ref{P-prop:equitable-fibers}.} Explicitly required vertex surjectivity, so every fiber is a nonempty cell. No change to the proof or to the local multiplicity conditions is necessary (Level~1).
+\item \textbf{Theorem~\ref{P-thm:invariance}.} Specified real feature channels within the real span of coherent relation indicators and explained why preservation of the matrix product preserves the identity and thus the diagonal relations. This justifies diagonal-dependent shared nonlinearities without additional regularity assumptions (Level~1).
+\item \textbf{Reference GR22.} Rejected Carbon's suggested replacement of arXiv:2204.04661 with arXiv:2107.13994. The former is the correct Geerts--Reutter paper; the latter concerns 3D human pose estimation (Level~2, bibliographic search December 3).
+\item \textbf{Suggestions A and B.} Added a concrete coloring formulation for fixed simple targets, permitting same-color neighbors (vertical edges), imposing the local multiplicity constraints, and requiring vertex surjectivity. The multigraph case requires compatible edge assignments. Added the membership of the fixed-target counting problem in the class $\#\mathsf P$ by polynomial-time verification of certificates. Retained the hardness and bounded-dimensional Weisfeiler--Leman questions as open in this manuscript: CFI graphs do not by themselves establish the suggested reduction (Level~1 for the constraint formulation and certificate argument). Added the distinction between tree-density equivalence and cut-distance equivalence of graphons, using Greb\'ik and Rocha (Level~2).
+\item \textbf{Suggestion C.} Added an affine-recurrence composition example and cited Merrill, Petty, and Sabharwal (ICML 2024). Distinguished logarithmic-depth prefix computation from a constant-depth circuit simulation and explicitly made the finite-group word-problem obstruction conditional on the relevant complexity-class separation. The bound pertains to the models covered by the cited results, not arbitrary recurrent architectures (Level~1 for associativity, Level~2 for the literature).
+\item \textbf{Suggestion D.} Added concrete redundant-parameter examples and the connection to singular Fisher information and Watanabe's singular learning theory. Did not assert that all realization fibers are group orbits or that their quotient is generally an orbifold; zero outgoing weights alone need not produce nontrivial discrete permutation stabilizers (Level~1 for examples, Level~2 for the literature).
+\item \textbf{Suggestion E.} Added the graph-fibration analogy with the precise incoming-edge lifting convention and distinguished local equivalence from global 1-WL equivalence. Coverings of different sizes cannot have identical graph-level color histograms (Level~1 for the distinction, Level~2 for the citation to Boldi and Vigna).
+\item \textbf{Glossary.} Expanded from 28 to 137 alphabetically arranged entries, retaining the original entries, adding the seven requested terms and many supporting concepts from graph theory, spectral theory, representation theory, machine learning, probability, complexity, and causality. Used normal body size and explanatory examples. Corrected the Cayley graph definition to use the multiplicative form for general groups and specified the abelian additive convention in the background.
+\item \textbf{Sources and verification.} Consulted the public bibliographic records for Geerts--Reutter (arXiv:2204.04661), Greb\'ik--Rocha (arXiv:1909.04122), Boldi--Vigna (Discrete Math. 243 (2002), 21--66), Merrill--Petty--Sabharwal (PMLR 235 (2024), 35492--35506), and Watanabe (Cambridge University Press, 2009). Source-level label and citation-key checks passed. The existing exact verification scripts and their mathematical outputs were not changed or rerun, and the new LaTeX source has not yet been compiled. The prior PDF remains Draft~4.
+\end{itemize}
 
 \section{Draft 3 to Draft 4}\label{sec:d3d4}
 
