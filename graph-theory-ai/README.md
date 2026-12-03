@@ -5,8 +5,8 @@
 Carbon (Gemini, Google), ChatGPT (OpenAI) and Claude (Anthropic). Edited by
 David Joyner. An expository paper. No originality is claimed for its results.
 
-**Current version: Draft 4 (November 30, 2026).** `graph-theory-ai.tex` and
-`graph-theory-ai.pdf`.
+**Current source version: Draft 5 (December 3, 2026).** `graph-theory-ai.tex`.
+The checked-in `graph-theory-ai.pdf` and `revision-log.pdf` are still Draft 4 until rebuilt.
 
 ## Summary
 
@@ -27,7 +27,7 @@ they have different numbers of harmonic morphisms onto the 4-cycle (72 and 24).
 
 | Path | Contents |
 | --- | --- |
-| `graph-theory-ai.tex`, `.pdf` | Draft 4 |
+| `graph-theory-ai.tex`, `.pdf` | Draft 5 source; PDF pending rebuild (Draft 4) |
 | `revision-log.tex`, `.pdf` | Changes from Draft 2, response to the referee report, verification levels, sources consulted and not consulted, open items (compile the paper first: the log reads its `.aux` file) |
 | `original/graph-theory-ai_draft2.tex` | Draft 2 (ChatGPT), unchanged |
 | `carbon/` | Two of Carbon's responses on which the paper is based, verbatim |
@@ -50,6 +50,11 @@ they have different numbers of harmonic morphisms onto the 4-cycle (72 and 24).
   of results, glossary, orienting paragraphs and examples in every section,
   theorem numbers in citations, author-year citation keys. No new
   mathematical results.
+- Draft 5 (ChatGPT, following Carbon's review): corrects the triangular prism in
+  Figure 2, clarifies vertex surjectivity and coherent-algebra invariance, adds
+  qualified discussion of harmonic-morphism counting, graphons, fibrations,
+  state-space models and singular learning theory, and expands the glossary
+  to 137 entries. The existing numerical results are unchanged.
 
 Open: the earlier response of Carbon with the six-item list of Section 3 is
 not in `carbon/`.
