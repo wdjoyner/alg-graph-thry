@@ -1,0 +1,103 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=1in,letterpaper]{geometry}
+\usepackage{microtype,booktabs,longtable,array}
+\usepackage[hidelinks]{hyperref}
+\title{Referee report and revision log\\\large Notes on indefinite integral binary quadratic forms with SageMath\\Draft 3 (corrected and expanded version)}
+\author{ChatGPT, with responses to Carbon's referee report}
+\date{December 4, 2026}
+\begin{document}
+\maketitle
+\section{Scope and verdict}
+I read the entire supplied \texttt{quadratic\_forms2c.tex}, the supplied mathematical style guide (Draft 2, November 11, 2026), and Carbon's supplied referee report, including its mathematical issues, readability suggestions, and line-by-line corrections. I did not have the original SageMath/GAP environment or Buell's unpublished survey. I consulted the online sources described below. The 2004/2018 manuscript is a valuable expository account, but its mathematical errors warrant a substantive correction rather than a cosmetic edit. I recommend the expanded edition after further expert review, especially of the ideal-theoretic conventions and the original citations.
+
+I used the guide's defaults: retain the original \texttt{article} class, use \texttt{newtxtext,newtxmath}, place notation early and the glossary near the end, and credit AI systems in the acknowledgments rather than as authors. I chose Draft 3 from the supplied filename ending in \texttt{2c}; no original draft number was stated on its title page. The new manuscript preserves the original title, running discriminant, main three-part dictionary, composition congruences, and computational emphasis. The additional graph section is an expansion, not a replacement of the central argument. No repository was specified and nothing was posted publicly.
+
+Verification levels follow the style guide: L1 means an independent algebraic derivation or exact computation, L2 means a check against a source actually consulted, and L3 means classical background known to the reviewer but not checked against the cited original text. Verdicts apply to the original manuscript unless specified. ``Agreed in part'' means that Carbon identified a problem but its own correction requires adjustment.
+
+\section{Mathematical issues and responses to Carbon}
+\begin{longtable}{@{}p{.19\textwidth}p{.75\textwidth}@{}}
+\toprule Issue and verdict & Assessment and action\\\midrule\endhead
+C1. Misprint (L1). Agree. & The discriminant equals minus four times the symmetric determinant. Corrected.\\\addlinespace
+C2. Misprint (L1). Agree. & Replace $su+ty$ by $sx+ty$. Pullback is a right action with matrix $\gamma^t A\gamma$. Corrected and explained.\\\addlinespace
+C3. False (L1/L2). Agree in part. & Carbon is correct about the transpose, direction, and out-of-scope example. Its own right-action arithmetic is incorrect: $f(2x+9y,x+5y)=27x^2+266xy+656y^2$, not $27x^2+246xy+561y^2$. Sage documentation confirms the right/left convention. The new main example uses $D=1353$, and the original definite example is retained explicitly as an illustration outside the main assumptions.\\\addlinespace
+C4. Misprint (L1). Agree in part. & The third congruence is $(b_1-b_2)m+2c_1n\equiv0\pmod{2a_2}$. The new proof constructs the second column of an $SL_2$ matrix. Contrary to Carbon's caveat, no extra coprimality assumption is necessary: the three conditions imply $mv-nu=1$, hence $\gcd(m,n)=1$. Primitivity is needed for the ideal group, not for this lemma.\\\addlinespace
+C5. False definition (L1). Agree. & The cycle is the entire orbit of the reduction permutation, not the two adjacent forms. Added the finite directed graph interpretation.\\\addlinespace
+C6. False interval (L1). Agree. & For $|a|>\sqrt D$ use $(-|a|,|a|]$; for $|a|<\sqrt D$ use $(\sqrt D-2|a|,\sqrt D)$. Proved that every residue has exactly one representative, that reduction terminates, and that reduced neighbors are unique. Since $D$ is nonsquare there is no equality case.\\\addlinespace
+C7. Readability / fixable gap (L1). Agree. & Separate normalization $\nu$ from the swap $W$. The right neighbor is $\nu(f|W)$. The corrected algorithm has a short strict descent proof. The original complexity claim was removed as a theorem because the computational model and citation were not verified.\\\addlinespace
+C8. Fixable gap (L1). Agree. & Restrict composition to primitive forms with the same odd positive nonsquare discriminant and choose $0\leq B<2|A|$. Prove existence, uniqueness, integrality, primitivity, and compatibility with narrow ideal multiplication using ideal lattices. Replace the mixed-discriminant GAP code by the same-discriminant algorithm. Preserve the full discriminant even when it is nonfundamental. Correct $(1,35,-3)$ to $(1,35,-32)$ and distinguish identity on classes from literal equality of representatives. The two original products were verified exactly.\\\addlinespace
+C9a. False (L1). Agree. & Distinguish the squarefree radicand $d$ from $D=dk^2$. In the main odd-discriminant setting $R=\mathbb Z[(1+\sqrt D)/2]$ and $\mathcal O_K=\mathbb Z[(1+\sqrt d)/2]$. Add example $D=45$, and give the field formula for the even case separately.\\\addlinespace
+C9b. False (L1). Agree. & Nonzero integral ideals form a monoid, not a group. The group consists of invertible fractional ideals. Define norm as positive rational covolume ratio and principal ideals without restricting the sign.\\\addlinespace
+C9c. False (L1). Agree. & Use narrow classes $C^+(R)$ for proper form equivalence, ordinary classes $C(R)$ for unrestricted principal scaling. Derive the two possible kernel sizes. Modulo 3 proves absence of a norm-minus-one unit for $D=1353$. Exact enumeration gives narrow group $C_2\times C_2$ and ordinary group $C_2$, not merely the group orders reported by Carbon.\\\addlinespace
+C9d. False (L1). Agree in part. & The ideals in the principal unsigned cycle do not all have norm one. Carbon's proposed list is also wrong. The exact continued-fraction recurrence yields $1,32,4,8,16,2,33,2,16,8,4,32$. Prove the scaling relation and compute the product unit $42982433+1168536\sqrt{1353}$ of norm one.\\\addlinespace
+C9e. Misprint / false orientation (L1). Agree in part. & Strict inequalities are used consistently. With positive $a$, the positively oriented basis $(a,(b+\sqrt D)/2)$ gives the middle coefficient $b$ in the norm form. For negative $a$ one must use the ideal $\sqrt D[|a|,(b+\sqrt D)/2]$ with ordered basis $(\sqrt D|a|,-\sqrt D(b+\sqrt D)/2)$. The positive-sign choice alone does not resolve the negative-leading-coefficient case.\\\addlinespace
+C9f. False (L1/L3). Agree. & The invertible-ideal correspondence is with primitive proper classes. It is stated for orders, not only maximal orders. Add the proof via the norm form and its inverse, using standard local properties of invertible ideals.\\\addlinespace
+C10. Misprint / gap (L1). Agree. & The digit in $x_2=(\sqrt{1353}+29)/8$ is 8. The period cannot follow from two steps. The complete period is now in an exact table with a first return.\\\addlinespace
+C11. Correct formula; false interpretation (L1). Agree in part. & The alternating-sign form formula has discriminant $D$ as Carbon ultimately notes. But Carbon used a remainder numerator as the next complete-quotient numerator. With $x_i=(s+P_i)/Q_i$, the correct signed form satisfies $f_{i+1}=\rho^{-1}(f_i)$, not $\rho(f_i)$. For instance $f_1=(-32,35,1)$, not $(-32,29,4)$ in the continued-fraction direction. Removing the sign from an ideal's lattice generator is harmless as a lattice operation, but loses narrow-class information unless compensated by a negative-norm multiplier.\\
+\bottomrule
+\end{longtable}
+
+\section{Additional independent findings}
+The following points were not adequately addressed by Carbon. Each has been corrected or qualified.
+\begin{enumerate}
+\item \textbf{Odd periods (false original assertion, L1).} The principal regular continued-fraction period $r$ need not equal the signed form-cycle length. It equals $r$ for even $r$ and $2r$ for odd $r$. The counterexample $D=5$ has period one and a form cycle of length two. A proof is given from the exact neighbor recurrence.
+\item \textbf{Unsigned ideals (false original assertion, L1).} Successive unsigned reduced ideals are ordinary-equivalent via a multiplier of negative norm. They may alternate between two narrow classes. The signed ideal construction cancels the norm sign. For $D=1353$, the two 12-cycles project to one ordinary class. This is not a matter of renaming groups.
+\item \textbf{Ambiguity (false as written, L1).} The original definition of ambiguity is invariant under proper equivalence (as the original says). The subsequent claim of exactly two ambiguous forms in an ambiguous cycle cannot be true under that definition unless its cycle has length two. The principal 12-cycle is a counterexample. A specialized convention for visibly ambiguous reduced representatives may underlie the cited result, but the precise Buell passage was not available. Retain the correct invariant definition and explain inversion on classes. The original example $(-14,10,5)$ has discriminant $380$, not negative discriminant. Its automorph is correct.
+\item \textbf{Associativity (false as a universal assertion, L1).} With the canonical residue convention in the revision, raw composition $*$ is associative: it is primitive normalization of ideal multiplication together with sign multiplication, which is independent of parenthesization. The reduced operation $\#$ remains nonassociative. The script verifies an explicit triple for $D=1353$. Do not conflate these two operations.
+\item \textbf{Symmetry (fixable gap, L1).} The statement about a symmetric continued-fraction period now specifies which digits are palindromic and gives a proof using $x\mapsto-1/\bar x$.
+\item \textbf{Bounds and scope (unverified attribution, L3).} The original asymptotic statement about individual cycle lengths and its claimed sharpness were not retained without a precise verified source. The elementary finite bound $O(D)$ from coefficient enumeration is enough for the algorithms and is proved. A sharper bound can be restored with a checked citation. Mixed-discriminant composition is outside the scope of the corrected appendix.
+\end{enumerate}
+
+\section{Readability and style response}
+Carbon's readability and line-by-line suggestions were adopted in substance. In particular: assumptions on $D$ are fixed up front; the two class groups are distinguished in prose and notation; the repeated digits are replaced by overline notation and an exact table; the principal reduced representative is defined; the integer shift between the two starting surds is explained; and the preamble uses AMS mathematics. The $\sqrt{1353}$ example is retained with a note about the natural discriminant $4D$. The original spelling errors and awkward constructions are corrected (including ``he form'', ``epressed'', ``monomial'', ``abelain'', ``identifies'', and ``discrimants''). Operators, congruences, norms and bilinear expressions are typeset explicitly. The impossible independence assumption over $R$ is removed; the definition of ideal as a submodule now includes additive closure. The incorrect norm homomorphism to $\mathbb Z$ and ambiguous principal-ideal definition are replaced. Jones's 1961 date is retained as the printing specified in the manuscript; the original publication date was not independently verified. Unchecked pinpoint references are not repeated as if verified.
+
+The structure now has an AI-disclosed abstract, table of contents, introduction, chronological literature review, background and notation, three arithmetic sections, a graph-theory section, summary, computational appendix, expanded glossary, acknowledgments and references. Important formulas are displayed, longer arguments are divided into shorter steps, and the running example connects the sections. The manuscript is larger, but the added details make the algorithms reproducible and explain the reasons for the sign conventions. The original numbered labels were retained where present; the style guide's section-based numbering requires the concordance below.
+
+\section{Graph-theoretic additions and their status}
+The new graph section contains elementary deductions from classical reduction, not claims of novelty over the literature.
+\begin{itemize}
+\item Proved: the finite directed reduction graph is a disjoint union of cycles, one per narrow class. Exact enumeration of $D=1353$ gives four components of lengths 12, 12, 20, 20. Its Cayley graph under two class generators is a square, not a single 64-vertex cycle.
+\item Proved: the reduction permutation has characteristic polynomial $(t^{12}-1)^2(t^{20}-1)^2$ in the example. In general, cycle counts can be reconstructed from traces by M\"obius inversion. The unweighted spectrum does not encode the multiplication law.
+\item Proved: the sign-changing involution commutes with reduction and induces the narrow-to-ordinary quotient on components. The swap of first and last coefficients reverses reduction. These are elementary algebraic consequences, and provide a starting point for a comparison with ambiguity and genus characters.
+\item Proved: the logarithmic edge weights telescope around a cycle to the logarithm of the associated unit. The interpretation of the principal total as the positive-norm regulator uses classical continued-fraction theory. Weighted and unweighted graphs encode different information.
+\item Expository: the infinite Schreier graph and the Farey/Conway topograph provide finer geometry. These are established viewpoints. Three original TikZ illustrations show the principal reduction cycle, the class Cayley graph and a local topograph. The graph literature review now includes Conway, Duke--Imamo\u{g}lu--T\'oth, Uluda\u{g}--Zeytin--Durmu\c{s}, and O'Sullivan.
+\item Open proposals: cycle canonicalization, comparison with genus characters, representative-level composition edges, weighted statistics, and word-length certificates in Schreier graphs. These are labeled research questions, not claims of improved complexity or new theorems. Different cycle lengths prevent an automatic graph-covering interpretation.
+\end{itemize}
+
+\section{Concordance}
+This table uses the original's actual shared theorem counter, plus its separate algorithm and remark counters. Items replaced by a paragraph are identified by their new section. Numbers refer to the new manuscript, not this report.
+\begin{center}
+\begin{tabular}{@{}ll@{}}\toprule
+Original item&New location\\\midrule
+Example 1 & Example 3.1\\
+Lemma 2 & Lemma 3.2\\
+Example 3; Remark 1 & Section 3.1 (automorphs)\\
+Example 4 & Section 3.2 (matrices)\\
+Example 5 & Section 3.2 (reduction example)\\
+Lemma 6 & Lemma 3.3\\
+Proposition 7 & Proposition 3.4\\
+Algorithm 1; Equation (1) & Algorithm 3.1; Equation (3.4)\\
+Theorem 8 & Theorem 3.5\\
+Equation (2) & Equation (3.5)\\
+Lemma 9; Algorithm 2 & Lemma 3.6; Algorithm 3.2\\
+Remark 2; Example 10 & Remark 3.8; Example 3.7\\
+Example 11 & Sections 4.1 and 6.2\\
+Lemmas 12, 13, 14 & Theorem 4.1 and Section 4.3\\
+Equation (3) & Equation (5.1)\\
+Example 15 & Example 5.1\\
+Examples 16, 17 & Examples 5.3, 5.4\\
+Lemma 18 & Lemma 5.2\\
+Original appendix (Section 4) & Section 8\\\bottomrule
+\end{tabular}
+\end{center}
+Carbon's item numbers do not always match the original source's shared counter. This concordance follows the LaTeX environments rather than Carbon's informal numbering.
+
+\section{Verification and unresolved limitations}
+\textbf{Exact computation (L1).} The supplied standard-library Python program was executed. It enumerated all 64 primitive reduced forms at $D=1353$ by exhaustive bounded search, checked their cycle decomposition and class multiplication table for all pairs of reduced forms, and confirmed the complete quotient recurrence, reverse-direction adjacency, exact unit, original products, nonassociativity of reduced composition, and the odd-period and nonfundamental examples. It also checked representative independence for every pair of reduced primitive forms for positive nonsquare $D\equiv1\pmod4$ from 5 through 201. The output is supplied separately. The general claims rely on the proofs, not on the finite tests.
+
+\textbf{Source checks (L2).} The SageMath \href{https://doc.sagemath.org/html/en/reference/quadratic_forms/sage/quadratic_forms/binary_qf.html}{binary quadratic form documentation} confirms both action conventions. Sage's number-field reference documents the narrow class-group method. O'Sullivan's \href{https://arxiv.org/abs/2408.14405}{online text}, Section 7.1, equations (7.1)--(7.3), Definition 7.2 and Theorem 7.3, gives the same reduced condition and cycle theorem, in equivalent notation. The publisher/abstract records for \href{https://www.numdam.org/articles/10.5802/jtnb.987/}{Uluda\u{g}, Zeytin and Durmu\c{s} (2017)} and \href{https://annals.math.princeton.edu/2016/184-3/p08}{Duke, Imamo\u{g}lu and T\'oth (2016)} were consulted for the contextual claims. Buell's book and chapter metadata were consulted, not the full individual theorems. The original sources Gauss, Cohn, Cox, Jones, Cohen, Lenstra, Lagarias, Williams and Conway were not checked page-by-page. Their bibliographic entries and broad subject descriptions are retained, and no unchecked precise theorem or page numbers are asserted. Classical norm multiplicativity/local invertibility, Lagrange periodicity and the minimal-period fundamental-unit identification use standard background (L3). They should receive an additional source check prior to publication.
+
+\textbf{Software and typesetting.} SageMath and GAP were not installed in the working environment, so the corresponding snippets were not executed. The independent Python implementation was run instead. The LaTeX manuscript and this report were compiled with pdfLaTeX using the requested newtx Times fonts and letter margins. Final typesetting was checked for undefined references and overfull boxes. No git commit was made. The graph extensions and repaired proofs have not received external expert certification. AI review does not replace that review.
+\end{document}
