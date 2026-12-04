@@ -12,41 +12,53 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
-\newtheorem{algorithm}{Algorithm}[section]
+\newtheorem{algorithm}[theorem]{Algorithm}
 \newtheorem{remark}[theorem]{Remark}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\Q}{\mathbb Q}
 \newcommand{\R}{\mathbb R}
-\newcommand{\F}{\mathcal F}
+\newcommand{\Fpr}{F^{\mathrm{pr}}}
 \DeclareMathOperator{\disc}{disc}
 \DeclareMathOperator{\sgn}{sgn}
 \DeclareMathOperator{\Pic}{Pic}
 \DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Reg}{Reg}
 \lstset{basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,frame=single}
-\title{Notes on indefinite integral binary quadratic forms with Python\thanks{Original manuscript titled \emph{Notes on indefinite integral binary quadratic forms with SageMath}, dated June 2, 2004, updated April 23, 2018. The corrected and expanded edition includes a graph-theoretic perspective.}\\[6pt]\large Corrected and expanded version: Draft 5}
+\title{Notes on indefinite integral binary quadratic forms with Python\thanks{Original manuscript titled \emph{Notes on indefinite integral binary quadratic forms with SageMath}, dated June 2, 2004, updated April 23, 2018. The corrected and expanded edition includes a graph-theoretic perspective.}\\[6pt]\large Corrected and expanded version: Draft 6}
 \author{D. Joyner\\\small\texttt{wdjoyner@gmail.com}}
 \date{Original draft: 2004. Corrected and expanded draft: 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 This is an AI-aided revision (see the Acknowledgments).
-We describe a computational dictionary between indefinite integral binary quadratic forms, invertible ideals in real quadratic orders, and regular continued fractions. We distinguish ordinary and narrow equivalence, give explicit reduction and composition algorithms, and keep track of the orientation lost by passing from forms to unsigned ideals. The reduction graph has directed cycles whose components are the proper equivalence classes. We illustrate the constructions with discriminant $1353$, for which exact enumeration gives four components of lengths $12,12,20,20$. Weighted cycles, permutation spectra, and the modular tree interpret the arithmetic. We prove twisted trace identities that detect the two-torsion and a specified square fiber of the narrow class group. We exhibit isospectral reduction graphs with nonisomorphic class groups and an obstruction to lifting ideal extension to directed graph coverings. Metric subdivisions, character-twisted zeta functions, and weighted statistics provide further research directions.
+We describe a computational dictionary between indefinite integral binary quadratic forms of discriminant $D\equiv1\pmod4$, invertible ideals in real quadratic orders, and regular continued fractions. We distinguish ordinary and narrow equivalence, give explicit reduction and composition algorithms, and keep track of the orientation lost by passing from forms to unsigned ideals. The components of the reduction graph are directed cycles, one for each proper equivalence class. For the running example $D=1353$, exact enumeration gives four components, of lengths $12,12,20,20$. The permutation spectrum of the graph counts the cycles, and logarithmic edge weights recover the regulator. We prove trace identities for the reduction map twisted by a sign change and a reflection. They count the two-torsion of the narrow class group and the square roots of the class of $\sqrt D R$; for fundamental discriminants these counts are given by genus theory, so the identities are a graph-theoretic form of classical results. We exhibit isospectral reduction graphs with nonisomorphic class groups, and show that extension of ideals between orders need not lift to a map of directed reduction graphs, although it does lift to a covering of metric subdivisions. Character-twisted zeta functions and weighted statistics provide further research directions.
 \end{abstract}
 \tableofcontents
 
 \section{Introduction}
-The goal of this elementary expository paper is to describe a dictionary between indefinite integral binary quadratic forms, ideals in a real quadratic number field, and the simple continued fractions of quadratic surds. Of particular interest is the expansion of $(-1+\sqrt D)/2$. The emphasis is computational, with exact standard-library Python algorithms and reproducible examples. We add a fourth viewpoint: graphs of reduced forms and of ideal classes.
+The goal of this elementary expository paper is to describe a dictionary between indefinite integral binary quadratic forms, ideals in a real quadratic number field, and the simple continued fractions of quadratic surds. Of particular interest is the expansion of $(-1+\sqrt D)/2$, which differs by an integer from the reduced quadratic irrational $(\sqrt D+b_0)/2$ used in Section \ref{sec:cf} (Example \ref{example:mcmath}). The emphasis is computational, with exact standard-library Python algorithms and reproducible examples. We add a fourth viewpoint: graphs of reduced forms and of ideal classes. Throughout, the discriminant $D$ is a positive nonsquare integer with $D\equiv1\pmod4$; even discriminants are not treated (see Section \ref{sec:background}).
 
-For instance, take $D=1353$. The form $(1,35,-32)$ has discriminant $D$. A reduction step takes it to $(-32,29,4)$. Repetition gives a closed directed walk. The walk is a whole proper equivalence class among the reduced forms, not just a convenient list of representatives. The associated continued fraction has period twelve. This example will be used repeatedly. The later graph sections derive twisted traces, compare isospectral graphs at discriminants $165$ and $221$, and study graph coverings for the nested orders at $17$ and $153$. Each general identity is proved, while finite computations and open questions are identified separately.
+For instance, take $D=1353$. The form $(1,35,-32)$ has discriminant $D$, and a reduction step takes it to $(-32,29,4)$. Repeating the step gives a closed directed walk. This walk is a whole proper equivalence class among the reduced forms, not just a convenient list of representatives, and the associated continued fraction has period twelve. This example is used throughout the paper.
+
+\subsection*{Main results}
+Sections \ref{sec:forms}--\ref{sec:cf} present the classical dictionary, with complete proofs in our sign conventions; we claim no originality there. The graph-theoretic material is in Sections \ref{sec:graph}--\ref{sec:further}. Section \ref{sec:graph} reformulates the dictionary as a finite directed graph whose components are the narrow ideal classes, and records elementary consequences such as the permutation spectrum (Theorem \ref{thm:spectrum}). Section \ref{sec:symmetries} contains the results that appear to be new, at least in this form:
+\begin{itemize}
+\item trace identities for the reduction permutation twisted by a sign change and a reflection (Theorem \ref{thm:twistedtrace}), and the description of the resulting character (Corollary \ref{cor:char});
+\item the identification of the second twisted trace with a count of primitive representations $D=b^2+4a^2$ (Corollary \ref{cor:squares}). For fundamental discriminants both twisted traces are determined by the prime factorization of $D$, by genus theory (Remark \ref{rem:genus});
+\item isospectral reduction graphs at $D=165$ and $D=221$ with nonisomorphic narrow class groups (Section \ref{sec:isospectral});
+\item an obstruction to lifting the extension of ideals from the order of discriminant $153$ to the maximal order of discriminant $17$ to a map of directed reduction graphs (Proposition \ref{prop:coverobstruction}), and a covering of metric subdivisions that is a harmonic morphism (Section \ref{sec:harmonic}).
+\end{itemize}
+Section \ref{sec:further} lists research directions: weighted statistics of the cycles, faster enumeration, and several open questions. Each general identity is proved, and finite computations and open questions are identified as such.
 
 \subsection*{Literature review: work before 2004}
-Gauss's \emph{Disquisitiones Arithmeticae} \cite{Ga01} introduced the composition theory underlying the class group. Buell \cite{Bu89}, especially Chapters 3, 4, 6 and 7, treats the classical reduction and composition algorithms. Cox \cite{Co89} supplies historical and arithmetic context for composition. Cohn \cite{Co80} and Jones \cite{Jo61} discuss the classical form--ideal dictionary. Cohen \cite{Co00} presents computational number theory. Lenstra \cite{Le82} develops regulator and class-number algorithms through the infrastructure, the arithmetic structure of reduction cycles. Williams \cite{Wi85} relates continued fractions to number-theoretic computation. Lagarias \cite{La80,La80b} studies complexity questions. His 4-rank paper \cite{La80c} already relates class-group arithmetic to graph theory; we use this as a benchmark for the proposed higher-rank questions. Conway's topograph \cite{Co97} gives a combinatorial representation of the values of a form on primitive lattice vectors.
+Gauss's \emph{Disquisitiones Arithmeticae} \cite{Ga01} introduced the composition theory underlying the class group. Buell \cite{Bu89}, especially Chapters 3, 4, 6 and 7, treats the classical reduction and composition algorithms. Cox \cite{Co89} supplies historical and arithmetic context for composition. Cohn \cite{Co80} and Jones \cite{Jo61} discuss the classical form--ideal dictionary. Cohen \cite[Chapter 5]{Co93} gives algorithms for reduction, composition and the infrastructure of real quadratic forms, and \cite{Co00} continues with further topics in computational number theory. Lenstra \cite{Le82} develops regulator and class-number algorithms through the infrastructure, the arithmetic structure of reduction cycles. Williams \cite{Wi85} relates continued fractions to number-theoretic computation. Lagarias \cite{La80,La80b} studies complexity questions. His paper on the 4-rank \cite{La80c} already relates class-group arithmetic to graph theory, through the R\'edei--Reichardt criterion. Graph-theoretic criteria for the 4-rank were developed further by Hurrelbrink \cite{Hu94}, using circulant graphs, and by Kingan \cite{Ki95}, using tournament matrices, and Lemmermeyer \cite[Section 5]{Le03} surveys the graphs of quadratic discriminants and their relation to the negative Pell equation. We use this work as a benchmark for the higher-rank questions of Section \ref{sec:genusgraph}. Conway's topograph \cite{Co97} gives a combinatorial representation of the values of a form on primitive lattice vectors.
 
 \subsection*{Literature review: work after 2004}
-Duke, Imamo\u{g}lu and T\'oth \cite{DIT16} associate geometric invariants to real quadratic ideal classes, extending the connection between closed modular geodesics and continued fractions. Uluda\u{g}, Zeytin and Durmu\c{s} \cite{UZD17} use infinite ribbon graphs called \emph{\c{c}arks}; reduced forms correspond to distinguished edges on the unique spine cycle. O'Sullivan \cite[Section 7.1]{OS24} develops Gauss reduction using Conway topographs and proves the reduction-cycle theorem in that setting. These works motivate our elementary finite graph construction. We do not claim the underlying geometric correspondence is new. Stevenhagen \cite{St22} develops R\'edei reciprocity for the 8-rank and negative Pell problem. Our finite permutation traces provide a different, elementary description of certain 2-torsion and square-fiber counts; they do not replace higher genus theory.
+Duke, Imamo\u{g}lu and T\'oth \cite{DIT16} associate geometric invariants to real quadratic ideal classes, extending the connection between closed modular geodesics and continued fractions. Uluda\u{g}, Zeytin and Durmu\c{s} \cite{UZD17} use infinite ribbon graphs called \emph{\c{c}arks}; reduced forms correspond to distinguished edges on the unique spine cycle. O'Sullivan \cite[Section 7.1]{OS24} develops Gauss reduction using Conway topographs and proves the reduction-cycle theorem in that setting. These works motivate our elementary finite graph construction; we do not claim that the underlying geometric correspondence is new. Stevenhagen \cite{St22} develops R\'edei reciprocity for the 8-rank and the negative Pell problem. Our finite permutation traces give a different, elementary description of certain 2-torsion and square-fiber counts. They recover genus theory and do not replace the higher theory. Harmonic morphisms of graphs, used in Section \ref{sec:harmonic}, are treated by Baker and Norine \cite{BN09} and in the book \cite{MJ26}.
 
-\section{Background and notation}
+\section{Background and notation}\label{sec:background}
 We fix conventions before working with the algorithms. The distinction between a radicand and a discriminant is essential.
 
 \subsection*{Discriminants and orders}
@@ -55,7 +67,7 @@ Throughout the main algorithms, $D$ is a positive nonsquare integer congruent to
  R=\Z[(1+\sqrt D)/2],\qquad
  \mathcal O_K=\Z[(1+\sqrt d)/2].
 \]
-The order $R$ has discriminant $D$, and $\mathcal O_K$ has discriminant $d$. For example, $D=45$ gives $d=5$ and $R$ has index $3$ in $\mathcal O_K$. The case $D=1353$ is fundamental, meaning that $R=\mathcal O_K$. More generally the field discriminant for squarefree $d>1$ is $d$ if $d\equiv1\pmod4$ and $4d$ otherwise. The corresponding integral basis is $1,(1+\sqrt d)/2$ or $1,\sqrt d$, respectively. Even discriminants are not needed for our main algorithms.
+The order $R$ has discriminant $D$, and $\mathcal O_K$ has discriminant $d$. For example, $D=45$ gives $d=5$, and $R$ has index $3$ in $\mathcal O_K$. The case $D=1353$ is fundamental, meaning that $R=\mathcal O_K$. More generally the field discriminant for squarefree $d>1$ is $d$ if $d\equiv1\pmod4$ and $4d$ otherwise, with integral basis $1,(1+\sqrt d)/2$ or $1,\sqrt d$, respectively. Even discriminants are not needed for our main algorithms.
 
 \subsection*{Notation}
 The following symbols recur throughout the paper. The positive real square root is always intended.
@@ -65,34 +77,40 @@ The following symbols recur throughout the paper. The positive real square root 
 Symbol & Meaning\\ \midrule
 $s$ & $\sqrt D$\\
 $F(D)$ & integral forms of discriminant $D$\\
-$\F(D)$ & primitive forms in $F(D)$\\
-$F(D)_{\rm red}$ & reduced forms in $F(D)$\\
-$\F(D)_{\rm red}$ & primitive reduced forms\\
+$\Fpr(D)$, $\Fpr_{\rm red}(D)$ & primitive forms in $F(D)$; those that are reduced\\
 $[f]$ & proper equivalence class of a form\\
+$\nu$, $\mathcal N_{a,D}$ & normalization of the middle coefficient, and its interval\\
+$\rho$ & right-neighbor reduction map\\
 $R, K$ & quadratic order and its fraction field\\
 $\bar\alpha,N(\alpha)$ & conjugate and field norm\\
 $[\alpha,\beta]$ & $\Z$-span of two elements of $K$\\
-$\rho$ & right-neighbor reduction map\\
+$\mathcal I(R)$ & group of invertible fractional ideals\\
 $C^+(R),C(R)$ & narrow and ordinary ideal class groups\\
 $P_i,Q_i,q_i$ & continued-fraction state and digit\\
+$\epsilon_+$ & unit of positive norm obtained from a signed cycle\\
 $G_D$ & directed graph of primitive reduced forms\\
+$\mathcal A$, $U$ & $C^+(R)$ written multiplicatively; the class of $\sqrt D R$\\
+$\tau$, $r$ & sign change $(a,b,c)\mapsto(-a,b,-c)$; reflection $(a,b,c)\mapsto(c,b,a)$\\
+$P_D,\Theta_D,\Sigma_D$ & permutation operators of $\rho$, $\tau$, $r$\\
+$\ell(C)$ & length of the reduction cycle of a class $C$\\
+$n_2$, $n_U$ & numbers of classes with $C^2=1$, and with $C^2=U$\\
 \bottomrule
 \end{tabular}
 \end{center}
-For example $[1,(35+s)/2]=R$ when $D=1353$. The notation $[f]$ for a class is distinct from brackets denoting a lattice or a continued fraction.
+For example $[1,(35+s)/2]=R$ when $D=1353$, since $(35+s)/2=17+(1+s)/2$. The notation $[f]$ for a class is distinct from brackets denoting a lattice or a continued fraction.
 
-\section{Quadratic forms}
+\section{Quadratic forms}\label{sec:forms}
 We begin with change of variables, proper equivalence, and reduction. Composition will then give an operation on classes.
 
 \subsection{Equivalence and automorphs}
 A binary quadratic form is a homogeneous polynomial
 \[
- f(x,y)=ax^2+bxy+cy^2=(x,y)A\binom{x}{y},\qquad
- A=\begin{pmatrix}a&b/2\\b/2&c\end{pmatrix}.
+ f(x,y)=ax^2+bxy+cy^2=(x,y)M_f\binom{x}{y},\qquad
+ M_f=\begin{pmatrix}a&b/2\\b/2&c\end{pmatrix}.
 \]
 We abbreviate $f$ by $(a,b,c)$. Its discriminant is
 \begin{equation}\label{eq:disc}
- D=\disc(f)=b^2-4ac=-4\det A.
+ D=\disc(f)=b^2-4ac=-4\det M_f.
 \end{equation}
 It is indefinite when $D>0$, integral when $a,b,c\in\Z$, and primitive when $\gcd(a,b,c)=1$. A nonsquare discriminant ensures that neither $a$ nor $c$ is zero.
 
@@ -100,7 +118,7 @@ Let $GL_2(\Z)$ be the group of integral matrices of determinant $\pm1$, and $SL_
 \[
  f|\gamma(x,y)=\gamma^*f(x,y)=f(ux+vy,wx+zy).
 \]
-The associated matrix is $\gamma^t A\gamma$. The discriminant and content (greatest common divisor of coefficients) are invariant. In particular $(f|\gamma)|\eta=f|(\gamma\eta)$. Forms are equivalent under $GL_2(\Z)$, and properly equivalent, written $f\sim g$, under $SL_2(\Z)$.
+The associated matrix is $\gamma^tM_f\gamma$, and $(f|\gamma)|\eta=f|(\gamma\eta)$. The discriminant and content (greatest common divisor of coefficients) are invariant. Forms are equivalent under $GL_2(\Z)$, and properly equivalent, written $f\sim g$, under $SL_2(\Z)$.
 
 \begin{example}\label{ex:action}
 For $D=1353$, put $f=(1,35,-32)$ and $T=\begin{pmatrix}1&1\\0&1\end{pmatrix}$. Then $f|T=(1,37,4)$. The companion Python module implements the pullback directly, using the entries of the matrix.
@@ -111,7 +129,7 @@ T = ((1, 1), (0, 1))
 g = matrix_action(f, T)
 assert g == (1, 37, 4) and disc(g) == 1353
 \end{lstlisting}
-The original positive-definite example also illustrates the convention: for $(1,0,23)$ and $\gamma=\begin{pmatrix}2&9\\1&5\end{pmatrix}$, the right action gives $(27,266,656)$, whereas the left action gives $(1867,2074,576)$. These forms have discriminant $-92$, outside our main setting.
+The same formulas apply to definite forms, and there they show why the order of the matrix entries matters. For $(1,0,23)$, of discriminant $-92$, and $\gamma=\begin{pmatrix}2&9\\1&5\end{pmatrix}$, the right action gives $(27,266,656)$, whereas the left action $f(2x+y,9x+5y)$ gives $(1867,2074,576)$.
 \end{example}
 
 \begin{lemma}\label{lem:equiv}
@@ -132,10 +150,10 @@ This proves necessity. Conversely, the congruences make the displayed $u,v$ inte
 \[
  (2a_1m+b_1n)u+(b_1m+2c_1n)v=b_2,
 \]
-which follows on inserting $u,v$ and collecting the numerator as $2b_2(a_1m^2+b_1mn+c_1n^2)=2b_2a_2$. Discriminant invariance forces the last coefficient to be $c_2$. No separate coprimality hypothesis on $m,n$ is needed: determinant one implies it.
+which follows on inserting $u,v$ and collecting the numerator as $2b_2(a_1m^2+b_1mn+c_1n^2)=2b_2a_2$. Discriminant invariance forces the last coefficient to be $c_2$. No separate coprimality hypothesis on $m,n$ is needed, since determinant one implies it.
 \end{proof}
 
-An automorph of $f$ is a matrix fixing it. A form is ambiguous if it has an automorph of determinant $-1$. This property is invariant under proper equivalence by conjugating the automorph. For example, $(1,35,-32)$ is fixed by the substitution $(x,y)\mapsto(x+35y,-y)$. The original example $(-14,10,5)$ is also fixed by $(x,y)\mapsto(x,-2x-y)$, but its discriminant is $380$, positive and outside our odd-discriminant setting. The determinant-one automorphs of indefinite forms are related to Pell equations (see \cite[Chapter 3]{Bu89}).
+An automorph of $f$ is a matrix fixing it. A form is ambiguous if it has an automorph of determinant $-1$; this property is invariant under proper equivalence, by conjugating the automorph. For example, $(1,35,-32)$ is fixed by the substitution $(x,y)\mapsto(x+35y,-y)$. Ambiguity makes sense for every discriminant: the form $(-14,10,5)$, of discriminant $380$, is fixed by $(x,y)\mapsto(x,-2x-y)$. The determinant-one automorphs of indefinite forms are related to Pell equations (see \cite[Chapter 3]{Bu89}).
 
 \subsection{Reduction}
 The reduction algorithm replaces large coefficients by smaller ones while preserving the discriminant and proper equivalence. Two useful matrices are
@@ -147,24 +165,34 @@ They act by $f|T_m=(a,b+2am,((b+2am)^2-D)/(4a))$ and $f|W=(c,-b,a)$. We call $f=
 \begin{equation}\label{eq:reduced}
  |s-2|a||<b<s.
 \end{equation}
-This is equivalent to $ac<0$ and $|a+c|<b$: if $ac<0$ and $b>0$, the inequality $|s-2|a||<b$ is equivalent, after squaring, to $|a|+|c|<s$. Squaring again gives $(|a|-|c|)^2<b^2$. Conversely the latter yields the reduced inequality. The original reduced condition implies $ac<0$ and $b>0$. In particular the reduced condition is symmetric in $|a|$ and $|c|$, and both are less than $s$.
+The following equivalent form of the condition, due to Frobenius (see \cite[Section 7.1]{OS24}), shows that it is symmetric in $a$ and $c$.
+\begin{lemma}[Frobenius]\label{lem:frobenius}
+A form $f=(a,b,c)\in F(D)$ is reduced if and only if $ac<0$ and $|a+c|<b$. In that case $|a|+|c|<s$; in particular $|a|<s$ and $|c|<s$, and $(c,b,a)$ is also reduced.
+\end{lemma}
+\begin{proof}
+If $f$ is reduced, then $0<b<s$, so $4ac=b^2-D<0$. If instead $ac<0$ and $|a+c|<b$, then $b>0$, and $b<s$ because $D=b^2-4ac>b^2$. So in proving either implication we may assume $ac<0$ and $0<b<s$. Put $\lambda=|a|$ and $\lambda'=|c|$, so that $D=b^2+4\lambda\lambda'$ and $|a+c|=|\lambda-\lambda'|$. Squaring, and then dividing by $4\lambda$,
+\[
+ |s-2\lambda|<b\iff s^2-4\lambda s+4\lambda^2<s^2-4\lambda\lambda'\iff \lambda+\lambda'<s.
+\]
+Squaring once more, $\lambda+\lambda'<s$ is equivalent to $(\lambda+\lambda')^2<b^2+4\lambda\lambda'$, that is, to $(\lambda-\lambda')^2<b^2$. This proves the equivalence and the bound $|a|+|c|<s$. The last statement holds because the condition $ac<0$, $|a+c|<b$ is symmetric in $a$ and $c$.
+\end{proof}
 
 Two forms are adjacent, with the second to the right of the first, if $c_1=a_2$ and $b_1+b_2\equiv0\pmod{2a_2}$. Define the normalizing interval
 \begin{equation}\label{eq:interval}
- J_{a,D}=\begin{cases}
+ \mathcal N_{a,D}=\begin{cases}
  (-|a|,|a|],& |a|>s,\\
  (s-2|a|,s),& |a|<s.
  \end{cases}
 \end{equation}
-Each contains exactly one integer from each residue class modulo $2|a|$. In the second case both endpoints are irrational, so no endpoint can be an integer. Let $\nu(f)$ normalize $b$ into this interval using $T_m$.
+Each interval contains exactly one integer from each residue class modulo $2|a|$; in the second case both endpoints are irrational, so no endpoint is an integer. Let $\nu(f)$ be the form obtained from $f$ by moving $b$ into $\mathcal N_{a,D}$ with a matrix $T_m$.
 
 \begin{algorithm}[Reduction]\label{alg:red}
 Given $f\in F(D)$, first replace it by $\nu(f)$. If it is reduced, return it. Otherwise replace it by $\nu(f|W)$ and repeat.
 \end{algorithm}
 \begin{proof}[Termination and correctness]
-Every step has determinant one. Write $A_0=|a|$ for the absolute leading coefficient of a normalized form. If $A_0>s$, then $|b|\leq A_0$ and $|c|=|b^2-D|/(4A_0)<A_0$. If $A_0<s/2$, normalization already ensures \eqref{eq:reduced}. In the remaining case $s/2<A_0<s$, normalization gives $|b|<s$ and $|c|\leq D/(4A_0)<A_0$. Hence each unsuccessful iteration strictly decreases the positive integer $|a|$. The returned form is reduced and properly equivalent to the input.
+Every step has determinant one. Write $\lambda=|a|$ for the absolute leading coefficient of a normalized form. If $\lambda>s$, then $|b|\leq \lambda$ and $|c|=|b^2-D|/(4\lambda)<\lambda$. If $\lambda<s/2$, normalization already ensures \eqref{eq:reduced}. In the remaining case $s/2<\lambda<s$, normalization gives $|b|<s$ and $|c|\leq D/(4\lambda)<\lambda$. Hence each unsuccessful iteration strictly decreases the positive integer $|a|$. The returned form is reduced and properly equivalent to the input.
 \end{proof}
-For example, $(1,37,4)$ normalizes to $(1,35,-32)$ and stops. Figure \ref{fig:normalize} illustrates this step and a subsequent right-neighbor step.
+For example, $(1,37,4)$ normalizes to $(1,35,-32)$, and the algorithm stops there. Figure \ref{fig:normalize} illustrates this step and a subsequent right-neighbor step.
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
@@ -179,40 +207,39 @@ For example, $(1,37,4)$ normalizes to $(1,35,-32)$ and stops. Figure \ref{fig:no
 \end{tikzpicture}
 \caption{Normalization and a right-neighbor step for $D=1353$. Both preserve proper equivalence.}\label{fig:normalize}
 \end{figure}
-Precise bit-complexity requires specifying the model and the sizes of the integers (see \cite{La80}).
 
 \begin{lemma}\label{lem:neighbor}
 Every reduced form has exactly one reduced right neighbor and exactly one reduced left neighbor.
 \end{lemma}
 \begin{proof}
-Set $A_1=|c|$. Symmetry of \eqref{eq:reduced} gives $A_1<s$ and $|s-2A_1|<b<s$. The right neighbor must have first coefficient $c$ and middle coefficient $b'\equiv-b\pmod{2A_1}$. Choose the unique representative in $(s-2A_1,s)$. If $A_1<s/2$, this representative is reduced. Otherwise $b'=2A_1-b$ satisfies $2A_1-s<b'<s$, so it too is reduced. Its last coefficient is fixed by the discriminant. The same argument with $a$ and $c$ exchanged produces the unique left neighbor.
+Let $f=(a,b,c)$ be reduced and set $\lambda'=|c|$. By Lemma \ref{lem:frobenius}, $\lambda'<s$ and $|s-2\lambda'|<b<s$. A right neighbor must have first coefficient $c$ and middle coefficient $b'\equiv-b\pmod{2\lambda'}$, and if it is reduced then $b'$ lies in $(s-2\lambda',s)$; there is exactly one such $b'$. If $\lambda'<s/2$, this representative is reduced. Otherwise $b'=2\lambda'-b$ satisfies $2\lambda'-s<b'<s$, so it too is reduced. Its last coefficient is fixed by the discriminant. The same argument with $a$ and $c$ exchanged produces the unique left neighbor.
 \end{proof}
 Define
 \begin{equation}\label{eqn:adj}
  \rho(a,b,c)=\nu((a,b,c)|W)=(c,b',c'),
  \qquad b'\equiv-b\pmod{2c}.
 \end{equation}
-On the reduced set this is a bijection, by Lemma \ref{lem:neighbor}. A cycle of $f$ is the entire orbit $\{\rho^n f:n\in\Z\}$, not merely its two neighbors.
+By Lemma \ref{lem:neighbor}, $\rho$ is a bijection of the set of reduced forms. A cycle of $f$ is the entire orbit $\{\rho^n f:n\in\Z\}$, not merely its two neighbors.
 \begin{proposition}\label{prop:cycles}
 The reduced forms partition into finite directed cycles.
 \end{proposition}
 \begin{proof}
-There are only finitely many reduced forms since $0<b<s$, $0<|a|<s$, and $c=(b^2-D)/(4a)$. A bijection of a finite set partitions it into cycles.
+There are only finitely many reduced forms, since $0<b<s$, $0<|a|<s$, and $c=(b^2-D)/(4a)$. A bijection of a finite set partitions it into cycles.
 \end{proof}
 \begin{theorem}[Classical reduction-cycle theorem]\label{thm:cycle}
 Two reduced forms of the same positive nonsquare discriminant are properly equivalent if and only if they belong to the same $\rho$-cycle.
 \end{theorem}
-This is the Gauss reduction theorem. See \cite[Theorem 7.3 and equations (7.1)--(7.3)]{OS24}. The reduction matrix there is $WT_m$, where $m=\sgn(c)\lfloor(s+b)/(2|c|)\rfloor$, giving precisely \eqref{eqn:adj} on reduced forms. The reduced inequalities agree by the equivalence noted above. Thus each proper equivalence class contains one cycle. The cycle of a reduced form representing the principal class is called the principal cycle.
+This is Gauss's reduction theorem; see \cite[Theorem 7.3 and equations (7.1)--(7.3)]{OS24}. The reduction matrix there is $WT_m$, where $m=\sgn(c)\lfloor(s+b)/(2|c|)\rfloor$, which gives precisely \eqref{eqn:adj} on reduced forms, and the reduced condition there is the one in Lemma \ref{lem:frobenius}. Thus each proper equivalence class contains exactly one cycle. The cycle of a reduced form representing the principal class is called the principal cycle.
 
 \subsection{Composition}
 Composition is motivated by identities
 \begin{equation}\label{eqn:comp}
  f(x,y)g(u,v)=H(B_1(x,y,u,v),B_2(x,y,u,v)),
 \end{equation}
-where $B_1,B_2$ are bilinear in the two pairs of variables and satisfy Gauss's composition conditions. The form $H$ is not unique, but its proper class is. We use an explicit representative choice, restricted to primitive forms of the same discriminant. The ideal proof follows in Section \ref{sec:ideals}.
+where $B_1,B_2$ are bilinear in the two pairs of variables and satisfy Gauss's composition conditions. The form $H$ is not unique, but its proper class is. We use an explicit choice of representative, restricted to primitive forms of the same discriminant. The proof, using ideals, is in Section \ref{sec:compproof}.
 
 \begin{lemma}\label{lem:compose}
-Let $(a_1,b_1,c_1),(a_2,b_2,c_2)\in\F(D)$, and set
+Let $(a_1,b_1,c_1),(a_2,b_2,c_2)\in\Fpr(D)$, and set
 \[
  m=\gcd(a_1,a_2,(b_1+b_2)/2),\qquad A=a_1a_2/m^2.
 \]
@@ -237,52 +264,64 @@ For $D=1353$ exact substitution gives
  (1,35,-32)*(-32,29,4)&=(-32,29,4),\\
  (4,35,-8)*(-32,29,4)&=(-8,13,37).
 \end{align*}
-For the nonfundamental discriminant $45$, composing $(1,5,-5)$ with itself gives $(1,1,-11)$ under the specified residue convention. Both have discriminant $45$, not $5$. The class of any form $(1,b,c)$ is the identity. The equality at the representative level need not hold if the second form's middle coefficient lies outside the chosen residue interval.
+For the nonfundamental discriminant $45$, composing $(1,5,-5)$ with itself gives $(1,1,-11)$ under the specified residue convention. Both forms have discriminant $45$, not $5$, and both lie in the identity class, since the class of any form $(1,b,c)$ is the identity.
 \end{example}
 \begin{remark}\label{remark:comp}
-The proper classes form an abelian group (Section \ref{sec:ideals}). For the particular residue convention of Algorithm \ref{alg:comp}, the raw operation $*$ is associative. Indeed the proof in Section \ref{sec:ideals} identifies it with multiplying unsigned ideal lattices and then dividing out their positive integer content, while multiplying the signs of the leading coefficients. Each rational-scaling class of integral ideals has a unique primitive lattice representative. Thus both parenthesizations have the same sign and primitive lattice, and the same chosen residue $B$. The identity acts literally on normalized representatives and acts only up to proper equivalence on arbitrary inputs. In contrast, the operation $\#$ on reduced representatives need not be associative. For example, let $f=g=(-33,33,2)$ and $h=(2,35,-16)$ with $D=1353$. The algorithm gives $(f\#g)\#h=h$ but $f\#(g\#h)=f$. The two outputs are in the same cycle, as required. A class is ambiguous precisely when it equals its inverse. On forms this is equivalent to the existence of an improper automorph, since $(a,-b,c)$ is obtained by a determinant-minus-one substitution and represents the inverse class.
+The proper classes form an abelian group (Section \ref{sec:ideals}). For the residue convention of Algorithm \ref{alg:comp}, the raw operation $*$ is even associative. Indeed the proof in Section \ref{sec:compproof} identifies $f*g$ with the result of multiplying the unsigned ideal lattices of $f$ and $g$, dividing out the positive integer content, and multiplying the signs of the leading coefficients. Each rational-scaling class of integral ideals has a unique primitive lattice representative, so both parenthesizations give the same sign, the same primitive lattice and hence the same residue $B$. In contrast, the operation $\#$ on reduced representatives need not be associative. For example, let $f=g=(-33,33,2)$ and $h=(2,35,-16)$ with $D=1353$. The algorithm gives $(f\#g)\#h=h$ but $f\#(g\#h)=f$; the two outputs lie in the same cycle, as they must.
 \end{remark}
+\begin{remark}\label{remark:identity}
+On classes the identity acts trivially, but on representatives it does so only under a condition on residues: $(1,b,c)*g=g$ exactly when the middle coefficient of $g$ lies in $[0,2|a_g|)$, where $a_g$ is the leading coefficient of $g$. This is the case in the first product of Example \ref{ex:comp}. Reduced forms need not satisfy the condition: $(1,35,-32)*(1,35,-32)=(1,1,-338)$ and $(1,35,-32)*(-2,35,16)=(-2,3,168)$.
+\end{remark}
+A class is ambiguous when it equals its inverse. On forms this is equivalent to the existence of an improper automorph, since $(a,-b,c)$ is obtained from $(a,b,c)$ by a substitution of determinant $-1$ and represents the inverse class.
 
 \section{Ideals}\label{sec:ideals}
 Ideals make the class-group law transparent. The main subtlety is that the sign of the norm of a generator matters in proper equivalence.
 
 \subsection{Fractional ideals and the two class groups}
-For $\alpha=u+v\sqrt d\in K$ write $\bar\alpha=u-v\sqrt d$ and $N(\alpha)=\alpha\bar\alpha$. The map $N:K^\times\to\Q^\times$ is multiplicative. The ring of integers consists of roots in $K$ of monic polynomials over $\Z$. An order is a subring containing $1$ of finite index in $\mathcal O_K$. For an integral basis $e_1,e_2$ its discriminant is $(e_1\bar e_2-\bar e_1e_2)^2$.
+For $\alpha=u+v\sqrt d\in K$ write $\bar\alpha=u-v\sqrt d$ and $N(\alpha)=\alpha\bar\alpha$. The map $N:K^\times\to\Q^\times$ is multiplicative. The ring of integers consists of the roots in $K$ of monic polynomials over $\Z$. An order is a subring containing $1$ of finite index in $\mathcal O_K$. For an integral basis $e_1,e_2$ its discriminant is $(e_1\bar e_2-\bar e_1e_2)^2$.
 
-A fractional $R$-ideal is a nonzero $R$-submodule $I\subset K$ such that some nonzero integer multiple of $I$ is contained in $R$. It is invertible if there exists a fractional ideal $I'$ with $II'=R$. All nonzero fractional ideals of the maximal order are invertible. For an integral ideal the norm is $N(I)=[R:I]$. For a fractional ideal it is the positive rational ratio of lattice covolumes. Equivalently it is the absolute determinant of a rational linear map sending $R$ onto $I$. On invertible ideals the norm is multiplicative. For an element $\alpha\in K^\times$, $N(\alpha R)=|N(\alpha)|$.
+A fractional $R$-ideal is a nonzero $R$-submodule $I\subset K$ such that some nonzero integer multiple of $I$ is contained in $R$. It is invertible if there exists a fractional ideal $I'$ with $II'=R$. All nonzero fractional ideals of the maximal order are invertible. For an integral ideal the norm is $N(I)=[R:I]$. For a fractional ideal it is the positive rational ratio of lattice covolumes; equivalently, it is the absolute determinant of a rational linear map sending $R$ onto $I$. On invertible ideals the norm is multiplicative, and for an element $\alpha\in K^\times$ we have $N(\alpha R)=|N(\alpha)|$.
 
-The invertible fractional ideals form a group $J(R)$. The nonzero integral ideals of $\mathcal O_K$ form only a monoid. Define
+The invertible fractional ideals form a group $\mathcal I(R)$; the nonzero integral ideals of $\mathcal O_K$, by contrast, form only a monoid. Define
 \begin{align*}
  P(R)&=\{\alpha R:\alpha\in K^\times\},\\
  P^+(R)&=\{\alpha R:\alpha\in K^\times,\ N(\alpha)>0\},\\
- C(R)&=J(R)/P(R),\qquad C^+(R)=J(R)/P^+(R).
+ C(R)&=\mathcal I(R)/P(R),\qquad C^+(R)=\mathcal I(R)/P^+(R).
 \end{align*}
 These finite abelian groups are the ordinary and narrow ideal class groups. A positive-norm element has embeddings of the same sign, so replacing it by its negative if necessary makes it totally positive without changing its ideal. Thus this definition of the narrow group agrees with the usual one.
 
-The natural map $C^+(R)\to C(R)$ is onto. Its kernel is trivial if $R$ has a unit of norm $-1$, and otherwise has order two, generated by the narrow class of $sR$. Indeed two generators of the same principal ideal differ by a unit; if no negative-norm unit exists, the norm sign separates the two possible classes. For $D=1353$, a unit of norm $-1$ would give integers $t,u$ with $t^2-1353u^2=-4$, impossible modulo $3$. Consequently the narrow class number is twice the ordinary one.
+The natural map $C^+(R)\to C(R)$ is onto. Its kernel is trivial if $R$ has a unit of norm $-1$, and otherwise has order two, generated by the narrow class of $sR$. Indeed two generators of the same principal ideal differ by a unit, so if no negative-norm unit exists, the sign of the norm separates the two possible classes. For $D=1353$, a unit of norm $-1$ would give integers $t,u$ with $t^2-1353u^2=-4$, which is impossible modulo $3$. Consequently the narrow class number is twice the ordinary one.
 
 \subsection{The form--ideal dictionary}
-Write $\beta_b=(b+s)/2$ and $J_f=[|a|,\beta_b]$ for a primitive form $f=(a,b,c)$. The following convention works for positive and negative leading coefficients. It is essential not to forget the sign when using unsigned lattices.
+Write $\beta_b=(b+s)/2$ and $J_f=[|a|,\beta_b]$ for a primitive form $f=(a,b,c)$. The following convention works for positive and negative leading coefficients; it is essential not to forget the sign when using unsigned lattices.
 \begin{equation}\label{eq:idealmap}
  I_f=\begin{cases}J_f,&a>0,\\sJ_f,&a<0.\end{cases}
 \end{equation}
-The lattice $J_f$ is an integral ideal: $R=\Z[\beta_b]$ and $\beta_b^2=b\beta_b-ac$. Its index is $|a|$. Also $J_f\overline{J_f}=|a|R$. To see this, divide the generators of the product by $|a|$: the resulting ideal contains $|a|$, $\beta_b$, $\bar\beta_b$, and $\sgn(a)c$. It contains $b=\beta_b+\bar\beta_b$, so primitivity forces it to contain $1$. The reverse inclusion follows from the same generators. Thus $J_f$ is invertible even in a nonmaximal order.
+The lattice $J_f$ is an integral ideal, because $R=\Z[\beta_b]$ and $\beta_b^2=b\beta_b-ac$, and its index in $R$ is $|a|$. Moreover $J_f\overline{J_f}=|a|R$, so $J_f$ is invertible even when $R$ is not maximal. To see this, divide the generators of the product by $|a|$. The resulting ideal is contained in $R$ and contains $|a|$, $\beta_b$, $\bar\beta_b$ and $\beta_b\bar\beta_b/|a|=\sgn(a)c$. It therefore contains $b=\beta_b+\bar\beta_b$, and since $\gcd(a,b,c)=1$ it contains $1$.
 
 \begin{theorem}[Form--ideal correspondence]\label{thm:ideal}
-The map $[f]\mapsto[I_f]$ identifies the proper classes of $\F(D)$ with $C^+(R)$. Its inverse sends an invertible ideal $I=[\alpha,\beta]$, with basis chosen so that $\bar\alpha\beta-\alpha\bar\beta>0$, to the proper class of
+The map $[f]\mapsto[I_f]$ identifies the proper classes of $\Fpr(D)$ with $C^+(R)$. Its inverse sends an invertible ideal $I=[\alpha,\beta]$, with basis chosen so that $\bar\alpha\beta-\alpha\bar\beta>0$, to the proper class of
 \begin{equation}\label{eq:normform}
  f_I(x,y)=N(x\alpha+y\beta)/N(I).
 \end{equation}
 \end{theorem}
 \begin{proof}
-Here are details of the inverse and the sign. The determinant of the oriented basis relative to $1,(1+s)/2$ is $N(I)$, so $\bar\alpha\beta-\alpha\bar\beta=sN(I)$. Expanding \eqref{eq:normform} shows that its discriminant is $D$. Since $I$ is invertible, the standard multiplicativity of the ideal norm gives $I\bar I=N(I)R$: locally at each prime of $\Z$, an invertible ideal has a generator over the semilocal order, and the identity follows there by taking its element norm, up to a local unit. Hence $N(\alpha)/N(I)$, $N(\beta)/N(I)$ and $(\alpha\bar\beta+\bar\alpha\beta)/N(I)$ are integers. The form is primitive: locally choose a generator of $I$ over the semilocal order. Its element norm divided by $N(I)$ is a local unit and is represented by the form over the localized integers. Thus no prime divides every coefficient. (The standard ideal-theoretic facts used here are part of the classical correspondence, cf. \cite[Chapter 6]{Bu89}.)
+We call a basis with $\bar\alpha\beta-\alpha\bar\beta>0$ oriented. The proof has four steps.
 
-A positive basis change of determinant one gives proper equivalence, and positive-norm scaling leaves the class unchanged. For the inverse, put $a=N(\alpha)/N(I)$ and $b=(\bar\alpha\beta+\alpha\bar\beta)/N(I)$. Then
+(i) \emph{$f_I$ is a primitive integral form of discriminant $D$.} The determinant of an oriented basis relative to $1,(1+s)/2$ is $N(I)$, so $\bar\alpha\beta-\alpha\bar\beta=sN(I)$; expanding \eqref{eq:normform} shows that the discriminant is $D$. Since $I$ is invertible, $I\bar I=N(I)R$: locally at each prime of $\Z$ an invertible ideal has a generator over the semilocal order, and the identity follows there by taking the element norm of the generator, up to a local unit. Hence $N(\alpha)/N(I)$, $N(\beta)/N(I)$ and $(\alpha\bar\beta+\bar\alpha\beta)/N(I)$ are integers. The form is primitive: the element norm of a local generator, divided by $N(I)$, is a local unit and is represented by the form over the localized integers, so no prime divides every coefficient. (These standard ideal-theoretic facts are part of the classical correspondence; cf.\ \cite[Chapter 6]{Bu89}.)
+
+(ii) \emph{The class of $f_I$ depends only on the narrow class of $I$.} Changing the oriented basis by a matrix $\gamma\in SL_2(\Z)$ replaces $f_I$ by $f_I|\gamma$. Replacing $I$ by $\mu I$ with $N(\mu)>0$, and the basis by $(\mu\alpha,\mu\beta)$, keeps the basis oriented and leaves \eqref{eq:normform} unchanged.
+
+(iii) \emph{$f_{I_f}=f$.} If $a>0$, use the oriented basis $(a,\beta_b)$ of $J_f$; if $a<0$, use the oriented basis $(s|a|,-s\beta_b)$ of $sJ_f$. Direct expansion yields exactly $f$ in both cases.
+
+(iv) \emph{If $f$ is the form \eqref{eq:normform} of an oriented basis $(\alpha,\beta)$ of $I$, then $I$ and $I_f$ are narrowly equivalent.} Put $a=N(\alpha)/N(I)$ and $b=(\bar\alpha\beta+\alpha\bar\beta)/N(I)$. Then
 \[
- \frac{a\beta}{\alpha}=\frac{b+s}{2},\qquad
+ \frac{a\beta}{\alpha}=\frac{\bar\alpha\beta}{N(I)}=\frac{b+s}{2},\qquad
  \frac{a}{\alpha}I=[a,\beta_b]=J_f.
 \]
-The multiplier $a/\alpha$ has norm of sign $\sgn(a)$. If $a<0$, multiplication by $s$ reverses that sign, giving \eqref{eq:idealmap} in either case. Conversely if $a>0$, use the oriented basis $(a,\beta_b)$ of $J_f$. If $a<0$, use $(s|a|,-s\beta_b)$ of $sJ_f$. Direct expansion yields exactly $f$ in both cases. This proves the two maps are inverses on classes.
+The multiplier $a/\alpha$ has norm $a/N(I)$, of sign $\sgn(a)$. If $a<0$, multiplication by $s$ reverses that sign, so in either case $I$ is narrowly equivalent to $I_f$ by \eqref{eq:idealmap}.
+
+By (ii), $I\mapsto[f_I]$ is well defined on $C^+(R)$, and by (iii) it is onto. The map $[f]\mapsto[I_f]$ is also well defined: if $g=f|\gamma$ with $\gamma\in SL_2(\Z)$, apply $\gamma$ to the oriented basis of $I_f$ in (iii), obtaining an oriented basis of $I_f$ whose form is $g$; then (iv) shows that $I_f$ and $I_g$ are narrowly equivalent. Finally (iii) and (iv) show that the two maps are inverse to each other on classes.
 \end{proof}
 
 For example, the forms $(1,35,-32)$ and $(-1,35,32)$ give the narrow classes of $R$ and $sR$. They are not properly equivalent for $D=1353$, although their unsigned lattices coincide. A change of orientation is not a harmless change of basis. The two levels of equivalence are shown in Figure \ref{fig:ideal-dictionary}.
@@ -304,39 +343,39 @@ For example, the forms $(1,35,-32)$ and $(-1,35,32)$ give the narrow classes of 
 \caption{The form--ideal dictionary at $D=1353$. Distinct narrow classes map to one ordinary class because $sR$ is principal.}\label{fig:ideal-dictionary}
 \end{figure}
 
-\subsection{Proof of the composition formula}
-We can now justify the congruences of Lemma \ref{lem:compose} without appealing to an unverified formula. Put $J_i=[|a_i|,\beta_{b_i}]$ and $\omega=(1+s)/2$. The product lattice is generated by $a_1a_2$, $a_1\beta_{b_2}$, $a_2\beta_{b_1}$, and $\beta_{b_1}\beta_{b_2}$. Their coefficients of $\omega$ have greatest common divisor $m$. If all $\omega$-coefficients of an ideal are divisible by an integer $m$, so are all constant coefficients: multiplication by $\omega$ sends $x+y\omega$ to $y(D-1)/4+(x+y)\omega$. It follows that $L=J_1J_2/m$ is primitive as a lattice (not contained in $nR$ for $n>1$), with $\omega$-coefficient projection onto $\Z$. Its norm is $|A|$ by multiplicativity. It therefore has a basis $[|A|,\beta_B]$ for a unique $B$ modulo $2|A|$.
+\subsection{Proof of the composition formula}\label{sec:compproof}
+We can now justify the congruences of Lemma \ref{lem:compose}. Put $J_i=[|a_i|,\beta_{b_i}]$ and $\omega=(1+s)/2$. The product lattice is generated by $a_1a_2$, $a_1\beta_{b_2}$, $a_2\beta_{b_1}$, and $\beta_{b_1}\beta_{b_2}$, and the greatest common divisor of their coefficients of $\omega$ is $m$. If all $\omega$-coefficients of an ideal are divisible by an integer $m$, so are all constant coefficients, because multiplication by $\omega$ sends $x+y\omega$ to $y(D-1)/4+(x+y)\omega$. It follows that $L=J_1J_2/m$ is primitive as a lattice (not contained in $nR$ for $n>1$), with $\omega$-coefficient projection onto $\Z$. Its norm is $|A|$ by multiplicativity, so it has a basis $[|A|,\beta_B]$ for a unique $B$ modulo $2|A|$.
 
 Membership of the four generators of $J_1J_2$ in $m[|A|,\beta_B]$ gives exactly the three congruences in Lemma \ref{lem:compose}. For example,
 \[
  \beta_{b_1}\beta_{b_2}-\frac{b_1+b_2}{2}\beta_B
- =\frac{b_1b_2+D-(b_1+b_2)B}{4}.
+ =\frac{b_1b_2+D-(b_1+b_2)B}{4},
 \]
-This must be divisible by $mA$. The two mixed products give the first two congruences. Conversely these membership conditions imply inclusion, and equality follows from equal lattice indices. Since $L$ is an ideal, $\beta_B^2=B\beta_B+(D-B^2)/4$ forces $(B^2-D)/(4A)$ to be integral. The ideal is invertible, so the associated norm form is primitive by Theorem \ref{thm:ideal}. Finally the sign twists of \eqref{eq:idealmap} multiply correctly: when both signs are negative the extra $s^2=D$ has positive norm. Thus the composition law on classes is precisely ideal multiplication. This proves Lemma \ref{lem:compose} and the group assertion. The bilinear identity \eqref{eqn:comp} is the classical expression of the same operation, see \cite{Ga01,Co89}.
+and this must be divisible by $mA$; the two mixed products give the first two congruences. Conversely these membership conditions imply inclusion, and equality follows from equal lattice indices. Since $L$ is an ideal, $\beta_B^2=B\beta_B+(D-B^2)/4$ forces $(B^2-D)/(4A)$ to be integral. The ideal is invertible, so the associated norm form is primitive by Theorem \ref{thm:ideal}. Finally the sign twists of \eqref{eq:idealmap} multiply correctly: when both signs are negative, the extra factor $s^2=D$ has positive norm. Thus the composition law on classes is precisely ideal multiplication. This proves Lemma \ref{lem:compose} and the group assertion. The bilinear identity \eqref{eqn:comp} is the classical expression of the same operation; see \cite{Ga01,Co89}.
 
 \subsection{Reduced ideals}
-A reduced unsigned ideal is an ideal $J=[A,\beta_b]$ with $A>0$ and $|s-2A|<b<s$. The sign convention $[A,(-b+s)/2]$ is also common, but denotes the conjugate ideal. The conditions imply that $\beta_b/A>1$ and $-1<\bar\beta_b/A<0$. For $D=1353$ the principal unsigned cycle starts at $R$ and visits ideals of varying norms, not just norm one. We compute the full cycle and its unit in the next section.
+A reduced unsigned ideal is an ideal $J=[A,\beta_b]$ with $A>0$ and $|s-2A|<b<s$. The sign convention $[A,(-b+s)/2]$ is also common, but it denotes the conjugate ideal. The conditions imply that $\beta_b/A>1$ and $-1<\bar\beta_b/A<0$. For $D=1353$ the principal unsigned cycle starts at $R$ and visits ideals of varying norms, not just norm one; we compute the full cycle and its unit in Section \ref{sec:units}.
 
-The ordinary classes are obtained by forgetting orientation. A narrow class may contain a whole cycle of signed reduced forms even though its unsigned ideal images switch narrow classes under a step. The correct scaling relation is proved below. An ambiguous ideal is one equal to its conjugate, and an ambiguous class is one equal to its inverse. These are different notions: a fixed class need not have a conjugation-fixed representative (see \cite{Co80}).
+The ordinary classes are obtained by forgetting orientation. A narrow class contains a whole cycle of signed reduced forms, even though the unsigned ideals of consecutive forms lie in different narrow classes; the scaling relation \eqref{eq:idealstep} in Section \ref{sec:units} makes this precise. An ambiguous ideal is one equal to its conjugate, and an ambiguous class is one equal to its inverse. These are different notions. For ordinary classes, when $R$ has no unit of norm $-1$, an ambiguous class need not contain an ambiguous ideal (see \cite{Co80}). For narrow classes of a fundamental discriminant every ambiguous class does contain one, because the classes of the ramified prime ideals, which are ambiguous, generate the two-torsion of $C^+(R)$.
 
-\section{Continued fractions}
-We now make the relationship between continued fractions and reduction exact. The important detail is that a regular continued-fraction step reverses determinant sign.
+\section{Continued fractions}\label{sec:cf}
+We now make the relationship between continued fractions and reduction exact. The important detail is that a regular continued-fraction step reverses the sign of the leading coefficient.
 
 \subsection{Complete quotients and recurrence}
 For an irrational real $x_0=\alpha$, define $q_i=\lfloor x_i\rfloor$ and
 \begin{equation}\label{expand}
  x_{i+1}=1/(x_i-q_i),\qquad \alpha=[q_0,q_1,q_2,\ldots].
 \end{equation}
-The $q_i$ are partial quotients and the $x_i$ are complete quotients. Lagrange's theorem states that the regular continued fraction of a real quadratic irrational is eventually periodic. For $x>1$ with $-1<\bar x<0$ it is purely periodic. In the form $x_i=(s+P_i)/Q_i$, rationalizing \eqref{expand} gives the exact integer recurrence
+The $q_i$ are partial quotients and the $x_i$ are complete quotients. Lagrange's theorem states that the regular continued fraction of a real quadratic irrational is eventually periodic; for $x>1$ with $-1<\bar x<0$ it is purely periodic. Writing $x_i=(s+P_i)/Q_i$ and rationalizing \eqref{expand} gives the exact integer recurrence
 \begin{equation}\label{eq:cf}
  q_i=\left\lfloor\frac{s+P_i}{Q_i}\right\rfloor,\quad
  P_{i+1}=q_iQ_i-P_i,\quad
  Q_{i+1}=\frac{D-P_{i+1}^2}{Q_i}.
 \end{equation}
-This distinguishes the complete quotient numerator parameter $P_i$ from the remainder parameter $P_{i+1}$: $x_i-q_i=(s-P_{i+1})/Q_i$. For positive $Q_i$, $x_i$ is reduced exactly when $0<P_i<s$ and $|s-Q_i|<P_i$ (when written in this representation).
+This distinguishes the complete-quotient parameter $P_i$ from the remainder parameter $P_{i+1}$: $x_i-q_i=(s-P_{i+1})/Q_i$. For positive $Q_i$, the quotient $x_i$ is reduced exactly when $0<P_i<s$ and $|s-Q_i|<P_i$.
 
 \begin{example}\label{example:mcmath}
-Let $b_0$ be the largest odd integer less than $s$, and $\alpha=(s+b_0)/2$. Then $\alpha>1$ and $-1<\bar\alpha<0$. Also $\alpha-(-1+s)/2=(b_0+1)/2\in\Z$, so these continued fractions have the same tail after the first digit. For $D=1353$, $b_0=35$ and
+Let $b_0$ be the largest odd integer less than $s$, and $\alpha=(s+b_0)/2$. Then $\alpha>1$ and $-1<\bar\alpha<0$. Also $\alpha-(-1+s)/2=(b_0+1)/2\in\Z$, so these two continued fractions have the same tail after the first digit. For $D=1353$, $b_0=35$ and
 \[
  \alpha=[\overline{35,1,8,4,2,17,1,17,2,4,8,1}].
 \]
@@ -347,13 +386,13 @@ states = cf_cycle(1353, 35, 2)
 digits = [q for P, Q, q in states]
 assert digits == [35,1,8,4,2,17,1,17,2,4,8,1]
 \end{lstlisting}
-The exact recurrence gives the full period independently in Table \ref{tab:cf}. This also displays the palindrome of digits following the initial $35$. The symmetry holds in general, as explained next.
+Table \ref{tab:cf} gives the full period from the exact recurrence. It also displays the palindrome of digits following the initial $35$. The symmetry holds in general, as explained next.
 \end{example}
 \begin{lemma}\label{lem:sym}
-For the principal quotient $\alpha=(s+b_0)/2$ with $b_0$ the largest odd integer less than $s$, the digits in a minimal period satisfy $q_i=q_{r-i}$ for $1\leq i<r$.
+For the principal quotient $\alpha=(s+b_0)/2$, with $b_0$ the largest odd integer less than $s$, the digits in a minimal period satisfy $q_i=q_{r-i}$ for $1\leq i<r$.
 \end{lemma}
 \begin{proof}
-Let $G(x)=1/(x-\lfloor x\rfloor)$ on reduced quotients, and $S(x)=-1/\bar x$. The latter is a reduced quotient and an involution. If $x'=G(x)$, then $S(x')=\lfloor x\rfloor-\bar x$, so $\lfloor S(x')\rfloor=\lfloor x\rfloor$ and $G(S(x'))=S(x)$. Thus $S$ reverses the cycle. For the principal quotient, $q_0=b_0$ and $S(x_0)=x_1$. With indices modulo $r$ we obtain $S(x_i)=x_{1-i}$. The equality of integer parts of $x_i$ and $S(x_{i+1})=x_{-i}$ proves the claim.
+Let $G(x)=1/(x-\lfloor x\rfloor)$ on reduced quotients, and $\iota(x)=-1/\bar x$. The map $\iota$ sends reduced quotients to reduced quotients and is an involution. If $x'=G(x)$, then $\iota(x')=\lfloor x\rfloor-\bar x$, so $\lfloor \iota(x')\rfloor=\lfloor x\rfloor$ and $G(\iota(x'))=\iota(x)$. Thus $\iota$ reverses the cycle. For the principal quotient, $q_0=b_0$ and $\iota(x_0)=x_1$. With indices modulo $r$ we obtain $\iota(x_i)=x_{1-i}$. The equality of the integer parts of $x_i$ and $\iota(x_{i+1})=x_{-i}$ proves the claim.
 \end{proof}
 \begin{example}\label{ex:sqrt}
 For $\alpha=\sqrt{1353}$, the first digit is $36$. Then
@@ -361,7 +400,7 @@ For $\alpha=\sqrt{1353}$, the first digit is $36$. Then
  x_1=\frac{s+36}{57}=1+\frac{s-21}{57},\qquad
  x_2=\frac{s+21}{16}=3+\frac{s-27}{16}.
 \]
-This example concerns the same field but the associated integral forms naturally have discriminant $4D$ rather than $D$. In particular it is not the principal odd-discriminant cycle.
+This example concerns the same field, but the associated integral forms naturally have discriminant $4D$ rather than $D$. In particular it does not give the principal odd-discriminant cycle.
 \end{example}
 \begin{example}\label{ex:cfsteps}
 For $\alpha=(s+35)/2$, the first two steps are
@@ -399,14 +438,14 @@ Suppose $x=(s+P)/Q$ is reduced, with $Q>0$ even and $2Q\mid P^2-D$. Associate th
 \begin{equation}\label{eq:cf-form}
  f_\sigma(x)=\left(\sigma Q/2,\ P,\ \sigma\frac{P^2-D}{2Q}\right),\qquad \sigma\in\{1,-1\}.
 \end{equation}
-The discriminant is $D$. The reduced condition is equivalent to \eqref{eq:reduced}. Restrict to primitive forms when comparing with the ideal class group. For a continued fraction beginning with sign $+1$, put $f_i=f_{(-1)^i}(x_i)$.
+The discriminant is $D$, and the reduced condition for $x$ is equivalent to \eqref{eq:reduced} for $f_\sigma(x)$. Restrict to primitive forms when comparing with the ideal class group. For a continued fraction beginning with sign $+1$, put $f_i=f_{(-1)^i}(x_i)$.
 \begin{proposition}\label{prop:cf}
 With the conventions above, $f_{i+1}=\rho^{-1}(f_i)$. A complete-quotient cycle of length $r$ lifts to a signed form cycle of length $r$ if $r$ is even and $2r$ if $r$ is odd.
 \end{proposition}
 \begin{proof}
-The recurrence gives $c_{i+1}=(-1)^i Q_i/2=a_i$ and $P_i+P_{i+1}=q_iQ_i$, divisible by $2a_i$. Therefore $f_i$ is the unique right neighbor of $f_{i+1}$. Reducedness is preserved because $1/(x_i-q_i)>1$ and its conjugate lies between $-1$ and $0$. The integrality conditions persist: expanding $P_{i+1}^2$ in \eqref{eq:cf} gives $Q_{i+1}=(D-P_i^2)/Q_i+2q_iP_i-q_i^2Q_i$, which is even. Also $D-P_{i+1}^2=Q_iQ_{i+1}$, so $2Q_{i+1}$ divides the numerator. The sign flips each step. A return requires both the original complete quotient and the original sign, so its least positive length is $\operatorname{lcm}(r,2)$.
+The recurrence gives $c_{i+1}=(-1)^i Q_i/2=a_i$ and $P_i+P_{i+1}=q_iQ_i$, which is divisible by $2a_i$. Therefore $f_i$ is the unique right neighbor of $f_{i+1}$. Reducedness is preserved because $1/(x_i-q_i)>1$ and its conjugate lies between $-1$ and $0$. The integrality conditions persist: expanding $P_{i+1}^2$ in \eqref{eq:cf} gives $Q_{i+1}=(D-P_i^2)/Q_i+2q_iP_i-q_i^2Q_i$, which is even, and $D-P_{i+1}^2=Q_iQ_{i+1}$, so $2Q_{i+1}$ divides the numerator. The sign flips at each step. A return requires both the original complete quotient and the original sign, so its least positive length is $\operatorname{lcm}(r,2)$.
 \end{proof}
-For $D=5$, the purely periodic quotient $(1+\sqrt5)/2$ has period one, while the signed forms $(1,1,-1)$ and $(-1,1,1)$ form a two-cycle. For $D=1353$, the period is even and Table \ref{tab:cf} is precisely the principal form cycle traversed to the left. The principal complete quotient need not have period equal to the signed cycle length without the parity qualification. Figure \ref{fig:parity} shows the smallest example of the parity effect.
+For $D=5$, the purely periodic quotient $(1+\sqrt5)/2$ has period one, while the signed forms $(1,1,-1)$ and $(-1,1,1)$ form a two-cycle. For $D=1353$ the period is even, and Table \ref{tab:cf} is precisely the principal form cycle traversed to the left. Without the parity qualification, the period of the principal complete quotient need not equal the length of the signed cycle. Figure \ref{fig:parity} shows the smallest example of the parity effect.
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
@@ -421,14 +460,14 @@ For $D=5$, the purely periodic quotient $(1+\sqrt5)/2$ has period one, while the
 \caption{At $D=5$, the signed two-cycle projects onto a one-cycle of complete quotients. Dashed arrows forget the sign.}\label{fig:parity}
 \end{figure}
 
-\subsection{Reduced ideals, units and distances}
-Write $A_i=Q_i/2$ and $J_i=[A_i,(s+P_i)/2]$. Then $J_i=A_i[1,x_i]$. Since $x_i=q_i+1/x_{i+1}$,
+\subsection{Reduced ideals, units and distances}\label{sec:units}
+Write $J_i=[Q_i/2,(s+P_i)/2]$. Then $J_i=(Q_i/2)[1,x_i]$. Since $x_i=q_i+1/x_{i+1}$, we have $x_{i+1}[1,x_i]=[1,x_{i+1}]$, and therefore
 \begin{equation}\label{eq:idealstep}
- J_{i+1}=\frac{A_{i+1}}{A_i}x_{i+1}J_i.
+ J_{i+1}=\frac{Q_{i+1}}{Q_i}x_{i+1}J_i.
 \end{equation}
-The multiplier has negative norm because $x_{i+1}$ is reduced. Thus unsigned ideals stay in one ordinary class but may switch narrow classes. The factor $s$ at every negative-sign form in \eqref{eq:idealmap} compensates exactly for this negative norm. In particular the signed ideals all belong to one narrow class.
+The multiplier has negative norm because $x_{i+1}$ is reduced. Thus the unsigned ideals stay in one ordinary class but alternate between narrow classes. The factor $s$ at every negative-sign form in \eqref{eq:idealmap} compensates exactly for this negative norm, so the signed ideals all belong to one narrow class.
 
-The product around an unsigned cycle telescopes. If $J_r=J_0$, then $\epsilon=\prod_{i=0}^{r-1}x_i$ satisfies $\epsilon J_0=J_0$, so invertibility gives $\epsilon R=R$. Its norm is $(-1)^r$: it is a unit and the sign follows from the negative norms of the complete quotients. For the principal cycle the unit from the minimal period is the usual fundamental unit greater than one (classical continued-fraction theory; see \cite{Wi85,Le82}). The signed cycle gives the positive-norm unit, doubling the traversal when necessary. For $1353$ the successive ideal norms are
+The product around an unsigned cycle telescopes. If $J_r=J_0$, then $\epsilon=\prod_{i=0}^{r-1}x_i$ satisfies $\epsilon J_0=J_0$, so invertibility gives $\epsilon R=R$. Hence $\epsilon$ is a unit, and its norm is $(-1)^r$ because the complete quotients have negative norm. For the principal cycle the unit from the minimal period is the usual fundamental unit greater than one (classical continued-fraction theory; see \cite{Wi85,Le82}). The signed cycle gives the positive-norm unit $\epsilon_+$, doubling the traversal when necessary. For $1353$ the successive ideal norms $Q_i/2$ are
 \[
  1,32,4,8,16,2,33,2,16,8,4,32.
 \]
@@ -443,13 +482,13 @@ The principal signed cycle is closed under $\#$, since composition multiplies pr
 \[
  \rho^m(f)\#\rho^n(g)=\rho^j(f\#g)
 \]
-for some integer $j$ by Theorem \ref{thm:cycle}. This is a statement about the class, not an assertion that $j=m+n$. The arithmetic distance along the cycle, rather than its unweighted step count, is the natural infrastructure coordinate. The finite set of complete quotients inherits a representative-dependent operation only after the sign issue and choice of reduction are addressed.
+for some integer $j$, by Theorem \ref{thm:cycle}. This is a statement about classes; it does not assert that $j=m+n$. The arithmetic distance along the cycle, rather than its unweighted step count, is the natural infrastructure coordinate. The finite set of complete quotients inherits an operation only after the sign and the choice of reduction are fixed.
 
-\section{Graph theory and arithmetic}\label{sec:graph}
-The dictionary can be organized using finite directed graphs, group actions on infinite graphs, and weighted graphs. The finite model is easy to implement, while the other models retain additional geometric or arithmetic information.
+\section{Reduction graphs}\label{sec:graph}
+The dictionary can be organized using finite directed graphs, group actions on infinite graphs, and weighted graphs. The finite model is easy to implement, while the other models retain additional geometric or arithmetic information. This section develops these models and their elementary consequences; Section \ref{sec:symmetries} adds symmetries.
 
 \subsection{The finite reduction graph}
-Let $G_D$ have vertices $\F(D)_{\rm red}$ and one directed edge $f\to\rho(f)$ at each vertex. By Lemma \ref{lem:neighbor} every vertex has indegree and outdegree one. Each component is a directed cycle. For a two-cycle its two oppositely directed edges are distinct. The component set is canonically the narrow class group, once equipped with composition. It is not the vertex set itself that is a group under $\#$.
+Let $G_D$ have vertex set $\Fpr_{\rm red}(D)$ and one directed edge $f\to\rho(f)$ at each vertex. By Lemma \ref{lem:neighbor} every vertex has indegree and outdegree one, so each component is a directed cycle. (For a two-cycle, its two oppositely directed edges are distinct.) By Theorems \ref{thm:cycle} and \ref{thm:ideal}, the set of components is canonically the narrow class group, once equipped with composition. It is the component set, not the vertex set, that is a group under $\#$.
 
 \begin{figure}[htbp]
 \centering
@@ -467,19 +506,19 @@ Let $G_D$ have vertices $\F(D)_{\rm red}$ and one directed edge $f\to\rho(f)$ at
 All vertices of $G_D$ can be enumerated by scanning integers $1\leq A,b\leq\lfloor s\rfloor$, checking $4A\mid b^2-D$, $|s-2A|<b$, and primitivity, and retaining both signs of $a$ with $|a|=A$.
 \end{proposition}
 \begin{proof}
-The inequalities follow from reduction, and $c=(b^2-D)/(4a)$ is forced. Conversely the tests are exactly integrality, reduction and primitivity. The bounds include every possible reduced form. Since $s$ is irrational the inequality can be tested using integer comparisons: $2A>\lfloor s\rfloor-b$ and $2A\leq\lfloor s\rfloor+b$.
+The inequalities follow from reduction, and $c=(b^2-D)/(4a)$ is forced. Conversely the tests are exactly integrality, reduction and primitivity, and the bounds include every possible reduced form. Since $s$ is irrational, the inequality can be tested by integer comparisons: $2A>\lfloor s\rfloor-b$ and $2A\leq\lfloor s\rfloor+b$.
 \end{proof}
 
 \subsection{A computed class group for \texorpdfstring{$D=1353$}{D=1353}}
-The accompanying Python script implements Proposition \ref{prop:enumerate}, traverses every cycle, and computes the class multiplication table using Lemma \ref{lem:compose}. The discrete computations use integer arithmetic; unit multiplication uses exact rational arithmetic. The output is the following exact enumeration, with $E$ the identity class and $U=[(-1,35,32)]$.
+The accompanying Python script implements Proposition \ref{prop:enumerate}, traverses every cycle, and computes the class multiplication table using Lemma \ref{lem:compose}. The discrete computations use integer arithmetic, and unit multiplication uses exact rational arithmetic. The output is the following exact enumeration, with $E$ the identity class and $U=[(-1,35,32)]$.
 \begin{center}
-\begin{tabular}{@{}lrr@{}}
+\begin{tabular}{@{}lr@{}}
 \toprule
-Class and representative&Cycle length&Number of vertices\\\midrule
-$E:(1,35,-32)$&12&12\\
-$U:(-1,35,32)$&12&12\\
-$V:(-26,25,7)$&20&20\\
-$UV:(-22,11,14)$&20&20\\\bottomrule
+Class and representative&Cycle length\\\midrule
+$E:(1,35,-32)$&12\\
+$U:(-1,35,32)$&12\\
+$V:(-26,25,7)$&20\\
+$UV:(-22,11,14)$&20\\\bottomrule
 \end{tabular}
 \qquad
 \begin{tabular}{c|cccc}
@@ -490,13 +529,13 @@ $V$&$V$&$UV$&$E$&$U$\\
 $UV$&$UV$&$V$&$U$&$E$
 \end{tabular}
 \end{center}
-Thus $h^+(R)=4$ and $C^+(R)\cong C_2\times C_2$. There are $64$ vertices. Since $R=\mathcal O_K$ and no unit of norm $-1$ exists, $C(R)\cong C_2$. The Python function below computes the narrow classes as cycles and the ordinary classes as orbits of the sign involution. It also returns the narrow class multiplication table.
+Thus $h^+(R)=4$ and $C^+(R)\cong C_2\times C_2$, and there are $64$ vertices. Since $R=\mathcal O_K$ and no unit of norm $-1$ exists, $C(R)\cong C_2$. The Python function below computes the narrow classes as cycles and the ordinary classes as orbits of the sign involution. It also returns the narrow class multiplication table.
 \begin{lstlisting}
 from verify_quadratic_forms import class_data
 orbits, table, ordinary = class_data(1353)
 assert len(orbits) == 4 and len(ordinary) == 2
 \end{lstlisting}
-The sign-changing operation $\tau(a,b,c)=(-a,b,-c)$ commutes with $\rho$: it changes the signs of $a,c$ but not the residue choice for $b'$. On classes it multiplies by $U$, by \eqref{eq:idealmap}. Thus the quotient by this involution pairs the two length-twelve cycles and the two length-twenty cycles in this example. More generally the involution induces the passage from narrow to ordinary classes, though its action on components may be trivial if there is a negative-norm unit.
+The sign-changing operation $\tau(a,b,c)=(-a,b,-c)$ commutes with $\rho$: it changes the signs of $a$ and $c$ but not the residue choice for $b'$. On classes it multiplies by $U$, by \eqref{eq:idealmap}. Thus the quotient by this involution pairs the two cycles of length twelve, and the two of length twenty, in this example. More generally the involution induces the passage from narrow to ordinary classes, although its action on components is trivial when there is a unit of negative norm.
 
 \begin{figure}[htbp]
 \centering
@@ -513,7 +552,7 @@ The sign-changing operation $\tau(a,b,c)=(-a,b,-c)$ commutes with $\rho$: it cha
 \end{figure}
 
 \subsection{Permutation matrices and spectra}
-Graph theory gives immediate invariants for testing a computation. Define $P_D$ on the vector space with basis $e_f$ indexed by reduced primitive forms by $P_De_f=e_{\rho(f)}$. Let $\ell_1,\ldots,\ell_h$ be the component lengths.
+Graph theory gives immediate invariants for testing a computation. Define $P_D$ on the complex vector space with basis $e_f$ indexed by reduced primitive forms by $P_De_f=e_{\rho(f)}$. Let $\ell_1,\ldots,\ell_h$ be the component lengths.
 \begin{theorem}\label{thm:spectrum}
 The characteristic polynomial and traces satisfy
 \begin{equation}\label{eq:spectrum}
@@ -529,10 +568,10 @@ For $D=1353$ the polynomial is $(t^{12}-1)^2(t^{20}-1)^2$. In particular $\tr(P_
 \[
  c_\ell=\frac1\ell\sum_{d\mid\ell}\mu(\ell/d)\tr(P_D^d),
 \]
-where $\mu$ is the number-theoretic M\"obius function. The spectrum determines the multiset of cycle lengths, but does not in general determine the class-group multiplication law. These formulas are elementary graph consequences, not claimed as new number-theoretic results.
+where $\mu$ is the number-theoretic M\"obius function. The spectrum determines the multiset of cycle lengths, but it does not in general determine the class-group multiplication law (Section \ref{sec:isospectral}). These formulas are elementary graph consequences, not new number-theoretic results.
 
-\subsection{Weighted graphs and infrastructure}
-Orient the edges in the continued-fraction direction $\rho^{-1}$. Attach to $f_i\to f_{i+1}$ the positive weight $\log x_{i+1}$. Equation \eqref{eq:idealstep} shows why this is an arithmetic distance: rescaling the ideal norms introduces the extra term $\log(A_{i+1}/A_i)$, which telescopes on closed paths. Around a signed cycle the total weight is $\log\epsilon_+$, where $\epsilon_+$ is the positive-norm unit obtained from that traversal. For the principal cycle this is the positive-norm regulator described after \eqref{eq:unit}. The unweighted cycle remembers the number of steps but not their arithmetic sizes. Figure \ref{fig:weight} depicts the first two edges in the continued-fraction direction.
+\subsection{Weighted graphs and infrastructure}\label{sec:weighted}
+Orient the edges in the continued-fraction direction $\rho^{-1}$, and attach to $f_i\to f_{i+1}$ the positive weight $\log x_{i+1}$. Equation \eqref{eq:idealstep} shows why this is an arithmetic distance: rescaling the ideal norms introduces the extra term $\log(Q_{i+1}/Q_i)$, which telescopes on closed paths. Around a signed cycle the total weight is therefore $\log\epsilon_+$, where $\epsilon_+$ is the positive-norm unit obtained from that traversal. For the principal cycle this is the positive-norm regulator described after \eqref{eq:unit}. The unweighted cycle remembers the number of steps but not their arithmetic sizes. Figure \ref{fig:weight} depicts the first two edges in the continued-fraction direction.
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
@@ -548,18 +587,18 @@ Orient the edges in the continued-fraction direction $\rho^{-1}$. Attach to $f_i
 \end{tikzpicture}
 \caption{A weighted principal reduction cycle for $D=1353$. Edge labels are arithmetic distances, not the drawn geometric lengths.}\label{fig:weight}
 \end{figure}
-For example $\log((s+35)/2)$ is much larger than $\log((s+35)/64)$ for $D=1353$.
+For example, for $D=1353$ the weight $\log((s+35)/2)\approx3.58$ of the edge into $f_0$ is much larger than the weight $\log((s+35)/64)\approx0.11$ of the edge out of it.
 
 This weighted graph makes the infrastructure visible as a circle of circumference $\log\epsilon_+$ for the principal class. A natural computational question is how much error is introduced when adding circle coordinates and choosing a nearby reduced representative. One can record the displacement produced by the reduction after composition and compare it to the largest edge weight. This is an experiment to be designed with a precise distance convention, not a proved new bound. Existing infrastructure algorithms in \cite{Le82,Wi85} provide the appropriate baseline.
 
 \subsection{Schreier graphs, the Farey tree and topographs}
-The finite graph compresses the whole orbit of a form. The infinite graph retains changes of integral basis. Let $\Gamma=PSL_2(\Z)=SL_2(\Z)/\{\pm I\}$. It acts on forms because $-I$ acts trivially. For a form $f$, its stabilizer $H_f$ consists of elements fixing $f$. The orbit is identified with the left cosets $H_f\backslash\Gamma$ by $H_f\gamma\mapsto f|\gamma$. Its Schreier graph has an edge labeled by a generator $g$ from $H_f\gamma$ to $H_f\gamma g$. One can use $W,T_1$ and their inverses. Reduction steps are paths labeled $WT_m$, potentially compressing many single generator edges.
+The finite graph compresses the whole orbit of a form, while an infinite graph retains the changes of integral basis. Let $\Gamma=PSL_2(\Z)=SL_2(\Z)/\{\pm I\}$, which acts on forms because $-I$ acts trivially. For a form $f$, its stabilizer $H_f$ consists of the elements fixing $f$. The orbit of $f$ is identified with the set $H_f\backslash\Gamma$ of right cosets by $H_f\gamma\mapsto f|\gamma$. Its Schreier graph has an edge labeled by a generator $g$ from $H_f\gamma$ to $H_f\gamma g$; one can use $W$, $T_1$ and their inverses. Reduction steps are paths labeled $WT_m$, each of which may compress many single-generator edges.
 
-A more geometric graph uses the Farey tessellation of the upper half-plane. Its vertices on the boundary are rational slopes, joined when the corresponding primitive integer vectors have determinant $\pm1$. Its dual graph is a trivalent tree. The Conway topograph labels the regions by values of the quadratic form on primitive vectors up to sign. If $u,v$ form a unimodular basis, the parallelogram identity reads
+A more geometric graph uses the Farey tessellation of the upper half-plane. Its vertices on the boundary are rational slopes, joined when the corresponding primitive integer vectors have determinant $\pm1$, and its dual graph is a trivalent tree. The Conway topograph labels the regions by the values of the quadratic form on primitive vectors up to sign. If $u,v$ form a unimodular basis, the parallelogram identity
 \[
- f(u+v)+f(u-v)=2f(u)+2f(v).
+ f(u+v)+f(u-v)=2f(u)+2f(v)
 \]
-It propagates values through the tree. For the principal form at $1353$, $f(e_1)=1$, $f(e_2)=-32$, $f(e_1+e_2)=4$, and $f(e_1-e_2)=-66$. The identity gives $4-66=2(1-32)$. The river consists of edges separating positive and negative labels. The classical theory describes reduction as moving along this river. For detailed treatments see \cite{Co97,UZD17,OS24}. In the modular-tree quotient by a stabilizer, a \c{c}ark has a spine with distinguished edges representing reduced forms. Our finite cycle records these reduction steps rather than all tree edges.
+propagates values through the tree. For the principal form at $1353$, $f(e_1)=1$, $f(e_2)=-32$, $f(e_1+e_2)=4$, and $f(e_1-e_2)=-66$, and indeed $4-66=2(1-32)$. The river consists of the edges separating positive and negative labels, and the classical theory describes reduction as moving along this river; for detailed treatments see \cite{Co97,UZD17,OS24}. In the modular-tree quotient by a stabilizer, a \c{c}ark has a spine with distinguished edges representing reduced forms. Our finite cycle records these reduction steps rather than all tree edges.
 
 \begin{figure}[htbp]
 \centering
@@ -574,34 +613,37 @@ It propagates values through the tree. For the principal form at $1353$, $f(e_1)
 \caption{Local Conway topograph for $(1,35,-32)$. The two labels on opposite sides of the central edge have opposite signs.}\label{fig:topograph}
 \end{figure}
 
-\subsection{Equivariant reduction graphs and twisted traces}\label{sec:equivariant}
-The ordinary permutation spectrum counts cycles but discards their arithmetic symmetries. We now retain the sign change and a reflection. Throughout this section the discriminant satisfies the standing assumptions of the background section, and $\mathcal A=C^+(R)$ is written multiplicatively. Write $U\in\mathcal A$ for the class of the ideal $sR$, where $s=\sqrt D$. Then $U^2=1$, and $U=1$ exactly when $R$ has a unit of negative norm: a generator of $sR$ of positive norm exists exactly in that case. The sign change $\tau$ acts on classes by multiplication by $U$.
+\section{Symmetries, traces and coverings}\label{sec:symmetries}
+The ordinary permutation spectrum counts cycles but discards their arithmetic symmetries. This section retains the sign change and a reflection, computes the resulting twisted traces, and identifies them with genus-theoretic counts. It then compares reduction graphs of different discriminants: isospectral graphs with different class groups, and graphs of nested orders. Throughout, the discriminant satisfies the standing assumptions of Section \ref{sec:background}, and $\mathcal A=C^+(R)$ is written multiplicatively.
 
-Define the reflection $r(a,b,c)=(c,b,a)$. Both $\tau$ and $r$ preserve reducedness. Indeed, the reduced condition gives $(s-b)/2<|a|<(s+b)/2$, and taking $|c|=(s^2-b^2)/(4|a|)$ preserves that interval. The map $r$ induces inversion on $\mathcal A$: exchanging $x$ and $y$ is an improper change of variables, and every improper change is a proper change composed with $(x,y)\mapsto(x,-y)$, which sends the class to its inverse by the form--ideal dictionary. Neither $\tau$ nor $r$ fixes a reduced form, since $ac<0$. The neighbor criterion of Lemma \ref{lem:neighbor} gives $r\rho r=\rho^{-1}$. Let $T_D e_f=e_{\tau f}$ and $R_D e_f=e_{rf}$, on the same complex vector space as $P_D$. Thus
+\subsection{Equivariant reduction graphs and twisted traces}\label{sec:equivariant}
+Write $U\in\mathcal A$ for the class of the ideal $sR$, where $s=\sqrt D$. Then $U^2=1$, and $U=1$ exactly when $R$ has a unit of negative norm, since a generator of $sR$ of positive norm exists exactly in that case. The sign change $\tau$ acts on classes by multiplication by $U$.
+
+Define the reflection $r(a,b,c)=(c,b,a)$. Both $\tau$ and $r$ preserve reducedness; for $r$ this is Lemma \ref{lem:frobenius}. The map $r$ induces inversion on $\mathcal A$, since $r(f)=(a,-b,c)|W$ and $(a,-b,c)$ represents the inverse class. Neither $\tau$ nor $r$ fixes a reduced form, since $ac<0$. The neighbor criterion of Lemma \ref{lem:neighbor} gives $r\rho r=\rho^{-1}$: if $g=(c,b',c')$ is the right neighbor of $f=(a,b,c)$, then $r(f)=(c,b,a)$ is the right neighbor of $r(g)=(c',b',c)$. Let $\Theta_D e_f=e_{\tau f}$ and $\Sigma_D e_f=e_{rf}$, on the same complex vector space as $P_D$. Thus
 \begin{equation}\label{eq:equivrelations}
- T_D^2=R_D^2=I,\qquad T_DP_D=P_DT_D,\qquad
- R_DP_DR_D=P_D^{-1},\qquad T_DR_D=R_DT_D.
+ \Theta_D^2=\Sigma_D^2=I,\qquad \Theta_DP_D=P_D\Theta_D,\qquad
+ \Sigma_DP_D\Sigma_D=P_D^{-1},\qquad \Theta_D\Sigma_D=\Sigma_D\Theta_D.
 \end{equation}
-If $L$ is the least common multiple of the cycle lengths, the operators give a representation of the product of the order-$2L$ dihedral group with a cyclic group of order two. The representation need not be faithful.
+If $L$ is the least common multiple of the cycle lengths, the operators give a representation of the product of the dihedral group of order $2L$ with a cyclic group of order two. The representation need not be faithful.
 
 \begin{theorem}\label{thm:twistedtrace}
-Let $A_2=|\mathcal A[2]|$, where $\mathcal A[2]=\{C:C^2=1\}$, and let $B_2=|\{C:C^2=U\}|$. For every integer $n$,
+Let $n_2=|\mathcal A[2]|$, where $\mathcal A[2]=\{C:C^2=1\}$, and let $n_U=|\{C:C^2=U\}|$. For every integer $n$,
 \begin{align}
- \tr(R_DP_D^n)&=\begin{cases}2A_2& n\text{ odd},\\0& n\text{ even},\end{cases}\label{eq:rt}\\
- \tr(T_DR_DP_D^n)&=\begin{cases}2B_2& n\text{ even},\\0& n\text{ odd}.\end{cases}\label{eq:trt}
+ \tr(\Sigma_DP_D^n)&=\begin{cases}2n_2& n\text{ odd},\\0& n\text{ even},\end{cases}\label{eq:rt}\\
+ \tr(\Theta_D\Sigma_DP_D^n)&=\begin{cases}2n_U& n\text{ even},\\0& n\text{ odd}.\end{cases}\label{eq:trt}
 \end{align}
 In addition,
 \begin{equation}\label{eq:tp}
- \tr(T_DP_D^n)=
+ \tr(\Theta_DP_D^n)=
  \begin{cases}
  \displaystyle\sum_{C:\ n\equiv\ell(C)/2\ (\bmod\ \ell(C))}\ell(C),&U=1,\\
- 0,&U\ne1.
+ 0,&U\ne1,
  \end{cases}
 \end{equation}
-Here $\ell(C)$ is the signed reduction cycle length of $C$.
+where $\ell(C)$ is the length of the signed reduction cycle of $C$.
 \end{theorem}
 \begin{proof}
-Index a cycle by $j\in\Z/\ell\Z$ so that $\rho$ adds one. Since $\rho$ changes the sign of the leading coefficient, $\ell$ is even and sign alternates with $j$. The reflection $r$ preserves the cycle exactly when $C=C^{-1}$. On such a cycle it has the form $j\mapsto h-j$ for some odd $h$, since it changes the sign. The permutation $r\rho^n$ fixes $j$ precisely when $2j=h-n$ modulo $\ell$. For even $\ell$, there are two solutions if the right-hand side is even and none otherwise. This proves \eqref{eq:rt}. The same argument for $\tau r$ uses the class action $C\mapsto UC^{-1}$ and an even $h$, because $\tau r$ preserves sign. It proves \eqref{eq:trt}. Finally, $\tau$ preserves a component exactly when $U=1$. On such a component it commutes with rotation, hence is a rotation itself. Its order is two and it has no fixed points, so it is the rotation by $\ell/2$. This proves \eqref{eq:tp}, because a permutation trace counts fixed vertices.
+A permutation trace counts fixed vertices. Index a cycle by $j\in\Z/\ell\Z$ so that $\rho$ adds one, starting from a vertex $f_0$. Since $\rho$ changes the sign of the leading coefficient, $\ell$ is even and the sign alternates with $j$. The reflection $r$ maps the cycle of $C$ to the cycle of $C^{-1}$, so it preserves the cycle exactly when $C=C^{-1}$. On such a cycle write $r(f_0)=\rho^hf_0$; then $r\rho r=\rho^{-1}$ gives $r(\rho^jf_0)=\rho^{h-j}f_0$, so $r$ acts by $j\mapsto h-j$. Here $h$ is odd, because $r$ changes the sign of the leading coefficient. The permutation $r\rho^n$ fixes $j$ precisely when $2j\equiv h-n\pmod\ell$. Since $\ell$ is even, there are two solutions if $h-n$ is even and none otherwise. This proves \eqref{eq:rt}. The same argument for $\tau r$ uses the class action $C\mapsto UC^{-1}$ and an even $h$, because $\tau r$ preserves the sign; it proves \eqref{eq:trt}. Finally, $\tau$ preserves a component exactly when $U=1$. On such a component it commutes with $\rho$, hence is a rotation; its order is two and it has no fixed points, so it is the rotation by $\ell/2$. This proves \eqref{eq:tp}.
 \end{proof}
 
 \begin{figure}[htbp]
@@ -622,45 +664,54 @@ Index a cycle by $j\in\Z/\ell\Z$ so that $\rho$ adds one. Since $\rho$ changes t
 \end{figure}
 
 \begin{corollary}\label{cor:char}
-The ordinary spectrum, the two integers $A_2,B_2$, and the flag $U=1$ determine the character of the representation in \eqref{eq:equivrelations}. For two discriminants with the same cycle lengths, equality of these data is equivalent to isomorphism of the complex representations of the common finite group.
+The ordinary spectrum, the two integers $n_2,n_U$, and the flag $U=1$ determine the character of the representation in \eqref{eq:equivrelations}. For two discriminants with the same cycle lengths, equality of these data is equivalent to isomorphism of the complex representations of the common finite group.
 \end{corollary}
 \begin{proof}
-The group elements have four types of normal forms: $P_D^n$, $T_DP_D^n$, $R_DP_D^n$, and $T_DR_DP_D^n$. Theorems \ref{thm:spectrum} and \ref{thm:twistedtrace} give their traces. Conversely, these traces recover the cycle lengths and the counts $A_2,B_2$. They also recover the flag $U=1$, since this is equivalent to $\tr(T_DP_D^n)>0$ for some $n$. Complex characters determine representations of finite groups.
+The group elements have four types of normal forms: $P_D^n$, $\Theta_DP_D^n$, $\Sigma_DP_D^n$, and $\Theta_D\Sigma_DP_D^n$. Theorems \ref{thm:spectrum} and \ref{thm:twistedtrace} give their traces. Conversely, these traces recover the cycle lengths and the counts $n_2,n_U$. They also recover the flag $U=1$, since it is equivalent to $\tr(\Theta_DP_D^n)>0$ for some $n$. Complex characters determine representations of finite groups.
 \end{proof}
-This identifies exactly the information added by the specified twisted character, not by arbitrary additional arithmetic labels or by a simultaneous permutation-set isomorphism. At $D=5$ the only signed cycle has length two, and $T_D=P_D=R_D$, giving $A_2=B_2=1$.
+When $U=1$ the equation $C^2=U$ is $C^2=1$, so $n_U=n_2$ and the datum $n_U$ is redundant. The corollary identifies exactly the information added by the specified twisted character, not by arbitrary additional arithmetic labels or by an isomorphism of permutation sets. At $D=5$ the only signed cycle has length two, $\Theta_D=P_D=\Sigma_D$, and $n_2=n_U=1$.
 
 \subsection{Genus theory and fixed vertices}\label{sec:genusgraph}
-The first twisted trace counts ambiguous classes. The second has a direct expression as a sum-of-squares count. These are graph formulations of classical arithmetic phenomena.
+The first twisted trace counts ambiguous classes. The second has a direct expression as a count of representations of $D$, and for fundamental discriminants both are determined by the factorization of $D$. These are graph formulations of classical arithmetic phenomena.
 \begin{corollary}\label{cor:squares}
 Under the standing hypotheses,
 \begin{equation}\label{eq:squares}
- B_2=\#\{(a,b)\in\Z_{>0}^2:b^2+4a^2=D,\ \gcd(a,b)=1\}.
+ n_U=\#\{(a,b)\in\Z_{>0}^2:b^2+4a^2=D,\ \gcd(a,b)=1\}.
 \end{equation}
-The count is either zero or $A_2$. In particular, $U$ is a square in $\mathcal A$ if and only if such a primitive representation exists.
+The count is either zero or $n_2$. In particular, $U$ is a square in $\mathcal A$ if and only if such a primitive representation exists.
 \end{corollary}
 \begin{proof}
-A fixed vertex of $\tau r$ is exactly $(a,b,-a)$, with $a\ne0$ and $b>0$. Its discriminant is $b^2+4a^2$. Conversely a pair counted on the right gives two primitive forms $(\pm a,b,\mp a)$. They are reduced because $s>2a$ and $s<2a+b$. Thus the right side equals half of $\tr(T_DR_D)$, and Theorem \ref{thm:twistedtrace} gives the identity. The nonempty fiber of the squaring homomorphism is a coset of its kernel $\mathcal A[2]$.
+A fixed vertex of $\tau r$ is exactly a reduced form $(a,b,-a)$, with $a\ne0$ and $b>0$; its discriminant is $b^2+4a^2$. Conversely a pair counted on the right gives two primitive forms $(\pm a,b,\mp a)$, which are reduced because $s>2a$ and $s<2a+b$. Thus the right side equals half of $\tr(\Theta_D\Sigma_D)$, and Theorem \ref{thm:twistedtrace} gives the identity. The nonempty fibers of the squaring homomorphism are cosets of its kernel $\mathcal A[2]$.
 \end{proof}
-For $221$, the pairs $(a,b)=(7,5),(5,11)$ give $B_2=2$. For $1353$, divisibility by $3$ would force both $a$ and $b$ divisible by $3$, which is impossible for a primitive representation. Thus $B_2=0$.
+For $221$, the pairs $(a,b)=(7,5),(5,11)$ give $n_U=2$. For $1353$, divisibility by $3$ would force both $a$ and $b$ to be divisible by $3$, which is impossible for a primitive representation. Thus $n_U=0$.
 
-The quotient $\mathcal A/\mathcal A^2$ has order $A_2$ by the first isomorphism theorem. For fundamental discriminants this is the genus quotient of classical genus theory. For higher ranks, one can form a functional digraph on the components of $G_D$, with the arrow $C\to C^2$ computed by composition. Let $N_j$ be the number of vertices sent to the identity in at most $j$ squaring steps, counting the identity itself. Then $N_j=|\mathcal A[2^j]|$, and $\log_2(N_j/N_{j-1})$ counts the cyclic factors of the $2$-primary group whose orders are at least $2^j$. This follows by applying the formula to each cyclic factor. It is a useful baseline, not a shortcut: this graph already uses composition. The research problem is to recover these counts from local labels on reduced forms without first computing the group law. Compare the graph-theoretic 4-rank criterion of Lagarias \cite{La80c}, and the higher R\'edei symbols discussed by Stevenhagen \cite{St22}. A result that merely recasts those criteria should be identified as such.
+\begin{remark}[Genus theory]\label{rem:genus}
+Suppose $D$ is fundamental, with $t$ distinct prime factors. By genus theory the two-rank of $\mathcal A$ is $t-1$, so $n_2=2^{t-1}$ (see \cite{Bu89,Co89}). The count \eqref{eq:squares} is classical too. An odd squarefree $D$ has a primitive representation as a sum of two squares exactly when every prime factor of $D$ is congruent to $1$ modulo $4$, and then it has $2^t$ primitive representations $x^2+y^2$ with $x,y>0$; in exactly half of them $y$ is even. Hence
+\[
+ n_U=\begin{cases}2^{t-1},&\text{every prime factor of $D$ is $\equiv1\pmod4$},\\0,&\text{otherwise.}\end{cases}
+\]
+So for fundamental discriminants the twisted traces \eqref{eq:rt} and \eqref{eq:trt} depend only on the factorization of $D$, and Corollary \ref{cor:squares} is a graph-theoretic form of the classical criterion that $U$ is a square in $\mathcal A$ exactly when no prime factor of $D$ is congruent to $3$ modulo $4$. Of the data in Corollary \ref{cor:char} beyond the cycle lengths, only the flag $U=1$, that is, the solvability of the negative Pell equation $t^2-Du^2=-4$, is not determined by the factorization of $D$. The research script checks both formulas for all $1{,}008$ fundamental $D\le5000$.
+\end{remark}
+
+The quotient $\mathcal A/\mathcal A^2$ has order $n_2$ by the first isomorphism theorem. For fundamental discriminants this is the genus group of classical genus theory. For higher ranks, one can form a functional digraph on the components of $G_D$, with an arrow $C\to C^2$ computed by composition. Let $N_j$ be the number of classes sent to the identity in at most $j$ squaring steps, counting the identity itself. Then $N_j=|\mathcal A[2^j]|$, and $\log_2(N_j/N_{j-1})$ is the number of cyclic factors of the $2$-primary part of $\mathcal A$ of order at least $2^j$; this follows by applying the formula to each cyclic factor. It is a useful baseline, not a shortcut, because this graph already uses composition. The research problem is to recover these counts from local labels on reduced forms without first computing the group law. Compare the graph-theoretic 4-rank criteria of Lagarias \cite{La80c}, Hurrelbrink \cite{Hu94} and Kingan \cite{Ki95}, the survey \cite[Section 5]{Le03}, and the higher R\'edei symbols discussed by Stevenhagen \cite{St22}. A result that merely recasts those criteria should be identified as such.
 
 \subsection{Isospectral reduction graphs with different class groups}\label{sec:isospectral}
-The following exact examples test the information content of the preceding constructions. They use the enumeration in Proposition \ref{prop:enumerate} and the composition rule in Lemma \ref{lem:compose}. The supplied research script computes the element orders from the complete class multiplication tables; the number of elements of each order determines the isomorphism type of a finite abelian group.
+The following exact examples test the information content of the preceding constructions. They use the enumeration in Proposition \ref{prop:enumerate} and the composition rule in Lemma \ref{lem:compose}. The research script computes the element orders from the complete class multiplication tables; the number of elements of each order determines the isomorphism type of a finite abelian group.
 \begin{table}[htbp]
 \centering
-\caption{Identical ordinary spectra at $165$ and $221$, distinguished by twisted traces. The entry $U=1$ is false in all three columns.}\label{tab:twisted}
+\caption{Identical ordinary spectra at $165$ and $221$, distinguished by twisted traces.}\label{tab:twisted}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 &165&221&1353\\\midrule
 Factorization&$3\cdot5\cdot11$&$13\cdot17$&$3\cdot11\cdot41$\\
 Cycle lengths&$2,2,4,4$&$2,2,4,4$&$12,12,20,20$\\
 Class group&$C_2\times C_2$&$C_4$&$C_2\times C_2$\\
-$\tr(R_DP_D)$&8&4&8\\
-$\tr(T_DR_D)$&0&4&0\\\bottomrule
+Unit of norm $-1$ ($U=1$)&no&no&no\\
+$\tr(\Sigma_DP_D)=2n_2$&8&4&8\\
+$\tr(\Theta_D\Sigma_D)=2n_U$&0&4&0\\\bottomrule
 \end{tabular}
 \end{table}
-In particular, the directed reduction graphs for $165$ and $221$ are isomorphic and both characteristic polynomials are $(t^2-1)^2(t^4-1)^2$, yet the narrow groups are not isomorphic. The multiplication tables give three elements of order two for $165$, and one element of order two and two of order four for $221$. This finite counterexample is reproducible by \texttt{research\_quadratic\_forms.py}.
+In particular, the directed reduction graphs for $165$ and $221$ are isomorphic, and both characteristic polynomials are $(t^2-1)^2(t^4-1)^2$, yet the narrow class groups are not isomorphic. The multiplication tables give three elements of order two for $165$, and one element of order two and two of order four for $221$. In the language of Remark \ref{rem:genus}, the twisted traces see that $165$ has three prime factors, two of which ($3$ and $11$) are $\equiv3\pmod4$, while $221$ has two, both $\equiv1\pmod4$. This finite example is reproducible with \texttt{research\_quadratic\_forms.py}.
 
 \begin{figure}[htbp]
 \centering
@@ -679,26 +730,39 @@ In particular, the directed reduction graphs for $165$ and $221$ are isomorphic 
 \caption{Isomorphic unweighted directed reduction graphs, but different narrow class groups. The class-group structure is not part of the displayed graph.}\label{fig:isospectral}
 \end{figure}
 
-The exact scan of all 1,215 positive nonsquare discriminants congruent to $1$ modulo $4$ through $5000$ found no bucket with two nonisomorphic class groups having the same data of Corollary \ref{cor:char} among buckets with class number at least eight. This statement is a bounded computational observation, not evidence for a universal theorem. For each discriminant the code compares two complete enumerations and checks the symmetries and both trace identities on the component set. In repeated-data buckets of class number at least eight, it compares element-order counts using full multiplication tables. A feasible next problem is to find the first collision for the enriched character, or to prove restrictions on such collisions. Compare equal-discriminant fields only when appropriate: the experiment compares different discriminants without retaining $D$ as a vertex label.
+The data of Corollary \ref{cor:char} do not always determine the class group. The odd part of $\mathcal A$ is invisible to $n_2$ and $n_U$, and so is the structure of the $2$-part beyond its rank and the position of $U$. For groups of order less than $9$, however, the order and the two-rank already determine the group. The first orders at which two discriminants with the same data of Corollary \ref{cor:char} could have nonisomorphic class groups are therefore $9$ ($C_9$ and $C_3\times C_3$), $16$ ($C_8\times C_2$ and $C_4\times C_4$) and $18$ ($C_{18}$ and $C_6\times C_3$). The research script groups the $1{,}215$ positive nonsquare discriminants $D\equiv1\pmod4$ up to $5000$ by these data. Only six groups with $h^+\ge8$ contain more than one discriminant, and all six have $h^+=8$, where no collision is possible. The class numbers $9$, $16$ and $18$ occur $3$, $11$ and $1$ times, never twice with the same data. So this range contains no test case. A feasible next problem is to extend the scan until such cases occur, or to prove restrictions on collisions. The underlying question is whether the multiset of cycle lengths determines the odd part of the class group, and the structure of the $2$-part beyond its rank.
 
 \subsection{Harmonic morphisms between orders}\label{sec:harmonic}
-Fix an odd fundamental discriminant $D_0$ and write $R_m=\Z+m\mathcal O_K$ for odd conductors $m$, so that its discriminant is $m^2D_0$. If $m\mid n$, extension of invertible fractional ideals defines a homomorphism $C^+(R_n)\to C^+(R_m)$. Extension respects products, sends an inverse to an inverse, and sends a principal ideal generated by a positive-norm element to one of the same type. In particular the identity maps to the identity. The question is whether this component map has a useful lift to the reduction graphs.
+Fix an odd fundamental discriminant $D_0$ and write $R_m=\Z+m\mathcal O_K$ for odd conductors $m$, so that $R_m$ has discriminant $m^2D_0$. If $m\mid n$, extension of invertible fractional ideals defines a homomorphism $C^+(R_n)\to C^+(R_m)$: extension respects products, sends an inverse to an inverse, and sends a principal ideal with a generator of positive norm to one of the same type. In particular the identity maps to the identity. The question is whether this map of components has a useful lift to the reduction graphs.
 
-\begin{proposition}\label{prop:coverobstruction}
-A map between directed cycles of lengths $p$ and $q$ that commutes with the successor maps exists exactly when $q\mid p$. When it exists it is a covering of degree $p/q$. Ideal extension need not lift to such a map of reduction graphs.
-\end{proposition}
+We use harmonic morphisms in the sense of Baker and Norine \cite{BN09}; see also \cite{MJ26}.
+\begin{definition}\label{def:harmonic}
+Let $\Gamma_1,\Gamma_2$ be finite undirected graphs, with multiple edges allowed. A morphism $\varphi:\Gamma_1\to\Gamma_2$ sends vertices to vertices, and sends each edge either to an edge joining the images of its endpoints or to a vertex (a vertical edge, both of whose endpoints map to that vertex). The morphism is harmonic if, for every vertex $x$ of $\Gamma_1$, the number $m_\varphi(x)$ of edges at $x$ that map to a given edge $e'$ at $\varphi(x)$ does not depend on $e'$. If $\Gamma_2$ is connected and $\varphi$ is harmonic and nonconstant, the number of edges of $\Gamma_1$ mapping to an edge of $\Gamma_2$ does not depend on that edge; it is the degree of $\varphi$.
+\end{definition}
+For example, a covering map, which is a bijection from the edges at each vertex $x$ onto the edges at $\varphi(x)$, is harmonic with $m_\varphi\equiv1$, and its degree is the number of preimages of any vertex. In particular, wrapping a cycle of length $kq$ around a cycle of length $q$ is a harmonic morphism of degree $k$.
+
+\begin{lemma}\label{lem:cyclemaps}
+A map between directed cycles of lengths $p$ and $q$ that commutes with the successor maps exists exactly when $q\mid p$. When it exists, it is a covering of degree $p/q$.
+\end{lemma}
 \begin{proof}
-After choosing a target image of the first vertex, commutation forces vertex $j$ to map to $j$ plus a constant modulo $q$. Closing the source cycle is possible exactly when $p\equiv0\pmod q$. Every target vertex then has $p/q$ preimages. For the counterexample take $D_0=17$, $m=1$, $n=3$. Exact enumeration gives principal signed cycle lengths $6$ for $D=17$ and $8$ for $D=153$. Since extension must map the principal class to the principal class, a commuting map would require $6\mid8$, which is false.
+After the image of the first vertex is chosen, commutation forces vertex $j$ to map to $j$ plus a constant modulo $q$. Closing the source cycle is possible exactly when $p\equiv0\pmod q$, and then every target vertex has $p/q$ preimages.
 \end{proof}
 
-There is nonetheless a natural metric-circle comparison. Write $\epsilon_m^+>1$ for the generator of the totally positive units of $R_m$ and $\mathcal R_m^+=\log\epsilon_m^+$ for the positive regulator. Unit inclusion gives $\epsilon_n^+=(\epsilon_m^+)^k$ for a positive integer $k$: the index is finite, since reduction modulo $n\mathcal O_K$ sends units to a finite group, and a power is congruent to one. Consequently $\mathcal R_n^+=k\mathcal R_m^+$. The principal weighted reduction cycles have these circumferences. With the principal form as origin on both, there is a length-preserving local covering
-\begin{equation}\label{eq:metriccover}
- \R/(\mathcal R_n^+\Z)\longrightarrow\R/(\mathcal R_m^+\Z),\qquad
- t\longmapsto t\pmod{\mathcal R_m^+}.
-\end{equation}
-Here length-preserving means a local isometry, not equality of total circumferences. Subdivide the target at the images of the source vertices and subdivide the source at all preimages of the resulting target vertices. The map is then a graph covering of the subdivisions and, in particular, a harmonic morphism of degree $k$ (the two directions at a target vertex have one preimage direction each at any vertex above it). This proves an existence result for principal metric circles. It does not prove that a reduced ideal extends to the ideal indicated by the chosen metric coordinate, nor does it give an unweighted map on the original vertex sets.
+\begin{proposition}\label{prop:coverobstruction}
+Take $D_0=17$, $m=1$ and $n=3$, so that the discriminants are $17$ and $153$. Extension of ideals from $R_3$ to $\mathcal O_K$ does not lift to a successor-preserving map from $G_{153}$ to $G_{17}$.
+\end{proposition}
+\begin{proof}
+Exact enumeration shows that $G_{17}$ is a single cycle of length $6$, and that $G_{153}$ consists of two cycles of length $8$ (so $h^+=1$ and $h^+=2$, respectively). A lift would map the principal cycle of $G_{153}$ to the principal cycle of $G_{17}$ commuting with the successor maps, which by Lemma \ref{lem:cyclemaps} requires $6\mid8$.
+\end{proof}
 
-For $D=17$ the exact unit is $33+8\sqrt{17}$. For $D=153$ it is $2177+176\sqrt{153}=(33+8\sqrt{17})^2$, so the metric degree is two, in contrast to the incompatible unweighted cycle lengths. One can also check the index directly: the first unit does not belong to $\Z+3\mathcal O_K$, but its square does. Figure \ref{fig:conductor} illustrates the distinction.
+There is nonetheless a natural comparison of metric circles. Write $\epsilon_m^+>1$ for the generator of the totally positive units of $R_m$ and $\Reg_m^+=\log\epsilon_m^+$ for the positive regulator. Unit inclusion gives $\epsilon_n^+=(\epsilon_m^+)^k$ for a positive integer $k$. Indeed the index is finite: reduction modulo $n\mathcal O_K$ sends the units of $R_m$ to a finite group, so some power of each unit is congruent to $1$ and therefore lies in $R_n$. Consequently $\Reg_n^+=k\Reg_m^+$, and the principal weighted reduction cycles have these circumferences. With the principal form as origin on both, there is a length-preserving local covering
+\begin{equation}\label{eq:metriccover}
+ \R/(\Reg_n^+\Z)\longrightarrow\R/(\Reg_m^+\Z),\qquad
+ t\longmapsto t\pmod{\Reg_m^+}.
+\end{equation}
+Here length-preserving means a local isometry, not equality of total circumferences. Subdivide the target at the images of the source vertices, and subdivide the source at all preimages of the resulting target vertices. Regarded as undirected graphs, the subdivided circles are then cycles of lengths $kq$ and $q$ for some $q$, and the map is a covering of degree $k$, hence a harmonic morphism of degree $k$ in the sense of Definition \ref{def:harmonic}. This proves an existence result for principal metric circles. It does not prove that a reduced ideal extends to the ideal indicated by the chosen metric coordinate, and it does not give a map on the original vertex sets.
+
+For $D=17$ the exact unit is $33+8\sqrt{17}$. For $D=153$ it is $2177+176\sqrt{153}=(33+8\sqrt{17})^2$, so the metric degree is two, in contrast to the incompatible unweighted cycle lengths. One can check the index directly: the first unit does not belong to $\Z+3\mathcal O_K$, but its square does. Figure \ref{fig:conductor} illustrates the distinction.
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
@@ -711,125 +775,136 @@ For $D=17$ the exact unit is $33+8\sqrt{17}$. For $D=153$ it is $2177+176\sqrt{1
 \draw[->,thick] (1.6,.25)--node[above] {metric degree 2} (4.4,.25);
 \node[align=center] at (3,-2) {No successor-preserving map on the original vertices.};
 \end{tikzpicture}
-\caption{The conductor-three example. Vertex positions are schematic; the actual metric weights are logarithms of complete quotients. The covering requires subdivisions.}\label{fig:conductor}
+\caption{The conductor-three example, with $\epsilon=33+8\sqrt{17}$. Vertex positions are schematic; the actual metric weights are logarithms of complete quotients. The covering requires subdivisions.}\label{fig:conductor}
 \end{figure}
-The more substantial open problem is to choose origins for nonprincipal components and construct a lift compatible with ideal extension and arithmetic distances, rather than just an abstract map of circles. Determine how many subdivisions are required and whether the resulting pushforward and pullback operations have ideal-theoretic interpretations. Infrastructure and the geometry of modular geodesics provide natural comparisons \cite{Le82,DIT16}.
+The more substantial open problem is to choose origins for nonprincipal components and to construct a lift compatible with ideal extension and arithmetic distances, rather than just an abstract map of circles. One would like to know how many subdivisions are required, and whether the resulting pushforward and pullback operations have ideal-theoretic interpretations. Infrastructure and the geometry of modular geodesics provide natural comparisons \cite{Le82,DIT16}.
 
 \subsection{Cycle zeta functions and arithmetic characters}\label{sec:cyclezeta}
-The zeta function of a finite directed permutation graph is the reciprocal of its determinant, and counts repetitions of primitive cycles. In our setting it is
+For a permutation matrix $P$, the function $\det(I-uP)^{-1}$ is the zeta function of the corresponding directed graph, and its expansion counts repetitions of primitive cycles. In our setting it is
 \[
  Z_D(u)=\det(I-uP_D)^{-1}=\prod_{C\in\mathcal A}(1-u^{\ell(C)})^{-1}.
 \]
-This is a directed dynamical zeta function, not the usual Ihara zeta of the underlying undirected graph. For a complex character $\chi:\mathcal A\to\mathbb C^\times$ set
+This is a directed dynamical zeta function, not the usual Ihara zeta function of the underlying undirected graph. For a complex character $\chi:\mathcal A\to\mathbb C^\times$ set
 \begin{equation}\label{eq:twistedzeta}
  Z_D(u,\chi)=\prod_{C\in\mathcal A}(1-\chi(C)u^{\ell(C)})^{-1}.
 \end{equation}
-One can realize this by a weighted successor matrix: on each cycle give one edge weight $\chi(C)$ and all others weight one. Its $\ell(C)$-th power on the cycle is scalar multiplication by $\chi(C)$. Changing the chosen edge gives a conjugate matrix by a diagonal change of basis. Taking a formal logarithm gives the exact trace expansion
+One can realize this by a weighted successor matrix: on each cycle give one edge the weight $\chi(C)$ and all others weight one. Its $\ell(C)$-th power on the cycle is scalar multiplication by $\chi(C)$, and changing the chosen edge gives a conjugate matrix, by a diagonal change of basis. Taking a formal logarithm gives the exact trace expansion
 \[
  \log Z_D(u,\chi)=\sum_{n\ge1}\frac{u^n}{n}
  \sum_{C:\ell(C)\mid n}\ell(C)\chi(C)^{n/\ell(C)}.
 \]
 For the classes labeled in Figure \ref{fig:cayley} at $1353$, take $\chi(U)=-1$ and $\chi(V)=1$. Then $Z_D(u,\chi)=((1-u^{24})(1-u^{40}))^{-1}$.
 
-A feasible problem is to classify the multiset of rational functions \eqref{eq:twistedzeta} as $\chi$ varies, discarding the character-group labels to avoid assuming the very group structure one hopes to recover. Compare this invariant with the twisted traces of Section \ref{sec:equivariant}. If character labels and their group law are retained, the class group can already be recovered by duality. A more ambitious direction is to compare this finite construction with a zeta function of the infinite modular Schreier graph, and with Hecke $L$-functions. No such equality is asserted: the finite Euler factors here encode cycles, not prime ideals.
+A feasible problem is to classify the multiset of rational functions \eqref{eq:twistedzeta} as $\chi$ varies, discarding the labels by characters to avoid assuming the group structure one hopes to recover, and to compare this invariant with the twisted traces of Section \ref{sec:equivariant}. If the character labels and their group law are retained, the class group can already be recovered by duality. A more ambitious direction is to compare this finite construction with a zeta function of the infinite modular Schreier graph, and with Hecke $L$-functions. No such equality is asserted: the finite Euler factors here encode cycles, not prime ideals.
 
-\subsection{Weighted statistics and faster enumeration}\label{sec:statistics}
-The regulator measures the total length of a weighted principal cycle but does not describe its distribution of edge lengths. For each signed cycle put $w_i=\log x_i>0$, $S=\sum_i w_i$, and $p_i=w_i/S$. Define the moments and entropy by
+\section{Further directions}\label{sec:further}
+This section collects computational experiments and open questions suggested by the preceding sections. Nothing here is claimed as a theorem beyond the elementary statements that are proved.
+
+\subsection{Weighted statistics}\label{sec:statistics}
+The regulator measures the total length of a weighted principal cycle but does not describe the distribution of its edge lengths. For each signed cycle $C$ put $w_i=\log x_i>0$, $w(C)=\sum_i w_i$, and $p_i=w_i/w(C)$. Define the moments and entropy by
 \[
  M_j(C)=\sum_i w_i^j,\qquad H(C)=-\sum_i p_i\log p_i.
 \]
-The indexing starts at any vertex; rotation does not change these quantities. Since $\tau$ changes no absolute leading coefficient, it preserves the multiset of complete quotients and all these statistics. Therefore the statistics cannot distinguish the classes $C$ and $UC$. This limitation is independent of numerical precision.
+The indexing starts at any vertex, since rotation does not change these quantities. Since $\tau$ changes no absolute leading coefficient, it preserves the multiset of complete quotients and all these statistics. Therefore the statistics cannot distinguish the classes $C$ and $UC$, whatever the numerical precision.
 
 \begin{table}[htbp]
 \centering
 \caption{Approximate weighted statistics at $D=1353$, computed at 40 and 60 decimal digits. The values are rounded to six places, not interval-certified.}\label{tab:entropy}
 \begin{tabular}{@{}lrrrr@{}}\toprule
-Classes&$\ell$&$S$&$M_2$&$H$\\\midrule
+Classes&$\ell$&$w(C)$&$M_2$&$H$\\\midrule
 $E,U$&12&18.269449&44.025939&2.132954\\
 $V,UV$&20&18.269449&23.923566&2.777207\\\bottomrule\end{tabular}
 \end{table}
-At $1353$ the product of complete quotients on each signed cycle was checked exactly to equal the positive unit \eqref{eq:unit}; Table \ref{tab:entropy} compares distributions rather than totals. The entropy depends on the number of edges as well as their weights; $0\le H\le\log\ell$, by concavity of the logarithm (or the nonnegativity of relative entropy with respect to the uniform distribution). For cross-length comparisons use $H/\log\ell$ or $\log\ell-H$. One can test whether statistics discriminate ambiguous classes or genera after controlling for cycle length, $D$, and the unavoidable sign symmetry. Numerical associations are not proofs of arithmetic structure, and claims of distribution should be compared with existing continued-fraction and geodesic theory.
+At $1353$ the product of the complete quotients on each signed cycle was checked exactly to equal the positive unit \eqref{eq:unit}, so Table \ref{tab:entropy} compares distributions rather than totals. The entropy depends on the number of edges as well as their weights: $0\le H\le\log\ell$, by concavity of the logarithm. For comparisons across lengths use $H/\log\ell$ or $\log\ell-H$. One can test whether the statistics discriminate ambiguous classes or genera after controlling for cycle length, $D$, and the unavoidable sign symmetry. Numerical associations are not proofs of arithmetic structure, and claims about distributions should be compared with existing continued-fraction and geodesic theory.
 
-A second practical problem is accelerating the enumeration. For every odd $b$ with $0<b<s$, form the positive integer $N_b=(D-b^2)/4$. Enumerate its positive divisors $A$, set $c=-N_b/A$, and retain $(A,b,c)$ and its sign change only if the reduced and primitive conditions hold. This yields exactly the same vertices as Proposition \ref{prop:enumerate}: the divisor condition is equivalent to integrality of $c$, and each positive $A$ occurs once. The companion script implements trial division up to $\lfloor\sqrt{N_b}\rfloor$ and compares the complete output with the original double loop. Trial division alone does not improve the worst-case order of the elementary search bound; a simultaneous sieve for the factorizations of $N_b$ is a better candidate. Such a sieve is already described in FLINT's quadratic-form algorithms (in the positive-definite setting) \cite{Fl26}. Compare running time, memory, and exact agreement before claiming an improvement. A further research question is whether local genus labels and small prime-ideal composition edges can reduce the need for full multiplication tables.
+\subsection{Faster enumeration}\label{sec:enumeration}
+For every odd $b$ with $0<b<s$, form the positive integer $N_b=(D-b^2)/4$. Enumerate its positive divisors $A$, set $c=-N_b/A$, and retain $(A,b,c)$ and its sign change only if the reduced and primitive conditions hold. This yields exactly the same vertices as Proposition \ref{prop:enumerate}: the divisor condition is equivalent to integrality of $c$, and each positive $A$ occurs once. The companion script implements trial division up to $\lfloor\sqrt{N_b}\rfloor$ and compares the complete output with the original double loop. Trial division alone does not improve the worst-case order of the elementary search bound; a simultaneous sieve for the factorizations of the $N_b$ is a better candidate. Such a sieve is described in FLINT's documentation of its quadratic-form algorithms, in the positive-definite setting \cite{Fl26}. One should compare running time, memory and exact agreement before claiming an improvement. A further question is whether local genus labels and small prime-ideal composition edges can reduce the need for full multiplication tables.
 
-\subsection{Research directions}
-The preceding subsections identify concrete starting points for an expanded program. The following questions supplement them and are proposals, not claims that they are previously unknown open problems. In particular, the enriched-character collision search and the arithmetic lift of the metric covering are immediate follow-up tasks.
+\subsection{Research questions}
+The preceding sections identify concrete starting points for an expanded program. The following questions supplement them; they are proposals, not claims that the questions are previously unknown open problems. In particular, the collision search of Section \ref{sec:isospectral} and the arithmetic lift of the metric covering of Section \ref{sec:harmonic} are immediate follow-up tasks.
 \begin{enumerate}
-\item \textbf{Canonical cycle labels.} Encode each cycle by its lexicographically least rotation of its sequence of signed triples or digits with orientation. Test whether more compact codes recover all arithmetic distinctions. Unsigned digit necklaces alone lose the parity information from Proposition \ref{prop:cf}.
-\item \textbf{Symmetries and genus.} Study the involution $\tau$ and the reflection $r(a,b,c)=(c,b,a)$, which satisfies $r\rho r=\rho^{-1}$ by the neighbor lemma. Compare fixed components with ambiguous classes and genus characters. In particular, distinguish reflection of a cycle from fixed vertices. The known \c{c}ark symmetries in \cite{UZD17} are a benchmark.
+\item \textbf{Canonical cycle labels.} Encode each cycle by the lexicographically least rotation of its sequence of signed triples, or of its digits with orientation. Test whether more compact codes recover all arithmetic distinctions. Unsigned digit necklaces alone lose the parity information of Proposition \ref{prop:cf}.
+\item \textbf{Symmetries beyond genus theory.} The counts of Theorem \ref{thm:twistedtrace} recover only genus-theoretic information (Remark \ref{rem:genus}). Find invariants of the reduction graph with its symmetries $\tau$ and $r$ that see the $4$-rank, or the position of $U$ in $\mathcal A^2$, without computing the group law. Distinguish the reflection of a cycle from its fixed vertices. The known \c{c}ark symmetries in \cite{UZD17} and the graph-theoretic 4-rank criteria \cite{La80c,Hu94,Ki95} are benchmarks.
 \item \textbf{Two-layer graph algorithms.} Use the cycle components as vertices of a Cayley graph for selected ideal classes, adding composition edges between representative forms. A covering map cannot simply be assumed: the cycles of lengths 12 and 20 in Figure \ref{fig:cayley} have unequal fiber sizes. Compare canonical representatives, lookup costs, and reduction distances.
-\item \textbf{Weighted cycle statistics.} For families of fundamental discriminants compare cycle lengths, edge weights, regulator, narrow class number, and genus. Use exact arithmetic for the discrete computations and controlled precision for logarithms. Distinguish empirical correlations from proved identities.
-\item \textbf{Modular-tree compression.} Compare shortest generator words in Schreier graphs with Gauss reduction paths. Test whether the topograph or spine representation provides smaller certificates for equivalence than an unstructured matrix search. This requires controlling infinite-graph truncation and proving any claimed complexity improvement.
+\item \textbf{Weighted cycle statistics.} For families of fundamental discriminants compare cycle lengths, edge weights, regulator, narrow class number, and genus. Use exact arithmetic for the discrete computations and controlled precision for logarithms, and distinguish empirical correlations from proved identities.
+\item \textbf{Modular-tree compression.} Compare shortest generator words in Schreier graphs with Gauss reduction paths. Test whether the topograph or spine representation provides smaller certificates for equivalence than an unstructured matrix search. This requires controlling the truncation of infinite graphs and proving any claimed complexity improvement.
 \end{enumerate}
 
 \section{Summary of results}
-The original dictionary has three arithmetic viewpoints and a fourth combinatorial one. A proper class of primitive forms is a narrow ideal class, and the reduced representatives in that class form a finite directed cycle. The sign of the leading coefficient is indispensable when passing to ideals or regular continued fractions. Composition is a group law on classes, not necessarily on reduced representatives. The graph makes these distinctions concrete. For example, for $1353$ one obtains four cycles and two ordinary ideal classes. The permutation spectrum counts the cycles and their lengths, while the logarithmic weights recover arithmetic distance around the principal cycle. Schreier graphs and topographs explain how the finite cycles arise from changes of integral basis. The twisted trace formulas recover two-torsion and the square fiber above the sign class. The discriminants $165$ and $221$ show that the ordinary spectrum does not determine the narrow class group. The conductor example $17,153$ separates directed graph coverings from coverings of metric subdivisions. The research script also verifies the divisor enumeration and records approximate entropy statistics. The proposed research directions are meant to be studied against the established literature, not in isolation.
+The original dictionary has three arithmetic viewpoints, and we add a fourth, combinatorial one. A proper class of primitive forms is a narrow ideal class, and the reduced representatives in that class form a finite directed cycle. The sign of the leading coefficient is indispensable when passing to ideals or regular continued fractions. Composition is a group law on classes, not on reduced representatives. The graph makes these distinctions concrete: for $1353$ one obtains four cycles and two ordinary ideal classes. The permutation spectrum counts the cycles and their lengths, while the logarithmic weights recover arithmetic distance around the principal cycle. Schreier graphs and topographs explain how the finite cycles arise from changes of integral basis. The twisted trace formulas count the two-torsion of the narrow class group and the square roots of the class of $\sqrt DR$; for fundamental discriminants these counts are those of genus theory. The discriminants $165$ and $221$ show that the ordinary spectrum does not determine the narrow class group. The conductor example $17,153$ separates maps of directed reduction graphs from coverings of metric subdivisions. The research scripts verify the trace identities, the genus-theoretic formulas and the divisor enumeration, and record approximate entropy statistics. The proposed research directions are meant to be studied against the established literature, not in isolation.
 
 \section{Computational appendix}\label{sec:comp}
-The companion module \texttt{verify\_quadratic\_forms.py} uses only the Python 3 standard library (Python 3.9 or later). It contains reusable functions for change of variables, reduction, composition, cycle enumeration, continued fractions, and the narrow and ordinary class computations. Run \texttt{python3 verify\_quadratic\_forms.py} in the directory containing the module. No computer algebra system is required. The printed results are saved in \texttt{quadratic\_forms\_verification.txt}. All displayed computations use the same exact implementations, for example:
+The companion module \texttt{verify\_quadratic\_forms.py} uses only the Python 3 standard library (Python 3.9 or later). It contains reusable functions for change of variables, reduction, composition, cycle enumeration, continued fractions, and the narrow and ordinary class computations. The scripts are in the folder \texttt{scripts} of the directory \texttt{quad-forms} of the repository \url{https://github.com/wdjoyner/alg-graph-thry}. Run \texttt{python3 verify\_quadratic\_forms.py} in that folder; no computer algebra system is required. The printed results are saved in \texttt{quadratic\_forms\_verification.txt}. All displayed computations use the same exact implementations, for example:
 \begin{lstlisting}
 from verify_quadratic_forms import compose
 assert compose((4,35,-8), (-32,29,4)) == (-8,13,37)
 assert compose((1,5,-5), (1,5,-5)) == (1,1,-11)
 \end{lstlisting}
-The implementation retains the full discriminant, including square factors, and searches a positive residue interval. The result is integral and primitive by Lemma \ref{lem:compose}. Searching a full residue interval makes the output deterministic, but it may be slow for large $|A|$. The additional script \texttt{research\_quadratic\_forms.py} checks the equivariant identities, divisor enumeration, group profiles, and conductor examples. Run it with \texttt{python3 research\_quadratic\_forms.py}; its optional \texttt{--limit} argument controls the scan bound (default 5000). The recorded output is \texttt{quadratic\_forms\_research\_results.txt}. Exact integer or rational operations are used except for the explicitly approximate weighted statistics, which use Decimal logarithms.
+The implementation retains the full discriminant, including square factors, and searches a positive residue interval. The result is integral and primitive by Lemma \ref{lem:compose}. Searching a full residue interval makes the output deterministic, but it may be slow for large $|A|$. The additional script \texttt{research\_quadratic\_forms.py} checks the equivariant identities, the genus-theoretic formulas of Remark \ref{rem:genus}, the divisor enumeration, the group profiles and the conductor examples, and reports the class-number statistics of Section \ref{sec:isospectral}. Run it with \texttt{python3 research\_quadratic\_forms.py}; its optional \texttt{--limit} argument controls the scan bound (default 5000). The recorded output is \texttt{quadratic\_forms\_research\_results.txt}. Exact integer or rational operations are used except for the explicitly approximate weighted statistics, which use Decimal logarithms. An independent check against PARI/GP, written for the referee report on Draft 5, is in the folder \texttt{referee/2026-12-04-claude}.
 
 \section{Glossary}
 The following definitions collect terms used throughout the paper. The examples above supply their computational meaning.
 \begin{description}
-\item[Ambiguous class.] A class equal to its inverse. In the class group it has order at most two. An ambiguous form admits an improper automorph, a different formulation of the same class property.
-\item[Automorph.] An integral unimodular change of variables fixing a form. For indefinite forms the proper automorph group, modulo the central sign, is infinite cyclic.
+\item[Ambiguous class.] A class equal to its inverse. In the class group it has order at most two. Every form in an ambiguous class admits an improper automorph.
+\item[Automorph.] An integral unimodular change of variables fixing a form. For indefinite forms of nonsquare discriminant, the proper automorph group modulo the central sign is infinite cyclic.
 \item[Binary quadratic form.] A homogeneous polynomial of degree two in two variables. Its coefficients encode both a quadratic expression and a symmetric matrix.
 \item[Cayley graph.] The graph of a group with edges given by multiplication by selected generators. Unlike the reduction graph, it uses the class-group law directly.
+\item[Character.] The trace function of a complex representation. For a finite abelian group, a one-dimensional character is a homomorphism to the nonzero complex numbers.
 \item[Class group.] The group of invertible fractional ideals modulo principal ideals. In the narrow version the principal generators must be totally positive, equivalently of positive norm in a real quadratic field.
 \item[Complete quotient.] The irrational tail $x_i$ in a regular continued fraction. The partial quotient $q_i$ is its integer part.
-\item[Character.] The trace function of a complex representation. For a finite abelian group, a one-dimensional character is a homomorphism to the nonzero complex numbers.
-\item[Conductor.] For a quadratic order $R\subset\mathcal O_K$, the ideal $\{x\in\mathcal O_K:x\mathcal O_K\subset R\}$. Its integer index parameter here is $k$ when $D=dk^2$.
+\item[Conductor.] For a quadratic order $R\subset\mathcal O_K$, the ideal $\{x\in\mathcal O_K:x\mathcal O_K\subset R\}$. It equals $k\mathcal O_K$ when $D=dk^2$.
 \item[Conjugation.] The field automorphism sending $\sqrt d$ to $-\sqrt d$. It interchanges the two real embeddings.
-\item[Conway topograph.] A trivalent planar tree with regions labeled by a form's values on primitive lattice directions. The parallelogram identity propagates the labels.
 \item[Content.] The greatest common divisor of the coefficients of a form. Primitive means content one.
+\item[Conway topograph.] A trivalent planar tree with regions labeled by a form's values on primitive lattice directions. The parallelogram identity propagates the labels.
 \item[\c{C}ark.] A modular-tree quotient graph associated to a form class. Its spine records a periodic part of the corresponding reduction geometry.
 \item[Dihedral group.] The symmetry group generated by a rotation and a reflection that reverses it. An even cycle has two types of reflections, through vertices or through edges.
 \item[Discriminant.] The integer $b^2-4ac$ of a form, or the discriminant of an integral basis of an order. Positive nonsquare discriminants describe indefinite forms with irrational null directions.
 \item[Equivalence.] Change of variables by an integral unimodular matrix. Proper equivalence restricts to determinant one.
-\item[Farey tree.] The dual tree of the ideal-triangle tessellation given by rational slopes. The modular group acts naturally on this combinatorial object.
+\item[Farey tree.] The dual tree of the tessellation of the upper half-plane by ideal triangles with rational vertices. The modular group acts naturally on this combinatorial object.
 \item[Fractional ideal.] A nonzero ideal lattice in the fraction field that becomes integral after multiplying by a suitable integer. Invertibility means it has a multiplicative inverse ideal.
 \item[Fundamental discriminant.] The discriminant of the maximal order of a quadratic number field. A nonfundamental discriminant corresponds to a smaller order.
 \item[Fundamental unit.] A generator greater than one for the infinite part of the unit group of a real quadratic order, under the chosen real embedding. Its logarithm is the regulator.
-\item[Genus character.] A character of the class group factoring through the quotient by squares, arising from the local arithmetic of the discriminant. Such characters help distinguish genera, which are coarser than proper classes.
-\item[Harmonic morphism.] A graph map for which the number of incident edges mapping to a prescribed direction at the image vertex is independent of that direction. A graph covering is a special case, locally bijective at vertices.
+\item[Genus theory.] Gauss's theory of the quotient of the class group by the squares. For a fundamental discriminant with $t$ prime factors, the narrow class group has two-rank $t-1$, and the genus of a class is detected by characters coming from the prime factors of $D$.
+\item[Harmonic morphism.] A map of undirected graphs, possibly collapsing edges to vertices, such that at each vertex the number of edges mapping onto an edge at the image vertex is the same for every such edge. Graph coverings are harmonic, with this number equal to one everywhere.
 \item[Infrastructure.] The distance and reduction structure on reduced ideals or forms within a class. It supplies fast arithmetic without assuming a group law on the finite set of reduced representatives.
 \item[Isospectral graphs.] Graphs whose chosen matrices have the same eigenvalues with multiplicity. The matrix must be specified: here it is the directed successor matrix.
+\item[Negative Pell equation.] The equation $t^2-Du^2=-4$. It has an integer solution exactly when the order of discriminant $D$ has a unit of norm $-1$, that is, when the narrow and ordinary class groups coincide.
 \item[Norm.] The product of the two embeddings of a field element, possibly negative. The ideal norm is positive and is the covolume ratio of the ideal lattice.
 \item[Order.] A subring of the ring of integers containing one and of full lattice rank. Its discriminant determines the conductor in a quadratic field.
-\item[Orientation.] A choice of positive ordering for a lattice basis under the determinant condition in Theorem \ref{thm:ideal}. Changing orientation affects the correspondence with proper equivalence.
+\item[Orientation.] An ordering $(\alpha,\beta)$ of a lattice basis of an ideal for which $\bar\alpha\beta-\alpha\bar\beta$ is a positive multiple of $\sqrt D$. Reversing the order replaces the norm form by an improperly equivalent form, which in general lies in the inverse class.
 \item[Permutation spectrum.] The eigenvalues of a matrix representing a permutation. For reduction they are roots of unity determined by the cycle lengths.
-\item[Principal cycle.] The orbit of a reduced representative of the identity class. The continued fraction of the principal quadratic irrational traces it with the parity convention of Proposition \ref{prop:cf}.
-\item[Reduced form.] A form satisfying \eqref{eq:reduced}. It has bounded coefficients and belongs to a unique reduction cycle.
+\item[Principal cycle.] The cycle of reduced forms in the identity class; it contains the reduced forms $(1,b,c)$. The continued fraction of $(\sqrt D+b_0)/2$, with $b_0$ the largest odd integer below $\sqrt D$, traverses it backwards, once if the period is even and twice if it is odd.
+\item[Reduced form.] An indefinite form $(a,b,c)$ with $|\sqrt D-2|a||<b<\sqrt D$, equivalently with $ac<0$ and $|a+c|<b$. Its coefficients $|a|$ and $|c|$ are smaller than $\sqrt D$, and the reduced forms in a proper class make up a single cycle under reduction.
 \item[Regulator.] The logarithm of the fundamental unit greater than one. The positive-norm regulator may be twice this quantity.
 \item[River.] The path in an indefinite topograph separating positive and negative regions. Its periodic combinatorics describe reduction and automorphs.
-\item[Schreier graph.] A labeled graph of cosets of a subgroup with edges given by right multiplication by chosen generators. It describes changes of basis within a proper class.
+\item[Schreier graph.] A labeled graph of cosets of a subgroup, with edges given by right multiplication by chosen generators. It describes changes of basis within a proper class.
 \item[Twisted trace.] The trace of an operator formed by composing the successor permutation with an additional symmetry. For permutation matrices it counts fixed vertices.
 \item[Weighted graph.] A graph equipped with numerical edge lengths. Here the weights encode logarithmic arithmetic displacement rather than just the number of reduction steps.
 \end{description}
 
 \section*{Acknowledgments}
-I thank Duncan Buell for sending me an unpublished survey (circa 2003), which helped the original presentation. Carbon supplied a referee report on the original manuscript. ChatGPT independently reviewed the algebra and examples, corrected and expanded the exposition, derived the graph-theoretic formulations and ran exact computational checks. In Draft 4 ChatGPT replaced the computer algebra snippets with standard-library Python and added diagrams of reduction, the form--ideal correspondence, parity, and arithmetic distance. In Draft 5 ChatGPT proved the equivariant trace identities, developed the metric covering construction and its obstruction, and implemented and executed the research checks. The original author's mathematical program and computational emphasis are retained. AI review is not independent certification of the results. Further details of the AI usage, verification levels, unresolved source checks and changes appear in the separate revision log.
+I thank Duncan Buell for sending me an unpublished survey (circa 2003), which helped the original presentation. Carbon (Gemini, Google) supplied a referee report on the original manuscript. ChatGPT (OpenAI) independently reviewed the algebra and examples, corrected and expanded the exposition, derived the graph-theoretic formulations and ran exact computational checks (Draft 3). In Draft 4 ChatGPT replaced the computer algebra snippets with standard-library Python and added diagrams of reduction, the form--ideal correspondence, parity, and arithmetic distance. In Draft 5 ChatGPT proved the equivariant trace identities, developed the metric covering construction and its obstruction, and implemented and executed the research checks. Claude (Anthropic) refereed Draft 5, checking the results independently against PARI/GP, and prepared Draft 6, which carries out that report: it identifies the twisted-trace counts with genus theory, corrects the account of the collision search and several smaller statements, restructures the graph-theoretic sections and the notation, and extends the research script. The original author's mathematical program and computational emphasis are retained. AI review is not independent certification of the results. Further details of the AI usage, verification levels, unresolved source checks and changes appear in the separate revision log.
 
 \begin{thebibliography}{99}
+\bibitem[BN09]{BN09} M. Baker and S. Norine, Harmonic morphisms and hyperelliptic graphs, \emph{Int. Math. Res. Not. IMRN} 2009, no.~15, 2914--2955.
 \bibitem[Bu89]{Bu89} D. A. Buell, \emph{Binary Quadratic Forms: Classical Theory and Modern Computations}, Springer, 1989.
 \bibitem[Co80]{Co80} H. Cohn, \emph{Advanced Number Theory}, Dover, 1980.
 \bibitem[Co89]{Co89} D. A. Cox, \emph{Primes of the Form $x^2+ny^2$}, Wiley, 1989.
+\bibitem[Co93]{Co93} H. Cohen, \emph{A Course in Computational Algebraic Number Theory}, Graduate Texts in Mathematics 138, Springer, 1993.
 \bibitem[Co97]{Co97} J. H. Conway, \emph{The Sensual (Quadratic) Form}, Carus Mathematical Monographs 26, MAA, 1997.
 \bibitem[Co00]{Co00} H. Cohen, \emph{Advanced Topics in Computational Number Theory}, Springer, 2000.
 \bibitem[DIT16]{DIT16} W. Duke, \"O. Imamo\u{g}lu and \`A. T\'oth, Geometric invariants for real quadratic fields, \emph{Ann. of Math.} 184 (2016), 949--990. \href{https://doi.org/10.4007/annals.2016.184.3.8}{DOI}.
 \bibitem[Fl26]{Fl26} FLINT, \emph{Binary quadratic forms and class groups}, online algorithm documentation, consulted December 2026, \href{https://flintlib.org/doc/algorithms/number-theory/binary-quadratic-forms.html}{documentation}.
 \bibitem[Ga01]{Ga01} C. F. Gauss, \emph{Disquisitiones Arithmeticae}, 1801 (English edition, Springer, 1985).
-\bibitem[Jo61]{Jo61} B. W. Jones, \emph{The Arithmetic Theory of Quadratic Forms}, Carus Mathematical Monographs 10, MAA, 1961 printing.
+\bibitem[Hu94]{Hu94} J. Hurrelbrink, Circulant graphs and 4-ranks of ideal class groups, \emph{Canad. J. Math.} 46 (1994), 169--183. \href{https://doi.org/10.4153/CJM-1994-005-2}{DOI}.
+\bibitem[Jo61]{Jo61} B. W. Jones, \emph{The Arithmetic Theory of Quadratic Forms}, Carus Mathematical Monographs 10, MAA, 1950 (1961 printing).
+\bibitem[Ki95]{Ki95} R. J. Kingan, Tournaments and ideal class groups, \emph{Canad. Math. Bull.} 38 (1995), 330--333. \href{https://doi.org/10.4153/CMB-1995-048-1}{DOI}.
 \bibitem[La80]{La80} J. C. Lagarias, Worst-case complexity bounds for algorithms in the theory of integral quadratic forms, \emph{J. Algorithms} 1 (1980), 142--186.
 \bibitem[La80b]{La80b} J. C. Lagarias, On the computational complexity of determining the solvability or unsolvability of the equation $X^2-DY^2=-1$, \emph{Trans. Amer. Math. Soc.} 260 (1980), 485--508.
-\bibitem[La80c]{La80c} J. C. Lagarias, On determining the 4-rank of the ideal class group of a quadratic field, \emph{J. Number Theory}, 1980, \href{https://www.sciencedirect.com/science/article/pii/0022314X80900529}{publisher record}.
-\bibitem[Le82]{Le82} H. W. Lenstra, Jr., On the calculation of regulators and class numbers of quadratic fields, in \emph{Number Theory Days, 1980}, LMS Lecture Note Ser. 56, Cambridge Univ. Press, 1982, 123--150.
+\bibitem[La80c]{La80c} J. C. Lagarias, On determining the 4-rank of the ideal class group of a quadratic field, \emph{J. Number Theory}, 1980. \href{https://doi.org/10.1016/0022-314X(80)90052-9}{DOI}.
+\bibitem[Le03]{Le03} F. Lemmermeyer, Higher descent on Pell conics I. From Legendre to Selmer, preprint, 2003, \href{https://arxiv.org/abs/math/0311309}{arXiv:math/0311309}.
+\bibitem[Le82]{Le82} H. W. Lenstra, Jr., On the calculation of regulators and class numbers of quadratic fields, in \emph{Journ\'ees Arithm\'etiques 1980} (J. V. Armitage, ed.), LMS Lecture Note Ser. 56, Cambridge Univ. Press, 1982, 123--150.
+\bibitem[MJ26]{MJ26} C. Melles and D. Joyner, \emph{Exploring Graphs via Harmonic Morphisms}, Springer Nature, 2026.
 \bibitem[OS24]{OS24} C. O'Sullivan, Topographs for binary quadratic forms and class numbers, arXiv:2408.14405, 2024, \href{https://arxiv.org/abs/2408.14405}{online version}, especially Section 7.1.
 \bibitem[St22]{St22} P. Stevenhagen, R\'edei reciprocity, governing fields and negative Pell, \emph{Math. Proc. Cambridge Philos. Soc.} 172 (2022), 627--654. \href{https://doi.org/10.1017/S0305004121000335}{DOI}.
 \bibitem[UZD17]{UZD17} A. M. Uluda\u{g}, A. Zeytin and M. Durmu\c{s}, Binary quadratic forms as dessins, \emph{J. Th\'eor. Nombres Bordeaux} 29 (2017), 445--469. \href{https://doi.org/10.5802/jtnb.987}{DOI}.

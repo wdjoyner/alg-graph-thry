@@ -6,7 +6,7 @@ expanded with AI assistance in 2026. An expository paper; the new results are in
 the graph-theory section (twisted traces of the reduction graph, isospectral
 examples, coverings between orders).
 
-**Current version: Draft 5. Corrected and expanded version** (December 4, 2026).
+**Current version: Draft 6. Corrected and expanded version** (December 4, 2026).
 
 ## Summary
 
@@ -38,9 +38,9 @@ new draft is made:
 
 | Path | Contents |
 | --- | --- |
-| `quadratic_forms.tex`, `.pdf` | The paper (current draft: Draft 5) |
-| `quadratic_forms_revision_log.tex`, `.pdf` | Cumulative revision log for Drafts 3–5: responses to Carbon's referee report, changes in each draft, concordance with the original numbering, verification levels and open items |
-| `drafts/` | Earlier drafts and their revision logs (Draft 3 with its PDF, Draft 4) |
+| `quadratic_forms.tex`, `.pdf` | The paper (current draft: Draft 6) |
+| `quadratic_forms_revision_log.tex`, `.pdf` | Cumulative revision log for Drafts 3–6: responses to Carbon's referee report (Draft 3) and to Claude's referee report on Draft 5 (Draft 6), changes in each draft, numbering concordances, verification levels and open items |
+| `drafts/` | Earlier drafts and their revision logs (Drafts 3, 4 and 5; Draft 3 also as PDF) |
 | `scripts/` | `verify_quadratic_forms.py` and `research_quadratic_forms.py` (Python 3.9+, standard library only) and their recorded outputs |
 | `referee/2026-12-04-claude/` | Claude's referee report on Draft 5, with an independent verification script (uses PARI/GP through `cypari2`) and its output |
 
@@ -62,11 +62,16 @@ python3 research_quadratic_forms.py`.
 - Draft 5 (ChatGPT): equivariant reduction graphs and twisted traces, genus
   theory and fixed vertices, isospectral examples, harmonic morphisms between
   orders, cycle zeta functions, weighted statistics, research script.
+- Draft 6 (Claude): carries out Claude's referee report on Draft 5. Adds a
+  remark identifying the twisted-trace counts with genus theory (for
+  fundamental D they depend only on the factorization of D), corrects the
+  account of the class-group collision search (the range through 5000 has no
+  testable case) and several smaller statements, splits the graph section into
+  Sections 6–8, renames clashing notation, defines harmonic morphisms in the
+  text, and extends the research script. No new theorem; see the revision log
+  for the concordance with Draft 5.
 
 Refereeing: Carbon (Gemini) refereed the original manuscript; Claude refereed
-Draft 5 (`referee/2026-12-04-claude/`). Claude found no error in the theorems
-and proofs. The main points of the report: the class-group collision scan at the
-end of Section 6.8 could not have found a collision in its range; for fundamental
-discriminants the twisted-trace invariants are determined by the factorization of
-D (genus theory); several smaller statements need qualifying; Section 6 should be
-split and some notation renamed.
+Draft 5 (`referee/2026-12-04-claude/`) and found no error in the theorems and
+proofs. Draft 6 carries out that report. One point of the report was wrong:
+Lagarias's 4-rank paper is graph-theoretic after all (see the revision log).
