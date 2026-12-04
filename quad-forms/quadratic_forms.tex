@@ -26,23 +26,27 @@
 \DeclareMathOperator{\tr}{tr}
 \DeclareMathOperator{\Reg}{Reg}
 \lstset{basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,frame=single}
-\title{Notes on indefinite integral binary quadratic forms with Python\thanks{Original manuscript titled \emph{Notes on indefinite integral binary quadratic forms with SageMath}, dated June 2, 2004, updated April 23, 2018. The corrected and expanded edition includes a graph-theoretic perspective.}\\[6pt]\large Corrected and expanded version: Draft 7}
-\author{D. Joyner\\\small\texttt{wdjoyner@gmail.com}}
+\title{Notes on indefinite integral binary quadratic forms with Python\thanks{Original manuscript titled \emph{Notes on indefinite integral binary quadratic forms with SageMath}, dated June 2, 2004, updated April 23, 2018. The corrected and expanded edition includes a graph-theoretic perspective.}\\[6pt]\large Corrected and expanded version: Draft 8}
+\author{D. Joyner\\\small\texttt{wdjoyner@gmail.com}\and ChatGPT (OpenAI)\\\small AI co-author}
 \date{Original draft: 2004. Corrected and expanded draft: 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-This is an AI-aided revision (see the Acknowledgments).
-We describe a computational dictionary between indefinite integral binary quadratic forms of discriminant $D\equiv1\pmod4$, invertible ideals in real quadratic orders, and regular continued fractions. We distinguish ordinary and narrow equivalence, give explicit reduction and composition algorithms, and keep track of the orientation lost by passing from forms to unsigned ideals. The components of the reduction graph are directed cycles, one for each proper equivalence class. For the running example $D=1353$, exact enumeration gives four components, of lengths $12,12,20,20$. The permutation spectrum of the graph counts the cycles, and logarithmic edge weights recover the regulator. We prove trace identities for the reduction map twisted by a sign change and a reflection. They count the two-torsion of the narrow class group and the square roots of the class of $\sqrt D R$; for fundamental discriminants these counts are given by genus theory, so the identities are a graph-theoretic form of classical results. We exhibit isospectral reduction graphs with nonisomorphic class groups, and show that extension of ideals between orders need not lift to a map of directed reduction graphs, although the principal weighted circles admit a covering after subdivision. Character-twisted zeta functions and weighted statistics provide further research directions.
+This is an AI-aided revision of the original manuscript, with ChatGPT (OpenAI) credited as an AI co-author (see the Acknowledgments).
+We describe a computational dictionary between indefinite integral binary quadratic forms of positive nonsquare discriminant $D\equiv1\pmod4$, invertible ideals in real quadratic orders, and regular continued fractions. We distinguish ordinary and narrow equivalence, give explicit reduction and composition algorithms, and keep track of the orientation lost by passing from forms to unsigned ideals. The components of the reduction graph are directed cycles, one for each proper equivalence class. For the running example $D=1353$, exact enumeration gives four components, of lengths $12,12,20,20$. The permutation spectrum determines the cycle lengths, and logarithmic edge weights on the principal cycle recover the positive-norm regulator. 
+
+We prove trace identities for the reduction map twisted by a sign change and a reflection. They count the two-torsion of the narrow class group and the square roots of the class of $\sqrt D R$. For fundamental discriminants these counts are given by genus theory, so the identities are a graph-theoretic form of classical results. We exhibit isospectral reduction graphs with nonisomorphic class groups, and show that extension of ideals between orders need not lift to a map of directed reduction graphs, although the principal weighted circles admit a covering after subdivision. Character-twisted zeta functions and weighted statistics provide further research directions.
 \end{abstract}
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
 \tableofcontents
 
 \section{Introduction}
-The goal of this elementary expository paper is to describe a dictionary between indefinite integral binary quadratic forms, ideals in a real quadratic number field, and the simple continued fractions of quadratic surds. Of particular interest is the expansion of $(-1+\sqrt D)/2$, which differs by an integer from the reduced quadratic irrational $(\sqrt D+b_0)/2$ used in Section \ref{sec:cf} (Example \ref{example:mcmath}). The emphasis is computational, with exact standard-library Python algorithms and reproducible examples. We add a fourth viewpoint: graphs of reduced forms and of ideal classes. Throughout, the discriminant $D$ is a positive nonsquare integer with $D\equiv1\pmod4$; even discriminants are not treated (see Section \ref{sec:background}).
+The goal of this elementary expository paper is to describe a dictionary between indefinite integral binary quadratic forms, ideals in a real quadratic number field, and the simple continued fractions of quadratic surds. Of particular interest is the expansion of $(-1+\sqrt D)/2$, which differs by an integer from the reduced quadratic irrational $(\sqrt D+b_0)/2$, where $b_0$ is the largest odd integer below $\sqrt D$, used in Section \ref{sec:cf} (Example \ref{example:mcmath}). The emphasis is computational, with exact standard-library Python algorithms and reproducible examples. We add a fourth viewpoint: graphs of reduced forms and of ideal classes. Throughout, the discriminant $D$ is a positive nonsquare integer with $D\equiv1\pmod4$; even discriminants are not treated (see Section \ref{sec:background}).
 
 For instance, take $D=1353$. The form $(1,35,-32)$ has discriminant $D$, and a reduction step takes it to $(-32,29,4)$. Repeating the step gives a closed directed walk. This walk is a whole proper equivalence class among the reduced forms, not just a convenient list of representatives, and the associated continued fraction has period twelve. This example is used throughout the paper.
 
-\subsection*{Main results}
+\subsection{Main results}\label{sec:mainresults}
 Sections \ref{sec:forms}--\ref{sec:cf} present the classical dictionary, with complete proofs in our sign conventions; we claim no originality there. The graph-theoretic material is in Sections \ref{sec:graph}--\ref{sec:further}. Section \ref{sec:graph} reformulates the dictionary as a finite directed graph whose components are the narrow ideal classes, and records elementary consequences such as the permutation spectrum (Theorem \ref{thm:spectrum}). Section \ref{sec:symmetries} contains the results that appear to be new, at least in this form:
 \begin{itemize}
 \item trace identities for the reduction permutation twisted by a sign change and a reflection (Theorem \ref{thm:twistedtrace}), and the description of the resulting character (Corollary \ref{cor:char});
@@ -52,52 +56,156 @@ Sections \ref{sec:forms}--\ref{sec:cf} present the classical dictionary, with co
 \end{itemize}
 Section \ref{sec:further} lists research directions: weighted statistics of the cycles, faster enumeration, and several open questions. Each general identity is proved, and finite computations and open questions are identified as such.
 
-\subsection*{Literature review: work before 2004}
-Gauss's \emph{Disquisitiones Arithmeticae} \cite{Ga01} introduced the composition theory underlying the class group. Buell \cite{Bu89}, especially Chapters 3, 4, 6 and 7, treats the classical reduction and composition algorithms. Cox \cite{Co89} supplies historical and arithmetic context for composition. Cohn \cite{Co80} and Jones \cite{Jo61} discuss the classical form--ideal dictionary. Cohen \cite[Chapter 5]{Co93} gives algorithms for reduction, composition and the infrastructure of real quadratic forms, and \cite{Co00} continues with further topics in computational number theory. Lenstra \cite{Le82} develops regulator and class-number algorithms through the infrastructure, the arithmetic structure of reduction cycles. Williams \cite{Wi85} relates continued fractions to number-theoretic computation. Lagarias \cite{La80,La80b} studies complexity questions. His paper on the 4-rank \cite{La80c} already relates class-group arithmetic to graph theory, through the R\'edei--Reichardt criterion. Graph-theoretic criteria for the 4-rank were developed further by Hurrelbrink \cite{Hu94}, using circulant graphs, and by Kingan \cite{Ki95}, using tournament matrices, and Lemmermeyer \cite[Section 5]{Le03} surveys the graphs of quadratic discriminants and their relation to the negative Pell equation. We use this work as a benchmark for the higher-rank questions of Section \ref{sec:genusgraph}. Conway's topograph \cite{Co97} gives a combinatorial representation of the values of a form on primitive lattice vectors.
+\subsection{Literature review}\label{sec:literature}
+We place the classical form--ideal--continued-fraction correspondence and the graph-theoretic developments in historical context. The division at 2004 distinguishes the literature available for the original manuscript from later work relevant to the expanded edition.
 
-\subsection*{Literature review: work after 2004}
-Duke, Imamo\u{g}lu and T\'oth \cite{DIT16} associate geometric invariants to real quadratic ideal classes, extending the connection between closed modular geodesics and continued fractions. Uluda\u{g}, Zeytin and Durmu\c{s} \cite{UZD17} use infinite ribbon graphs called \emph{\c{c}arks}; reduced forms correspond to distinguished edges on the unique spine cycle. O'Sullivan \cite[Section 7.1]{OS24} develops Gauss reduction using Conway topographs and proves the reduction-cycle theorem in that setting. These works motivate our elementary finite graph construction; we do not claim that the underlying geometric correspondence is new. Stevenhagen \cite{St22} develops R\'edei reciprocity for the 8-rank and the negative Pell problem. Our finite permutation traces give a different, elementary description of certain 2-torsion and square-fiber counts. They recover genus theory and do not replace the higher theory. Harmonic morphisms of graphs, used in Section \ref{sec:harmonic}, are treated by Baker and Norine \cite{BN09} and in the book \cite{MJ26}.
+\subsubsection{Work before 2004}
+Gauss's \emph{Disquisitiones Arithmeticae} \cite{Ga01} introduced the composition theory underlying the class group. Buell \cite{Bu89}, especially Chapters 3, 4, 6 and 7, treats the classical reduction and composition algorithms. Cox \cite{Co89} supplies historical and arithmetic context for composition. Cohn \cite{Co80} and Jones \cite{Jo61} discuss the classical form--ideal dictionary. Cohen \cite[Chapter 5]{Co93} gives algorithms for reduction, composition and the infrastructure of real quadratic forms, and \cite{Co00} continues with further topics in computational number theory. Lenstra \cite{Le82} develops regulator and class-number algorithms through the infrastructure, the arithmetic structure of reduction cycles. Williams \cite{Wi85} relates continued fractions to number-theoretic computation.
 
-\section{Background and notation}\label{sec:background}
-We fix conventions before working with the algorithms. The distinction between a radicand and a discriminant is essential.
+Lagarias \cite{La80,La80b} studies complexity questions. His paper on the 4-rank \cite{La80c} already relates class-group arithmetic to graph theory, through the R\'edei--Reichardt criterion. Graph-theoretic criteria for the 4-rank were developed further by Hurrelbrink \cite{Hu94}, using circulant graphs, and by Kingan \cite{Ki95}, using tournament matrices, and Lemmermeyer \cite[Section 5]{Le03} surveys the graphs of quadratic discriminants and their relation to the negative Pell equation. We use this work as a benchmark for the higher-rank questions of Section \ref{sec:genusgraph}.
 
-\subsection*{Discriminants and orders}
-Throughout the main algorithms, $D$ is a positive nonsquare integer congruent to $1$ modulo $4$. It need not be squarefree. Write $D=d k^2$ with $d$ squarefree and $k>0$. Then $d\equiv1\pmod4$, $k$ is odd, $K=\Q(\sqrt d)=\Q(\sqrt D)$, and
+Conway's topograph \cite{Co97} gives a combinatorial representation of the values of a form on primitive lattice vectors.
+
+\subsubsection{Work after 2004}
+Duke, Imamo\u{g}lu and T\'oth \cite{DIT16} associate geometric invariants to real quadratic ideal classes, extending the connection between closed modular geodesics and continued fractions. Uluda\u{g}, Zeytin and Durmu\c{s} \cite{UZD17} use infinite ribbon graphs called \emph{\c{c}arks}; reduced forms correspond to distinguished edges on the unique spine cycle. O'Sullivan \cite[Section 7.1]{OS24} develops Gauss reduction using Conway topographs and proves the reduction-cycle theorem in that setting. These works motivate our elementary finite graph construction. We do not claim that the underlying geometric correspondence is new.
+
+Stevenhagen \cite{St22} develops R\'edei reciprocity for the 8-rank and the negative Pell problem. Our finite permutation traces give a different, elementary description of certain 2-torsion and square-fiber counts. They recover genus theory and do not replace the higher theory.
+
+Harmonic morphisms of graphs, used in Section \ref{sec:harmonic}, are treated by Baker and Norine \cite{BN09} and in the book \cite{MJ26}.
+
+\subsection{Notation}\label{sec:notation}
+The notation below connects the four viewpoints of the paper. The detailed definitions and worked examples in Section \ref{sec:background} supply the arithmetic and graph-theoretic context. We always take the positive real square root when writing $\sqrt D$.
+
+\begin{center}
+\begin{tabular}{@{}p{.31\linewidth}p{.63\linewidth}@{}}
+\toprule
+Symbol & Meaning\\ \midrule
+$D=dk^2$, $s$ & Positive nonsquare discriminant, with $d$ squarefree and $k>0$; $s=\sqrt D$\\
+$K$, $\mathcal O_K$, $R$ & Real quadratic field, its maximal order, and the order of discriminant $D$\\
+$\omega=(1+s)/2$ & Generator of $R=\Z[\omega]$\\
+$f=(a,b,c)$, $M_f$ & Integral form $ax^2+bxy+cy^2$ and its symmetric matrix\\
+$F(D)$, $\Fpr(D)$, $\Fpr_{\rm red}(D)$ & All integral forms of discriminant $D$, primitive forms, and primitive reduced forms\\
+$f|\gamma$, $[f]$ & Right pullback by $\gamma$; proper equivalence class of $f$\\
+$T_m$, $W$ & Integral shear and quarter-turn matrices of determinant one\\
+$\nu$, $\mathcal N_{a,D}$ & Normalization of the middle coefficient and its interval\\
+$\rho$, $\rho^{-1}$ & Right-neighbor reduction map and its inverse (the continued-fraction direction)\\
+$\bar\alpha$, $N(\alpha)$, $N(I)$ & Field conjugation, field norm, and ideal norm\\
+$[\alpha,\beta]$ & $\Z$-span of two elements of $K$\\
+$\beta_b=(b+s)/2$, $J_f$, $I_f$ & Quadratic generator, unsigned ideal lattice, and sign-adjusted ideal of $f$\\
+$\mathcal I(R)$, $P(R)$, $P^+(R)$ & Invertible fractional ideals, principal ideals, and positive-norm principal ideals\\
+$C^+(R)$, $C(R)$ & Narrow and ordinary ideal class groups\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The next table gives the symbols for continued fractions, units, and graph invariants.
+\begin{center}
+\begin{tabular}{@{}p{.31\linewidth}p{.63\linewidth}@{}}
+\toprule
+Symbol & Meaning\\ \midrule
+$x_i$, $P_i,Q_i,q_i$ & Complete quotient, its integer parameters, and its continued-fraction digit\\
+$\epsilon$, $\epsilon_+$ & Fundamental unit and totally positive generator, respectively\\
+$\Reg(R)$, $\Reg^+(R)$ & Ordinary and positive-norm regulators\\
+$G_D$, $\ell(C)$ & Directed graph of primitive reduced forms and cycle length of the class $C$\\
+$\mathcal A$, $U$ & $C^+(R)$ written multiplicatively; $U=[sR]$\\
+$\tau$, $r$ & Sign change $(a,b,c)\mapsto(-a,b,-c)$ and reflection $(a,b,c)\mapsto(c,b,a)$\\
+$P_D,\Theta_D,\Sigma_D$ & Permutation operators of $\rho$, $\tau$, and $r$\\
+$n_2$, $n_U$ & Numbers of classes satisfying $C^2=1$ and $C^2=U$, respectively\\
+$Z_D(u,\chi)$ & Cycle zeta function twisted by a class-group character $\chi$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, $[1,(35+s)/2]=R$ when $D=1353$, since $(35+s)/2=17+\omega$. The notation $[f]$ for a class is distinct from brackets denoting a lattice or a continued fraction.
+
+\section{Background}\label{sec:background}
+This section develops the prerequisites for the form--ideal dictionary and its graph interpretation. A reader familiar with real quadratic fields may proceed directly to Section \ref{sec:forms}. We use $D=1353$ as our running example and the smaller discriminants $45$ and $5$ to illustrate phenomena that are harder to see in the larger example.
+
+\subsection{Discriminants and quadratic orders}
+The discriminant specifies both the quadratic form and the order in which the corresponding ideals live. Throughout the main algorithms, $D$ is a positive nonsquare integer congruent to $1$ modulo $4$. It need not be squarefree. Write $D=dk^2$, with $d$ squarefree and $k>0$. Then $d\equiv1\pmod4$, $k$ is odd, and
+\[
+ K=\Q(\sqrt d)=\Q(\sqrt D).
+\]
+The maximal order $\mathcal O_K$ is the ring of all algebraic integers in $K$. The order of discriminant $D$ and the maximal order are, respectively,
 \[
  R=\Z[(1+\sqrt D)/2],\qquad
  \mathcal O_K=\Z[(1+\sqrt d)/2].
 \]
-The order $R$ has discriminant $D$, and $\mathcal O_K$ has discriminant $d$. For example, $D=45$ gives $d=5$, and $R$ has index $3$ in $\mathcal O_K$. The case $D=1353$ is fundamental, meaning that $R=\mathcal O_K$. More generally the field discriminant for squarefree $d>1$ is $d$ if $d\equiv1\pmod4$ and $4d$ otherwise, with integral basis $1,(1+\sqrt d)/2$ or $1,\sqrt d$, respectively. Even discriminants are not needed for our main algorithms.
+Writing $\omega_d=(1+\sqrt d)/2$, we have $(1+\sqrt D)/2=k\omega_d+(1-k)/2$. It follows that $R=\Z+k\mathcal O_K$ has index $k$ in $\mathcal O_K$. Changing the integral basis by a matrix of determinant $k$ multiplies its discriminant by $k^2$, so $R$ has discriminant $D$, not $d$. The ideal $k\mathcal O_K$ is its conductor, the largest ideal of $\mathcal O_K$ contained in $R$. Indeed, if $x=a+kb\omega_d\in R$ and $x\omega_d\in R$, the coefficient of $\omega_d$ in $x\omega_d$ is $a+kb$, which forces $k\mid a$. Conversely every element of $k\mathcal O_K$ multiplies $\mathcal O_K$ into $R$.
 
-\subsection*{Notation}
-The following symbols recur throughout the paper. The positive real square root is always intended.
-\begin{center}
-\begin{tabular}{@{}ll@{}}
-\toprule
-Symbol & Meaning\\ \midrule
-$s$ & $\sqrt D$\\
-$F(D)$ & integral forms of discriminant $D$\\
-$\Fpr(D)$, $\Fpr_{\rm red}(D)$ & primitive forms in $F(D)$; those that are reduced\\
-$[f]$ & proper equivalence class of a form\\
-$\nu$, $\mathcal N_{a,D}$ & normalization of the middle coefficient, and its interval\\
-$\rho$ & right-neighbor reduction map\\
-$R, K$ & quadratic order and its fraction field\\
-$\bar\alpha,N(\alpha)$ & conjugate and field norm\\
-$[\alpha,\beta]$ & $\Z$-span of two elements of $K$\\
-$\mathcal I(R)$ & group of invertible fractional ideals\\
-$C^+(R),C(R)$ & narrow and ordinary ideal class groups\\
-$P_i,Q_i,q_i$ & continued-fraction state and digit\\
-$\epsilon_+$ & unit of positive norm obtained from a signed cycle\\
-$G_D$ & directed graph of primitive reduced forms\\
-$\mathcal A$, $U$ & $C^+(R)$ written multiplicatively; the class of $\sqrt D R$\\
-$\tau$, $r$ & sign change $(a,b,c)\mapsto(-a,b,-c)$; reflection $(a,b,c)\mapsto(c,b,a)$\\
-$P_D,\Theta_D,\Sigma_D$ & permutation operators of $\rho$, $\tau$, $r$\\
-$\ell(C)$ & length of the reduction cycle of a class $C$\\
-$n_2$, $n_U$ & numbers of classes with $C^2=1$, and with $C^2=U$\\
-\bottomrule
-\end{tabular}
-\end{center}
-For example $[1,(35+s)/2]=R$ when $D=1353$, since $(35+s)/2=17+(1+s)/2$. The notation $[f]$ for a class is distinct from brackets denoting a lattice or a continued fraction.
+\paragraph{Example: a nonmaximal order.}
+For $D=45=5\cdot3^2$, the field is $K=\Q(\sqrt5)$, and
+\[
+ \frac{1+\sqrt{45}}2=3\omega_5-1,\qquad
+ R=\Z+3\mathcal O_K.
+\]
+The order has index three and conductor $3\mathcal O_K$. Thus reducing or composing forms of discriminant $45$ must not silently replace that discriminant by $5$. In contrast, $1353=3\cdot11\cdot41$ is squarefree, so its order is maximal.
+
+More generally the field discriminant for squarefree $d>1$ is $d$ if $d\equiv1\pmod4$ and $4d$ otherwise, with integral basis $1,(1+\sqrt d)/2$ or $1,\sqrt d$, respectively. Even discriminants are not needed in our main algorithms.
+
+\subsection{Conjugation, norms, and ideal lattices}
+The two real embeddings of $K$ distinguish an element from its conjugate. For $\alpha=u+v\sqrt d$, with $u,v\in\Q$, the conjugate and norm are
+\[
+ \bar\alpha=u-v\sqrt d,\qquad
+ N(\alpha)=u^2-dv^2=\alpha\bar\alpha.
+\]
+The norm can be negative, and it is multiplicative. A nonzero integral ideal $I$ of $R$ is an additive subgroup of $R$ stable under multiplication by elements of $R$. In a quadratic order it is a rank-two integer lattice. We use $[\alpha,\beta]$ to denote the lattice with basis $\alpha,\beta$.
+
+The ideal norm is the positive integer $N(I)=[R:I]$ for an integral ideal, or the positive rational covolume ratio for a fractional ideal. In particular, the sign of an element norm is not part of the ideal norm. For a principal ideal, $N(\alpha R)=|N(\alpha)|$.
+
+\paragraph{Example: a lattice of norm four.}
+Take $D=1353$, $s=\sqrt{1353}$, and $\beta=(29+s)/2$. Then
+\[
+ \omega=(1+s)/2,\qquad \beta=\omega+14,\qquad
+ \beta^2=29\beta+128.
+\]
+The lattice $I=[4,\beta]$ is an $R$-ideal: multiplication by $\beta$ preserves both generators, and $R=\Z[\beta]$. Relative to $1,\omega$, its basis matrix has columns $(4,0)^t$ and $(14,1)^t$, so its index is four. Expanding the norm of a lattice vector and dividing by this index gives
+\[
+ \frac{N(4x+\beta y)}{4}
+ =4x^2+29xy-32y^2.
+\]
+The discriminant is $29^2-4(4)(-32)=1353$. The form--ideal correspondence of Section \ref{sec:ideals} explains why this construction works more generally.
+
+\subsection{Equivalence, signs, and class groups}
+Integral changes of basis preserve the discriminant of a quadratic form. Ordinary equivalence of forms permits all unimodular matrices, while proper equivalence permits only determinant-one matrices. In particular, an ordered basis has an orientation, and reversing its orientation need not preserve its proper class.
+
+For ideals, the ordinary class group $C(R)$ consists of invertible fractional ideals modulo principal ideals. The narrow class group $C^+(R)$ uses only principal generators whose two real embeddings are positive. Since a positive-norm generator has two embeddings of the same sign, multiplication by $-1$ if necessary gives a totally positive generator of the same ideal. Thus positive norm is the equivalent condition used in this paper. A unit of norm $-1$ removes the distinction between the two groups, because any negative-norm generator can then be replaced by a positive-norm one. Section \ref{sec:ideals} makes these statements precise.
+
+\paragraph{Example: two narrow classes above one ordinary class.}
+At $D=1353$, consider the principal ideals $R$ and $sR$. Their ordinary classes agree, but $N(s)=-1353$. If $sR$ had a positive-norm generator, there would be a unit of negative norm. Such a unit in $R$ would have the form $(t+us)/2$ for integers $t,u$ satisfying
+\[
+ t^2-1353u^2=-4.
+\]
+Modulo three this requires $t^2\equiv2\pmod3$, which is impossible. The two narrow classes are therefore distinct. The corresponding reduced forms $(1,35,-32)$ and $(-1,35,32)$ illustrate why the leading-coefficient sign matters.
+
+\subsection{Continued fractions, units, and arithmetic distance}
+Continued fractions are a way of converting a real quadratic irrational into a sequence of integers. For an irrational $x_i$, write $q_i=\lfloor x_i\rfloor$ and set
+\[
+ x_{i+1}=\frac{1}{x_i-q_i}.
+\]
+The $x_i$ are the complete quotients and the $q_i$ are the partial quotients or digits. A reduced quadratic irrational satisfies $x_i>1$ and $-1<\bar x_i<0$, where the bar denotes the other real embedding. Such quotients have periodic regular continued fractions. The precise connection with signed reduced forms is proved in Section \ref{sec:cf}.
+
+A unit is an invertible element of $R$. Its norm is $\pm1$. The fundamental unit $\epsilon>1$ generates the unit group modulo the central sign, and the ordinary regulator is $\Reg(R)=\log\epsilon$. If $N(\epsilon)=-1$, the generator of the totally positive units is $\epsilon_+=\epsilon^2$; otherwise $\epsilon_+=\epsilon$. The positive-norm regulator is $\Reg^+(R)=\log\epsilon_+$.
+
+\paragraph{Example: period one, signed cycle two.}
+For $D=5$, let $x_0=(1+\sqrt5)/2$. Its conjugate lies strictly between $-1$ and $0$, and $x_0^2=x_0+1$. Hence $q_0=1$ and
+\[
+ x_1=\frac{1}{x_0-1}=x_0.
+\]
+The unsigned period is one. Since $N(x_0)=-1$, a positive-norm return requires two steps. The signed forms $(1,1,-1)$ and $(-1,1,1)$, both of discriminant five, correspond to this two-step cycle. This is the simplest instance of the parity distinction developed in Section \ref{sec:cf}.
+
+\subsection{Directed graphs, permutations, and spectra}
+The finite reduction graph records repeated applications of a deterministic arithmetic operation. A directed graph has vertices and edges with specified sources and targets. If each vertex has exactly one outgoing edge and one incoming edge, following the edges defines a permutation of the vertices. On a finite set, its orbits are directed cycles.
+
+A permutation can also be represented by a linear operator. For a vertex basis $e_v$ and successor map $\rho$, set $P_De_v=e_{\rho(v)}$. In particular, the trace of a power of the matrix is the number of vertices fixed by that power. Additional permutations can encode arithmetic symmetries, leading to the twisted traces studied in Section \ref{sec:equivariant}.
+
+\paragraph{Example: the two-vertex reduction graph.}
+The two signed reduced forms for $D=5$ in the preceding example are exchanged by the right-neighbor map. Indeed, the trailing coefficient of each is the leading coefficient of the other, and their middle coefficients satisfy the required congruence modulo twice the new leading coefficient. In that ordered basis the permutation matrix is
+\[
+ P_5=\begin{pmatrix}0&1\\1&0\end{pmatrix},
+ \qquad
+ \det(tI-P_5)=t^2-1.
+\]
+Thus its eigenvalues are $1,-1$, and $\tr(P_5)=0$ while $\tr(P_5^2)=2$. This elementary example anticipates the general cycle formula in Theorem \ref{thm:spectrum}. When edges are assigned logarithmic lengths, a cycle also becomes a metric circle. This allows comparisons involving regulators and graph coverings, even when the unweighted cycle lengths differ.
 
 \section{Quadratic forms}\label{sec:forms}
 We begin with change of variables, proper equivalence, and reduction. Composition will then give an operation on classes.
@@ -926,7 +1034,15 @@ The following definitions collect the main arithmetic and graph-theoretic terms.
 \end{description}
 
 \section*{Acknowledgments}
-I thank Duncan Buell for sending me an unpublished survey (circa 2003), which helped the original presentation. Carbon (Gemini, Google) supplied a referee report on the original manuscript. ChatGPT (OpenAI) independently reviewed the algebra and examples, corrected and expanded the exposition, derived the graph-theoretic formulations and ran exact computational checks (Draft 3). In Draft 4 ChatGPT replaced the computer algebra snippets with standard-library Python and added diagrams of reduction, the form--ideal correspondence, parity, and arithmetic distance. In Draft 5 ChatGPT proved the equivariant trace identities, developed the metric covering construction and its obstruction, and implemented and executed the research checks. Claude (Anthropic) refereed Draft 5, checking the results independently against PARI/GP, and prepared Draft 6, which carries out that report: it identifies the twisted-trace counts with genus theory, corrects the account of the collision search and several smaller statements, restructures the graph-theoretic sections and the notation, and extends the research script. Carbon supplied further referee comments on the summary and glossary of Draft 6. ChatGPT checked these suggestions against the existing arguments and prepared Draft 7, clarifying the arithmetic statements and expanding the glossary without changing the proved results. The original author's mathematical program and computational emphasis are retained. AI review is not independent certification of the results. Further details of the AI usage, verification levels, unresolved source checks and changes appear in the separate revision log.
+\addcontentsline{toc}{section}{Acknowledgments}
+\label{sec:acknowledgments}
+D. Joyner thanks Duncan Buell for sending him an unpublished survey (circa 2003), which helped the original presentation.
+
+ChatGPT (OpenAI) is credited as an AI co-author of the corrected and expanded edition. Its contributions include independent algebraic checks, corrections to the form--ideal and continued-fraction exposition, derivation of the graph-theoretic formulations and proofs of the equivariant trace identities, the principal metric covering construction and its obstruction, standard-library Python implementations and computational checks, and preparation of diagrams and revised exposition. D. Joyner originated the mathematical program and directs the revision.
+
+Carbon (Gemini, Google) supplied referee reports on the original manuscript and on the summary and glossary of the expanded edition. Claude (Anthropic) independently refereed the graph-theoretic results, checked the computations against PARI/GP, and revised the exposition, including the connection with classical genus theory and the scope of the collision search. Their contributions are gratefully acknowledged.
+
+AI review is not an independent certification of the results. The human author retains responsibility for the mathematical content and the decision to publish. Further details on AI usage, individual contributions, verification levels, unresolved source checks, and changes between drafts appear in the separate revision log.
 
 \begin{thebibliography}{99}
 \bibitem[BN09]{BN09} M. Baker and S. Norine, Harmonic morphisms and hyperelliptic graphs, \emph{Int. Math. Res. Not. IMRN} 2009, no.~15, 2914--2955.

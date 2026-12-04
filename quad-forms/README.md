@@ -1,12 +1,12 @@
 # Notes on indefinite integral binary quadratic forms with Python
 
-David Joyner. Original manuscript *Notes on indefinite integral binary quadratic
+David Joyner and ChatGPT (OpenAI, AI co-author). Original manuscript *Notes on indefinite integral binary quadratic
 forms with SageMath* (June 2, 2004, updated April 23, 2018), corrected and
 expanded with AI assistance in 2026. An expository paper; the new results are in
 the graph-theory section (twisted traces of the reduction graph, isospectral
 examples, coverings between orders).
 
-**Current source version: Draft 7. Corrected and expanded version** (December 4, 2026).
+**Current source version: Draft 8. Corrected and expanded version** (December 4, 2026).
 
 ## Summary
 
@@ -38,15 +38,15 @@ new draft is made:
 
 | Path | Contents |
 | --- | --- |
-| `quadratic_forms.tex`, `.pdf` | The paper (current source: Draft 7; PDF: Draft 6 pending rebuild) |
-| `quadratic_forms_revision_log.tex`, `.pdf` | Cumulative revision log for Drafts 3–7: responses to Carbon's referee report (Draft 3) and to Claude's referee report on Draft 5 (Draft 6), and to Carbon's comments on Draft 6 (Draft 7), changes in each draft, numbering concordances, verification levels and open items |
-| `drafts/` | Earlier drafts and their revision logs (Drafts 3, 4, 5 and 6; Draft 3 also as PDF) |
+| `quadratic_forms.tex`, `.pdf` | The paper (current source: Draft 8; PDF: Draft 6 pending rebuild) |
+| `quadratic_forms_revision_log.tex`, `.pdf` | Cumulative revision log for Drafts 3–8: responses to Carbon's referee report (Draft 3) and to Claude's referee report on Draft 5 (Draft 6), and to Carbon's comments on Draft 6 (Draft 7), changes in each draft, numbering concordances, verification levels and open items |
+| `drafts/` | Earlier drafts and their revision logs (Drafts 3, 4, 5, 6 and 7; Draft 3 also as PDF) |
 | `scripts/` | `verify_quadratic_forms.py` and `research_quadratic_forms.py` (Python 3.9+, standard library only) and their recorded outputs |
 | `referee/2026-12-04-claude/` | Claude's referee report on Draft 5, with an independent verification script (uses PARI/GP through `cypari2`) and its output |
 
 The original 2004/2018 SageMath manuscript is not in this folder.
 
-**PDF status:** the checked-in manuscript and revision-log PDFs are from Draft 6; regenerate them from the Draft 7 sources.
+**PDF status:** the checked-in manuscript and revision-log PDFs are from Draft 6; regenerate them from the Draft 8 sources.
 
 To compile: run `pdflatex` three times on `quadratic_forms.tex` and twice on
 `quadratic_forms_revision_log.tex`. The preamble uses `newtxtext,newtxmath` and
@@ -77,6 +77,11 @@ python3 research_quadratic_forms.py`.
   and glossary, clarifies the scope of the principal metric covering,
   and adds glossary entries for the reduction map and dynamical zeta function.
   No new theorem or change to the scripts.
+
+- Draft 8 (ChatGPT): credits ChatGPT as AI co-author, reorganizes the
+  Introduction and Background in accordance with the style guide, expands
+  notation and worked examples, and includes Acknowledgments in the table
+  of contents. No changes to theorems or scripts.
 
 Refereeing: Carbon (Gemini) refereed the original manuscript; Claude refereed
 Draft 5 (`referee/2026-12-04-claude/`) and found no error in the theorems and

@@ -6,8 +6,8 @@
 \usepackage{microtype,booktabs,longtable,array}
 \DeclareMathOperator{\Reg}{Reg}
 \usepackage[hidelinks]{hyperref}
-\title{Referee report and revision log\\\large Notes on indefinite integral binary quadratic forms with Python\\Drafts 3--7 (corrected and expanded versions)}
-\author{ChatGPT (Drafts 3--5), with responses to Carbon's referee report;\\ Claude (Draft 6); ChatGPT (Draft 7)}
+\title{Referee report and revision log\\\large Notes on indefinite integral binary quadratic forms with Python\\Drafts 3--8 (corrected and expanded versions)}
+\author{ChatGPT (Drafts 3--5), with responses to Carbon's referee report;\\ Claude (Draft 6); ChatGPT (Drafts 7--8)}
 \date{December 4, 2026}
 \begin{document}
 \maketitle
@@ -206,5 +206,21 @@ Every existing entry is rewritten in complete sentences, with two or three sente
 
 \subsection{Verification and status}
 These are expository changes, with no new theorem, computational claim, theorem label, or numbering change. The trace and orientation statements are checked by comparison with the proofs and definitions of Draft 6; for example, a fixed form of $\tau r$ has $c=-a$, yielding two signed forms for each positive primitive representation. The metric-circle qualification follows directly from the construction and its final caveat. The Pell automorph description uses primitivity and the discriminant convention of Section 3.1. These are direct algebraic and internal-consistency checks (L1), not new independent external source checks. The numerical results and their prior verification status are unchanged; the computational scripts have not been modified. No new external citation is introduced. All source cross-reference labels are retained and statically checked. Full PDF compilation of the exact repository source is not available in this editing session; the repository PDFs remain at Draft 6 until regenerated.
+
+\section{Draft 8: authorship, organization, and background}
+The author requested that ChatGPT be listed as co-author, that the abstract and acknowledgments reflect this credit, and that the style guide (Draft 2, November 11, 2026, supplied with this request) be applied to the introduction and background. The current repository source at Draft 7 is the basis of this revision.
+
+\subsection{Authorship and disclosure}
+The author line lists D. Joyner first, with the prescribed contact address, followed by ChatGPT (OpenAI), identified as an AI co-author. The abstract begins with the AI disclosure and refers to the acknowledgments. The acknowledgments identify the contributions of ChatGPT, Carbon (Gemini, Google), and Claude (Anthropic), state that AI review is not independent certification, and refer to the revision log. The human author retains responsibility for the content. The acknowledgments are unnumbered but included in the table of contents. The co-author credit follows the author's explicit instruction for this repository edition; a journal or repository submission may require acknowledgment-only credit.
+
+\subsection{Structure and exposition}
+Main results, Literature review, and Notation are now numbered subsections of the Introduction. The literature review retains its before/after-2004 distinction as numbered subsubsections, with paragraphing separating the classical computational, higher-genus, and geometric literature. The notation is expanded into two fixed-width tables, separating arithmetic symbols from continued fractions, units, and graph invariants without introducing new numbered tables. Section 2 is now Background, with five numbered subsections explaining quadratic orders and conductors, ideal norms and lattices, narrow and ordinary equivalence, continued fractions and units, and permutation graphs and spectra. Each subsection contains a worked example. In particular, the lattice $[4,(29+\sqrt{1353})/2]$ has index four and yields the form $(4,29,-32)$ on expanding its norm divided by four. The example at $D=5$ shows the one-step unsigned continued fraction and two-step signed cycle.
+
+The existing document class \texttt{article}, 12-point Times text and math (\texttt{newtx}), US Letter size, one-inch margins, American English, and late glossary are retained. The current Python title and its footnote identifying the original SageMath manuscript are retained rather than reverting to an inaccurate software title.
+
+\subsection{Verification and numbering}
+No theorem, proof, computational result, or Python script is changed. The added examples are direct algebraic checks (L1): the conductor calculation follows from the integral basis relation, the ideal norm example from a determinant and explicit norm expansion, the negative-norm obstruction from reduction modulo three, and the period and two-vertex spectrum at five from the equation $x_0^2=x_0+1$ and the successor permutation. No new external source is cited, and the source-verification qualifications of previous drafts still apply.
+
+The numbered sections and all existing theorem and equation labels are unchanged. Introduction subsections 1.1, 1.2 (with 1.2.1 and 1.2.2), and 1.3, and Background subsections 2.1--2.5, replace unnumbered headings or are new; no old numbered subsection is renumbered. All cross-reference labels are checked for existence and uniqueness. The new unnumbered acknowledgments have a table-of-contents entry. A local pdflatex formatting test using the same preamble and new author line, both notation tables, and table-of-contents headings compiled twice without overfull boxes or undefined references. Its table of contents contains all three introductory subsections and the unnumbered acknowledgments. This is a fragment test, not a compilation of the entire manuscript: the exact current repository sources are available through the GitHub connection but could not be transferred to the local TeX environment. The repository PDFs have not been rebuilt. The existing source-check limitations and open questions remain unchanged.
 
 \end{document}
