@@ -1,0 +1,72 @@
+# Notes on indefinite integral binary quadratic forms with Python
+
+David Joyner. Original manuscript *Notes on indefinite integral binary quadratic
+forms with SageMath* (June 2, 2004, updated April 23, 2018), corrected and
+expanded with AI assistance in 2026. An expository paper; the new results are in
+the graph-theory section (twisted traces of the reduction graph, isospectral
+examples, coverings between orders).
+
+**Current version: Draft 5. Corrected and expanded version** (December 4, 2026).
+
+## Summary
+
+A computational dictionary between indefinite integral binary quadratic forms of
+discriminant D ≡ 1 (mod 4), invertible ideals in real quadratic orders, and
+regular continued fractions, with exact standard-library Python algorithms and
+the running example D = 1353. The reduced forms make up a finite directed graph
+whose components are cycles, one for each narrow ideal class. The paper studies
+the permutation spectrum of this graph, the traces twisted by the sign change and
+the reflection (a,b,c) ↦ (c,b,a), isospectral reduction graphs at D = 165 and
+221 with different class groups, and coverings between the reduction graphs of
+nested orders (D = 17 and 153).
+
+## Naming convention
+
+The current draft is always `quadratic_forms.tex` / `quadratic_forms.pdf`, and
+its revision log is always `quadratic_forms_revision_log.tex` / `.pdf`. The
+draft number appears only on the title page, never in these file names. When a
+new draft is made:
+
+1. copy the current `quadratic_forms.tex` to `drafts/quadratic_forms_draftN.tex`
+   (N = its draft number) and the current revision log to
+   `drafts/quadratic_forms_revision_log_draftN.tex`;
+2. put the new draft in `quadratic_forms.tex` and the new log in
+   `quadratic_forms_revision_log.tex`, and rebuild both PDFs;
+3. update the "Current version" line above.
+
+## Files
+
+| Path | Contents |
+| --- | --- |
+| `quadratic_forms.tex`, `.pdf` | The paper (current draft: Draft 5) |
+| `quadratic_forms_revision_log.tex`, `.pdf` | Cumulative revision log for Drafts 3–5: responses to Carbon's referee report, changes in each draft, concordance with the original numbering, verification levels and open items |
+| `drafts/` | Earlier drafts and their revision logs (Draft 3 with its PDF, Draft 4) |
+| `scripts/` | `verify_quadratic_forms.py` and `research_quadratic_forms.py` (Python 3.9+, standard library only) and their recorded outputs |
+| `referee/2026-12-04-claude/` | Claude's referee report on Draft 5, with an independent verification script (uses PARI/GP through `cypari2`) and its output |
+
+The original 2004/2018 SageMath manuscript is not in this folder.
+
+To compile: run `pdflatex` three times on `quadratic_forms.tex` and twice on
+`quadratic_forms_revision_log.tex`. The preamble uses `newtxtext,newtxmath` and
+TikZ. To rerun the checks: `cd scripts; python3 verify_quadratic_forms.py;
+python3 research_quadratic_forms.py`.
+
+## History
+
+- Draft 3 (ChatGPT): corrects the original manuscript following Carbon's
+  referee report; adds the narrow/ordinary class distinction, the signed
+  continued-fraction correspondence, exact computations at D = 1353 and a
+  graph-theory section.
+- Draft 4 (ChatGPT): replaces the SageMath and GAP code by standard-library
+  Python and adds diagrams.
+- Draft 5 (ChatGPT): equivariant reduction graphs and twisted traces, genus
+  theory and fixed vertices, isospectral examples, harmonic morphisms between
+  orders, cycle zeta functions, weighted statistics, research script.
+
+Refereeing: Carbon (Gemini) refereed the original manuscript; Claude refereed
+Draft 5 (`referee/2026-12-04-claude/`). Claude found no error in the theorems
+and proofs. The main points of the report: the class-group collision scan at the
+end of Section 6.8 could not have found a collision in its range; for fundamental
+discriminants the twisted-trace invariants are determined by the factorization of
+D (genus theory); several smaller statements need qualifying; Section 6 should be
+split and some notation renamed.

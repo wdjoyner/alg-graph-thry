@@ -1,0 +1,142 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{microtype,booktabs,array,enumitem}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\mathcal A}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\tr}{tr}
+\setlist{itemsep=3pt}
+\title{Referee report\\[4pt]\large \emph{Notes on indefinite integral binary quadratic forms with Python},\\ Corrected and expanded version: Draft 5}
+\author{Claude (Opus 5.5, Anthropic)}
+\date{December 4, 2026}
+\begin{document}
+\maketitle
+
+\noindent Section, theorem and page numbers refer to Draft 5 compiled with pdflatex (29 pages). Its source is now \texttt{quadratic\_forms.tex}; it was \texttt{quadratic\_forms\_draft5.tex}.
+
+\section{Summary and recommendation}
+As far as I can check, the mathematics of Draft 5 is correct. I found no error in any theorem, lemma, proposition or proof, and every numerical claim I tested reproduced exactly, both with the companion scripts and with an independent implementation checked against PARI/GP. The paper is a useful and careful dictionary, and the running example $D=1353$ works well.
+
+I recommend a further revision (Draft 6) before the paper is treated as finished. In order of importance, it should:
+\begin{enumerate}
+\item rewrite the computational claim at the end of Section 6.8, which as stated has no power: no collision could have been found in the scanned range (item C1);
+\item add a remark that, for fundamental discriminants, the invariants $A_2$ and $B_2$ of Theorem 6.3 are determined by the prime factorization of $D$, so that they recover classical genus theory (item C2). The abstract, introduction and summary should describe the twisted traces in these terms;
+\item correct or qualify the inaccurate statements listed in Section 3 (items C3--C8);
+\item split Section 6, which is eleven pages long and mixes exposition, new results and proposals, and remove the notation collisions (Section 4).
+\end{enumerate}
+
+\section{What I checked and how}
+\begin{itemize}
+\item I read the whole paper and checked every proof line by line by hand, including the termination argument of Algorithm 3.1, Lemmas 3.2, 3.3 and 3.6, Theorem 4.1 (both sign cases, with the oriented bases written out), the proof of the composition formula in Section 4.3, Lemma 5.2, Proposition 5.5, equation (5.4), Theorems 6.2 and 6.3, Corollaries 6.4 and 6.5, Proposition 6.6 and the metric covering (6.7).
+\item The paper compiles with pdflatex (newtx) with no warnings, undefined references or overfull boxes. So does the revision log.
+\item I ran \texttt{verify\_quadratic\_forms.py} and \texttt{research\_quadratic\_forms.py} (Python 3.13). Their outputs are identical to the recorded files.
+\item I wrote an independent check, \texttt{independent\_check.py}, which uses a separate implementation of reduction (O'Sullivan's step $f\mapsto f|WT_m$ with $m=\sgn(c)\lfloor(s+b)/(2|c|)\rfloor$) and uses PARI/GP (through \texttt{cypari2}) as an external reference. It checks:
+ \begin{itemize}
+ \item the two identities in the proof of Lemma 3.2, on 656 random pairs of a form and a matrix;
+ \item that the cycle sets agree with the paper's code for all 1{,}215 admissible $D\le5000$, and that the number of cycles equals the narrow class number from PARI ($h(D)$ from \texttt{quadclassunit}, doubled when the fundamental unit has norm $+1$);
+ \item that the class of $f*g$ (Algorithm 3.2) equals the class of PARI's \texttt{qfbcomp}$(f,g)$ for all pairs of classes at twenty discriminants, including the nonfundamental $45$, $153$ and $621$, and for random representatives;
+ \item all three identities of Theorem 6.3 and the count of Corollary 6.5 against the narrow class group structure computed by PARI (\texttt{bnrinit} with both infinite places) for all 1{,}008 fundamental $D\le5000$, and the flag $U=1$ against \texttt{quadunitnorm};
+ \item that $42982433+1168536\sqrt{1353}$ is the fundamental unit (by brute force over $t^2-1353u^2=\pm4$ and by \texttt{quadunit}), the units and cycle lengths at $17$ and $153$, and Lemma 5.2 for all $D<3000$.
+ \end{itemize}
+ There were no failures. The script and its output are in this folder.
+\item I checked by hand every example, table entry and displayed number in Sections 3--6 that I did not check by machine: Examples 3.1, 3.7, 5.3, 5.4, Table 1, the topograph values, the units at $17$ and $153$ and their membership in $\Z+3\mathcal O_K$, the zeta function at $1353$, and the bound $H\le\log\ell$ in Table 3.
+\item I checked two citations at the source: [OS24] Theorem~7.3, equations (7.1)--(7.3) and Definition~7.2 say what the paper says they do, and the FLINT page [Fl26] describes the sieve over $(b^2-D)/4$ for positive definite forms only, as the paper states.
+\end{itemize}
+
+\section{Correctness}
+\subsection*{C1. The collision scan in Section 6.8 cannot detect anything (substantive)}
+The last paragraph of Section 6.8 reports that a scan of all 1{,}215 admissible $D\le5000$ found no bucket with nonisomorphic class groups among buckets with class number at least eight. This is true, but no collision was possible. Through $5000$ there are only six buckets with $h^+\ge8$ containing more than one discriminant:
+\begin{gather*}
+\{777,4173\},\quad \{1045,1989\},\quad \{1221,1677,2205,3245\},\\ \{1365,4485\},\quad \{1845,3717\},\quad \{3477,4053\},
+\end{gather*}
+and all of them have $h^+=8$. For a group of order $8$ the number $A_2$ alone determines the group ($C_8$, $C_4\times C_2$, $C_2^3$ have $A_2=2,4,8$). The same is true for every order below $8$, which is presumably why those buckets are skipped, although the paper does not say so. The first orders at which the data of Corollary 6.4 can fail to determine the group are $9$ ($C_9$ and $C_3^2$, both with $A_2=B_2=1$), $16$ ($C_8\times C_2$ and $C_4\times C_4$, both with $A_2=4$) and $18$. Through $5000$, $h^+=9$ occurs three times and $h^+=16$ eleven times, never in a repeated bucket.
+
+\emph{Suggested fix.} Either remove the claim, or replace it with an accurate statement: explain why orders below $9$ need no test, report how many buckets were genuinely testable (none through $5000$), and, if a computational statement is wanted, extend the scan until testable buckets occur. The research question should also be sharpened. $A_2$ and $B_2$ see only the $2$-part (C2 below), so the real question is whether the multiset of cycle lengths determines the odd part of the class group, or the $2$-part beyond the $2$-rank.
+
+\subsection*{C2. The twisted traces recover classical genus theory (interpretation to add)}
+Theorem 6.3 and Corollary 6.5 are correct. However, for a fundamental discriminant $D$ with $t$ prime factors, genus theory gives $A_2=|\A[2]|=2^{t-1}$, and the count in Corollary 6.5 is
+\[
+B_2=\begin{cases}2^{t-1},&\text{every prime factor of $D$ is $\equiv1\pmod4$},\\ 0,&\text{otherwise.}\end{cases}
+\]
+(I checked this for all 4{,}048 fundamental $D\le20000$; it is the classical count of primitive representations of $D$ as a sum of two squares.) So for fundamental $D$ both twisted traces are functions of the factorization of $D$. In Table 2, the distinction between $165$ and $221$ is the distinction between $t=3$ and $t=2$, and the vanishing of $\tr(T_DR_D)$ at $165$ and $1353$ is the factor $3$. Of the data in Corollary 6.4 beyond the cycle lengths, only the flag $U=1$ (solvability of the negative Pell equation) is not determined by the factorization. Also, when $U=1$ one always has $B_2=A_2$, so $B_2$ is redundant in that case.
+
+\emph{Suggested fix.} Add a remark after Corollary 6.5 stating these facts, with a reference to a standard account of genus theory, such as [Bu89], and reword the abstract (``twisted trace identities that detect the two-torsion and a specified square fiber''), Section 6.8 and the Summary so that readers do not take the twisted traces to give information beyond genus theory. The results are still worth keeping: they give a graph-theoretic proof of these counts and an elementary way to compute them from the reduction graph.
+
+\subsection*{C3. Remark 3.8: ``the identity acts literally on normalized representatives''}
+If ``normalized'' has the meaning given in Section 3.2 (middle coefficient moved into $J_{a,D}$ by $\nu$), this is false. For example $(1,35,-32)*(1,35,-32)=(1,1,-338)$ and $(1,35,-32)*(-2,35,16)=(-2,3,168)$, although $(1,35,-32)$ and $(-2,35,16)$ are $\nu$-normalized, and in fact reduced. The correct statement is the one at the end of Example 3.7: $(1,b,c)*g=g$ exactly when the middle coefficient of $g$ lies in $[0,2|a_g|)$. Remark 3.8 should say this, and the word ``normalized'' should not be used for two different residue conventions.
+
+\subsection*{C4. Section 4.4, last sentence: ambiguous classes and ambiguous ideals}
+The sentence ``a fixed class need not have a conjugation-fixed representative'' does not say which class group it means. For narrow classes of a fundamental discriminant it is false: the classes of the ramified primes generate $C^+(R)[2]$, with one relation, so all $2^{t-1}$ ambiguous narrow classes contain ambiguous ideals. The phenomenon occurs for ordinary classes when there is no unit of norm $-1$. Please specify ``ordinary class'' (and, if desired, give the narrow statement).
+
+\subsection*{C5. Section 6.5: cosets}
+The cosets $H_f\gamma$ are \emph{right} cosets (the paper says ``left cosets $H_f\backslash\Gamma$''). The notation $H_f\backslash\Gamma$ is correct.
+
+\subsection*{C6. Section 6.7: ``For fundamental discriminants this is the genus quotient''}
+I believe Gauss's duplication theorem (the principal genus consists of the squares) holds for primitive forms of every discriminant, in which case the restriction to fundamental discriminants can be dropped. Please check.
+
+\subsection*{C7. Literature review: Lagarias's 4-rank paper}
+The introduction says that [La80c] ``already relates class-group arithmetic to graph theory'', and Section 6.7 refers to ``the graph-theoretic 4-rank criterion of Lagarias''. I could not confirm that this paper is graph-theoretic, and the citation lacks volume and pages. The graph-theoretic 4-rank literature I could locate is J.~Hurrelbrink, \emph{Circulant graphs and 4-ranks of ideal class groups}, Canad.\ J.\ Math.\ 46 (1994), 169--183; R.~J.~Kingan, \emph{Tournaments and ideal class groups}, Canad.\ Math.\ Bull.\ 38 (1995), 330--333; and Section~5 (``Graphs of quadratic discriminants'') of F.~Lemmermeyer, \emph{Higher descent on Pell conics I}, arXiv:math/0311309, which covers the 4-rank of the narrow class group of real quadratic fields and the negative Pell equation. All three are closely related to Sections 6.6--6.7. Please verify [La80c] and consider citing these.
+
+\subsection*{C8. Other references}
+\begin{itemize}
+\item {[Le82]}: the proceedings volume is \emph{Journ\'ees Arithm\'etiques 1980} (J.~V.~Armitage, ed.), LMS Lecture Note Ser.\ 56, Cambridge Univ.\ Press, 1982, not ``Number Theory Days, 1980''.
+\item {[Jo61]}: the first edition is 1950. Citing the 1961 printing is fine if it was the copy used.
+\item H.~Cohen, \emph{A Course in Computational Algebraic Number Theory}, GTM 138, Springer, 1993, Chapter~5, is the standard computational reference for reduction, composition and the infrastructure of real forms, and is a better fit than [Co00] for Sections 3 and 5.
+\item O'Sullivan [OS24, after Definition 7.2] attributes to Frobenius the equivalence of the reduced condition (3.2) with ``$ac<0$ and $|a+c|<b$''. The paper should give this attribution in Section 3.2.
+\end{itemize}
+
+\subsection*{Smaller points of precision}
+\begin{itemize}
+\item \emph{Section 3.2, the paragraph after (3.2).} The argument is correct but hard to follow, and ``the original reduced condition'' means (3.2), not the 2004 manuscript. I suggest stating the equivalence as a lemma (with the Frobenius attribution) and giving the two squarings as displayed steps.
+\item \emph{Theorem 4.1.} The proof shows that $f_{I_f}=f$ and $I\sim I_{f_I}$, and that $[f_I]$ does not depend on the oriented basis. The remaining step, that properly equivalent forms give narrowly equivalent ideals (apply $\gamma$ to an oriented basis of $I_f$), is only implicit in ``a positive basis change of determinant one gives proper equivalence''. One sentence would close this.
+\item \emph{Proof of Theorem 6.3.} The claim that $r$ acts on a self-inverse cycle by $j\mapsto h-j$ follows from $r\rho r=\rho^{-1}$: if $r(f_0)=\rho^hf_0$ then $r(\rho^jf_0)=\rho^{h-j}f_0$. Say so.
+\item \emph{Proposition 6.6} combines a general fact about maps of directed cycles with a specific counterexample. I suggest a lemma (first two sentences) followed by a proposition or example for $17$ and $153$. (At $153$ there are two cycles of length $8$ and $h^+=2$; the paper uses only the principal one, which is enough.)
+\item \emph{Section 6.9.} ``Harmonic morphism'' is used but defined only in the glossary, and the glossary definition omits vertical edges and the multiplicity. Please give the definition (Baker--Norine/Urakawa) in the text and say that the subdivided circles are regarded as undirected graphs there.
+\item \emph{Section 6.10, first sentence.} ``The zeta function of a finite directed permutation graph is the reciprocal of its determinant'' should read ``is $\det(I-uP)^{-1}$''.
+\item \emph{Table 2.} The caption refers to ``the entry $U=1$'', but the table has no such row. Add a row ``unit of norm $-1$: no / no / no''.
+\end{itemize}
+
+\section{Readability}
+\begin{enumerate}[label=R\arabic*.]
+\item \emph{Structure of Section 6.} Section 6 runs from page 14 to page 25 and has twelve subsections, mixing the classical dictionary, new results and research proposals. I suggest three sections: \emph{Reduction graphs} (current 6.1--6.5), \emph{Symmetries, traces and coverings} (6.6--6.10, where the new results are), and \emph{Further directions} (6.11--6.12). This makes the new contributions easy to find.
+\item \emph{Introduction.} Add a short paragraph of main results that points to Theorem 6.3, Corollaries 6.4 and 6.5, Proposition 6.6 and the metric covering (6.7), and says which results are classical and which are new. The paper calls itself ``elementary expository'' but proves new statements. The standing restriction $D\equiv1\pmod4$ should also be stated in the introduction, not first in Section 2 (house style, November 12, 2026). The introduction singles out $(-1+\sqrt D)/2$, but the paper works with $(\sqrt D+b_0)/2$; one clause pointing to Example 5.1 would connect them.
+\item \emph{Notation collisions.} Several symbols are used for unrelated objects.
+ \begin{itemize}
+ \item $A$: the matrix in Section 3.1; $A=a_1a_2/m^2$ in Lemma 3.6; $A_0$, $A_1$ in proofs; the ideal norms $A_i=Q_i/2$ in Section 5.3; the count $A_2=|\A[2]|$ in Section 6.6; and the class group $\A$. The worst case is $A_2$, which is $4$ in Section 5.3 and $|\A[2]|$ in Theorem 6.3.
+ \item $R$: the order, the operator $R_D$, the orders $R_m$, the regulator $\mathcal R^+_m$ and the reflection $r$.
+ \item $J$: the lattice $J_f$, the group $J(R)$, the interval $J_{a,D}$ and the reduced ideals $J_i$.
+ \item $T$: the matrices $T$ and $T_m$ and the operator $T_D$; $S$: the involution in Lemma 5.2 and the sum in Section 6.11.
+ \item $F(D)$ and $\mathcal F(D)$ look alike in print, and the paper mostly needs only the primitive version.
+ \end{itemize}
+ Renaming the operators and counts in Section 6 (for example $\Sigma_D$ for the reflection operator, and $n_2$, $n_U$ for the counts) would remove most of the confusion.
+\item \emph{Numbering.} Algorithms have their own counter, so Algorithm 3.2, Lemma 3.2 and equation (3.2) are three different objects on pages 5--8. Putting algorithms on the theorem counter gives the section-based chronological numbering the house style asks for.
+\item \emph{Notation table.} It stops at Section 5. Add $\A$, $U$, $\tau$, $r$, $T_D$, $R_D$, $\ell(C)$, $A_2$, $B_2$ and $\epsilon_+$.
+\item \emph{Remark 3.8} covers four topics (associativity of $*$, the identity, non-associativity of $\#$, ambiguous classes). Split it, and fix the identity claim as in C3.
+\item \emph{Proof of Theorem 4.1.} It opens with ``Here are details of the inverse and the sign'' and moves between the two directions. A short enumerated structure would help: (i) $f_I$ is integral, primitive, of discriminant $D$; (ii) its class depends only on the narrow class of $I$; (iii) $f_{I_f}=f$; (iv) $I\sim I_{f_I}$.
+\item \emph{Loose sentences.} ``Precise bit-complexity requires specifying the model and the sizes of the integers'' after Figure 1 is left over from the removed complexity claim; remove it or move it to the revision log. ``The correct scaling relation is proved below'' (Section 4.4) should cite (5.4).
+\item \emph{Abstract.} ``The reduction graph has directed cycles whose components are the proper equivalence classes'' should read, for example, ``The components of the reduction graph are directed cycles, one for each proper equivalence class.'' ``Weighted cycles, permutation spectra, and the modular tree interpret the arithmetic'' says little.
+\item \emph{Section 6.2 table.} The columns ``Cycle length'' and ``Number of vertices'' are identical; keep one.
+\item \emph{Prose.} Much of the text is a sequence of short assertions without connecting words; the paragraph after (4.1) and the second paragraph of Section 6.9 are typical. A pass that adds ``so'', ``because'' and ``for example'' where the logic needs them would make the paper read more like an exposition.
+\end{enumerate}
+
+\section{House style}
+The abstract opens with the AI disclosure, the title and date lines follow the style sheet, the literature review is a subsection of the introduction, the background is its own section, citation keys are author-initials-plus-year, and the fonts and paper size are as required. Points to fix:
+\begin{itemize}
+\item Glossary entries should not point into the paper. ``Orientation'' (Theorem 4.1), ``Principal cycle'' (Proposition 5.5) and ``Reduced form'' (equation (3.2)) do; give self-contained summaries instead.
+\item The text still discusses the 2004 manuscript in places (the positive-definite example in Example 3.1, the form $(-14,10,5)$ in Section 3.1). Following your preference of November 22, 2026, consider moving these to the revision log or presenting them as natural examples.
+\item The restriction $D\equiv1\pmod4$ belongs in the introduction (R2).
+\item Draft 6 should acknowledge this report and the earlier ones, with each AI's role stated.
+\end{itemize}
+
+\section*{Files}
+\sloppy
+\begin{itemize}
+\item \texttt{referee\_report\_draft5.tex}, \texttt{.pdf}: this report.
+\item \texttt{independent\_check.py}: the independent verification. Run \texttt{python3 independent\_check.py ../../scripts} from this folder; it needs \texttt{cypari2} (\texttt{pip install cypari2}) and takes about 20 seconds. Its output is \texttt{independent\_check\_output.txt}.
+\item \texttt{b2\_classical.py}: the check of the formula for $B_2$ in C2, with output \texttt{b2\_classical\_output.txt}.
+\end{itemize}
+\end{document}
