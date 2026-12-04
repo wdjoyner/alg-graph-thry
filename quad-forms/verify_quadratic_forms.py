@@ -3,6 +3,16 @@ from math import gcd, isqrt
 from itertools import product
 from fractions import Fraction
 
+def matrix_action(f, matrix):
+    """Pullback f(ux+vy, wx+zy) for an integral unimodular matrix."""
+    a, b, c = f
+    (u, v), (w, z) = matrix
+    if abs(u*z-v*w) != 1:
+        raise ValueError("matrix must have determinant +1 or -1")
+    return (a*u*u+b*u*w+c*w*w,
+            2*a*u*v+b*(u*z+v*w)+2*c*w*z,
+            a*v*v+b*v*z+c*z*z)
+
 def disc(f):
     a,b,c=f
     return b*b-4*a*c
@@ -76,14 +86,44 @@ def cf_cycle(D,P,Q):
         if (P,Q)==initial:return out
         assert (P,Q) not in [(p,r) for p,r,_ in out]
 
+def class_data(D):
+    """Return narrow cycles, their multiplication table, and ordinary class orbits."""
+    if D <= 0 or D % 4 != 1 or isqrt(D)**2 == D:
+        raise ValueError("require a positive nonsquare discriminant, 1 mod 4")
+    C = cycles(D)
+    ids = {f: i for i, cy in enumerate(C) for f in cy}
+    table = [[ids[reduce_form(compose(x[0], y[0]))] for y in C] for x in C]
+    ordinary = []
+    remaining = set(range(len(C)))
+    while remaining:
+        i = min(remaining)
+        a, b, c = C[i][0]
+        j = ids[(-a, b, -c)]
+        orbit = tuple(sorted({i, j}))
+        ordinary.append(orbit)
+        remaining.difference_update(orbit)
+        assert all(ids[(-a, b, -c)] == j for a, b, c in C[i])
+        assert all(ids[(-a, b, -c)] == i for a, b, c in C[j])
+    return C, table, ordinary
+
 if __name__=='__main__':
     D=1353
-    C=cycles(D)
+    C, table, ordinary = class_data(D)
+    assert ordinary == [(0, 1), (2, 3)]
+    print("Ordinary class orbits:", ordinary)
+    T = ((1, 1), (0, 1))
+    assert matrix_action((1,35,-32), T) == (1,37,4)
+    assert disc(matrix_action((1,35,-32), T)) == D
+    assert matrix_action((1,0,23), ((2,9),(1,5))) == (27,266,656)
+    assert matrix_action((1,0,23), ((2,1),(9,5))) == (1867,2074,576)
+    assert cf_step(D,0,1) == (36,36,57)
+    assert cf_step(D,36,57) == (1,21,16)
+    assert cf_step(D,21,16) == (3,27,39)
+    print("Matrix actions and square-root continued fraction verified.")
     for i,cy in enumerate(C): print(i,len(cy),cy)
     print('CF:',cf_cycle(D,35,2))
     print('products',compose((1,35,-32),(-32,29,4)),compose((4,35,-8),(-32,29,4)))
     ids={f:i for i,cy in enumerate(C) for f in cy}
-    table=[[ids[reduce_form(compose(x[0],y[0]))] for y in C] for x in C]
     print('class table',table)
     assert sorted(map(len,C))==[12,12,20,20] and len(ids)==64
     assert table==[[1,0,3,2],[0,1,2,3],[3,2,1,0],[2,3,0,1]]
