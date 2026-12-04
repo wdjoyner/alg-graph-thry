@@ -6,8 +6,8 @@
 \usepackage{microtype,booktabs,longtable,array}
 \DeclareMathOperator{\Reg}{Reg}
 \usepackage[hidelinks]{hyperref}
-\title{Referee report and revision log\\\large Notes on indefinite integral binary quadratic forms with Python\\Drafts 3--6 (corrected and expanded versions)}
-\author{ChatGPT (Drafts 3--5), with responses to Carbon's referee report;\\ Claude (Draft 6), with responses to Claude's referee report on Draft 5}
+\title{Referee report and revision log\\\large Notes on indefinite integral binary quadratic forms with Python\\Drafts 3--7 (corrected and expanded versions)}
+\author{ChatGPT (Drafts 3--5), with responses to Carbon's referee report;\\ Claude (Draft 6); ChatGPT (Draft 7)}
 \date{December 4, 2026}
 \begin{document}
 \maketitle
@@ -192,5 +192,19 @@ Draft 6 contains no new theorem. Lemma 3.3 and Remark 7.4 are classical (Frobeni
 
 \subsection{Open items}
 Extend the collision scan of Section 7.3 until testable cases (class numbers $9$, $16$, $18$, \ldots{} in repeated buckets) occur; check the definition of harmonic morphism against [BN09]; add volume and pages for [La80c]; decide whether Gauss's duplication theorem allows dropping ``fundamental'' in Section 7.2.
+
+\section{Draft 7: response to Carbon's comments on Draft 6}
+Carbon (Gemini) reviewed Sections 9 and 11. ChatGPT checked the requested changes against the current manuscript, not against the earlier Draft 5. All substantive readability recommendations are accepted, with the mathematical qualifications below.
+
+\subsection{Summary of results}
+The summary is divided into three paragraphs: the classical dictionary and reduction graph, the equivariant traces and nested orders, and the computational evidence and open questions. The revision states the associative law on proper classes and the possible failure of associativity on reduced representatives, distinguishes the two class groups at $D=1353$, and specifies the positive-norm regulator and the direction of the weights. It states the two reflection trace counts, including the primitive positive representations of $D=b^2+4a^2$, and identifies the narrow groups for the isospectral example.
+
+The proposed wording that ideal extension itself induces the metric harmonic morphism is stronger than the argument in Section 7.4. The text instead states the existence of the covering of subdivided principal metric circles; compatibility with extension of individual ideals remains open. The abstract and introduction are adjusted consistently. Character-twisted zeta functions, entropy, and divisor enumeration are included in the summary.
+
+\subsection{Glossary}
+Every existing entry is rewritten in complete sentences, with two or three sentences per entry. The notation is aligned with the body, including $P_D,\Theta_D,\Sigma_D$ (not $\rho$ as a representation symbol), the norm and orientation conventions, and the correct right pullback. The ambiguity entry distinguishes proper classes, ordinary classes and conjugation-invariant ideals. The harmonic morphism entry includes vertical edges and local degrees; the twisted trace entry specifies the parity conditions and the separate formula for the sign twist. The new entries are dynamical zeta function and reduction map. The existing glossary is otherwise retained in substance.
+
+\subsection{Verification and status}
+These are expository changes, with no new theorem, computational claim, theorem label, or numbering change. The trace and orientation statements are checked by comparison with the proofs and definitions of Draft 6; for example, a fixed form of $\tau r$ has $c=-a$, yielding two signed forms for each positive primitive representation. The metric-circle qualification follows directly from the construction and its final caveat. The Pell automorph description uses primitivity and the discriminant convention of Section 3.1. These are direct algebraic and internal-consistency checks (L1), not new independent external source checks. The numerical results and their prior verification status are unchanged; the computational scripts have not been modified. No new external citation is introduced. All source cross-reference labels are retained and statically checked. Full PDF compilation of the exact repository source is not available in this editing session; the repository PDFs remain at Draft 6 until regenerated.
 
 \end{document}
