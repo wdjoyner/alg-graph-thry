@@ -4,9 +4,10 @@
 \usepackage{newtxtext,newtxmath}
 \usepackage[margin=1in,letterpaper]{geometry}
 \usepackage{microtype,booktabs,longtable,array}
+\DeclareMathOperator{\Reg}{Reg}
 \usepackage[hidelinks]{hyperref}
-\title{Referee report and revision log\\\large Notes on indefinite integral binary quadratic forms with Python\\Drafts 3--5 (corrected and expanded versions)}
-\author{ChatGPT, with responses to Carbon's referee report}
+\title{Referee report and revision log\\\large Notes on indefinite integral binary quadratic forms with Python\\Drafts 3--6 (corrected and expanded versions)}
+\author{ChatGPT (Drafts 3--5), with responses to Carbon's referee report;\\ Claude (Draft 6), with responses to Claude's referee report on Draft 5}
 \date{December 4, 2026}
 \begin{document}
 \maketitle
@@ -115,5 +116,81 @@ This revision follows the author's request to develop the research directions in
 \item \textbf{Weighted statistics and enumeration (L1).} An exact unit product was checked on every signed cycle in six example discriminants. Entropy and second moments at $1353$ were evaluated with 40- and 60-digit Decimal arithmetic; the printed approximations are not rigorous intervals. Sign-related classes necessarily have identical weight multisets. The divisor enumeration is proved equivalent to the original search and exhaustively compared through 5000. Trial division alone does not prove a better asymptotic bound. The FLINT algorithm documentation was checked for a related sieve in positive-definite form enumeration (L2), not for an existing implementation of the indefinite case.
 \end{itemize}
 \paragraph{Reproducibility and scope.} The standard-library module \texttt{research\_quadratic\_forms.py} and its recorded output supplement, rather than replace, \texttt{verify\_quadratic\_forms.py}. Both were executed successfully. The new manuscript was compiled twice with pdfLaTeX and checked for errors, undefined references, and overfull boxes. The existing sources and verification levels from earlier drafts remain as recorded above. The arithmetic originality of the new formulations has not been established by an exhaustive literature search; external expert review remains desirable. No additional changes to the original manuscript's core reduction and composition proofs were attempted in this revision.
+
+\section{Draft 6: carrying out the referee report on Draft 5}
+Draft 6 was prepared by Claude (Anthropic) on December 4, 2026, at the author's request. It carries out Claude's referee report on Draft 5, which is in the folder \texttt{referee/2026-12-04-claude} together with an independent verification script. That report found no error in the theorems or proofs of Draft 5. Draft 6 adds no new theorem; its additions are a classical remark, a lemma and a definition extracted or supplied for exposition, and corrections of statements. The repository files were also renamed: the current draft is always \texttt{quadratic\_forms.tex} and this log is always \texttt{quadratic\_forms\_revision\_log.tex}; Draft 5 and its log are kept in the folder \texttt{drafts}. In this section, Draft 5 numbers are those of the Draft 5 PDF, and Draft 6 numbers those of the new PDF.
+
+\subsection{Correction to the referee report}
+Item C7 of the report doubted that Lagarias's paper on the 4-rank [La80c] is graph-theoretic. That doubt was wrong: the zbMATH record of the paper (Zbl 0438.12001) lists among its keywords ``graph theory'' and ``R\'edei--Reichardt criterion'' (L2, checked through the MaRDI portal). Draft 5's description of the paper is therefore kept. Draft 6 adds its DOI, and adds Hurrelbrink, Kingan and Lemmermeyer as further graph-theoretic references, as the report suggested.
+
+\subsection{Responses to the report}
+\begin{longtable}{@{}p{.22\textwidth}p{.72\textwidth}@{}}
+\toprule Item & Action in Draft 6\\\midrule\endhead
+C1. Collision scan (substantive). & The last paragraph of Section 6.8 is replaced (now Section 7.3). It explains that the order and two-rank determine abelian groups of order less than $9$, names the first orders where the data of Corollary 7.2 can fail to determine the group ($9$, $16$, $18$), and reports that the scan through $5000$ contains no testable case: the six repeated buckets with $h^+\ge8$ all have $h^+=8$. The research script now prints these statistics (L1). The research question is sharpened to whether the cycle lengths determine the odd part and the higher $2$-structure.\\\addlinespace
+C2. Genus theory. & New Remark 7.4: for fundamental $D$ with $t$ prime factors, $n_2=2^{t-1}$, and $n_U=2^{t-1}$ or $0$ according as every prime factor is $\equiv1\pmod4$ or not; only the flag $U=1$ is not determined by the factorization; $n_U=n_2$ when $U=1$ (stated after Corollary 7.2). The abstract, the introduction, Section 7.3 (interpretation of Table 2) and the Summary are reworded accordingly. Both formulas are classical (L3 for the references) and are checked by the research script for all 1{,}008 fundamental $D\le5000$, and by the referee's script for all 4{,}048 fundamental $D\le20000$ (L1).\\\addlinespace
+C3. Identity on representatives. & Remark 3.8 is split into Remark 3.11 (associativity of $*$, non-associativity of $\#$) and Remark 3.12, which states the correct condition $(1,b,c)*g=g$ exactly when the middle coefficient of $g$ lies in $[0,2|a_g|)$, with the counterexamples $(1,35,-32)*(1,35,-32)=(1,1,-338)$ and $(1,35,-32)*(-2,35,16)=(-2,3,168)$ (L1). The word ``normalized'' is no longer used for two conventions.\\\addlinespace
+C4. Ambiguous classes. & Section 4.4 now says that an ambiguous class need not contain an ambiguous ideal for ordinary classes when there is no unit of norm $-1$, and that for narrow classes of a fundamental discriminant it always does, because the classes of the ramified primes generate the two-torsion (L3).\\\addlinespace
+C5. Cosets. & ``Left cosets'' corrected to right cosets (Section 6.5).\\\addlinespace
+C6. Genus quotient. & Not changed. The statement ``for fundamental discriminants this is the genus group'' is correct as written; the report's suggestion to drop the restriction was not verified against a source, so the restriction is kept.\\\addlinespace
+C7. Lagarias. & See the correction above. Added [Hu94], [Ki95], [Le03] in the literature review and in Section 7.2, and the DOI of [La80c]. Volume and pages of [La80c] were not verified and are still omitted.\\\addlinespace
+C8. References. & [Le82] proceedings title corrected to \emph{Journ\'ees Arithm\'etiques 1980} (L2, Leiden repository record). [Jo61] now gives the first edition, 1950, with the 1961 printing. Added Cohen [Co93, Chapter 5] (L3). The equivalence of the reduced condition with $ac<0$, $|a+c|<b$ is attributed to Frobenius, following [OS24, Section 7.1] (L2).\\\addlinespace
+Precision items. & The equivalence in Section 3.2 is now Lemma 3.3 (Frobenius), with a displayed proof. The proof of Theorem 4.1 is reorganized in four steps, and the step that properly equivalent forms give narrowly equivalent ideals is made explicit. The proof of Theorem 7.1 derives $j\mapsto h-j$ from $r\rho r=\rho^{-1}$, and the text derives $r\rho r=\rho^{-1}$ explicitly and shows that $r$ induces inversion from $r(f)=(a,-b,c)|W$. Proposition 6.6 is split into Lemma 7.6 and Proposition 7.7 (which now notes that $G_{153}$ has two cycles of length $8$). Harmonic morphisms are defined in the text (Definition 7.5, after Baker--Norine [BN09]; see also [MJ26]), and the metric covering is stated for undirected subdivided cycles. The first sentence of the zeta-function subsection is corrected. Table 2 has a row for the unit of norm $-1$.\\\addlinespace
+R1. Structure. & Section 6 is split into Section 6 (Reduction graphs), Section 7 (Symmetries, traces and coverings) and Section 8 (Further directions; weighted statistics, faster enumeration and research questions are now separate subsections).\\\addlinespace
+R2. Introduction. & New subsection ``Main results'' listing the new results with pointers and stating that Sections 3--5 are classical. The restriction $D\equiv1\pmod4$ is stated in the introduction and the abstract. The link between $(-1+\sqrt D)/2$ and $(\sqrt D+b_0)/2$ is given.\\\addlinespace
+R3. Notation. & Renamed: the matrix of a form $A\to M_f$; $A_0,A_1$ in proofs $\to\lambda,\lambda'$; ideal norms $A_i\to Q_i/2$ (so (5.4) reads $J_{i+1}=(Q_{i+1}/Q_i)x_{i+1}J_i$); counts $A_2,B_2\to n_2,n_U$; operators $T_D,R_D\to\Theta_D,\Sigma_D$; regulator $\mathcal R^+_m\to\Reg^+_m$; ideal group $J(R)\to\mathcal I(R)$; interval $J_{a,D}\to\mathcal N_{a,D}$; involution $S$ in Lemma 5.2 $\to\iota$; total weight $S\to w(C)$; primitive forms $\mathcal F(D)\to F^{\mathrm{pr}}(D)$.\\\addlinespace
+R4. Numbering. & Algorithms now share the theorem counter, which gives section-based chronological numbering (see the concordance below).\\\addlinespace
+R5. Notation table. & Extended with the symbols of Sections 6 and 7.\\\addlinespace
+R6, R7. & Done (Remarks 3.11, 3.12; proof of Theorem 4.1).\\\addlinespace
+R8. Loose sentences. & The sentence on bit-complexity after Figure 1 is removed (the complexity discussion is recorded under Draft 3 above). ``The correct scaling relation is proved below'' now cites (5.4).\\\addlinespace
+R9. Abstract. & Rewritten.\\\addlinespace
+R10. Table in Section 6.2. & The duplicate column is removed.\\\addlinespace
+R11. Prose. & Connecting words added in the paragraphs singled out by the report and elsewhere; the weights in Section 6.4 are given numerically ($\approx3.58$ and $\approx0.11$).\\\addlinespace
+House style. & Glossary entries ``Orientation'', ``Principal cycle'' and ``Reduced form'' no longer point into the paper; the entry ``Harmonic morphism'' is corrected; entries ``Genus theory'' and ``Negative Pell equation'' are added. The positive-definite example in Example 3.1 and the form $(-14,10,5)$ in Section 3.1 are kept, but presented as natural examples rather than as remnants of the original manuscript. The acknowledgments state Claude's role. The computational appendix gives the location of the scripts in the repository.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Concordance, Draft 5 to Draft 6}
+Items not listed keep their numbers. Generated from the \texttt{.aux} files of the two drafts.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Draft 5 & Draft 6 & Item\\\midrule
+Algorithm 3.1 & Algorithm 3.4 & Reduction\\
+--- & Lemma 3.3 & Frobenius (new)\\
+Lemma 3.3 & Lemma 3.5 & Neighbors\\
+Proposition 3.4 & Proposition 3.6 & Cycles\\
+Theorem 3.5 & Theorem 3.7 & Reduction-cycle theorem\\
+Lemma 3.6 & Lemma 3.8 & Composition congruences\\
+Algorithm 3.2 & Algorithm 3.9 & Composition\\
+Example 3.7 & Example 3.10 & Products\\
+Remark 3.8 & Remarks 3.11, 3.12 & Associativity; identity\\
+Sections 6.1--6.5 & Sections 6.1--6.5 & Reduction graphs\\
+Section 6.6, Theorem 6.3 & Section 7.1, Theorem 7.1 & Twisted traces\\
+Equations (6.2)--(6.5) & Equations (7.1)--(7.4) & \\
+Corollary 6.4 & Corollary 7.2 & Character\\
+Section 6.7, Cor.\ 6.5, (6.6) & Section 7.2, Cor.\ 7.3, (7.5) & Squares\\
+--- & Remark 7.4 & Genus theory (new)\\
+Section 6.8 & Section 7.3 & Isospectral graphs\\
+Section 6.9 & Section 7.4 & Harmonic morphisms\\
+--- & Definition 7.5, Lemma 7.6 & New; Lemma 7.6 from Prop.\ 6.6\\
+Proposition 6.6, (6.7) & Proposition 7.7, (7.6) & Obstruction; metric covering\\
+Section 6.10, (6.8) & Section 7.5, (7.7) & Cycle zeta functions\\
+Section 6.11 & Sections 8.1, 8.2 & Statistics; enumeration\\
+Section 6.12 & Section 8.3 & Research questions\\
+Sections 7, 8, 9 & Sections 9, 10, 11 & Summary; appendix; glossary\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Original versus new results}
+Draft 6 contains no new theorem. Lemma 3.3 and Remark 7.4 are classical (Frobenius; genus theory and sums of two squares). Definition 7.5 is standard. Lemma 7.6 is the first half of Draft 5's Proposition 6.6. The results that appear to be new remain those of Draft 5 (Theorem 7.1, Corollaries 7.2 and 7.3, the isospectral example, Proposition 7.7 and the metric covering), now with Remark 7.4 explaining that Theorem 7.1 recovers genus-theoretic counts.
+
+\subsection{Verification and sources}
+\textbf{Exact computation (L1).} The paper compiles with pdflatex (newtx) without warnings, undefined references or overfull boxes (32 pages). \texttt{verify\_quadratic\_forms.py} is unchanged and reproduces its recorded output. \texttt{research\_quadratic\_forms.py} has two new checks, the genus-theoretic formulas of Remark 7.4 and the class-number report of Section 7.3; its recorded output is regenerated. The referee's independent script (PARI/GP via \texttt{cypari2}) was rerun against the scripts with no failures. All new numerical statements in Draft 6 (Remark 3.12, Section 7.3, Proposition 7.7, the weights in Section 6.4) were computed exactly or recomputed.
+
+\textbf{Sources consulted (L2).} O'Sullivan [OS24], Theorem 7.3, equations (7.1)--(7.3), Definition 7.2 and the attribution to Frobenius; the FLINT documentation page [Fl26]; the zbMATH/MaRDI record of [La80c] (keywords and DOI); the first pages of [Hu94] and [Ki95]; the description of Section 5 of [Le03]; the Leiden repository record of [Le82].
+
+\textbf{Not consulted (L3).} Baker--Norine [BN09] (cited for the definition from the reviewer's knowledge); Cohen [Co93]; the genus-theory and sums-of-two-squares statements in [Bu89, Co89] at specific pages; the first-edition date of [Jo61]; the volume and pages of [La80c].
+
+\subsection{Open items}
+Extend the collision scan of Section 7.3 until testable cases (class numbers $9$, $16$, $18$, \ldots{} in repeated buckets) occur; check the definition of harmonic morphism against [BN09]; add volume and pages for [La80c]; decide whether Gauss's duplication theorem allows dropping ``fundamental'' in Section 7.2.
 
 \end{document}

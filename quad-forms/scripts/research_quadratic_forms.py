@@ -1,4 +1,4 @@
-"""Exact research checks for Draft 5. Python 3.9+, standard library only."""
+"""Exact research checks for the paper (Drafts 5 and 6). Python 3.9+, standard library only."""
 from collections import Counter, defaultdict
 from math import gcd, isqrt
 from fractions import Fraction
@@ -103,6 +103,48 @@ def weighted_statistics(D, cy, precision=40):
         return L, sum(x*x for x in w), -sum(p*p.ln() for p in probs)
 
 
+def prime_factors(n):
+    """Distinct prime factors and squarefreeness, by trial division."""
+    ps, squarefree, p = [], True, 2
+    while p*p <= n:
+        if n % p == 0:
+            ps.append(p)
+            n //= p
+            if n % p == 0:
+                squarefree = False
+                while n % p == 0:
+                    n //= p
+        p += 1
+    if n > 1:
+        ps.append(n)
+    return ps, squarefree
+
+
+def order_and_2rank_can_fail(h):
+    """True when two nonisomorphic abelian groups of order h have the same 2-rank:
+    exactly when the odd part of h is not squarefree or the 2-part of h is at least 16."""
+    two = 1
+    while h % 2 == 0:
+        h //= 2
+        two *= 2
+    _, squarefree = prime_factors(h) if h > 1 else ([], True)
+    return two >= 16 or not squarefree
+
+
+def genus_check(D):
+    """For fundamental D = 1 mod 4 with t prime factors: n_2 = 2^(t-1), and
+    n_U = 2^(t-1) if every prime factor is 1 mod 4, otherwise 0 (Remark on genus theory).
+    Returns False for nonfundamental D (nothing to check)."""
+    ps, squarefree = prime_factors(D)
+    if not squarefree:
+        return False
+    _, a, b, _ = invariants(D)
+    t = len(ps)
+    assert a == 2*2**(t-1), (D, a)
+    assert b == (2*2**(t-1) if all(p % 4 == 1 for p in ps) else 0), (D, b)
+    return True
+
+
 def principal_cycle(D):
     b = isqrt(D)
     b -= 1-b%2
@@ -142,6 +184,19 @@ def main(limit=5000):
         groups[key].append(D)
         n += 1
     print('Exact enumeration and trace checks:', n, 'discriminants through',limit)
+    nfund = sum(genus_check(D) for D in range(5, limit+1, 4) if admissible(D))
+    print('Genus-theory formulas for n_2 and n_U checked for', nfund, 'fundamental discriminants')
+    hplus = Counter(len(key[0]) for key, ds in groups.items() for D in ds)
+    print('Narrow class numbers h+ >= 8 (h+: count):',
+          sorted((h, c) for h, c in hplus.items() if h >= 8))
+    repeated = sorted((len(key[0]), ds) for key, ds in groups.items()
+                      if len(ds) > 1 and len(key[0]) >= 8)
+    print('Buckets with h+ >= 8 and more than one discriminant:', len(repeated))
+    for h, ds in repeated:
+        print('  h+ =', h, ds)
+    assert [h for h in range(1, 19) if order_and_2rank_can_fail(h)] == [9, 16, 18]
+    print('Testable buckets (order and 2-rank do not determine the group; first such orders 9, 16, 18):',
+          sum(1 for h, ds in repeated if order_and_2rank_can_fail(h)))
     collisions = 0
     for key, ds in groups.items():
         if len(ds)<2 or len(key[0])<8:
