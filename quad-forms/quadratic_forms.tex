@@ -26,13 +26,13 @@
 \DeclareMathOperator{\tr}{tr}
 \DeclareMathOperator{\Reg}{Reg}
 \lstset{basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,frame=single}
-\title{Notes on indefinite integral binary quadratic forms with Python\thanks{Original manuscript titled \emph{Notes on indefinite integral binary quadratic forms with SageMath}, dated June 2, 2004, updated April 23, 2018. The corrected and expanded edition includes a graph-theoretic perspective.}\\[6pt]\large Corrected and expanded version: Draft 8}
+\title{Notes on indefinite integral binary quadratic forms with Python\thanks{Original manuscript titled \emph{Notes on indefinite integral binary quadratic forms with SageMath}, dated June 2, 2004, updated April 23, 2018. The corrected and expanded edition includes a graph-theoretic perspective.}\\[6pt]\large Corrected and expanded version: Draft 9}
 \author{D. Joyner\\\small\texttt{wdjoyner@gmail.com}\and ChatGPT (OpenAI)\\\small AI co-author}
 \date{Original draft: 2004. Corrected and expanded draft: 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-This is an AI-aided revision of the original manuscript, with ChatGPT (OpenAI) credited as an AI co-author (see the Acknowledgments).
+This is an AI-aided revision of the original manuscript, with more details of the AI usage given in the Acknowledgements.
 We describe a computational dictionary between indefinite integral binary quadratic forms of positive nonsquare discriminant $D\equiv1\pmod4$, invertible ideals in real quadratic orders, and regular continued fractions. We distinguish ordinary and narrow equivalence, give explicit reduction and composition algorithms, and keep track of the orientation lost by passing from forms to unsigned ideals. The components of the reduction graph are directed cycles, one for each proper equivalence class. For the running example $D=1353$, exact enumeration gives four components, of lengths $12,12,20,20$. The permutation spectrum determines the cycle lengths, and logarithmic edge weights on the principal cycle recover the positive-norm regulator. 
 
 We prove trace identities for the reduction map twisted by a sign change and a reflection. They count the two-torsion of the narrow class group and the square roots of the class of $\sqrt D R$. For fundamental discriminants these counts are given by genus theory, so the identities are a graph-theoretic form of classical results. We exhibit isospectral reduction graphs with nonisomorphic class groups, and show that extension of ideals between orders need not lift to a map of directed reduction graphs, although the principal weighted circles admit a covering after subdivision. Character-twisted zeta functions and weighted statistics provide further research directions.
@@ -194,18 +194,135 @@ For $D=5$, let $x_0=(1+\sqrt5)/2$. Its conjugate lies strictly between $-1$ and 
 The unsigned period is one. Since $N(x_0)=-1$, a positive-norm return requires two steps. The signed forms $(1,1,-1)$ and $(-1,1,1)$, both of discriminant five, correspond to this two-step cycle. This is the simplest instance of the parity distinction developed in Section \ref{sec:cf}.
 
 \subsection{Directed graphs, permutations, and spectra}
-The finite reduction graph records repeated applications of a deterministic arithmetic operation. A directed graph has vertices and edges with specified sources and targets. If each vertex has exactly one outgoing edge and one incoming edge, following the edges defines a permutation of the vertices. On a finite set, its orbits are directed cycles.
+The graph-theoretic viewpoint is useful because reduction converts an infinite arithmetic equivalence problem into a finite orbit problem. We explain how to construct the graph directly from the coefficients of a quadratic form, how its components encode classes, and why a permutation matrix is the appropriate linear-algebraic object. The subsequent sections prove the reduction and class correspondence that justify this interpretation.
 
-A permutation can also be represented by a linear operator. For a vertex basis $e_v$ and successor map $\rho$, set $P_De_v=e_{\rho(v)}$. In particular, the trace of a power of the matrix is the number of vertices fixed by that power. Additional permutations can encode arithmetic symmetries, leading to the twisted traces studied in Section \ref{sec:equivariant}.
+\paragraph{From forms to a finite directed graph.}
+An indefinite integral form $f=(a,b,c)$ of discriminant $D$ satisfies
+\[
+ b^2-4ac=D.
+\]
+For a fixed $D$ there are in general infinitely many such triples. For example, an integral change of variables $x\mapsto x+my$ keeps the discriminant and leading coefficient fixed while changing $b$ to $b+2am$. Proper equivalence means that the change of variables has determinant one. The reduction algorithm of Section \ref{sec:forms} selects a finite subset of each proper equivalence class.
+
+In our conventions a reduced form satisfies
+\[
+ ac<0,\qquad |a+c|<b.
+\]
+These inequalities are equivalent to the reducedness condition in Lemma \ref{lem:frobenius}. They imply that $0<b<\sqrt D$ and $0<|a|,|c|<\sqrt D$. Thus all primitive reduced forms can be found by a bounded search, retaining only triples with $\gcd(a,b,c)=1$.
+
+We take these forms as the vertices of a directed graph $G_D$. An edge from $f=(a,b,c)$ to $g=(c,b',c')$ records one right-neighbor reduction step $\rho$. The middle coefficient satisfies $b'\equiv-b\pmod{2c}$, with the unique reduced choice described in Lemma \ref{lem:neighbor}. The trailing coefficient is determined by $D$:
+\[
+ c'=\frac{(b')^2-D}{4c}.
+\]
+The step is an integral change of variables of determinant one. In particular, it does not change the proper class of the form. Every reduced form has a unique right neighbor and a unique left neighbor (Lemma \ref{lem:neighbor}), so each vertex has one outgoing and one incoming edge. Since the graph is finite, each connected component is a directed cycle.
+
+The important arithmetic input is Gauss's reduction-cycle theorem (Theorem \ref{thm:cycle}): two reduced forms of the same discriminant are properly equivalent exactly when they lie on the same directed cycle. The form--ideal correspondence (Theorem \ref{thm:ideal}) identifies these components with the elements of the narrow ideal class group $C^+(R)$. Thus a graph traversal can decide proper equivalence after reduction. Counting components gives the narrow class number $h^+(R)$, not merely the number of reduced forms. The group law on classes still requires composition, as described in Sections \ref{sec:forms} and \ref{sec:ideals}.
+
+\paragraph{The successor matrix and its spectrum.}
+Let $V_D$ be the complex vector space with one basis vector $e_f$ for each primitive reduced form. Define the permutation operator by
+\[
+ P_De_f=e_{\rho(f)}.
+\]
+Its matrix has entry $1$ in row $g$, column $f$ when the arrow $f\to g$ exists, and $0$ otherwise. This column convention is the transpose of the adjacency convention that indexes an arrow by its source row. It makes the action on the basis explicit. Because $\rho$ is bijective, every row and column contains exactly one $1$.
+
+In a cycle of length $\ell$, order the basis so that $\rho$ sends $f_j$ to $f_{j+1}$, with indices modulo $\ell$. The matrix of this restriction is the cyclic shift $P_\ell$. For each $\ell$th root of unity $\zeta$, the vector
+\[
+ v_\zeta=\sum_{j=0}^{\ell-1}\zeta^{-j}e_{f_j}
+\]
+satisfies $P_\ell v_\zeta=\zeta v_\zeta$. Hence the eigenvalues on the cycle are all the $\ell$th roots of unity, each once. A disjoint union of cycles gives a block diagonal matrix. In particular, the multiplicity of eigenvalue $1$ counts the proper classes, and the characteristic polynomial records the cycle lengths.
+
+Also, $P_D^n$ sends $e_f$ to $e_{\rho^n(f)}$. Its trace counts the forms that return to themselves after $n$ right-neighbor steps. A cycle contributes its full length if that length divides $n$, and zero otherwise. This observation is the basis of the exact trace formula in Theorem \ref{thm:spectrum}. In contrast, the eigenvalues alone do not give the composition law on the components. Section \ref{sec:isospectral} illustrates this limitation.
 
 \paragraph{Example: the two-vertex reduction graph.}
-The two signed reduced forms for $D=5$ in the preceding example are exchanged by the right-neighbor map. Indeed, the trailing coefficient of each is the leading coefficient of the other, and their middle coefficients satisfy the required congruence modulo twice the new leading coefficient. In that ordered basis the permutation matrix is
+For $D=5$, the signed forms $(1,1,-1)$ and $(-1,1,1)$ are the two primitive reduced forms, and the neighbor rule exchanges them. In that ordered basis,
 \[
  P_5=\begin{pmatrix}0&1\\1&0\end{pmatrix},
  \qquad
  \det(tI-P_5)=t^2-1.
 \]
-Thus its eigenvalues are $1,-1$, and $\tr(P_5)=0$ while $\tr(P_5^2)=2$. This elementary example anticipates the general cycle formula in Theorem \ref{thm:spectrum}. When edges are assigned logarithmic lengths, a cycle also becomes a metric circle. This allows comparisons involving regulators and graph coverings, even when the unweighted cycle lengths differ.
+Its eigenvalues are $1,-1$. The trace of $P_5$ is zero, while the trace of $P_5^2$ is two. There is one connected component, so there is one narrow ideal class.
+
+\paragraph{A larger example: discriminant $165$.}
+Let $D=165=3\cdot5\cdot11$ and $s=\sqrt{165}$. Since $12<s<13$, the positive integer $b$ of a reduced form must be one of $1,3,5,7,9,11$. Write $A=|a|$ and $C=|c|$. Then $AC=(165-b^2)/4$, and the reducedness inequality becomes $|A-C|<b$. The following exhaustive divisor check lists the possible ordered pairs $(A,C)$; all listed triples are primitive.
+\begin{center}
+\begin{tabular}{@{}rrl@{}}
+\toprule
+$b$ & $(165-b^2)/4$ & Ordered pairs $(A,C)$\\ \midrule
+1 & 41 & none\\
+3 & 39 & none\\
+5 & 35 & $(5,7),(7,5)$\\
+7 & 29 & none\\
+9 & 21 & $(3,7),(7,3)$\\
+11 & 11 & $(1,11),(11,1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each ordered pair yields the forms $(A,b,-C)$ and $(-A,b,C)$. There are twelve vertices in all. For instance, the right neighbor of $(3,9,-7)$ must have leading coefficient $-7$. The reduced middle coefficient congruent to $-9$ modulo $14$ is $5$, and the new trailing coefficient is $(25-165)/(-28)=5$. Thus the arrow is
+\[
+ (3,9,-7)\xrightarrow{\rho}(-7,5,5).
+\]
+Checking the remaining neighbors gives the following four components. The labels $E,U,V,UV$ denote their narrow classes (composition identifies the group with $C_2\times C_2$, as verified in Section \ref{sec:isospectral}). The diagram uses the actual triples as vertex labels, with arrows pointing in the right-neighbor direction.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small},
+  form/.style={draw,rounded corners,inner sep=3pt}]
+\node (el) at (1.6,.65) {$E$};
+\node (ul) at (9.1,.65) {$U$};
+\node[form] (e0) at (0,0) {$(1,11,-11)$};
+\node[form] (e1) at (3.2,0) {$(-11,11,1)$};
+\node[form] (u0) at (7.5,0) {$(-1,11,11)$};
+\node[form] (u1) at (10.7,0) {$(11,11,-1)$};
+\draw[->,bend left=22] (e0) to (e1);
+\draw[->,bend left=22] (e1) to (e0);
+\draw[->,bend left=22] (u0) to (u1);
+\draw[->,bend left=22] (u1) to (u0);
+\node at (1.6,-1.3) {$V$};
+\node at (9.1,-1.3) {$UV$};
+\node[form] (v0) at (0,-2) {$(3,9,-7)$};
+\node[form] (v1) at (3.2,-2) {$(-7,5,5)$};
+\node[form] (v2) at (3.2,-3.5) {$(5,5,-7)$};
+\node[form] (v3) at (0,-3.5) {$(-7,9,3)$};
+\node[form] (w0) at (7.5,-2) {$(-3,9,7)$};
+\node[form] (w1) at (10.7,-2) {$(7,5,-5)$};
+\node[form] (w2) at (10.7,-3.5) {$(-5,5,7)$};
+\node[form] (w3) at (7.5,-3.5) {$(7,9,-3)$};
+\draw[->] (v0)--(v1);\draw[->] (v1)--(v2);
+\draw[->] (v2)--(v3);\draw[->] (v3)--(v0);
+\draw[->] (w0)--(w1);\draw[->] (w1)--(w2);
+\draw[->] (w2)--(w3);\draw[->] (w3)--(w0);
+\end{tikzpicture}
+
+\small Four directed reduction cycles at $D=165$.
+\end{center}
+
+The matrix $P_{165}$ is therefore similar, by a permutation of the basis, to the block diagonal matrix
+\[
+ \operatorname{diag}(P_2,P_2,P_4,P_4).
+\]
+Here the $2$- and $4$-cycle matrices are
+\[
+ P_2=\begin{pmatrix}0&1\\1&0\end{pmatrix},
+ \qquad
+ P_4=\begin{pmatrix}
+ 0&0&0&1\\
+ 1&0&0&0\\
+ 0&1&0&0\\
+ 0&0&1&0
+ \end{pmatrix}.
+\]
+Consequently,
+\[
+ \det(tI-P_{165})=(t^2-1)^2(t^4-1)^2.
+\]
+The eigenvalues $1,-1$ each have multiplicity four, and $i,-i$ each have multiplicity two. The narrow class number is four. The trace of the first power is zero, that of the second power is four, and that of the fourth power is twelve. These traces count actual quadratic forms returning after the specified number of reduction steps. In particular, the second trace detects exactly the four forms in the two short cycles.
+
+\paragraph{What the additional symmetries tell us.}
+The sign change $\tau(a,b,c)=(-a,b,-c)$ commutes with $\rho$. In the diagram for $165$, it exchanges the two upper cycles and the two lower cycles. Algebraically it multiplies a narrow class by $U=[sR]$. Its orbits on components are precisely the ordinary ideal classes, so $h(R)=2$ in this example. The reflection $r(a,b,c)=(c,b,a)$ reverses the arrows and induces inversion on the class group. Each of the four cycles in the diagram is preserved by this reflection. The reflection itself fixes no vertex, but $r\rho$ fixes two vertices on each cycle. Consequently, for the operator $\Sigma_{165}$ induced by $r$,
+\[
+ \tr(\Sigma_{165}P_{165})=8.
+\]
+This is twice the number of narrow classes equal to their inverses. The general result is Theorem \ref{thm:twistedtrace}. Thus adding arithmetic symmetries to the graph recovers information about the class group that ordinary cycle lengths alone may miss.
+
+There is a second way to enrich the graph. By assigning the logarithm of the next complete quotient as the length of an edge in the continued-fraction direction $\rho^{-1}$, we obtain a metric circle for each component. On the principal component its circumference is the positive-norm regulator $\log\epsilon_+$. Two reduction cycles of different combinatorial lengths may therefore be compared using arithmetic distances. This is the starting point for the infrastructure and harmonic-morphism constructions in Sections \ref{sec:weighted} and \ref{sec:harmonic}.
 
 \section{Quadratic forms}\label{sec:forms}
 We begin with change of variables, proper equivalence, and reduction. Composition will then give an operation on classes.
@@ -340,11 +457,29 @@ Two reduced forms of the same positive nonsquare discriminant are properly equiv
 This is Gauss's reduction theorem; see \cite[Theorem 7.3 and equations (7.1)--(7.3)]{OS24}. The reduction matrix there is $WT_m$, where $m=\sgn(c)\lfloor(s+b)/(2|c|)\rfloor$, which gives precisely \eqref{eqn:adj} on reduced forms, and the reduced condition there is the one in Lemma \ref{lem:frobenius}. Thus each proper equivalence class contains exactly one cycle. The cycle of a reduced form representing the principal class is called the principal cycle.
 
 \subsection{Composition}
-Composition is motivated by identities
+Composition answers a different question from reduction. Reduction changes the representative of a proper class; composition combines two classes into a third. The operation is not the sum or pointwise product of two quadratic polynomials. Its motivation is that products of integers represented by forms of one discriminant should themselves be represented by a form of the same discriminant, through an identity of the type
 \begin{equation}\label{eqn:comp}
  f(x,y)g(u,v)=H(B_1(x,y,u,v),B_2(x,y,u,v)),
 \end{equation}
-where $B_1,B_2$ are bilinear in the two pairs of variables and satisfy Gauss's composition conditions. The form $H$ is not unique, but its proper class is. We use an explicit choice of representative, restricted to primitive forms of the same discriminant. The proof, using ideals, is in Section \ref{sec:compproof}.
+where $B_1,B_2$ are bilinear in the two pairs of variables and satisfy Gauss's composition conditions. The form $H$ is not unique, but its proper class is. We restrict to primitive integral forms of one fixed discriminant.
+
+\paragraph{The simplest norm identity.}
+For $D=5$, put $\omega=(1+\sqrt5)/2$ and $f=(1,1,-1)$. Then
+\[
+ f(x,y)=N(x+y\omega),\qquad \omega^2=\omega+1.
+\]
+Multiplication in the quadratic order gives
+\[
+ (x+y\omega)(u+v\omega)
+ =(xu+yv)+(xv+yu+yv)\omega.
+\]
+Taking the norm shows explicitly that
+\[
+ f(x,y)f(u,v)=f(xu+yv,xv+yu+yv).
+\]
+For instance, $f(2,1)=5$ and $f(3,1)=11$. Their product $55$ is represented by $f(7,6)=55$, as the identity predicts. This simple example explains the appearance of bilinear expressions rather than merely multiplying coefficients.
+
+The general form--ideal correspondence supplies the underlying mechanism. A primitive form $f$ corresponds to an invertible fractional ideal $I_f$, with an oriented basis $(\alpha,\beta)$ chosen so that $f(x,y)=N(x\alpha+y\beta)/N(I_f)$. Similarly a form $g$ corresponds to an ideal $I_g$. Multiplying elements of the two ideals gives an element of the product ideal $I_fI_g$, and the ideal norm is multiplicative. Expanding this product in an oriented basis of $I_fI_g$ gives bilinear coordinates and a norm form of discriminant $D$. Its proper class is the class of $I_fI_g$. This motivates the explicit coefficient rule below, whose proof is given in Section \ref{sec:compproof}.
 
 \begin{lemma}\label{lem:compose}
 Let $(a_1,b_1,c_1),(a_2,b_2,c_2)\in\Fpr(D)$, and set
@@ -366,12 +501,60 @@ Compute $m,A$, then search $0\leq B<2|A|$ for the solution in Lemma \ref{lem:com
 \]
 For reduced inputs define $f\#g=\operatorname{reduce}(f*g)$ using Algorithm \ref{alg:red}. The search is pedagogical, not intended to compete with fast composition algorithms.
 \end{algorithm}
+\paragraph{How to use the congruences.}
+The positive integer $m$ in Lemma \ref{lem:compose} removes a common integer factor from the product of the unsigned ideal lattices. Dividing by $m$ in a rank-two lattice divides its norm by $m^2$. This explains the leading coefficient $A=a_1a_2/m^2$, including its sign. The three congruences determine the middle coefficient $B$ of the product. The last coefficient is then forced by the discriminant equation. Reduction after composition is optional at the level of proper classes, but is useful when we wish to locate the product in a finite reduction graph.
+
+\paragraph{An easy class-group example: $D=21$.}
+The principal reduced form is $e=(1,3,-3)$. Let $u=(-1,3,3)$. Both have discriminant $21$, and they are not properly equivalent: the form--ideal correspondence sends them to $R$ and $\sqrt{21}R$, whose narrow classes differ because a negative-norm unit would imply $t^2\equiv2\pmod3$. We now compute $u*u$.
+
+First, $m=\gcd(-1,-1,3)=1$ and $A=1$. Since $0\le B<2$, the first two congruences force $B=1$. The third congruence holds because $6(1)-9-21=-24$ is divisible by four. Thus
+\[
+ u*u=(1,1,-5).
+\]
+Applying the determinant-one shear $T_1$ gives $(1,3,-3)=e$. Hence $u\#u=e$. This is a nontrivial class squaring to the identity. It also follows directly from the ideals, since $(\sqrt{21}R)^2=21R$ has a positive-norm generator.
+
+\paragraph{An example with a common factor: $D=165$.}
+Consider $v=(3,9,-7)$, the representative of the class $V$ in the preceding graph example. Here $m=\gcd(3,3,9)=3$, so $A=1$ rather than $9$. The unique residue is $B=1$: the first two congruences reduce to $3(1-9)=-24\equiv0\pmod6$, and the third to $3(18-81-165)=-684\equiv0\pmod{36}$. Therefore
+\[
+ v*v=(1,1,-41),\qquad v\#v=(1,11,-11).
+\]
+In ideal language, $J_v=[3,\beta]$ with $\beta=(9+\sqrt{165})/2$, and $\beta^2=9\beta+21$. The lattice $J_v^2/3$ is generated by $3,\beta,3\beta+7$. It contains $1$ because it contains $3$ and $7$, so it is $R$. This explains why the common factor is removed and why $V^2=E$.
+
+\paragraph{A harder example: a class of order four at $D=221$.}
+Let $g=(5,9,-7)$. Since $9^2-4(5)(-7)=221$, this is a primitive reduced form. To compute $g*g$, we get
+\[
+ m=\gcd(5,5,9)=1,\qquad A=25.
+\]
+The first two congruences give $B\equiv9\pmod{10}$. The third is
+\[
+ 18B-302\equiv0\pmod{100},
+\]
+or $9B\equiv1\pmod{50}$. The unique solution with $0\le B<50$ is $B=39$. The final coefficient is $(39^2-221)/100=13$. Thus
+\[
+ g*g=(25,39,13).
+\]
+This form is not reduced. The reduction algorithm first normalizes its middle coefficient by applying $T_{-1}$. It then applies $W$, followed by another normalization:
+\[
+ \begin{split}
+ (25,39,13)&\xrightarrow{T_{-1}}(25,-11,-1)\\
+ &\xrightarrow{W}(-1,11,25)\\
+ &\xrightarrow{T_{-1}}(-1,13,13).
+ \end{split}
+\]
+All three changes of variables preserve the discriminant and the proper class. The final form is reduced, so
+\[
+ g\#g=(-1,13,13).
+\]
+The latter represents $U=[\sqrt{221}R]$. Its cycle differs from the principal cycle: direct enumeration gives the distinct two-cycles $\{(1,13,-13),(-13,13,1)\}$ and $\{(-1,13,13),(13,13,-1)\}$ at $D=221$ (compare Section \ref{sec:isospectral}). The class $U$ squares to the identity, whereas $U$ itself is not the identity. Thus the class of $g$ has order four. This illustrates how composition detects class-group structure beyond what is visible in the directed reduction graph alone.
+
 \begin{example}\label{ex:comp}
-For $D=1353$ exact substitution gives
+For the running example $D=1353$, exact substitution gives
 \begin{align*}
  (1,35,-32)*(-32,29,4)&=(-32,29,4),\\
  (4,35,-8)*(-32,29,4)&=(-8,13,37).
 \end{align*}
+In the second product, the common factor is $m=\gcd(4,-32,32)=4$, and $A=4(-32)/16=-8$. The congruence for the second input gives $B\equiv29\pmod{16}$, so $B=13$ in the required interval. Substitution verifies the other congruences, and $(13^2-1353)/(-32)=37$. The raw output is not reduced. A shear changes the middle coefficient from $13$ to $29$ and gives the reduced form $(-8,29,16)$, which belongs to the principal cycle. The two inputs are themselves in the principal cycle. This example illustrates signed leading coefficients, removal of a common factor, and the difference between the raw product and the reduced representative.
+
 For the nonfundamental discriminant $45$, composing $(1,5,-5)$ with itself gives $(1,1,-11)$ under the specified residue convention. Both forms have discriminant $45$, not $5$, and both lie in the identity class, since the class of any form $(1,b,c)$ is the identity.
 \end{example}
 \begin{remark}\label{remark:comp}
@@ -586,11 +769,72 @@ Multiplication of the exact quadratic surds gives
 The ordinary regulator is the logarithm of the fundamental unit greater than one. With positive-norm orientation the corresponding length is twice that regulator if the fundamental unit has negative norm.
 
 \subsection{Composition and the continued-fraction viewpoint}
-The principal signed cycle is closed under $\#$, since composition multiplies proper classes. More generally if $f,g$ are reduced and $m,n$ are integers, then
+The preceding sections associate a signed reduced form, an invertible ideal, and a reduced quadratic irrational. We now explain how composition looks from the continued-fraction viewpoint. The digits describe movement within a proper class, while composition determines which class contains the product. The two operations should not be confused.
+
+For a primitive reduced form $f=(a,b,c)$, the corresponding complete quotient and its sign are
+\[
+ x(f)=\frac{s+b}{2|a|},\qquad \sigma(f)=\sgn(a).
+\]
+Conversely, the pair $(x,\sigma)$ determines the signed form through \eqref{eq:cf-form}. The sign is necessary because $f$ and $\tau f$ have the same complete quotient, but their narrow classes can differ. One regular continued-fraction step changes $x$ to $1/(x-\lfloor x\rfloor)$ and changes $\sigma$ to $-\sigma$. Proposition \ref{prop:cf} identifies this step with $\rho^{-1}$.
+
+Given two signed complete quotients, we can therefore recover the two forms, apply Algorithm \ref{alg:comp}, and reduce the product with Algorithm \ref{alg:red}. The output determines a new signed complete quotient. This is a concrete algorithm for composition in continued-fraction coordinates. It uses the full quadratic data and the sign, not merely the two current digits.
+
+\paragraph{Easy example: $D=21$.}
+The forms $e=(1,3,-3)$ and $u=(-1,3,3)$ have the same unsigned complete quotient
+\[
+ x=\frac{\sqrt{21}+3}{2}.
+\]
+Their signs are opposite. The example in Section \ref{sec:forms} shows that $u\#u=e$, so two inputs with sign minus give the principal output with sign plus. Without retaining the sign, the quotient alone could not distinguish the two classes.
+
+\paragraph{A four-cycle example: $D=221$.}
+Return to $g=(5,9,-7)$, whose square under composition is $u=(-1,13,13)$ after reduction. The signed continued-fraction data of $g$ are initially $(P_0,Q_0,\sigma_0)=(9,10,+1)$. To compute its next quotient, use the recurrence of Section \ref{sec:cf}:
+\[
+ q_0=2,\qquad P_1=2(10)-9=11,\qquad
+ Q_1=\frac{221-11^2}{10}=10.
+\]
+The next signed form is $(-5,11,5)$. Repeating gives the following four complete-quotient states.
+\begin{center}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+$i$ & $P_i$ & $Q_i$ & $q_i$ & Signed form\\ \midrule
+0 & 9 & 10 & 2 & $(5,9,-7)$\\
+1 & 11 & 10 & 2 & $(-5,11,5)$\\
+2 & 9 & 14 & 1 & $(7,9,-5)$\\
+3 & 5 & 14 & 1 & $(-7,5,7)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+After the fourth step the signed state returns to the beginning. The continued-fraction word is the periodic word $(2,2,1,1)$.
+
+The product $u$ has a different complete quotient, $(s+13)/2$, and starts with negative sign. Its two signed states are $(-1,13,13)$ and $(13,13,-1)$, with digits $13,1$. Hence squaring the class of the four-cycle produces a class represented by a two-cycle. In the class group, squaring again gives the principal class. The following schematic diagram distinguishes the continued-fraction transitions within each component from the squaring operation on classes.
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
+\foreach \x/\n/\lab in {0/4/{$[g]$},5/2/{$U=[g]^2$},10/2/{$E=[g]^4$}}{
+ \begin{scope}[shift={(\x,0)}]
+ \node[circle,fill=black,inner sep=2pt] (v0) at (0,1) {};
+ \ifnum\n=2
+  \node[circle,fill=black,inner sep=2pt] (v1) at (0,-1) {};
+  \draw[->,bend left=24] (v0) to (v1);
+  \draw[->,bend left=24] (v1) to (v0);
+ \else
+  \foreach \i in {1,2,3}{\node[circle,fill=black,inner sep=2pt] (v\i) at ({90-90*\i}:1.0) {};}
+  \foreach \i in {0,...,3}{\pgfmathtruncatemacro{\j}{mod(\i+1,4)}\draw[->] (v\i)--(v\j);}
+ \fi
+ \node at (0,-1.45) {\lab};
+ \end{scope}
+}
+\draw[->,dashed,thick] (1.2,0)--node[above] {square} (3.8,0);
+\draw[->,dashed,thick] (6.2,0)--node[above] {square} (8.8,0);
+\end{tikzpicture}
+
+\small Squaring acts on the components, not by following the solid arrows.
+\end{center}
+
+This example also explains why composition cannot be described as addition of unweighted positions in a cycle: it can change both the component and its length. Even when the product stays in the same component, there is no canonical addition of discrete step indices. The principal signed cycle is closed under $\#$, since composition multiplies proper classes. More generally, if $f,g$ are reduced and $m,n$ are integers, then
 \[
  \rho^m(f)\#\rho^n(g)=\rho^j(f\#g)
 \]
-for some integer $j$, by Theorem \ref{thm:cycle}. This is a statement about classes; it does not assert that $j=m+n$. The arithmetic distance along the cycle, rather than its unweighted step count, is the natural infrastructure coordinate. The finite set of complete quotients inherits an operation only after the sign and the choice of reduction are fixed.
+for some integer $j$, by Theorem \ref{thm:cycle}. This is a statement about classes and does not assert that $j=m+n$. Moreover, $\#$ need not be associative on reduced representatives (Remark \ref{remark:comp}), although the induced law on classes is associative. The arithmetic distance along a cycle, rather than its unweighted step count, is the natural infrastructure coordinate. Section \ref{sec:weighted} develops that viewpoint.
 
 \section{Reduction graphs}\label{sec:graph}
 The dictionary can be organized using finite directed graphs, group actions on infinite graphs, and weighted graphs. The finite model is easy to implement, while the other models retain additional geometric or arithmetic information. This section develops these models and their elementary consequences; Section \ref{sec:symmetries} adds symmetries.
@@ -845,8 +1089,15 @@ Fix an odd fundamental discriminant $D_0$ and write $R_m=\Z+m\mathcal O_K$ for o
 
 We use harmonic morphisms in the sense of Baker and Norine \cite{BN09}; see also \cite{MJ26}.
 \begin{definition}\label{def:harmonic}
-Let $\Gamma_1,\Gamma_2$ be finite undirected graphs, with multiple edges allowed. A morphism $\varphi:\Gamma_1\to\Gamma_2$ sends vertices to vertices, and sends each edge either to an edge joining the images of its endpoints or to a vertex (a vertical edge, both of whose endpoints map to that vertex). The morphism is harmonic if, for every vertex $x$ of $\Gamma_1$, the number $m_\varphi(x)$ of edges at $x$ that map to a given edge $e'$ at $\varphi(x)$ does not depend on $e'$. If $\Gamma_2$ is connected and $\varphi$ is harmonic and nonconstant, the number of edges of $\Gamma_1$ mapping to an edge of $\Gamma_2$ does not depend on that edge; it is the degree of $\varphi$.
+Let $\Gamma_1,\Gamma_2$ be finite undirected graphs without loops, with multiple edges allowed. A morphism $\varphi:\Gamma_1\to\Gamma_2$ sends vertices to vertices, and sends each edge either to an edge joining the images of its endpoints or to a vertex (a vertical edge, both of whose endpoints map to that vertex). The morphism is harmonic if, for every vertex $x$ of $\Gamma_1$, the number $m_\varphi(x)$ of edges at $x$ that map to a given edge $e'$ at $\varphi(x)$ does not depend on $e'$.
 \end{definition}
+
+\paragraph{Degree of a harmonic morphism.}
+Suppose $\Gamma_2$ is connected and has at least one edge. The number of source edges mapping to a target edge $e'$ with endpoint $y$ equals
+\[
+ \sum_{x:\,\varphi(x)=y}m_\varphi(x).
+\]
+Indeed, a nonvertical edge above $e'$ has exactly one endpoint mapping to $y$, and harmonicity gives the number of such edges at each $x$. The sum is independent of which edge at $y$ was chosen. Since the target is connected, this number is the same for all its edges. The common number is called the degree of $\varphi$. This proves the edge-independence statement rather than incorporating it into the definition of harmonicity.
 For example, a covering map, which is a bijection from the edges at each vertex $x$ onto the edges at $\varphi(x)$, is harmonic with $m_\varphi\equiv1$, and its degree is the number of preimages of any vertex. In particular, wrapping a cycle of length $kq$ around a cycle of length $q$ is a harmonic morphism of degree $k$.
 
 \begin{lemma}\label{lem:cyclemaps}

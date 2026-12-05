@@ -6,9 +6,9 @@
 \usepackage{microtype,booktabs,longtable,array}
 \DeclareMathOperator{\Reg}{Reg}
 \usepackage[hidelinks]{hyperref}
-\title{Referee report and revision log\\\large Notes on indefinite integral binary quadratic forms with Python\\Drafts 3--8 (corrected and expanded versions)}
-\author{ChatGPT (Drafts 3--5), with responses to Carbon's referee report;\\ Claude (Draft 6); ChatGPT (Drafts 7--8)}
-\date{December 4, 2026}
+\title{Referee report and revision log\\\large Notes on indefinite integral binary quadratic forms with Python\\Drafts 3--9 (corrected and expanded versions)}
+\author{ChatGPT (Drafts 3--5), with responses to Carbon's referee report;\\ Claude (Draft 6); ChatGPT (Drafts 7--9)}
+\date{December 5, 2026}
 \begin{document}
 \maketitle
 \section{Scope and verdict}
@@ -222,5 +222,21 @@ The existing document class \texttt{article}, 12-point Times text and math (\tex
 No theorem, proof, computational result, or Python script is changed. The added examples are direct algebraic checks (L1): the conductor calculation follows from the integral basis relation, the ideal norm example from a determinant and explicit norm expansion, the negative-norm obstruction from reduction modulo three, and the period and two-vertex spectrum at five from the equation $x_0^2=x_0+1$ and the successor permutation. No new external source is cited, and the source-verification qualifications of previous drafts still apply.
 
 The numbered sections and all existing theorem and equation labels are unchanged. Introduction subsections 1.1, 1.2 (with 1.2.1 and 1.2.2), and 1.3, and Background subsections 2.1--2.5, replace unnumbered headings or are new; no old numbered subsection is renumbered. All cross-reference labels are checked for existence and uniqueness. The new unnumbered acknowledgments have a table-of-contents entry. A local pdflatex formatting test using the same preamble and new author line, both notation tables, and table-of-contents headings compiled twice without overfull boxes or undefined references. Its table of contents contains all three introductory subsections and the unnumbered acknowledgments. This is a fragment test, not a compilation of the entire manuscript: the exact current repository sources are available through the GitHub connection but could not be transferred to the local TeX environment. The repository PDFs have not been rebuilt. The existing source-check limitations and open questions remain unchanged.
+
+\section{Draft 9: graph-theoretic background, composition, and definitions}
+At the author's request, the abstract uses the new AI-disclosure wording, without repeating the co-author credit already on the title page and in the acknowledgments. The authorship is unchanged. The requested spelling in the abstract is retained verbatim; the section heading retains the American spelling required by the style guide.
+
+\subsection{Exposition}
+Section 2.5 is substantially expanded. It explains the finite graph construction from the reduced coefficients, the arithmetic meaning of a connected component, the column convention for the successor matrix, roots-of-unity eigenvectors, traces as counts of returning forms, and the additional arithmetic information from sign change, reflection, and metric lengths. The new example $D=165$ enumerates all twelve forms by divisor checks, shows the four directed cycles in a TikZ diagram, and computes the matrix blocks, spectrum, traces, ordinary class count and twisted trace. It retains the two-vertex example at $D=5$.
+
+Section 3.3 now explains the norm identity and ideal product motivating Gauss composition, the meaning of the common factor $m$, and several worked products. They include a bilinear norm identity at $D=5$, a nontrivial class squaring to the identity at $D=21$, removal of the common factor at $D=165$, and squaring a class of order four at $D=221$. The existing $D=1353$ products are explained in more detail. Section 5.4 explicitly translates composition to signed continued-fraction coordinates, with the examples $D=21$ and $221$, a digit/state table, and a TikZ diagram separating intra-component transitions from squaring of classes.
+
+\subsection{Definitions versus consequences}
+The formal definition environments in Draft 8 were inspected. There is one such environment, the definition of harmonic morphism in Section 7.4. The edge-independence assertion for the degree is moved outside it and proved by counting the nonvertical edges over a given target edge at one endpoint. The target is assumed connected with at least one edge and the graphs are loopless, as in the intended cycle setting. The degree is defined only after independence is established. No new numbered theorem or definition is introduced.
+
+\subsection{Verification and status}
+The new small-discriminant examples were checked using direct integer enumeration and an independent implementation of the manuscript's neighbor and composition congruences (L1). For $D=165$, the cycle lengths are $2,2,4,4$; for $D=221$, the square of $(5,9,-7)$ is $(25,39,13)$ before reduction and $(-1,13,13)$ afterward. The continued-fraction table follows by the exact recurrence. The additional examples and the reflection trace were also checked with the existing local standard-library Python verification module; all checks passed. The norm identity, residue substitutions, and graph-degree argument are also direct algebraic checks. No new external sources are cited and no originality is claimed for these explanatory examples.
+
+All previously numbered sections, theorem-like environments, equations, figures, and cross-reference labels retain their sequence; the new illustrations and displays are unnumbered. The Python scripts and previous research claims are unchanged. The complete source was edited through the GitHub connection. The two new TikZ diagrams were compiled and visually inspected in a local pdflatex fragment test using the manuscript preamble, with no warnings or overfull boxes. The local TeX environment could not retrieve the complete current source, so a full compilation of this draft was not performed here; regenerate the manuscript and revision-log PDFs from the new sources. Prior source-verification limitations remain unchanged.
 
 \end{document}
