@@ -1,49 +1,64 @@
 \documentclass[12pt,letterpaper]{article}
 \usepackage[T1]{fontenc}
-\usepackage{mathptmx}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,array}
+\usepackage{mathptmx}  % style-guide fallback when newtx is not installed
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,array,longtable}
+\usepackage{microtype}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \setlength{\parskip}{5pt}
 \setlength{\parindent}{0pt}
-\newtheorem{proposition}{Proposition}[section]
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
-\newtheorem{definition}[proposition]{Definition}
-\newtheorem{example}[proposition]{Example}
-\newtheorem{question}[proposition]{Research question}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Research question}
 \theoremstyle{remark}
-\newtheorem{remark}[proposition]{Remark}
+\newtheorem{remark}[theorem]{Remark}
 \newcommand{\R}{\mathbb R}
 \newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
 \newcommand{\TC}{\mathsf{TC}^{0}}
+\newcommand{\ACC}{\mathsf{ACC}^{0}}
 \newcommand{\NC}{\mathsf{NC}^{1}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\Pbar}{\overline P}
 \newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\osc}{osc}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\SO}{SO}
 \tikzset{unit/.style={draw,rounded corners,align=center,minimum height=8mm,fill=blue!7},vertex/.style={circle,fill=black,inner sep=2pt},arr/.style={-{Stealth},thick}}
 \title{Mathematical Problems Arising from Long-Context Artificial Intelligence\\
 \large Complexity, Memory, Graph Theory, and Representation Theory\\
-\normalsize Draft 2}
-\author{David Joyner\\
-\texttt{wdjoyner@gmail.com}\\[4pt]
-ChatGPT (OpenAI)\\
-Gemini (Neon, Google) \quad Claude (Opus, Anthropic)}
+\normalsize Draft 3}
+\author{David Joyner\\\small\texttt{wdjoyner@gmail.com}\\[4pt]\normalsize ChatGPT (OpenAI)\\ Gemini (Neon, Google) \quad Claude (Opus, Anthropic)}
 \date{December 7, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-This is an AI-aided expository research prospectus (see the Acknowledgments for details). It develops a discussion initiated by Gemini (Google) and assessed and expanded by ChatGPT at David Joyner's request. We distinguish the nominal context length of a Transformer from the effective context length of an AI agent. Classical complexity conjectures give conditional barriers to unrestricted attention, whereas information theory, discrepancy theory, spectral graph theory, finite group theory, frame theory, harmonic analysis, and operator theory suggest constructive alternatives. Elementary examples illustrate attention dilution, memory lower bounds, positional recurrence, associative interference, and approximate intertwining of attention operators. Five algebraic research projects and a computational testing program are proposed. No originality is claimed for the elementary propositions; proposed applications are research questions rather than established guarantees. This is a companion to \emph{Graph Theory and the Mathematical Foundations of Artificial Intelligence} \cite{Companion}.
+This paper was written with substantial use of AI systems (Gemini, ChatGPT and Claude), as described in the Acknowledgments. It is an expository research prospectus on the mathematics of long contexts. We distinguish the number of tokens that a Transformer accepts from the amount of history that an AI agent can use reliably. We collect elementary results on attention complexity, memory, sparse masks, group-valued state tracking, associative memory, positional encodings and graph quotients, and we list research questions.
+
+Four statements tie these topics together. First, the quadratic barrier for attention follows from the Orthogonal Vectors Conjecture alone. This matters because recent preprints claim algorithms that would refute the Strong Exponential Time Hypothesis, its usual basis. Second, attention with logits of size $o(\log n)$ cannot concentrate on a single token, so concentration on a single token requires logits at the scale where the worst-case barrier appears (at suitable constants and accuracy). Third, the worst-case one-step oscillation contraction coefficient for causal attention is determined exactly by the smallest weight placed on the first token. Fourth, the error of an approximate quotient of attention stays bounded at every depth when the quotient contracts. No originality is claimed for the elementary results. The proposed applications are research questions, not guarantees. This is a companion to \emph{Graph Theory and the Mathematical Foundations of Artificial Intelligence} \cite{CCC26}.
 \end{abstract}
+\setcounter{tocdepth}{1}
 \tableofcontents
 
-\section{Introduction}
-Increasing the number of tokens accepted by an artificial intelligence (AI) model does not necessarily increase the amount of information that it can reliably use. An AI agent, unlike an isolated Transformer, may also maintain external documents, summaries, indexes, and intermediate computations. Its working context can remain bounded while its persistent store grows.
+\section{Introduction}\label{sec:intro}
+Increasing the number of tokens accepted by an artificial intelligence (AI) model does not necessarily increase the amount of information that it can use reliably. An AI agent, unlike an isolated Transformer, may also keep external documents, summaries, indexes and intermediate computations. Its working context can stay bounded while its persistent store grows.
 
-\begin{definition}
-Fix a task distribution $\mathcal D_n$ on histories of length $n$ and future queries, a loss function $\ell$, and a resource budget $B$. An effective context guarantee at length $n$ means that an agent using at most $B$ resources has expected loss at most a specified tolerance $\epsilon$ on $\mathcal D_n$.
-\end{definition}
-A worst-case version replaces expectation by a supremum. A single effective context length can be defined as the supremum of the integers $N$ for which the guarantee holds at every positive $n\leq N$. It is zero if even length one fails, and infinite if all lengths satisfy the guarantee. The choice of task, loss, and resources is essential: exact fact retrieval, proof reconstruction, and document summarization have different requirements.
-
+This paper asks which mathematical structures help with that task. Five different problems are often run together.
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}lX@{}}
 \toprule
@@ -56,53 +71,256 @@ Generalization & When does a learned algorithm extrapolate beyond training lengt
 \bottomrule
 \end{tabularx}
 \end{center}
+A method can solve one of these problems and fail another. For example, a lookup table of all past tokens solves the capacity problem, but says nothing about retrieval.
 
-\subsection{Literature review}
-Alman and Song \cite{AS23} connect attention to fine-grained complexity. Van den Brand, Song, and Zhou \cite{VSZ24} study dynamic attention. The work on state-space models \cite{MPS24} and Barrington's theorem \cite{Barr89} connect sequential computation with finite groups. Bandeira, Fickus, Mixon, and Wong \cite{BFMW} connect deterministic compressed sensing with Paley frames. BalanceKV \cite{Balance} suggests a direct application of discrepancy theory. The RASP literature \cite{RASP,Limit,LengthBounds,Compression} addresses expressivity and extrapolation. Exphormer \cite{Exphormer} provides an example of sparse graph-based attention. The companion manuscript \cite{Companion} develops equitable partitions, harmonic morphisms, coherent algebras, graph spectra, and neural expressivity in more detail.
+\subsection{Main results}\label{sec:main}
+The statements proved here are elementary. The main ones are the following.
+\begin{itemize}
+\item Theorem~\ref{thm:ov}: the Orthogonal Vectors Conjecture implies that approximate attention with logits of size $O(\log n)$ needs nearly quadratic time.
+\item Proposition~\ref{prop:mass}: if all logits lie in $[-b,b]$ and $b=o(\log n)$, then every attention weight is at most $n^{-1+o(1)}$.
+\item Propositions~\ref{prop:sample} and~\ref{prop:keepall}: attention with small logits can be subsampled in expectation for each fixed query, whereas orthonormal values and strong retrieval of every token can force a weighted subset to retain every token.
+\item Proposition~\ref{prop:doubling}: a causal mask with two reads per token reaches the whole past in $\lceil\log_2n\rceil$ layers, which is optimal. The same schedule computes all prefix products in a group.
+\item Propositions~\ref{prop:causalspec} and~\ref{prop:causaltau}: the spectrum of a causal attention matrix is its diagonal, and its Dobrushin coefficient is $1-\min_iP_{i1}$.
+\item Proposition~\ref{prop:badly}: the best possible separation of rotary positions up to $N$ with $r$ frequencies has order $N^{-1/r}$.
+\item Theorem~\ref{thm:quotient} and Proposition~\ref{prop:intervals}: a depth-uniform error bound for approximate quotients, and the fact that exact quotients of dense causal attention group consecutive tokens.
+\end{itemize}
 
-\subsection{Notation and conventions}
-The context length is $n$, the key and query dimension is $d$, and the value dimension is $r$. The number of rotary frequency blocks later in the paper is $h$. Matrices act on column vectors unless stated otherwise. The vector of ones is $\mathbf 1$. All logarithms are natural except in bit entropy. Operator norms are specified when needed. Complexity statements refer to the computational models of the cited works; arithmetic operations, bit operations, memory accesses, and wall-clock time are not interchangeable.
+\subsection{Literature review}\label{sec:literature}
+The subject draws on several literatures. We summarize them by theme and say where each enters.
 
-\section{Attention and computational complexity}
-For query and key matrices $Q,K\in\R^{n\times d}$ and a value matrix $V\in\R^{n\times r}$, put
-\[
- A_{ij}=\exp(\beta\langle q_i,k_j\rangle),\qquad
- D=\operatorname{diag}(A\mathbf 1),\qquad
+\textbf{Complexity of attention.} Alman and Song \cite{AS23} show that approximate attention takes nearly linear time when the entries of the queries, keys and values are small, and nearly quadratic time, under a hypothesis, when they are slightly larger. Alman and Yu \cite{AY24} show that a document-similarity task solved by Transformers has no truly subquadratic algorithm, again under a hypothesis. Gupta, Huang, Saha, Xu and Ye \cite{GHSXY25} treat arbitrary temperature. They obtain time $\widetilde O(n^{2-1/d}\operatorname{polylog}B)$ for constant dimension $d$. Van den Brand, Song and Zhou \cite{BSZ24} study attention under updates. Saha and Ye \cite{SY24} determine the memory traffic of attention up to constants for large caches. Section~\ref{sec:complexity} uses these results.
+
+\textbf{The status of the hypotheses.} The autumn of 2026 changed this area. Section~\ref{sec:hypotheses} records which hypotheses are now reported false \cite{OAIeth,Cl26,AV26} and which are not.
+
+\textbf{Memory and compression.} Haris and Onak \cite{HO25} prove that $\Theta(nd)$ space is needed for token generation when $d=\Omega(\log n)$. Kochetkova, Sheth, Han, Zandieh and Kapralov \cite{KSHZK25} introduce BalanceKV, a streaming algorithm based on vector balancing. Chen, Feng, Indyk, Kapralov, Kochetkova and Prokhorov \cite{CFIKKP26} give nearly tight streaming bounds. Sections~\ref{sec:information} and~\ref{sec:coresets} give elementary versions of both sides.
+
+\textbf{State tracking.} Barrington \cite{Ba89} links products in nonsolvable groups with the class $\NC$. Barrington and Th\'erien \cite{BT88} treat solvable groups. Merrill, Petty and Sabharwal \cite{MPS24} apply this theory to state-space models. Liu, Ash, Goel, Krishnamurthy and Zhang \cite{LAGKZ23} show how shallow Transformers can simulate automata. Section~\ref{sec:groups} adds the role of faithful representations.
+
+\textbf{Frames and associative memory.} Bandeira, Fickus, Mixon and Wong \cite{BFMW13} survey deterministic constructions of matrices with the restricted isometry property and discuss Paley frames. Benedetto and Fickus \cite{BF03} characterize tight frames by a minimum-energy property. Schlag, Irie and Schmidhuber \cite{SIS21} identify linear attention with a classical associative memory, and Ramsauer et al.\ \cite{Ra21} relate softmax attention to modern Hopfield networks. Section~\ref{sec:frames} uses these viewpoints.
+
+\textbf{Dynamics of attention.} Chen, Lin, Polyanskiy and Rigollet \cite{CLPR25} find a critical inverse temperature of order $\log n$ in an idealized model. Xiao et al.\ \cite{XTCHL24} describe attention sinks, and Wu, Wang, Jegelka and Jadbabaie \cite{WWJJ25} study position bias through the graph of the mask. Sections~\ref{sec:sparse}, \ref{sec:softmax} and~\ref{sec:stability} contain related elementary statements.
+
+\textbf{Sparse attention.} Exphormer \cite{Sh23} uses expander graphs in graph Transformers. Li et al.\ \cite{Li19} use masks with logarithmically many reads. Section~\ref{sec:sparse} treats the causal case.
+
+\textbf{Length generalization.} Zhou et al.\ \cite{Zh24} introduce the language RASP-L. Huang et al.\ \cite{Hu24} give a formal framework. Yang, Bergstr\"a\ss er, Zetzsche, Chiang and Lin \cite{YBZCL26} prove that computable bounds do not exist in general, and Zetzsche et al.\ \cite{Ze26} obtain better bounds through compression. These enter in Section~\ref{sec:length}.
+
+\textbf{The companion paper} \cite{CCC26} develops equitable partitions, harmonic morphisms, coherent algebras, graph spectra and neural expressivity. Section~\ref{sec:quotients} builds on it.
+
+\subsection{Notation}\label{sec:notation}
+Vectors are columns unless a row is mentioned. All logarithms are natural unless a base is written. Complexity statements refer to the computational models of the cited works. Arithmetic operations, bit operations, memory accesses and wall-clock time are not interchangeable.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning\\\midrule
+$n$ & context length in tokens\\
+$d$ & dimension of queries and keys\\
+$q_i,\ k_j,\ v_j$ & query, key and value vectors\\
+$\beta$ & inverse temperature\\
+$b$ & bound on the absolute value of every logit\\
+$B$ & bound on the entries of queries, keys and values, as in \cite{AS23}\\
+$P$ & row-stochastic attention matrix\\
+$\mathbf 1$, $e_i$ & all-ones vector, $i$th standard basis vector\\
+$\osc(x)$ & oscillation $\max_ix_i-\min_ix_i$\\
+$\tau(P)$ & Dobrushin coefficient, Section~\ref{sec:dobrushin}\\
+$C$, $\Pbar$ & partition matrix and quotient of $P$, Section~\ref{sec:quotients}\\
+$W$ & linear associative memory, Section~\ref{sec:frames}\\
+$\mu$ & coherence of a family of unit vectors\\
+$\rho$, $\theta_j$, $r$ & rotary representation, its frequencies and their number\\
+$H_2$ & binary entropy function in bits\\
+$\norm{\cdot}_{\infty\to\infty}$ & maximum absolute row sum\\
+$\norm{\cdot}_{2\to2}$ & spectral norm\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Background}\label{sec:background}
+This section introduces the objects used throughout. It also fixes a small running example, and it records the current status of the complexity hypotheses.
+
+\subsection{Attention as a stochastic matrix}\label{sec:bg-attention}
+Attention replaces each value by a weighted average of values. The weights form a stochastic matrix, so tools from Markov chains apply.
+
+Let the rows of $Q,K\in\R^{n\times d}$ be the queries $q_i\T$ and keys $k_j\T$, and let the rows of $V$ be the values $v_j\T$. Put
+\begin{equation}\label{eq:attention}
+ A_{ij}=\exp(\beta\ip{q_i}{k_j}),\qquad
+ D=\diag(A\mathbf 1),\qquad
  P=D^{-1}A.
-\]
-The attention output is $PV$. Here $\beta>0$ is an inverse temperature; ordinary scaled dot-product attention takes $\beta=d^{-1/2}$. The normalization in \cite{AS23} is instead $\beta=d^{-1}$. Causal attention sets $A_{ij}=0$ when $j>i$. The matrix $P$ is row-stochastic. Explicitly constructing dense $A$ takes quadratic space in $n$, although the output $PV$ need not.
+\end{equation}
+The attention output is $PV$. The numbers $\beta\ip{q_i}{k_j}$ are the \emph{logits}. The matrix $P$ is row-stochastic, which means that its entries are nonnegative and its rows sum to one.
 
-\subsection{SETH and the Orthogonal Vectors Conjecture}
-The Strong Exponential Time Hypothesis (SETH) asserts that for every $\eta>0$ there is a clause width $k$ for which $k$-SAT on $N$ variables cannot be solved in $O(2^{(1-\eta)N})$ time (suppressing polynomial factors). It implies a suitable Orthogonal Vectors Conjecture (OVC): for every $\eta>0$ there is a constant $c$ for which detecting an orthogonal pair between two sets of $n$ Boolean vectors of dimension $c\log n$ has no $O(n^{2-\eta})$ algorithm.
+Ordinary scaled dot-product attention takes $\beta=d^{-1/2}$. The normalization in \cite{AS23} is $\beta=d^{-1}$. Causal attention sets $A_{ij}=0$ when $j>i$, so that a token reads only itself and earlier tokens.
 
-For head dimension $d=O(\log n)$, value dimension $r=d$, entrywise bounds $B$ on all three matrices $Q,K,V$, and inverse-polynomial entrywise additive error, Alman and Song \cite{AS23} obtain nearly linear approximate attention when the entry bound $B=o(\sqrt{\log n})$, in their normalization $\beta=1/d$ and bounded-bit input model. For each fixed proposed exponent saving, suitable constants in the logarithmic dimension, the entry bound $B=\Theta(\sqrt{\log n})$, and the inverse-polynomial accuracy give a worst-case conditional lower bound under SETH. The bounds do not describe every intermediate constant or every trained attention distribution.
+Writing down a dense matrix $A$ takes quadratic space. Computing the output $PV$ need not.
+
+\begin{example}[Running example]\label{ex:running}
+Consider four tokens and the causal attention matrix
+\begin{equation}\label{eq:running}
+ P=\begin{pmatrix}
+ 1&0&0&0\\ .6&.4&0&0\\ .3&.2&.5&0\\ .1&.4&.2&.3
+ \end{pmatrix}.
+\end{equation}
+It arises from~\eqref{eq:attention} when the logit of each allowed pair is $\log P_{ij}$. For instance, token~4 gives weight $.4$ to token~2. If the values are the scalars $1,0,0,0$, then the output is the first column $(1,.6,.3,.1)$. This matrix returns in Sections~\ref{sec:sparse}, \ref{sec:stability} and~\ref{sec:quotients}.
+\end{example}
+
+\subsection{The Dobrushin coefficient}\label{sec:dobrushin}
+Repeated averaging makes values more alike. The Dobrushin coefficient measures how fast this happens in the worst case. It is standard in the theory of Markov chains \cite{Se81}.
+
+\begin{definition}\label{def:dobrushin}
+The \emph{Dobrushin coefficient} of a row-stochastic matrix $P$ is
+\begin{equation}\label{eq:tau}
+ \tau(P)=\tfrac12\max_{i,j}\sum_k|P_{ik}-P_{jk}|.
+\end{equation}
+\end{definition}
+It is the largest total variation distance between two rows. It lies in $[0,1]$. It is $0$ exactly when all rows agree.
+
+\begin{proposition}\label{prop:tau}
+Let $P,P'$ be row-stochastic matrices of the same size.
+\begin{enumerate}
+\item For every real vector $x$, $\osc(Px)\leq\tau(P)\osc(x)$, and $\tau(P)$ is the smallest constant with this property.
+\item $\tau(PP')\leq\tau(P)\tau(P')$.
+\item If $y$ is a row vector whose entries sum to zero, then $\norm{yP}_1\leq\tau(P)\norm y_1$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Both sides vanish if $x$ is constant. Otherwise subtract the minimum of $x$ and divide by its oscillation. This gives a vector in $[0,1]^n$. The difference of two rows of $P$ has entries summing to zero. Its pairing with a vector in $[0,1]^n$ is at most the sum of its positive entries, which is half its $\ell^1$ norm. Equality holds for the indicator vector of the positive entries, for a pair of rows attaining the maximum in~\eqref{eq:tau}. (If $\tau(P)=0$ there is nothing to show.)
+
+(2) Apply (1) twice, to $P$ and to $P'$.
+
+(3) For a zero-sum row vector $y$ and any column vector $w$, the same argument gives
+\begin{equation}\label{eq:zerosum}
+ |yw|\leq\tfrac12\norm y_1\osc(w).
+\end{equation}
+Choose $x$ with $\norm x_\infty\leq1$ and $yPx=\norm{yP}_1$. Then $\osc(x)\leq2$, so $\osc(Px)\leq2\tau(P)$ by (1). Now apply~\eqref{eq:zerosum} with $w=Px$.
+\end{proof}
+
+\begin{example}\label{ex:tau2}
+For $\Pbar=\begin{pmatrix}1&0\\.5&.5\end{pmatrix}$ the two rows differ by $(.5,-.5)$, so $\tau(\Pbar)=.5$. The vector $x=(1,0)$ has oscillation $1$, and $\Pbar x=(1,.5)$ has oscillation $.5$.
+\end{example}
+
+\subsection{Complexity hypotheses and their current status}\label{sec:hypotheses}
+Lower bounds for attention are conditional. They say that a fast algorithm would refute some hypothesis. We state the hypotheses and what is known about them on December~7, 2026.
+
+\textbf{SETH.} The Strong Exponential Time Hypothesis \cite{IP01} says the following. For every $\eta>0$ there is a clause width $k$ such that $k$-SAT on $N$ variables cannot be solved in time $2^{(1-\eta)N}$, up to polynomial factors.
+
+\textbf{OVC.} The Orthogonal Vectors problem asks whether two given sets of $n$ vectors in $\{0,1\}^d$ contain an orthogonal pair, with one vector from each set. The conjecture has two common forms.
+\begin{itemize}
+\item \emph{Low dimension.} For every $\eta>0$ there is a constant $c$ such that the problem with $d=\lceil c\log n\rceil$ has no $O(n^{2-\eta})$ algorithm.
+\item \emph{Moderate dimension.} For every $\eta>0$, the problem has no algorithm running in time $O(n^{2-\eta})$ times a polynomial in $d$.
+\end{itemize}
+The low-dimensional form implies the moderate-dimensional form. SETH implies both. See \cite{Wi05,ABDN18,GIKW17}.
+
+\textbf{OMv.} The Online Matrix--Vector conjecture \cite{HKNS15} concerns a fixed Boolean $n\times n$ matrix and $n$ Boolean vectors that arrive one at a time. Each product must be returned before the next vector is revealed. The conjecture says that total time $O(n^{3-\eta})$ is impossible for every $\eta>0$, even after polynomial preprocessing.
+
+\textbf{Circuit classes.} The class $\TC$ consists of problems solved by constant-depth, polynomial-size circuits with threshold gates. The class $\NC$ consists of problems solved by logarithmic-depth circuits with gates of fan-in two. It is known that $\TC\subseteq\NC$ and conjectured that the inclusion is strict.
+
+\textbf{Recent claims.} Three developments of October and November 2026 bear on these hypotheses.
+\begin{itemize}
+\item The OpenAI preprint \cite{OAIeth} claims subexponential-time algorithms for every fixed clause width. If correct, this refutes SETH as stated above. The Claude preprint \cite{Cl26} claims a subexponential algorithm for 3-SAT, which alone would refute ETH but not SETH without an extension to arbitrary fixed widths. Both repositories report Lean formalizations. We know of no refereed verification so far.
+\item Alman and Vassilevska Williams \cite{AV26} report algorithms that refute the 3SUM and APSP hypotheses. They also refute three rectangular \emph{hinted} versions of OMv from \cite{BNS19}, in the regime of thin hints. The standard OMv conjecture is not among the hypotheses they list.
+\item OpenAI \cite{OAIupper,OAIexact} claims that the matrix multiplication exponent is exactly $9/4$ (Section~\ref{sec:matmul}).
+\end{itemize}
+The SAT preprints do not claim to refute OVC. The known reduction goes from SAT to Orthogonal Vectors and not back. The hypothesis that satisfiability of CNF formulas of \emph{unrestricted} width needs time $2^{(1-o(1))N}$ is also not addressed. That hypothesis implies the moderate-dimensional OVC. If the claimed fixed-width SAT algorithms are correct, the low-dimensional OVC loses its usual supporting hypothesis. We know of no algorithm refuting it.
+
+We have not checked the proofs of these preprints. Nothing proved below depends on them. Theorem~\ref{thm:ov} is stated so that it survives them.
+
+\begin{example}\label{ex:ov}
+Take $d=3$ with $a_1=(1,1,0)$, $a_2=(1,0,1)$ and $b_1=(1,0,0)$, $b_2=(0,1,0)$. The inner products are $\ip{a_1}{b_1}=\ip{a_1}{b_2}=\ip{a_2}{b_1}=1$ and $\ip{a_2}{b_2}=0$. The answer is yes, because of the pair $(a_2,b_2)$. Checking all pairs takes $n^2d$ steps. The conjecture says that the exponent $2$ cannot be improved.
+\end{example}
+
+\subsection{Effective context length}\label{sec:effective}
+The nominal context length of a model is the number of tokens that it accepts. We now define what it can use. The definition depends on a task, because exact fact retrieval, proof reconstruction and summarization have different requirements.
+
+\begin{definition}\label{def:effective}
+Fix a loss function, a tolerance $\epsilon$ and a resource budget $\mathcal R$. For each $n$ fix a distribution $\mathcal D_n$ on pairs consisting of a history of length $n$ and a later query. An agent has an \emph{effective context guarantee at length $n$} if it uses at most $\mathcal R$ resources and has expected loss at most $\epsilon$ on $\mathcal D_n$. Its \emph{effective context length} is the supremum of the integers $N\geq0$ such that the guarantee holds at every $n$ with $1\leq n\leq N$.
+\end{definition}
+The effective context length can be infinite. A worst-case version replaces the expectation by a supremum over histories and queries.
+
+\begin{example}\label{ex:effective}
+Let the history be $n$ independent random bits and let the query ask for one of them, chosen uniformly. Let the budget be $100$ bits of memory, and let the loss be $1$ for a wrong answer and $0$ otherwise. Storing the last $100$ bits and guessing the others gives expected loss $\tfrac12(1-100/n)$ for $n\geq100$. With tolerance $\epsilon=1/4$, this agent has effective context length $200$. Proposition~\ref{prop:rac} shows that no agent with this budget does better than $530$.
+\end{example}
+
+\section{Attention and computational complexity}\label{sec:complexity}
+This section asks how fast attention can be computed. The answer depends on the size of the logits, on the hypothesis one is willing to assume, and on whether the queries arrive together or one at a time.
+
+\subsection{Two regimes}\label{sec:regimes}
+Small logits make the exponential function easy to approximate by a polynomial. Large logits allow attention to encode hard combinatorial problems.
+
+Alman and Song \cite[Theorems 1.3 and 1.4]{AS23} make this precise. They use $\beta=1/d$, and they let $B$ bound the entries of $Q$, $K$ and $V$. The head dimension is $d=O(\log n)$, the value dimension is also $d$, and the additive error is entrywise and inverse polynomial in $n$. Their input model uses bounded-bit representations.
+\begin{itemize}
+\item If $B=o(\sqrt{\log n})$, then approximate attention takes time $n^{1+o(1)}$.
+\item Assume SETH. For every $\eta>0$ there are constants such that, for $d=C\log n$ and $B=C'\sqrt{\log n}$, no algorithm runs in time $O(n^{2-\eta})$.
+\end{itemize}
+In this normalization the logits are at most $B^2$ in absolute value. The boundary is therefore at logits of order $\log n$.
 
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[x=1cm,y=2cm]
-\draw[arr] (0,0)--(10,0) node[below left]{entry bound $B$};
+\draw[arr] (0,0)--(10.2,0) node[right]{$B$};
 \draw[arr] (0,0)--(0,1.5) node[above]{time exponent};
-\draw[gray,dashed] (0,0.3) node[left]{$1$}--(9.5,0.3);
-\draw[gray,dashed] (0,1.25) node[left]{$2$}--(9.5,1.25);
+\draw[gray,dashed] (0,0.3) node[left,black]{$1$}--(9.5,0.3);
+\draw[gray,dashed] (0,1.25) node[left,black]{$2$}--(9.5,1.25);
 \draw[very thick,blue] (0.3,0.3)--(3.8,0.3) node[midway,above]{nearly linear};
 \draw[very thick,red!70!black] (6,1.25)--(9.3,1.25);
-\node[align=center] at (7.6,.92){conditional\\quadratic barrier};
-\node at (2,-.16){$o(\sqrt{\log n})$};
-\node at (7.6,-.16){$\Theta(\sqrt{\log n})$};
+\node[align=center] at (7.6,.88){conditional\\quadratic barrier};
+\node[below] at (2,0){$o(\sqrt{\log n})$};
+\node[below] at (7.6,0){$\Theta(\sqrt{\log n})$};
 \node at (4.9,.72){?};
 \end{tikzpicture}
-\caption{Schematic asymptotic regimes for bounded-entry attention. Not a measured curve or a statement about all constants.}
+\caption{Asymptotic regimes for attention with entries bounded by $B$. The picture is schematic. It is not a measured curve, and the barrier holds for suitable constants only.}\label{fig:regimes}
 \end{figure}
 
-Refuting SETH or OVC removes a conditional obstruction; it does not logically imply a fast attention algorithm, still less an exact one. Similarly, a proof of SETH would not exclude fast algorithms for structured inputs. Alman and Yu \cite{AY24} investigate related retrieval and similarity limitations. Gupta et al.\ \cite{Gupta} study arbitrary-temperature attention, including positive results for constant dimension and conditional barriers in high dimension. The relevant hypotheses should not be conflated with a lower bound for every AI architecture.
+\subsection{A quadratic barrier from Orthogonal Vectors}\label{sec:ov}
+The hardness theorem of \cite{AS23} is stated under SETH. Its proof passes through the hardness of approximate nearest neighbors \cite{Ru18}. Since SETH is now in doubt, it is useful to have a direct argument from OVC. The idea is that attention evaluates a polynomial whose constant term counts orthogonal pairs. Interpolation arguments of this type are known for kernel sums \cite{AA22}.
 
-\begin{question}
-Which geometric, spectral, probabilistic, or combinatorial properties of trained queries and keys permit subquadratic attention at useful retrieval accuracy?
+\begin{theorem}\label{thm:ov}
+\begin{enumerate}
+\item Assume the low-dimensional OVC. For every $\eta>0$ there are constants $c,\kappa>0$ such that no $O(n^{2-\eta})$ algorithm computes attention outputs to additive error $n^{-\kappa}$ for all inputs with $n$ queries, $n+1$ keys, $d=\lceil c\log n\rceil$, scalar values in $[0,1]$ and logits in $[-d\log2,0]$. In the normalization $\beta=1/d$ of \cite{AS23} these inputs have entry bound $B=O(\sqrt{\log n})$.
+\item Assume the moderate-dimensional OVC. For every $\eta>0$, no algorithm running in time $O(n^{2-\eta})$ times a polynomial in $d$ computes attention outputs to additive error $1/10$ for all inputs with $n$ queries, $n+1$ keys, scalar values in $[0,1]$ and logits in $[-2d\log n,0]$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Let $a_1,\ldots,a_n$ and $b_1,\ldots,b_n$ in $\{0,1\}^d$ be an instance of Orthogonal Vectors. Let $N_t(i)$ be the number of $j$ with $\ip{a_i}{b_j}=t$. We must decide whether some $N_0(i)$ is positive.
+
+\emph{The gadget.} Fix $\lambda\geq0$. Choose queries and keys so that the logit of $(i,j)$ is $-\lambda\ip{a_i}{b_j}$. With $\beta=1/d$ one can take $q_i=-\sqrt{\lambda d}\,a_i$ and $k_j=\sqrt{\lambda d}\,b_j$. Give these $n$ keys the value $0$. Add one more key, the zero vector, with value $1$. The output for query $i$ is
+\begin{equation}\label{eq:gadget}
+ y_i=\frac1{1+S_i(x)},\qquad
+ S_i(x)=\sum_{t=0}^dN_t(i)x^t,\qquad x=e^{-\lambda}.
+\end{equation}
+
+\emph{Part (2).} Take $\lambda=2\log n$, so $x=n^{-2}$. If $N_0(i)\geq1$, then $S_i\geq1$ and $y_i\leq1/2$. If $N_0(i)=0$, then $S_i\leq n\cdot n^{-2}=1/n$ and $y_i\geq n/(n+1)\geq3/4$ for $n\geq3$. Error $1/10$ distinguishes the two cases.
+
+\emph{Part (1).} Use the $d+1$ nodes $x_s=\tfrac12+\tfrac s{2d}$ for $0\leq s\leq d$. They lie in $[\tfrac12,1]$, so $0\leq\lambda\leq\log2$. Lagrange interpolation at $0$ gives
+\[
+ N_0(i)=S_i(0)=\sum_{s=0}^dS_i(x_s)\,L_s,\qquad
+ L_s=\prod_{u\neq s}\frac{x_u}{x_u-x_s}.
+\]
+Since $x_u\leq1$ and $|x_u-x_s|=|u-s|/(2d)$,
+\begin{equation}\label{eq:lagrange}
+ \sum_{s=0}^d|L_s|\leq\sum_{s=0}^d\frac{(2d)^d}{s!\,(d-s)!}
+ =\frac{(2d)^d}{d!}\,2^d\leq(4e)^d.
+\end{equation}
+
+Suppose $y_i$ is known with error $\epsilon\leq\frac1{2(n+1)}$. Because $y_i\geq\frac1{n+1}$, its reciprocal is known with error at most $2(n+1)^2\epsilon$. Hence $N_0(i)$ is known with error at most $2(n+1)^2(4e)^d\epsilon$. For $d=\lceil c\log n\rceil$ and $\epsilon=n^{-\kappa}$ this is below $1/2$ for large $n$, provided $\kappa>2+c\log(4e)$.
+
+Given $\eta$, take the constant $c$ that OVC provides for $\eta/2$, and then such a $\kappa$. An $O(n^{2-\eta})$ attention algorithm, called $d+1$ times, would solve Orthogonal Vectors in dimension $\lceil c\log n\rceil$ in time $O(n^{2-\eta}\log n)$. This contradicts OVC.
+
+For a bounded-bit implementation, approximate $\sqrt{\lambda d}$ from below by a nonnegative dyadic rational $u$ with error at most $2^{-p}$ and set $q_i=-u a_i$, $k_j=u b_j$. All realized logits remain in the stated interval. Their errors are at most $2\sqrt{\lambda d}\,2^{-p}$, because the inner products of Boolean vectors are at most $d$. If every logit changes by at most $\delta$, every normalized weight changes by a multiplicative factor between $e^{-2\delta}$ and $e^{2\delta}$. The change in the scalar output (the weight on the extra key) is therefore at most $e^{2\delta}-1$. In part (1), choose $p=O(\log n)$ sufficiently large that this is at most $n^{-\kappa}$. The factor of two in total error does not affect the strict inequality on $\kappa$. In part (2), choose $p=O(\log n+\log(d+1))$ so that the additional error is less than $1/100$, which fits the gap between the two cases. Computing these approximations and performing rational interpolation and rounding require only polynomially many bit operations in $d$ and $\log n$ per query. In part (1) the extra work is $n\operatorname{polylog}n$; in part (2) it is $n\operatorname{poly}(d,\log n)$. As usual the exponent saving may be restricted to $0<\eta<1$ without loss of generality, and polylogarithmic factors are absorbed in a smaller saving.
+\end{proof}
+
+Part (1) has small logits and demands high accuracy. Part (2) allows constant error but uses large logits. Both are worst-case statements.
+
+\begin{example}\label{ex:ov2}
+Continue Example~\ref{ex:ov}. For $i=1$ we get $S_1(x)=2x$, and for $i=2$ we get $S_2(x)=1+x$. The constant terms are $0$ and $1$. At $x=\tfrac12$ the attention outputs are $\frac1{1+1}=.5$ and $\frac1{1+1.5}=.4$. Each single output mixes several counts. The extrapolation to $x=0$ separates them.
+\end{example}
+
+\begin{remark}
+An algorithm meeting the time, accuracy and input guarantees excluded by Theorem~\ref{thm:ov} refutes the corresponding form of OVC. The converse direction fails in general. Refuting SETH or OVC would remove a conditional obstruction, but it would not give a fast attention algorithm. Similarly, a proof of OVC would not exclude fast algorithms for structured inputs. None of these statements is a lower bound for every AI architecture.
+\end{remark}
+
+\begin{question}\label{q:structure}
+Which geometric, spectral, probabilistic or combinatorial properties of trained queries and keys permit subquadratic attention at useful retrieval accuracy?
 \end{question}
 
-\subsection{Online matrix--vector multiplication}
-The OMv conjecture \cite{HKNS} concerns a fixed Boolean $n\times n$ matrix and $n$ vectors arriving online. Each Boolean matrix--vector product must be returned before the next vector is revealed. The conjecture excludes genuinely subcubic total time, even allowing the appropriate polynomial preprocessing in variants of the formulation. Larsen and Williams \cite{LW} provide a subpolynomial-factor improvement over cubic time, not a polynomial exponent improvement.
-
-Prefill evaluates many queries together, whereas decoding receives new queries sequentially. Dynamic attention maintenance has more direct conditional update/query trade-offs based on the Hinted Matrix--Vector Multiplication conjecture \cite{VSZ24}. Refuting OMv alone would not imply sublinear exact KV-cache lookup.
+\subsection{Online matrix--vector multiplication}\label{sec:omv}
+Prefill evaluates many queries together. Decoding receives new queries one at a time, and each depends on earlier outputs. This is the setting of online matrix--vector problems.
 
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[x=.43cm,y=.43cm]
@@ -117,114 +335,220 @@ Prefill evaluates many queries together, whereas decoding receives new queries s
 \node[align=center] at (3.4,-8){Batched causal queries};
 \node[align=center] at (14.4,-8){One new query};
 \end{tikzpicture}
-\caption{Causal prefill versus an individual decoding step.}
+\caption{Causal prefill and a single decoding step. Rows are queries and columns are keys.}\label{fig:prefill}
 \end{figure}
 
-\begin{question}
-Determine the achievable trade-offs among storage, update time, query time, and approximation error for append-only attention with bounded-precision keys and values.
+Larsen and Williams \cite{LW17} solve OMv in time $n^3/2^{\Omega(\sqrt{\log n})}$. This improves on cubic time by less than any power of $n$. They also show that the conjecture is false in the cell-probe model, where only memory accesses are counted. Any lower bound on memory traffic for decoding must therefore come from elsewhere.
+
+Dynamic attention has conditional update and query trade-offs \cite{BSZ24}. These rest on a hinted matrix--vector hypothesis of the family introduced in \cite{BNS19}. Part of that family is now reported false for thin hints \cite{AV26}. We have not determined which part of the parameter range in \cite{BSZ24} is affected.
+
+Refuting OMv alone would not imply exact lookup in a KV cache in sublinear time.
+
+\begin{example}\label{ex:decoding}
+A decoding step at length $n$ with exact softmax weights reads all $n$ keys in the straightforward algorithm. Generating $n$ tokens then costs about $n^2d/2$ multiplications in total, the same order as one causal prefill of length $n$. Prefill can batch queries in matrix products. Ordinary online decoding cannot batch unknown future queries in the same way.
+\end{example}
+
+\begin{question}\label{q:online}
+Determine the achievable trade-offs among storage, update time, query time and approximation error for append-only attention with bounded-precision keys and values. Which conditional bounds survive the results of \cite{AV26}?
 \end{question}
 
-\subsection{Matrix multiplication and memory traffic}
-The classical conjecture $\omega=2$ asserts that square matrices can be multiplied in $O(n^{2+\eta})$ arithmetic operations for every $\eta>0$. Attention uses rectangular products and entrywise exponentials, and fast square multiplication alone does not eliminate quadratic output size if $A$ is explicitly formed. Memory-access complexity is a separate issue; see \cite{IO}.
+\subsection{Matrix multiplication and memory traffic}\label{sec:matmul}
+Faster matrix multiplication is sometimes proposed as a route to faster attention. We explain why it has limited effect.
 
-As of December 7, 2026, OpenAI has posted an October 2 preprint claiming $\omega\leq9/4$ over $\mathbb C$ and a November 24 preprint claiming $\omega=9/4$ over every field \cite{OAIUpper,OAIExact}. The latter would disprove the classical conjecture. We report the claims provisionally and have not independently verified their proofs. None of our proposed projects relies on them.
+Let $\omega$ be the exponent of square matrix multiplication. The classical conjecture says that $\omega=2$. As of December~7, 2026, OpenAI has posted a preprint claiming $\omega\leq9/4$ over $\mathbb C$ \cite{OAIupper} and a second preprint claiming $\omega=9/4$ over every field \cite{OAIexact}. The second would disprove the classical conjecture. The repository reports a Lean formalization of the exponent. We report these claims provisionally and have not verified them.
 
-\begin{question}
-Characterize attention kernels whose normalized action on values can be computed efficiently without constructing the dense attention matrix. Include arithmetic cost, communication cost, numerical accuracy, and practical constants.
+The value of $\omega$ matters little here. The product $QK\T$ multiplies an $n\times d$ matrix by a $d\times n$ matrix. If $d\leq n^{0.32}$, this already takes $n^{2+o(1)}$ operations by known rectangular algorithms \cite{VXXZ24}. The remaining cost is the $n^2$ entries of the output.
+
+Memory traffic is a separate issue. Saha and Ye \cite{SY24} show that attention with a cache of size $d^2\leq S\leq nd$ needs $\Theta(n^2d^2/S)$ transfers in the standard approach. Their lower bound holds even when fast matrix multiplication is used.
+
+\begin{example}
+For $n=10^6$ and $d=64$ we have $n^{0.32}\approx83$, so $d\leq n^{0.32}$. The dense matrix $A$ has $10^{12}$ entries. The output $PV$ with $64$ value coordinates has $6.4\times10^7$ entries.
+\end{example}
+
+\begin{question}\label{q:kernels}
+Characterize attention kernels whose normalized action on values can be computed efficiently without constructing the dense attention matrix. Include arithmetic cost, communication cost, numerical accuracy and practical constants.
 \end{question}
 
-\section{Information-theoretic limits on memory}
-\begin{proposition}
-Suppose a deterministic encoder maps every $x\in\{0,1\}^N$ into an $m$-bit state, and a decoder recovers any requested coordinate exactly from that state. Then $m\geq N$.
+\section{Information-theoretic limits on memory}\label{sec:information}
+Suppose an agent compresses its history into $m$ bits before it knows the question. How large must $m$ be? For incompressible data the answer is close to the length of the data, even if errors are allowed.
+
+\begin{proposition}\label{prop:exact}
+Suppose a deterministic encoder maps every $x\in\{0,1\}^N$ to an $m$-bit state, and a decoder recovers any requested coordinate exactly from that state. Then $m\geq N$.
 \end{proposition}
 \begin{proof}
-If $m<N$, two distinct strings have the same encoded state by the pigeonhole principle. They differ at some coordinate, which cannot be decoded correctly for both.
+If $m<N$, two distinct strings have the same state by the pigeonhole principle. They differ at some coordinate. That coordinate cannot be decoded correctly for both.
 \end{proof}
-\begin{proposition}
-If $X$ is uniform on $\{0,1\}^N$, and the decoder's error probability at each coordinate is at most $\epsilon<1/2$, then
+
+The next result allows errors. It is the classical case of the random access code bound \cite{ANTV02}. Let
 \[
- m\geq N(1-H_2(\epsilon)),
- \qquad H_2(p)=-p\log_2p-(1-p)\log_2(1-p).
+ H_2(p)=-p\log_2p-(1-p)\log_2(1-p).
 \]
-The encoder and decoder may share public randomness $U$ independent of $X$, and may also use independent private randomness. The $m$-bit bound is a worst-case bound on the stored state; no other information about $X$ is available to the decoder.
+\begin{proposition}\label{prop:rac}
+Let $X$ be uniform on $\{0,1\}^N$. Suppose an $m$-bit state allows each coordinate $X_i$ to be decoded with error probability at most $\epsilon_i\leq1/2$. Then
+\begin{equation}\label{eq:rac}
+ m\geq\sum_{i=1}^N\bigl(1-H_2(\epsilon_i)\bigr)\geq N\bigl(1-H_2(\bar\epsilon)\bigr),
+ \qquad \bar\epsilon=\frac1N\sum_{i=1}^N\epsilon_i.
+\end{equation}
+The encoder and decoder may share randomness independent of $X$. The decoder has no other information about $X$ except the requested index and the state; independent private randomness is allowed.
 \end{proposition}
 \begin{proof}
-Write $S$ for the stored state and $U$ for public randomness. Binary Fano's inequality (or its application to the optimal deterministic decoder given $S,U$ if private randomization is used) gives $H(X_i\mid S,U)\leq H_2(\epsilon)$ for each $i$. Conditional subadditivity gives $H(X\mid S,U)\leq NH_2(\epsilon)$. Since $U$ is independent of $X$, $I(X;S\mid U)\geq N(1-H_2(\epsilon))$. On the other hand $I(X;S\mid U)\leq H(S\mid U)\leq m$.
+Write $S$ for the state and $U$ for the shared randomness. Fano's inequality for a binary variable (applied to the optimal deterministic decoder given $S,U$) gives $H(X_i\mid S,U)\leq H_2(\epsilon_i)$. By subadditivity, $H(X\mid S,U)\leq\sum_iH_2(\epsilon_i)$. Since $U$ is independent of $X$, we have $H(X\mid U)=N$. Therefore
+\[
+ \sum_i\bigl(1-H_2(\epsilon_i)\bigr)\leq I(X;S\mid U)\leq H(S\mid U)\leq m.
+\]
+The second inequality in~\eqref{eq:rac} is the concavity of $H_2$.
 \end{proof}
+
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[x=10cm,y=4cm]
-\draw[arr] (0,0)--(.55,0) node[below]{error $\epsilon$};
+\draw[arr] (0,0)--(.56,0) node[right]{$\bar\epsilon$};
 \draw[arr] (0,0)--(0,1.15) node[above]{$m/N$};
 \foreach \x in {0,.1,.2,.3,.4,.5}{\draw (\x,.015)--(\x,-.015) node[below]{\x};}
-\foreach \y in {0,.25,.5,.75,1}{\draw (-.005,\y)--(.005,\y) node[left,xshift=-3pt]{\y};}
+\foreach \y in {.25,.5,.75,1}{\draw (-.005,\y)--(.005,\y) node[left,xshift=-3pt]{\y};}
 \draw[blue,thick] (0,1)--(.001,.9886);
 \draw[blue,thick,domain=.001:.5,samples=120] plot (\x,{1+(\x*ln(\x)+(1-\x)*ln(1-\x))/ln(2)});
 \end{tikzpicture}
-\caption{Lower bound on memory fraction for independent uniformly random bits.}
+\caption{The lower bound $1-H_2(\bar\epsilon)$ on the memory fraction for independent random bits.}\label{fig:rac}
 \end{figure}
-At five percent permitted error, the bound is about $0.714N$ bits. This does not preclude compressing redundant natural language or retaining only task-relevant information. Nor does it bound the size of an external store accessible at query time.
 
-Compression barriers for autoregressive Transformers and streaming attention are investigated in \cite{Barriers,Streaming}.
-\begin{question}
-Develop a task-dependent rate-distortion theory for agent memory: minimize representation size at a given expected loss on future tasks, rather than at a given token reconstruction error.
+\begin{example}\label{ex:rac}
+If five percent error is allowed, the bound is about $0.714N$ bits. If the average error is $1/4$, it is about $0.1887N$ bits. With $m=100$ this gives $N\leq100/0.1887<530$, which is the claim made in Example~\ref{ex:effective}.
+\end{example}
+
+These bounds concern random bits. They do not preclude compressing redundant natural language, or keeping only what a task needs. They also do not bound an external store that can be consulted after the question is known. That exception is the reason for Section~\ref{sec:hierarchy}. Space bounds specific to attention appear in \cite{HO25,CFIKKP26}.
+
+\begin{question}\label{q:rate}
+Develop a task-dependent rate-distortion theory for agent memory. Minimize the size of the representation at a given expected loss on future tasks, rather than at a given token reconstruction error.
 \end{question}
 
-\section{Discrepancy theory and attention coresets}
-Fix a norm on the query space and a norm on the value space. For a bounded query $q$ define
-\[
- f(q)=\frac{\sum_{i=1}^n e^{\beta\langle q,k_i\rangle}v_i}
- {\sum_{i=1}^n e^{\beta\langle q,k_i\rangle}}.
-\]
-A weighted coreset is a subset $S$ with nonnegative weights $w_i$, not all zero, defining $f_S$ by replacing both sums with weighted sums over $S$. A desirable guarantee is
-\[
- \sup_{\norm{q}\leq R}\norm{f(q)-f_S(q)}\leq\epsilon.
-\]
-The subset must be selected before the future query is known. BalanceKV \cite{Balance} applies discrepancy theory and vector balancing to KV-cache compression.
+\section{Discrepancy theory and attention coresets}\label{sec:coresets}
+A KV cache stores one key and one value for each token. Can a small weighted subset replace it? This section shows that the answer depends on the size of the logits. Small logits allow pointwise approximation in expectation by sampling. Large logits can force large weighted subsets for uniform approximation.
 
-\begin{proposition}
-Suppose all values have norm at most $M$. Write $f=u/z$ and $f_S=u_S/z_S$, using consistently normalized positive sums. If $z\geq a>0$, $z_S>0$, $\norm{u-u_S}\leq\eta$, and $|z-z_S|\leq\delta$, then
+Fix a norm on queries and the Euclidean norm on values throughout this section. For a query $q$ define
+\begin{equation}\label{eq:f}
+ f(q)=\frac{\sum_{i=1}^n e^{\beta\ip q{k_i}}v_i}
+ {\sum_{i=1}^n e^{\beta\ip q{k_i}}}.
+\end{equation}
+A \emph{weighted coreset} is a subset $S$ of the indices with nonnegative weights $w_i$, not all zero. It defines $f_S$ by replacing both sums with weighted sums over $S$. One wants
 \[
- \norm{f-f_S}\leq(\eta+M\delta)/a.
+ \sup_{\norm q\leq R}\norm{f(q)-f_S(q)}\leq\epsilon.
+\]
+The subset must be chosen before the query is known.
+
+\begin{proposition}\label{prop:ratio}
+Suppose all values have norm at most $M$. Write $f=u/z$ and $f_S=u_S/z_S$, where $u,u_S$ are the numerators and $z,z_S$ the denominators, scaled in the same way. If $z\geq a>0$, $z_S>0$, $\norm{u-u_S}\leq\eta$ and $|z-z_S|\leq\delta$, then
+\[
+ \norm{f-f_S}\leq\frac{\eta+M\delta}a.
 \]
 \end{proposition}
 \begin{proof}
-Use $f-f_S=(u-u_S)/z+f_S(z_S-z)/z$ and the fact that $f_S$ is a convex combination of values.
+We have
+\[
+ f-f_S=\frac{u-u_S}z+f_S\,\frac{z_S-z}z.
+\]
+The vector $f_S$ is a convex combination of values, so $\norm{f_S}\leq M$.
 \end{proof}
-This reduces normalized attention approximation to simultaneous numerator and denominator approximation. Vector balancing, convex geometry, quadrature, metric entropy, combinatorial designs, and association schemes all suggest candidate constructions.
-\begin{question}
-Construct deterministic streaming attention coresets under explicit key, query, temperature, and precision assumptions. Compare against random sampling and discrepancy-based algorithms.
+Normalized attention is therefore approximated once the numerator and the denominator are. Uniform sampling already does this when the logits are small.
+
+\begin{proposition}\label{prop:sample}
+Fix a query whose logits all lie in $[-b,b]$, and let all values have norm at most $M$. Choose $m\geq1$ indices independently and uniformly, with replacement and with equal weights. Repeated indices may be combined by adding their weights. Then
+\begin{equation}\label{eq:sample}
+ \mathbb E\norm{f-f_S}\leq\frac{2Me^{2b}}{\sqrt m}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Scale so that $u$ and $z$ are averages over all $n$ indices, and $u_S,z_S$ are averages over the sample. Each term of $u$ has norm at most $Me^b$, so $\mathbb E\norm{u-u_S}\leq Me^b/\sqrt m$ by the variance of a sample mean and Jensen's inequality. Likewise $\mathbb E|z-z_S|\leq e^b/\sqrt m$. Since $z\geq e^{-b}$, Proposition~\ref{prop:ratio} gives the result.
+\end{proof}
+For fixed $b,M$, a sample size of order $M^2e^{4b}/\epsilon^2$ suffices for expected error at most $\epsilon$ for each fixed query. This is not a uniform-in-query guarantee. The opposite extreme is as follows.
+
+\begin{proposition}\label{prop:keepall}
+Let $0<\epsilon<1$ and let the values $v_1,\ldots,v_n$ be orthonormal in the Euclidean value space (whose dimension is thus at least $n$). Suppose that for each $i$ there is an admissible query $q_i$ for which token $i$ has attention weight at least $1-\epsilon$. Then every weighted coreset with uniform error less than $1-\epsilon$ over the admissible queries contains all $n$ indices.
+\end{proposition}
+\begin{proof}
+Suppose $i\notin S$. Then $f_S(q_i)$ is a combination of the values $v_j$ with $j\neq i$, so its coordinate along $v_i$ is $0$. The coordinate of $f(q_i)$ along $v_i$ is at least $1-\epsilon$. The error at $q_i$ is therefore at least $1-\epsilon$.
+\end{proof}
+
+\begin{example}\label{ex:coreset}
+Let $M=1$ and $b=1/2$. By~\eqref{eq:sample}, a sample of $m=3000$ tokens has expected error at most $2e/\sqrt{3000}\approx0.1$, whether the context has ten thousand tokens or ten million. If instead each token can be retrieved with weight $0.9$, then no proper subset achieves uniform error below $0.9$ for orthonormal values.
+\end{example}
+
+The interesting cases lie between these extremes. Discrepancy methods such as BalanceKV \cite{KSHZK25} improve on sampling there. Convex geometry, quadrature, metric entropy, combinatorial designs and association schemes suggest further constructions.
+
+\begin{question}\label{q:coreset}
+Construct deterministic streaming attention coresets under explicit assumptions on keys, queries, temperature and precision. Compare them with random sampling and with discrepancy-based algorithms. In particular, study contexts in which only a few tokens are ever retrieved sharply and the rest are only averaged.
 \end{question}
 
-\section{Sparse attention and spectral graph theory}
-Interpret $P_{ij}$ as the weight with which token $i$ reads token $j$. In a message-passing picture information flows from $j$ to $i$. Dense causal attention permits $n(n+1)/2$ interactions including loops. A sparse mask permits fewer edges but can restrict communication. In a fixed mask, a stack of $L$ layers cannot carry information farther than $L$ directed steps unless additional operations bypass that mask.
+\section{Sparse attention and spectral graph theory}\label{sec:sparse}
+A sparse mask saves work by letting each token read only a few others. The price is that information may need several layers to arrive. For causal masks this trade-off has an exact answer. We also show that the eigenvalues of causal attention carry less information than one might expect.
+
+Interpret $P_{ij}$ as the weight with which token $i$ reads token $j$. Information then flows from $j$ to $i$. Dense causal attention permits $n(n+1)/2$ interactions, including each token with itself. With a fixed mask, $L$ layers cannot carry information farther than $L$ directed steps, unless other operations bypass the mask.
 
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[scale=.85]
-\foreach \i in {0,...,9}{
-\coordinate (a\i) at ({36*\i}:1.6);
-
-}
-\foreach \i in {0,...,9}{\foreach \j in {0,...,9}{\ifnum\i<\j\draw[gray!45] (a\i)--(a\j);\fi}}
+\begin{scope}
+\foreach \i in {0,...,9}{\coordinate (a\i) at ({36*\i}:1.6);}
+\foreach \i in {0,...,9}{\foreach \j in {0,...,9}{\ifnum\i<\j\draw[gray!55] (a\i)--(a\j);\fi}}
 \foreach \i in {0,...,9}{\node[vertex] at (a\i){};}
-\node at (0,-2.1){Complete graph};
-\begin{scope}[xshift=5cm]
+\node at (0,-2.2){Complete graph, 45 edges};
+\end{scope}
+\begin{scope}[xshift=7cm]
 \foreach \i in {0,...,9}{\coordinate (b\i) at ({36*\i}:1.6);}
 \foreach \i in {0,...,9}{\pgfmathtruncatemacro{\j}{mod(\i+1,10)}\draw[blue] (b\i)--(b\j);}
 \foreach \i in {0,...,4}{\pgfmathtruncatemacro{\j}{\i+5}\draw[blue] (b\i)--(b\j);}
 \foreach \i in {0,...,9}{\node[vertex] at (b\i){};}
-\node at (0,-2.1){Sparse cubic graph};
+\node at (0,-2.2){M\"obius ladder, 15 edges};
 \end{scope}
 \end{tikzpicture}
-\caption{Undirected illustrations: quadratic versus linear edge counts. Causal masks require a separate orientation and reachability analysis.}
+\caption{Undirected illustrations of quadratic and linear edge counts. The M\"obius ladder is cubic, but M\"obius ladders are not a family of expanders. Causal masks are directed and need a separate analysis.}\label{fig:sparse}
 \end{figure}
-Bounded-degree expander families with uniform positive vertex expansion have logarithmic diameter. Exphormer \cite{Exphormer} uses sparse expander connectivity in graph Transformers. A small diameter alone does not guarantee faithful transmission: oversquashing limits information passing through narrow channels, while excessive mixing can erase distinctions.
 
+\subsection{Reach of causal masks}\label{sec:reach}
+Suppose each token reads at most $D$ tokens in each layer, counting itself. Assume information is exchanged only along the prescribed reads, with any residual self-dependence included among them. After $L$ layers at most $D^L$ input tokens are reachable. Full access to $n$ tokens therefore requires
+\begin{equation}\label{eq:reach}
+ D^L\geq n.
+\end{equation}
+This bound is attained by a mask that changes from layer to layer.
+
+\begin{proposition}\label{prop:doubling}
+In layer $\ell=1,2,\ldots,L$ let token $i$ read itself and token $i-2^{\ell-1}$, if the latter exists. After $\ell$ layers token $i$ can receive information from exactly the last $\min(i,2^\ell)$ tokens up to $i$. Hence $L=\lceil\log_2n\rceil$ layers give every token access to its whole past, and no mask with two reads per token does this with fewer layers.
+\end{proposition}
+\begin{proof}
+After $\ell-1$ layers token $i$ depends on the tokens $i-2^{\ell-1}+1,\ldots,i$ that exist. Token $i-2^{\ell-1}$ depends on the preceding block of the same length. The union is the block of length $2^\ell$ ending at $i$, cut off at token~$1$. The lower bound is~\eqref{eq:reach} with $D=2$.
+\end{proof}
+This is the doubling schedule for parallel prefix sums \cite{HS86}. If the mask must be the same in every layer, let token $i$ read itself and all tokens $i-2^k$. Each token then has at most $\lfloor\log_2(n-1)\rfloor+2$ reads for $n\geq2$. A lag $i-j\leq n-1$ has at most $\lceil\log_2n\rceil$ ones in binary, so the same number of layers suffices. Masks of this kind are used in \cite{Li19}.
+
+\begin{example}\label{ex:reach}
+For $n=8$ the schedule uses lags $1,2,4$. Token~8 reads token~7, then token~6, then token~4. After the third layer it depends on all eight tokens. Dense causal attention uses $36$ interactions in one layer. The schedule uses $15+14+12=41$ in three layers. For $n=2^{20}$ the counts are about $5.5\times10^{11}$ and at most $4.2\times10^7$.
+\end{example}
+
+Reach is necessary but not sufficient. Oversquashing limits the information that passes through narrow channels. Too much mixing erases distinctions.
+
+\subsection{The spectrum of causal attention}\label{sec:causalspec}
+For a connected undirected graph, the spectral gap of an appropriate reversible lazy walk controls mixing. Bounded-degree expander families with a uniform positive normalized spectral gap have logarithmic diameter. Exphormer \cite{Sh23} uses them in graph Transformers. Under a causal orientation the spectrum loses most of this meaning.
+
+\begin{proposition}\label{prop:causalspec}
+Let $P$ be a causal (lower triangular) row-stochastic matrix. Its eigenvalues are its diagonal entries, and $P_{11}=1$. If $P_{ii}<1$ for every $i\geq2$, then
+\begin{equation}\label{eq:sink}
+ \lim_{k\to\infty}P^k=\mathbf 1e_1\T.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The first two claims hold because $P$ is triangular and its first row is $e_1\T$. For the limit, view $P$ as a Markov chain on the tokens. From $i\geq2$ the chain never moves to a later token, and with positive probability it moves to an earlier one. So it leaves each $i\geq2$ eventually and is absorbed at token~1.
+\end{proof}
+Thus the eigenvalues record only how strongly each token reads itself. They cannot distinguish masks with the same diagonal. Equation~\eqref{eq:sink} says that repeated pure causal attention copies the first token everywhere. Real models also concentrate attention on the first tokens, a phenomenon called an attention sink \cite{XTCHL24}. Wu et al.\ \cite{WWJJ25} analyze the resulting position bias. The proposition is a caricature of this, since it omits residual connections and lets the weights stay fixed.
+
+\begin{example}\label{ex:causalspec}
+The running example~\eqref{eq:running} has eigenvalues $1,.4,.5,.3$. Every entry of the first column of $P^{20}$ exceeds $.9999$.
+\end{example}
+
+\subsection{Graph invariants and constructions}\label{sec:invariants}
+Other graph invariants may still guide the design of masks. The table lists candidates, and Figure~\ref{fig:algebraic} shows two graphs with algebraic structure.
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}lX@{}}
 \toprule
 Invariant & Potential relevance\\\midrule
 Diameter & Communication depth\\
-Spectral gap & Mixing of suitable reversible walks\\
+Spectral gap & Mixing of reversible walks, for undirected masks\\
 Expansion & Communication across subsets\\
 Treewidth & Decomposition and dynamic programming\\
 Effective resistance & Redundancy and bottlenecks in undirected networks\\
@@ -233,192 +557,412 @@ Separators & Hierarchical memory partitioning\\
 \bottomrule
 \end{tabularx}
 \end{center}
-\begin{question}
-Build causal sparse masks from Cayley graphs, Schreier graphs, expanders, hypercubes, and incidence graphs. Determine which properties survive orientation and quantify the resulting task error, not only the graph diameter.
-\end{question}
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[scale=.82]
-\foreach \i in {0,...,3}{\coordinate (a\i) at ({90*\i+45}:1); \coordinate (b\i) at ({90*\i+45}:1.7);}
-\foreach \i in {0,...,3}{\pgfmathtruncatemacro{\j}{mod(\i+1,4)}\draw (a\i)--(a\j) (b\i)--(b\j) (a\i)--(b\i);\node[vertex] at (a\i){};\node[vertex] at (b\i){};}
-\node at (0,-2.3){$Q_3$: Cayley graph of $C_2^3$};
-\begin{scope}[xshift=6cm]
-\foreach \i in {0,...,6}{\node[vertex] (p\i) at ({360*\i/7}:1.7){};\node[circle,draw,inner sep=2pt] (l\i) at ({360*\i/7+18}:.9){};}
+\begin{scope}
+\foreach \i in {0,...,3}{\coordinate (c\i) at ({90*\i+45}:1); \coordinate (d\i) at ({90*\i+45}:1.9);}
+\foreach \i in {0,...,3}{\pgfmathtruncatemacro{\j}{mod(\i+1,4)}\draw (c\i)--(c\j) (d\i)--(d\j) (c\i)--(d\i);\node[vertex] at (c\i){};\node[vertex] at (d\i){};}
+\node at (0,-2.5){$Q_3$: Cayley graph of $C_2^3$};
+\end{scope}
+\begin{scope}[xshift=7cm]
+\foreach \i in {0,...,6}{\node[vertex] (p\i) at ({360*\i/7}:1.9){};\node[circle,draw,inner sep=2pt] (l\i) at ({360*\i/7+18}:1){};}
 \foreach \i in {0,...,6}{\foreach \s in {0,1,3}{\pgfmathtruncatemacro{\j}{mod(\i+\s,7)}\draw[blue!70] (l\i)--(p\j);}}
-\node at (0,-2.3){Heawood incidence graph};
+\node at (0,-2.5){Heawood incidence graph};
 \end{scope}
 \end{tikzpicture}
-\caption{Two explicit algebraic graph constructions. The Heawood graph uses the cyclic difference set $\{0,1,3\}$ modulo seven.}
+\caption{Two algebraic graph constructions. The Heawood graph joins line $i$ (open circle) to the points $i$, $i+1$, $i+3$ modulo seven, using the difference set $\{0,1,3\}$.}\label{fig:algebraic}
 \end{figure}
 
-\section{Finite groups and sequential reasoning}
-For a fixed finite group $G$, consider the iterated product
-\[
- (g_1,\ldots,g_n)\longmapsto g_1\cdots g_n.
-\]
-Associativity yields a balanced binary multiplication tree with logarithmic depth. Barrington's theorem \cite{Barr89} identifies nonuniform $\NC$ with polynomial-length width-five permutation branching programs. In particular, the word problem of any fixed finite nonsolvable group, such as $A_5$, is $\NC$-complete under suitable very weak reductions. Here the word problem asks whether the iterated product equals the identity. The corresponding group word problems are natural tests of long-range state tracking. Nonabelian is not the correct dividing line: solvable nonabelian groups such as $S_3$ behave differently in the classical complexity classification.
+\begin{example}
+Order the vertices of the hypercube $Q_3$ as binary numbers $0$ to $7$, and let each vertex read itself and its smaller neighbors. Vertex~7 reads $3,5,6$ and reaches every vertex in three layers. Vertex~4 reads only $0$, so it never reaches vertices $1,2,3$. The orientation has destroyed reachability for some pairs. The lag masks of Proposition~\ref{prop:doubling} do not have this defect.
+\end{example}
+
+\begin{question}\label{q:masks}
+Build causal sparse masks from Cayley graphs, Schreier graphs, expanders, hypercubes and incidence graphs. Determine which properties survive orientation. Replace the eigenvalues by quantities that still see the mask, such as singular values or hitting times. Measure the resulting task error, not only the graph diameter.
+\end{question}
+
+\section{Finite groups and sequential reasoning}\label{sec:groups}
+Many long tasks require tracking a state through a sequence of updates. If the updates are invertible, this is multiplication in a group. The difficulty then depends on the algebra of the group. There are two dividing lines, not one.
+
+For a fixed finite group $G$, consider
+\begin{equation}\label{eq:product}
+ (g_1,\ldots,g_n)\longmapsto g_1g_2\cdots g_n.
+\end{equation}
+
+\subsection{Logarithmic depth}\label{sec:logdepth}
+Associativity allows the product to be computed by a balanced binary tree, as in Figure~\ref{fig:tree}. The doubling schedule of Proposition~\ref{prop:doubling} does more, since it computes all prefix products at once.
 
 \begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=.85cm,y=.9cm]
-\foreach \i in {1,...,8}{\node[unit,minimum width=7mm] (g\i) at (\i,0){$g_{\i}$};}
+\begin{tikzpicture}[x=1.3cm,y=1.1cm]
+\foreach \i in {1,...,8}{\node[unit,minimum width=8mm] (g\i) at (\i,0){$g_{\i}$};}
 \foreach \i in {1,...,4}{\pgfmathtruncatemacro{\a}{2*\i-1}\pgfmathtruncatemacro{\b}{2*\i}
-\node[unit] (p\i) at ({2*\i-.5},1){$g_{\a}g_{\b}$};
+\node[unit] (p\i) at ({2*\i-.5},1.2){$g_{\a}g_{\b}$};
 \draw[arr] (g\a)--(p\i);\draw[arr] (g\b)--(p\i);}
-\node[unit] (q1) at (2.5,2){$g_1\cdots g_4$};
-\node[unit] (q2) at (6.5,2){$g_5\cdots g_8$};
-\node[unit] (r) at (4.5,3){$g_1\cdots g_8$};
+\node[unit] (q1) at (2.5,2.4){$g_1\cdots g_4$};
+\node[unit] (q2) at (6.5,2.4){$g_5\cdots g_8$};
+\node[unit] (r) at (4.5,3.6){$g_1\cdots g_8$};
 \draw[arr] (p1)--(q1);\draw[arr] (p2)--(q1);\draw[arr] (p3)--(q2);\draw[arr] (p4)--(q2);\draw[arr] (q1)--(r);\draw[arr] (q2)--(r);
 \end{tikzpicture}
-\caption{Three parallel multiplication stages for eight group elements.}
+\caption{Three parallel multiplication stages for eight group elements.}\label{fig:tree}
 \end{figure}
 
-Certain fixed-depth, appropriately bounded-precision Transformer and state-space architectures admit simulations by uniform $\TC$ circuits \cite{MPS24}. Under the conjecture $\TC\subsetneq\NC$ (with compatible uniformity conventions), such architectures cannot solve all $\NC$-complete state-tracking tasks uniformly. This is not a claim about arbitrary recurrent or tool-using agents. A separation does not force logarithmic depth specifically, and equality does not give a converse simulation by a particular architecture.
+\begin{proposition}\label{prop:scan}
+Put $x_i^{(0)}=g_i$. For $\ell\geq1$ put $x_i^{(\ell)}=x_{i-2^{\ell-1}}^{(\ell-1)}x_i^{(\ell-1)}$ if $i>2^{\ell-1}$, and $x_i^{(\ell)}=x_i^{(\ell-1)}$ otherwise. Then $x_i^{(L)}=g_1\cdots g_i$ for all $i\leq n$ when $L=\lceil\log_2n\rceil$.
+\end{proposition}
+\begin{proof}
+By induction, $x_i^{(\ell)}$ is the product, in order, of the last $\min(i,2^\ell)$ elements up to $g_i$.
+\end{proof}
 
-\begin{question}
-Classify resource requirements for group, monoid, and semigroup products, beginning with $C_2,C_3,S_3,D_8,A_4,S_4,A_5,S_5$ (where $D_8$ has order eight). Study depth, width, precision, stored state, and generated reasoning steps against solvability, derived length, and representation degrees.
+\begin{example}\label{ex:scan}
+Let $G=S_3$ and let the input be $(1\,2),(2\,3),(1\,2),(2\,3)$. Compose permutations from right to left. After the first layer the third and fourth entries are $(2\,3)(1\,2)=(1\,3\,2)$ and $(1\,2)(2\,3)=(1\,2\,3)$. After the second layer the fourth entry is $(1\,2\,3)(1\,2\,3)=(1\,3\,2)$, which is the product of all four elements.
+\end{example}
+
+\subsection{Constant depth}\label{sec:constdepth}
+Can constant depth suffice? Barrington \cite{Ba89} shows that for every nonsolvable group, such as $A_5$, the product problem is complete for $\NC$. For every solvable group, such as $S_3$, it lies in $\ACC$, which is contained in $\TC$ \cite{BT88}. Solvability, not commutativity, is the dividing line in this classification: solvable groups admit constant-depth circuits, while nonsolvable groups are NC$^1$-complete. Excluding constant-depth threshold circuits for the latter is conditional on the separation below.
+
+Certain Transformer and state-space architectures with fixed depth and bounded precision can be simulated by uniform $\TC$ circuits \cite{MPS24}. If $\TC\neq\NC$, with compatible uniformity conventions, then these architectures cannot track states in $A_5$ at all lengths. Liu et al.\ \cite{LAGKZ23} give matching constructions. Shallow Transformers simulate any finite automaton in depth $O(\log n)$, and solvable ones in constant depth.
+
+This is not a claim about arbitrary recurrent or tool-using agents. If $\TC\neq\NC$, it does not follow that depth must be logarithmic. If $\TC=\NC$, it does not follow that a particular architecture succeeds.
+
+\subsection{Recurrent tracking and faithful representations}\label{sec:recurrent}
+A recurrent agent can keep the current group element in a register of $\lceil\log_2|G|\rceil$ bits, together with a fixed multiplication table. So a barrier for constant depth is not a barrier for memory. A linear recurrent network has no table. It must use matrices, and representation theory enters.
+
+\begin{proposition}\label{prop:faithful}
+Let $G$ be a finite group and let $\rho:G\to\GL(m,\R)$ be a representation and let $h_t=\rho(g_t)h_{t-1}$.
+\begin{enumerate}
+\item The state $h_t$ determines the product $g_tg_{t-1}\cdots g_1$ for all inputs if and only if no element $g\neq1$ fixes $h_0$. Such an $h_0$ exists if and only if $\rho$ is faithful.
+\item More generally, let $h_t=A(g_t)h_{t-1}$ for any commuting matrices $A(g)$. If $G$ is nonabelian, then $h_t$ does not determine the product.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) We have $h_t=\rho(g_t\cdots g_1)h_0$. Distinct group elements give distinct states exactly when the stabilizer of $h_0$ is trivial. If $\rho$ is not faithful, its kernel fixes every $h_0$. If $\rho$ is faithful, each $g\neq1$ fixes a proper subspace. A real vector space is not a finite union of proper subspaces, so some $h_0$ avoids them all.
+
+(2) Choose $g,h$ with $gh\neq hg$. The inputs $(g,h)$ and $(h,g)$ give the same state and different products.
+\end{proof}
+
+Part (2) applies to diagonal transition matrices, which many state-space models use. Together with Section~\ref{sec:constdepth} it gives the following picture for the eight test groups. Here $D_8$ is the dihedral group of order eight.
+\begin{center}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & $C_2$ & $C_3$ & $S_3$ & $D_8$ & $A_4$ & $S_4$ & $A_5$ & $S_5$\\\midrule
+Order & 2 & 3 & 6 & 8 & 12 & 24 & 60 & 120\\
+Register bits & 1 & 2 & 3 & 3 & 4 & 5 & 6 & 7\\
+Least faithful real degree & 1 & 2 & 2 & 2 & 3 & 3 & 3 & 4\\
+Abelian & yes & yes & no & no & no & no & no & no\\
+Solvable & yes & yes & yes & yes & yes & yes & no & no\\
+\bottomrule
+\end{tabular}
+\end{center}
+The degrees follow from the classification of finite subgroups of $O(1)$, $O(2)$ and $O(3)$. The groups $A_4$, $S_4$, $A_5$ are rotation groups of regular solids, and $S_5$ acts on the hyperplane $\sum x_i=0$ in $\R^5$.
+
+\begin{example}
+For $S_3$ acting on the plane by the symmetries of a triangle, take $h_0=(2,1)$ with one mirror along the first axis. No mirror line contains $h_0$, so its six images are distinct. Two real coordinates track the state. A vector on a mirror line would have only three images.
+\end{example}
+
+\begin{remark}[Precision matters]\label{rem:precision}
+Without a limit on precision, two coordinates suffice for every finite group $G$. Choose a free subgroup of $\SL(2,\Z)$ of rank $|G|$, and let each $g\in G$ act by a different free generator. Start from $h_0=(1,\sqrt2)\T$. A nonidentity element of $\SL(2,\Z)$ that fixes a nonzero vector has a one-dimensional eigenspace for eigenvalue $1$, defined over $\Q$, so no nontrivial element fixes $h_0$. The state therefore determines the entire input. However, the matrix entries can need a number of bits proportional to $t$. The state has become a disguised transcript. Statements about the width of a recurrent model need a bound on its precision.
+\end{remark}
+
+\begin{question}\label{q:groups}
+Classify the resources needed for group, monoid and semigroup products, beginning with the eight groups above. Study depth, width, precision, stored state and generated reasoning steps against solvability, derived length and representation degrees. How many generated steps does a fixed-depth model need to track $A_5$?
 \end{question}
-A recurrent agent with an exact register for the current group element requires only $\lceil\log_2|G|\rceil$ state bits for streaming multiplication, plus a fixed multiplication table. This illustrates why a fixed-depth parallel barrier is not a general memory barrier.
 
-\section{Frame theory and associative memory}
-\begin{definition}
-Let $1\leq K\leq N$ be an integer and $0\leq\delta<1$. A matrix $\Phi\in\R^{m\times N}$ has the $(K,\delta)$ restricted isometry property (RIP) if
+\section{Frame theory and associative memory}\label{sec:frames}
+A linear memory stores many key--value pairs in one matrix. Retrieval is exact when the keys are orthonormal, which limits their number to the dimension. Frames are systems of more vectors than dimensions that are as close to orthonormal as possible. This section asks what they can and cannot do for memory.
+
+\subsection{Restricted isometries and coherence}\label{sec:rip}
+Sparse combinations of a frame can be nearly as well behaved as combinations of orthonormal vectors.
+
+\begin{definition}\label{def:rip}
+For $1\leq s\leq N$ and $0\leq\delta<1$, a matrix $\Phi\in\R^{d\times N}$ has the $(s,\delta)$ \emph{restricted isometry property} (RIP) if
 \[
- (1-\delta)\norm{x}_2^2\leq\norm{\Phi x}_2^2\leq
- (1+\delta)\norm{x}_2^2
+ (1-\delta)\norm x_2^2\leq\norm{\Phi x}_2^2\leq(1+\delta)\norm x_2^2
 \]
-for every vector $x$ supported on at most $K$ coordinates.
+for every vector $x$ with at most $s$ nonzero coordinates.
 \end{definition}
-Writing $G=\Phi^{\mathsf T}\Phi$, this is equivalent to
-$\norm{G_{SS}-I}_{2\to2}\leq\delta$ for all $|S|\leq K$.
-Random matrices can achieve $m=O(\delta^{-2}K\log(eN/K))$ under standard hypotheses. For unit columns with coherence $\mu=\max_{i\ne j}|\langle\phi_i,\phi_j\rangle|$, Gershgorin's theorem gives the sufficient condition $(K-1)\mu\leq\delta$. When $\mu$ is of order $m^{-1/2}$ this method yields only square-root sparsity. That is a barrier to this proof method, not a universal impossibility theorem for deterministic RIP matrices.
+Let $\Gamma=\Phi\T\Phi$ be the Gram matrix of the columns. The property is equivalent to
+\[
+ \norm{\Gamma_{SS}-I}_{2\to2}\leq\delta\quad\text{for all index sets $S$ with }|S|\leq s.
+\]
+Random matrices achieve it with $d=O(\delta^{-2}s\log(eN/s))$ under standard hypotheses.
 
-The Paley ETF conjecture \cite{BFMW} proposes random-like RIP behavior for a structured family of equiangular tight frames. Paley graphs, quadratic character sums, clique bounds, and pseudorandomness enter naturally. Depending on the field order and construction the frame can be complex; the real formula above extends using the Hermitian adjoint.
+For unit columns $\phi_i$, the \emph{coherence} is $\mu=\max_{i\neq j}|\ip{\phi_i}{\phi_j}|$. Gershgorin's theorem shows that $(s-1)\mu\leq\delta$ is sufficient for the RIP. The Welch bound \cite{We74} says that
+\begin{equation}\label{eq:welch}
+ \mu\geq\sqrt{\frac{N-d}{d(N-1)}}\qquad(N\geq d,\ N\geq2).
+\end{equation}
+For $N\geq2d$ the right side is at least $1/\sqrt{2d}$. This method therefore reaches only sparsity of order $\sqrt d$. That is a barrier to the method of proof, not an impossibility theorem for deterministic matrices.
+
+A \emph{tight frame} is a family of vectors with $\Phi\Phi\T$ a multiple of the identity. Equality holds in~\eqref{eq:welch} exactly for \emph{equiangular tight frames} (ETFs). It is conjectured in \cite{BFMW13} that the ETFs built from quadratic residues, called Paley ETFs, satisfy the RIP far beyond the square-root barrier. Paley graphs, quadratic character sums, clique bounds and pseudorandomness enter naturally. Depending on the field order and the construction, the frame can be complex. The definitions then use the conjugate transpose.
 
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}
 \foreach \i in {0,...,12}{\node[circle,draw,fill=white,inner sep=2pt,font=\small] (v\i) at ({90+360*\i/13}:2){\i};}
 \foreach \i in {0,...,12}{\foreach \s in {1,3,4}{\pgfmathtruncatemacro{\j}{mod(\i+\s,13)}\draw[gray!65] (v\i)--(v\j);}}
 \end{tikzpicture}
-\caption{The Paley graph on $\mathbb F_{13}$. Edges join vertices whose differences are nonzero squares, namely $\pm1,\pm3,\pm4$.}
+\caption{The Paley graph on $\mathbb F_{13}$. Edges join vertices whose differences are nonzero squares, namely $\pm1,\pm3,\pm4$.}\label{fig:paley}
 \end{figure}
 
-Store values $v_i$ against unit keys $k_i$ using
-\[
- M=\sum_{i=1}^N v_i k_i^{\mathsf T}.
-\]
-Then
-\[
- Mk_j=v_j+\sum_{i\ne j}\langle k_i,k_j\rangle v_i.
-\]
-The second sum is retrieval interference. If $\norm{v_i}\leq M_0$, its worst-case norm is at most $M_0(N-1)\mu$. For fixed keys and Euclidean value norm, if the random values are independent, centered, and satisfy $\mathbb E\|v_i\|_2^2\leq\sigma^2$, the expected squared Euclidean error is at most
-\[
- \sigma^2\sum_{i\ne j}|\langle k_i,k_j\rangle|^2.
-\]
-The latter follows by expanding the square and using independence and zero means. Thus the statistical assumptions matter.
-
-\begin{example}
-For three equally spaced unit vectors in $\R^2$, all off-diagonal inner products equal $-1/2$. Querying key one returns $v_1-(v_2+v_3)/2$. With all values equal, the superposition is zero. Small coherence or tightness alone cannot guarantee arbitrary value retrieval.
+\begin{example}\label{ex:mb}
+Three unit vectors in the plane at angles of $120$ degrees form an ETF with $\mu=\frac12$. The Welch bound is $\sqrt{\frac{3-2}{2\cdot2}}=\frac12$. For sparsity $s=2$ the RIP holds with $\delta=\frac12$. For $s=3$ it fails for every $\delta<1$, since the three vectors sum to zero.
 \end{example}
-RIP provides sparse recovery guarantees with suitable decoders. It does not guarantee that arbitrary dense key--value records are recoverable from a fixed-size linear state.
-\begin{question}
-Compare structured keys from group characters, difference sets, Paley frames, association schemes, Hadamard matrices, codes, and finite geometries. Specify the encoder, decoder, admissible values, storage in bits, and worst-case or average retrieval error before claiming a capacity improvement.
+
+\subsection{Linear associative memory}\label{sec:linear}
+Store values $v_i$ against unit keys $k_i\in\R^d$ in the matrix
+\begin{equation}\label{eq:memory}
+ W=\sum_{i=1}^Nv_ik_i\T.
+\end{equation}
+Linear attention maintains a matrix of this form \cite{SIS21}. Querying with a stored key gives
+\begin{equation}\label{eq:interference}
+ Wk_j=v_j+\sum_{i\neq j}\ip{k_i}{k_j}v_i.
+\end{equation}
+The second term is \emph{interference}. If $\norm{v_i}\leq M$ for all $i$, its norm is at most $M(N-1)\mu$.
+
+Suppose instead that the keys are fixed and the values are independent random vectors with mean zero and Euclidean second moment $\mathbb E\norm{v_i}_2^2=\sigma^2>0$. Expanding the square, the cross terms vanish. The expected squared error for key $j$ is
+\begin{equation}\label{eq:meansq}
+ E_j=\sigma^2\sum_{i\neq j}\ip{k_i}{k_j}^2.
+\end{equation}
+
+\begin{proposition}\label{prop:framepot}
+For unit keys $k_1,\ldots,k_N\in\R^d$, the average of $E_1,\ldots,E_N$ satisfies
+\[
+ \frac1N\sum_{j=1}^NE_j\geq\sigma^2\Bigl(\frac Nd-1\Bigr),
+\]
+with equality if and only if the keys form a tight frame. In that case every $E_j$ equals $\sigma^2(N/d-1)$.
+\end{proposition}
+\begin{proof}
+Let $\Phi$ have columns $k_i$ and let $F=\Phi\Phi\T$, a $d\times d$ matrix of trace $N$. Then $\sum_{i,j}\ip{k_i}{k_j}^2=\tr(F^2)\geq(\tr F)^2/d=N^2/d$ by the Cauchy--Schwarz inequality. Equality holds exactly when $F=(N/d)I$. Subtract the $N$ diagonal terms and divide by $N$. In the tight case, $\sum_i\ip{k_i}{k_j}^2=k_j\T Fk_j=N/d$ for each $j$.
+\end{proof}
+This is the frame potential inequality of \cite{BF03}. It has a practical reading. For random centered values all tight frames are equally good, whatever their coherence. Paley frames have no advantage over other tight frames here. In this linear memory with equal nonzero second moments, keeping average relative mean-square error bounded forces $N=O(d)$; unit-norm tight frames attain the lower bound when they exist. Coherence matters for worst-case values, which the next example illustrates.
+
+\begin{example}[Small coherence is not enough]\label{ex:simplex}
+Let $k_1,\ldots,k_{d+1}$ be the vertices of a regular simplex inscribed in the unit sphere of $\R^d$. They form an ETF with $\ip{k_i}{k_j}=-1/d$ for $i\neq j$. If all values equal $v$, then
+\[
+ Wk_j=v-d\cdot\tfrac1d\,v=0.
+\]
+Retrieval fails completely, although $\mu=1/d$ tends to zero. For random centered values the error is only $E_j=\sigma^2/d$. For $d=2$ these are the three vectors of Example~\ref{ex:mb}.
+\end{example}
+
+RIP gives sparse recovery guarantees with suitable decoders. It does not guarantee that arbitrary dense key--value records can be recovered from a linear state of fixed size. Proposition~\ref{prop:rac} gives a corresponding obstruction for finite-bit states encoding arbitrary independent records. Softmax retrieval escapes the linear capacity by keeping all the keys. In that setting the number of retrievable patterns can be exponential in $d$ \cite{Ra21}.
+
+\begin{question}\label{q:frames}
+Compare structured keys from group characters, difference sets, Paley frames, association schemes, Hadamard matrices, codes and finite geometries. Specify the encoder, the decoder, the admissible values, the storage in bits, and the worst-case or average error before claiming an improvement in capacity. By Proposition~\ref{prop:framepot}, the comparison among tight frames must use structured or adversarial values, or a nonlinear decoder.
 \end{question}
 
-\section{Attention concentration and interacting particle systems}
-Suppose $n\geq2$, one relevant logit is $a$, and $n-1$ distractor logits equal $b$. Put $\Delta=a-b$. The relevant attention mass is
-\[
+\section{Attention concentration and interacting particle systems}\label{sec:softmax}
+Softmax weights sum to one, so more tokens means less weight for each. This section computes how large the logits must be to resist this dilution, and compares the answer with Section~\ref{sec:complexity}.
+
+\subsection{Softmax dilution}\label{sec:dilution}
+Suppose one relevant logit is $a$ and $n-1$ distractor logits equal $a-\Delta$. The relevant attention weight is
+\begin{equation}\label{eq:pn}
  p_n=\frac{e^\Delta}{e^\Delta+n-1}.
-\]
-For $0<\epsilon<1$,
-\[
+\end{equation}
+For $0<\epsilon<1$ and $n\geq2$,
+\begin{equation}\label{eq:gap}
  p_n\geq1-\epsilon
  \quad\Longleftrightarrow\quad
  \Delta\geq\log(n-1)+\log\frac{1-\epsilon}{\epsilon}.
-\]
-Hence a fixed logit gap cannot maintain a fixed positive attention mass as the number of distractors grows. For a million tokens and ninety percent target mass the required gap is approximately $16.01$. This is a toy model, not a universal bound on trained Transformers.
+\end{equation}
+Hence a fixed gap cannot maintain a fixed positive weight as the number of distractors grows.
+
+\begin{example}\label{ex:gap}
+For a million tokens and ninety percent of the weight on the target, the required gap is about $16.01$. This is a toy model, not a universal bound on trained Transformers.
+\end{example}
 
 \begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1.4cm,y=4cm]
-\draw[arr] (0,0)--(4.6,0) node[below]{ $\log_{10} n$};
-\draw[arr] (0,0)--(0,1.12) node[above]{$p_n$};
+\begin{tikzpicture}[x=1.7cm,y=4cm]
+\foreach \y in {.25,.5,.75,1}{\draw[gray!35] (0,\y)--(4.2,\y);}
+\foreach \y in {0,.25,.5,.75,1}{\node[left] at (0,\y){\y};}
+\draw[arr] (0,0)--(4.6,0) node[right]{$\log_{10}n$};
+\draw[arr] (0,0)--(0,1.15) node[above]{$p_n$};
 \foreach \i in {0,...,4}{\pgfmathtruncatemacro{\j}{\i+2}\draw (\i,.015)--(\i,-.015) node[below]{\j};}
-\foreach \y in {0,.25,.5,.75,1}{\draw[gray!35] (0,\y)--(4.2,\y);\node[left] at (0,\y){\y};}
-\draw[thick,red] plot coordinates {(0.00,0.5998596) (0.05,0.5716663) (0.10,0.5430299) (0.15,0.5141329) (0.20,0.4851649) (0.25,0.4563174) (0.30,0.4277783) (0.35,0.3997281) (0.40,0.3723344) (0.45,0.3457488) (0.50,0.3201037) (0.55,0.2955104) (0.60,0.2720580) (0.65,0.2498131) (0.70,0.2288206) (0.75,0.2091049) (0.80,0.1906716) (0.85,0.1735098) (0.90,0.1575944) (0.95,0.1428885) (1.00,0.1293459) (1.05,0.1169131) (1.10,0.1055316) (1.15,0.0951396) (1.20,0.0856737) (1.25,0.0770700) (1.30,0.0692653) (1.35,0.0621982) (1.40,0.0558091) (1.45,0.0500416) (1.50,0.0448420) (1.55,0.0401600) (1.60,0.0359486) (1.65,0.0321641) (1.70,0.0287662) (1.75,0.0257178) (1.80,0.0229849) (1.85,0.0205363) (1.90,0.0183437) (1.95,0.0163813) (2.00,0.0146257) (2.05,0.0130558) (2.10,0.0116524) (2.15,0.0103983) (2.20,0.0092779) (2.25,0.0082773) (2.30,0.0073837) (2.35,0.0065860) (2.40,0.0058740) (2.45,0.0052385) (2.50,0.0046715) (2.55,0.0041655) (2.60,0.0037142) (2.65,0.0033116) (2.70,0.0029525) (2.75,0.0026323) (2.80,0.0023467) (2.85,0.0020920) (2.90,0.0018649) (2.95,0.0016625) (3.00,0.0014819) (3.05,0.0013210) (3.10,0.0011775) (3.15,0.0010496) (3.20,0.0009356) (3.25,0.0008339) (3.30,0.0007433) (3.35,0.0006625) (3.40,0.0005905) (3.45,0.0005263) (3.50,0.0004691) (3.55,0.0004181) (3.60,0.0003727) (3.65,0.0003321) (3.70,0.0002960) (3.75,0.0002639) (3.80,0.0002352) (3.85,0.0002096) (3.90,0.0001868) (3.95,0.0001665) (4.00,0.0001484) };
-\draw[thick,blue] plot coordinates {(0.00,0.9955255) (0.05,0.9949768) (0.10,0.9943619) (0.15,0.9936728) (0.20,0.9929008) (0.25,0.9920360) (0.30,0.9910674) (0.35,0.9899830) (0.40,0.9887690) (0.45,0.9874105) (0.50,0.9858906) (0.55,0.9841908) (0.60,0.9822906) (0.65,0.9801673) (0.70,0.9777958) (0.75,0.9751485) (0.80,0.9721952) (0.85,0.9689028) (0.90,0.9652351) (0.95,0.9611528) (1.00,0.9566133) (1.05,0.9515706) (1.10,0.9459756) (1.15,0.9397757) (1.20,0.9329153) (1.25,0.9253361) (1.30,0.9169774) (1.35,0.9077768) (1.40,0.8976708) (1.45,0.8865964) (1.50,0.8744914) (1.55,0.8612970) (1.60,0.8469588) (1.65,0.8314289) (1.70,0.8146684) (1.75,0.7966495) (1.80,0.7773579) (1.85,0.7567952) (1.90,0.7349812) (1.95,0.7119556) (2.00,0.6877797) (2.05,0.6625368) (2.10,0.6363323) (2.15,0.6092933) (2.20,0.5815661) (2.25,0.5533140) (2.30,0.5247134) (2.35,0.4959500) (2.40,0.4672135) (2.45,0.4386930) (2.50,0.4105720) (2.55,0.3830236) (2.60,0.3562068) (2.65,0.3302624) (2.70,0.3053117) (2.75,0.2814539) (2.80,0.2587659) (2.85,0.2373029) (2.90,0.2170987) (2.95,0.1981678) (3.00,0.1805071) (3.05,0.1640982) (3.10,0.1489100) (3.15,0.1349006) (3.20,0.1220203) (3.25,0.1102131) (3.30,0.0994191) (3.35,0.0895758) (3.40,0.0806198) (3.45,0.0724880) (3.50,0.0651183) (3.55,0.0584506) (3.60,0.0524274) (3.65,0.0469939) (3.70,0.0420985) (3.75,0.0376929) (3.80,0.0337321) (3.85,0.0301744) (3.90,0.0269815) (3.95,0.0241181) (4.00,0.0215518) };
-\draw[thick,black] plot coordinates {(0.00,0.9999697) (0.05,0.9999660) (0.10,0.9999618) (0.15,0.9999571) (0.20,0.9999518) (0.25,0.9999459) (0.30,0.9999393) (0.35,0.9999318) (0.40,0.9999235) (0.45,0.9999141) (0.50,0.9999036) (0.55,0.9998918) (0.60,0.9998785) (0.65,0.9998637) (0.70,0.9998470) (0.75,0.9998283) (0.80,0.9998073) (0.85,0.9997838) (0.90,0.9997574) (0.95,0.9997277) (1.00,0.9996945) (1.05,0.9996572) (1.10,0.9996153) (1.15,0.9995684) (1.20,0.9995157) (1.25,0.9994566) (1.30,0.9993903) (1.35,0.9993159) (1.40,0.9992325) (1.45,0.9991389) (1.50,0.9990339) (1.55,0.9989161) (1.60,0.9987840) (1.65,0.9986358) (1.70,0.9984695) (1.75,0.9982830) (1.80,0.9980739) (1.85,0.9978394) (1.90,0.9975763) (1.95,0.9972814) (2.00,0.9969506) (2.05,0.9965798) (2.10,0.9961640) (2.15,0.9956979) (2.20,0.9951755) (2.25,0.9945899) (2.30,0.9939338) (2.35,0.9931986) (2.40,0.9923750) (2.45,0.9914525) (2.50,0.9904195) (2.55,0.9892630) (2.60,0.9879686) (2.65,0.9865203) (2.70,0.9849004) (2.75,0.9830891) (2.80,0.9810646) (2.85,0.9788031) (2.90,0.9762780) (2.95,0.9734603) (3.00,0.9703180) (3.05,0.9668164) (3.10,0.9629175) (3.15,0.9585802) (3.20,0.9537599) (3.25,0.9484088) (3.30,0.9424758) (3.35,0.9359066) (3.40,0.9286440) (3.45,0.9206283) (3.50,0.9117977) (3.55,0.9020891) (3.60,0.8914391) (3.65,0.8797851) (3.70,0.8670665) (3.75,0.8532269) (3.80,0.8382152) (3.85,0.8219886) (3.90,0.8045139) (3.95,0.7857710) (4.00,0.7657542) };
-\node[red] at (.65,.43){$\Delta=5$};
-\node[blue] at (2.2,.43){$\Delta=10$};
-\node at (3.45,.85){$\Delta=15$};
+\draw[thick,red] plot coordinates {(0.0,0.599860) (0.1,0.543030) (0.2,0.485165) (0.3,0.427778) (0.4,0.372334) (0.5,0.320104) (0.6,0.272058) (0.7,0.228821) (0.8,0.190672) (0.9,0.157594) (1.0,0.129346) (1.1,0.105532) (1.2,0.085674) (1.3,0.069265) (1.4,0.055809) (1.5,0.044842) (1.6,0.035949) (1.7,0.028766) (1.8,0.022985) (1.9,0.018344) (2.0,0.014626) (2.1,0.011652) (2.2,0.009278) (2.3,0.007384) (2.4,0.005874) (2.5,0.004671) (2.6,0.003714) (2.7,0.002953) (2.8,0.002347) (2.9,0.001865) (3.0,0.001482) (3.1,0.001178) (3.2,0.000936) (3.3,0.000743) (3.4,0.000590) (3.5,0.000469) (3.6,0.000373) (3.7,0.000296) (3.8,0.000235) (3.9,0.000187) (4.0,0.000148)};
+\draw[thick,blue] plot coordinates {(0.0,0.995526) (0.1,0.994362) (0.2,0.992901) (0.3,0.991067) (0.4,0.988769) (0.5,0.985891) (0.6,0.982291) (0.7,0.977796) (0.8,0.972195) (0.9,0.965235) (1.0,0.956613) (1.1,0.945976) (1.2,0.932915) (1.3,0.916977) (1.4,0.897671) (1.5,0.874491) (1.6,0.846959) (1.7,0.814668) (1.8,0.777358) (1.9,0.734981) (2.0,0.687780) (2.1,0.636332) (2.2,0.581566) (2.3,0.524713) (2.4,0.467213) (2.5,0.410572) (2.6,0.356207) (2.7,0.305312) (2.8,0.258766) (2.9,0.217099) (3.0,0.180507) (3.1,0.148910) (3.2,0.122020) (3.3,0.099419) (3.4,0.080620) (3.5,0.065118) (3.6,0.052427) (3.7,0.042098) (3.8,0.033732) (3.9,0.026982) (4.0,0.021552)};
+\draw[thick,black] plot coordinates {(0.0,0.999970) (0.1,0.999962) (0.2,0.999952) (0.3,0.999939) (0.4,0.999923) (0.5,0.999904) (0.6,0.999879) (0.7,0.999847) (0.8,0.999807) (0.9,0.999757) (1.0,0.999694) (1.1,0.999615) (1.2,0.999516) (1.3,0.999390) (1.4,0.999233) (1.5,0.999034) (1.6,0.998784) (1.7,0.998470) (1.8,0.998074) (1.9,0.997576) (2.0,0.996951) (2.1,0.996164) (2.2,0.995175) (2.3,0.993934) (2.4,0.992375) (2.5,0.990419) (2.6,0.987969) (2.7,0.984900) (2.8,0.981065) (2.9,0.976278) (3.0,0.970318) (3.1,0.962918) (3.2,0.953760) (3.3,0.942476) (3.4,0.928644) (3.5,0.911798) (3.6,0.891439) (3.7,0.867067) (3.8,0.838215) (3.9,0.804514) (4.0,0.765754)};
+\node[red,right] at (.45,.4){$\Delta=5$};
+\node[blue,right] at (2.35,.56){$\Delta=10$};
+\node[right] at (3.95,.86){$\Delta=15$};
 \end{tikzpicture}
-\caption{Softmax dilution as the context grows from one hundred to one million tokens.}
+\caption{Softmax dilution as the context grows from one hundred to one million tokens.}\label{fig:dilution}
 \end{figure}
 
-For arbitrary distractor logits $b_1,\ldots,b_{n-1}$, the exact condition for target mass at least $1-\epsilon$ is
-\[
- a-\log\left(\sum_{j=1}^{n-1}e^{b_j}\right)
- \geq \log\frac{1-\epsilon}{\epsilon}.
-\]
-For random distractors, this log-sum-exp may exhibit extreme-value effects when logits are highly variable. A newer line of work models self-attention as interacting particles on a sphere \cite{Critical}. Critical inverse-temperature scaling of order $\log n$ can separate averaging or rank collapse from nearly identity dynamics in idealized symmetric models. Specific thresholds depend on model hypotheses; they are not universal constants for trained weights.
+\subsection{Retrieval and the complexity threshold}\label{sec:threshold}
+The next statement holds for arbitrary logits, not only for equal distractors.
 
-\begin{question}
-Determine temperature scaling that preserves retrieval and stable multilayer propagation while permitting efficient computation. Relate the logit separation needed for retrieval to the entry-bound restrictions of fine-grained complexity.
+\begin{proposition}\label{prop:mass}
+If $n\geq2$, $b\geq0$, $0<\epsilon<1$, and all $n$ logits of a query lie in $[-b,b]$, then every attention weight is at most
+\begin{equation}\label{eq:mass}
+ \frac{e^{2b}}{e^{2b}+n-1}.
+\end{equation}
+Consequently, a weight of at least $1-\epsilon$ on one token requires
+\begin{equation}\label{eq:bneeded}
+ 2b\geq\log(n-1)+\log\frac{1-\epsilon}\epsilon.
+\end{equation}
+If $b=o(\log n)$, then every weight is at most $n^{-1+o(1)}$.
+\end{proposition}
+\begin{proof}
+A weight is largest when its own logit is $b$ and all others are $-b$. This gives~\eqref{eq:mass}. The rest follows from~\eqref{eq:gap} with $\Delta=2b$.
+\end{proof}
+
+Compare this with Section~\ref{sec:complexity}. In the normalization of \cite{AS23} the logits are at most $B^2$. The nearly linear algorithm needs $B^2=o(\log n)$. In that regime no token receives more than $n^{-1+o(1)}$ of the weight. Assigning a fixed positive mass to one token needs $B^2\geq\frac12\log n$, up to lower-order terms. This is the scale at which Theorem~\ref{thm:ov} gives a quadratic barrier.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Property & Logits $o(\log n)$ & Logits of order $\log n$ or more\\\midrule
+Worst-case time & nearly linear \cite{AS23} & nearly quadratic under OVC, for suitable constants\\
+Weight on one token & at most $n^{-1+o(1)}$ & can be close to $1$\\
+Subsampling & $n^{o(1)}$ tokens for each query and fixed error & can require all tokens\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The second row is Proposition~\ref{prop:mass}. The third row combines Propositions~\ref{prop:sample} and~\ref{prop:keepall}.
+
+Two cautions apply. First, many tokens can carry a large weight together even when each weight is small. Second, the barrier is a worst-case statement. A context in which each query has one clear match may be easy for a search structure. The table shows why small logits alone cannot give single-token concentration. It does not rule out retrieval through combinations of heads, values, downstream computations or external indexes.
+
+\begin{example}
+For $n=10^6$ and $\epsilon=0.1$, inequality~\eqref{eq:bneeded} gives $b\geq8.01$. In the normalization $\beta=1/d$ this means $B\geq2.83$.
+\end{example}
+
+\subsection{Random distractors and particle systems}\label{sec:rem}
+Real distractors are not identical. Let their logits be independent normal variables with mean $0$ and standard deviation $\alpha\sqrt{\log n}$. Their combined strength is the free energy of Derrida's random energy model \cite{De81}. In probability,
+\begin{equation}\label{eq:rem}
+ \frac1{\log n}\log\sum_{i=1}^ne^{X_i}\longrightarrow
+ \begin{cases}1+\alpha^2/2,&\alpha\leq\sqrt2,\\ \sqrt2\,\alpha,&\alpha\geq\sqrt2.\end{cases}
+\end{equation}
+Below the transition many distractors contribute. Above it a few extreme ones dominate. A target logit with leading coefficient strictly larger than the displayed limit dominates the sum in probability; a strictly smaller coefficient does not. The boundary case requires lower-order analysis.
+
+\begin{example}
+For $\alpha=0$ we recover the gap $\log n$ of~\eqref{eq:gap}. For $\alpha=1$ the target needs a logit of about $1.5\log n$. For $n=10^6$ that is about $20.7$ instead of $13.8$.
+\end{example}
+
+A newer line of work treats the tokens themselves as interacting particles on a sphere. Chen et al.\ \cite{CLPR25} find a critical inverse temperature of order $\log n$ in an idealized model. Below it all tokens collapse to one direction. Above it attention reduces to the identity. Specific thresholds depend on the model and are not universal constants for trained weights. The common scale $\log n$ suggests a useful analogy among these models, but their hypotheses and conclusions differ.
+
+\begin{question}\label{q:temperature}
+Determine temperature scalings that preserve retrieval and stable multilayer propagation while permitting efficient computation. Proposition~\ref{prop:mass} shows that efficiency cannot come from small logits alone. Which structural assumptions on keys and queries allow logits of order $\log n$ and subquadratic time together?
 \end{question}
 
-\section{Positional encodings and representation theory}
-Rotary positional embeddings \cite{RoPE} can be modeled by an orthogonal representation $\rho:\Z\to SO(2h)$,
-\[
- \rho(t)=\bigoplus_{j=1}^h
+\section{Positional encodings and representation theory}\label{sec:positions}
+Attention ignores order unless positions are encoded. Rotary embeddings encode position $t$ by a rotation. Positions that are far apart can receive nearly the same rotation. This section determines how well that can be avoided, using simultaneous Diophantine approximation.
+
+Rotary positional embeddings \cite{Su24} are modeled by a representation $\rho:\Z\to\SO(2r)$,
+\begin{equation}\label{eq:rope}
+ \rho(t)=\bigoplus_{j=1}^r
  \begin{pmatrix}\cos(t\theta_j)&-\sin(t\theta_j)\\
  \sin(t\theta_j)&\cos(t\theta_j)\end{pmatrix}.
-\]
-The identity $\rho(s)^{\mathsf T}\rho(t)=\rho(t-s)$ explains the relative-position property of rotated inner products. Define
+\end{equation}
+The identity $\rho(s)\T\rho(t)=\rho(t-s)$ explains why rotated inner products depend only on relative position. Define the separation
+\begin{equation}\label{eq:sep}
+ s_\rho(N)=\min_{1\leq t\leq N}\norm{\rho(t)-I}_{2\to2},\qquad
+ \norm{\rho(t)-I}_{2\to2}=\max_j2|\sin(t\theta_j/2)|.
+\end{equation}
+
+\begin{proposition}\label{prop:dirichlet}
+For any frequencies and any positive integer $H$, there is an integer $t$ with $1\leq t\leq H^r$ and
 \[
- s_\rho(N)=\min_{1\leq t\leq N}\norm{\rho(t)-I}_{2\to2}.
+ \norm{\rho(t)-I}_{2\to2}\leq2\pi/H.
 \]
-\begin{proposition}
-For any choice of frequencies and positive integer $H$, there is an integer $1\leq t\leq H^h$ for which
+Consequently $s_\rho(N)\leq4\pi N^{-1/r}$ for every $N\geq1$.
+\end{proposition}
+\begin{proof}
+Partition the torus $(\R/\Z)^r$ into $H^r$ half-open cubes of side $1/H$. Consider the $H^r+1$ points with coordinates $u\theta_j/(2\pi)$ modulo one, for $0\leq u\leq H^r$. Two of them lie in the same cube. Let $t$ be the difference of their indices. Each angle $t\theta_j$ is within $2\pi/H$ of a multiple of $2\pi$. Since $2|\sin(x/2)|\leq|x|$, the first claim follows from~\eqref{eq:sep}. For the second, take $H=\lfloor N^{1/r}\rfloor\geq\frac12N^{1/r}$.
+\end{proof}
+
+The exponent $1/r$ cannot be improved. Frequencies from a number field attain it.
+
+\begin{proposition}\label{prop:badly}
+Let $K\subset\R$ be a number field of degree $r+1$ over $\Q$ with basis $1,\alpha_1,\ldots,\alpha_r$, and let $\theta_j=2\pi\alpha_j$. There is a constant $c>0$, depending on the basis, such that
 \[
- \norm{\rho(t)-I}_{2\to2}\leq 2\pi/H.
+ s_\rho(N)\geq cN^{-1/r}\qquad\text{for every }N\geq1.
 \]
 \end{proposition}
 \begin{proof}
-Partition the unit $h$-torus into $H^h$ half-open cubes of side $1/H$. Two of the $H^h+1$ points with coordinates $j\theta_i/(2\pi)$ modulo one, $0\leq j\leq H^h$, lie in the same cube. Their index difference $t$ gives angular differences of magnitude at most $2\pi/H$ modulo $2\pi$. The operator norm of a planar rotation minus the identity is $2|\sin(t\theta_i/2)|$; take the maximum over blocks.
+Let $t\geq1$, let $p_j$ be the integer nearest to $t\alpha_j$, and put $\epsilon_j=t\alpha_j-p_j$ and $\epsilon=\max_j|\epsilon_j|\leq\frac12$. Put $\alpha_0=1$. Let $\beta_0,\ldots,\beta_r$ be the basis of $K$ dual to $\alpha_0,\ldots,\alpha_r$ under the trace form. Let $\sigma_0=\mathrm{id},\sigma_1,\ldots,\sigma_r$ be the embeddings of $K$ in $\mathbb C$. Duality gives
+\[
+ \sum_{i=0}^r\alpha_i\,\sigma_k(\beta_i)=\begin{cases}1,&k=0,\\0,&k\geq1.\end{cases}
+\]
+Consider $y=t\beta_0+\sum_{j=1}^rp_j\beta_j$. It is nonzero, because $t\neq0$ and the $\beta_i$ are linearly independent. Substituting $p_j=t\alpha_j-\epsilon_j$ we find
+\[
+ \sigma_0(y)=t-\sum_j\epsilon_j\beta_j,\qquad
+ \sigma_k(y)=-\sum_j\epsilon_j\sigma_k(\beta_j)\quad(k\geq1).
+\]
+Hence $|\sigma_0(y)|\leq c_1t$ and $|\sigma_k(y)|\leq c_1\epsilon$ for $k\geq1$, with $c_1$ independent of $t$. A fixed integer $m\geq1$ makes every $m\beta_i$ an algebraic integer. So the norm of $my$ is a nonzero integer, and
+\[
+ m^{-(r+1)}\leq|N_{K/\Q}(y)|\leq c_1^{r+1}\,t\,\epsilon^r.
+\]
+This gives $\epsilon\geq c_2t^{-1/r}$. Finally, $2|\sin(\pi x)|\geq4|x|$ for $|x|\leq\frac12$. Therefore $\norm{\rho(t)-I}_{2\to2}\geq4\epsilon\geq4c_2N^{-1/r}$ for $1\leq t\leq N$.
 \end{proof}
-This is an elementary simultaneous approximation bound. It does not by itself imply a collision of complete token representations or failure of a model. For finite-range position encoding, roots of unity can be useful. If at least one normalized frequency $\theta_j/(2\pi)$ is irrational, the representation has no nonzero exact period. Approximate recurrence nevertheless remains unavoidable.
-\begin{question}
-Optimize $s_\rho(N)$ subject to dimension, finite precision, computational cost, and task-specific constraints. Compare roots of unity, algebraic irrational frequencies, and low-discrepancy constructions. Include a metric for actual query/key logits rather than only operator separation.
+The result is classical in the theory of badly approximable vectors \cite{Ca57}.
+
+\begin{example}[One frequency]\label{ex:golden}
+Let $r=1$ and $\theta=2\pi\varphi$, where $\varphi=\frac{1+\sqrt5}2$ has conjugate $\varphi'=\frac{1-\sqrt5}2$. Let $p$ be the integer nearest to $t\varphi$. The product $(t\varphi-p)(t\varphi'-p)$ is a nonzero integer, and $|t\varphi'-p|\leq\frac12+\sqrt5\,t\leq3t$. So $|t\varphi-p|\geq\frac1{3t}$ and $\norm{\rho(t)-I}_{2\to2}\geq\frac4{3t}$.
+\end{example}
+
+\begin{example}[Standard frequencies]\label{ex:standard}
+The usual choice is $\theta_j=10000^{-(j-1)/r}$. We computed $s_\rho(10^6)$ numerically.
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$r$ & 1 & 2 & 4 & 8 & 16 & 32\\\midrule
+$s_\rho(10^6)$ & $.000003$ & $.0005$ & $.0033$ & $.613$ & $.959$ & $.959$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $r\geq16$ in this table the minimum occurs at $t=1$, where it equals $2\sin(1/2)$. No later position comes closer to the identity than the very next one. For these tested frequency sets and lengths, near recurrence in this operator norm is not observed. This does not exclude position-related errors in actual logits or finite-precision computations.
+\end{example}
+
+A near recurrence of $\rho$ does not by itself imply a collision of complete token representations. In the other direction, a large operator separation does not guarantee that the actual logits separate positions. For a finite range, roots of unity are also useful. If at least one normalized frequency $\theta_j/(2\pi)$ is irrational, there is no nonzero exact period. Approximate recurrence nevertheless remains unavoidable.
+
+\begin{question}\label{q:positions}
+Propositions~\ref{prop:dirichlet} and~\ref{prop:badly} settle the exponent of $s_\rho(N)$ for fixed $r$. Find good constants, uniformly in $r$, under finite precision. Compare roots of unity, algebraic frequencies and low-discrepancy constructions. Replace operator separation by a metric on actual query--key logits.
 \end{question}
 
-\section{Stability of attention compositions}
-Let $P_1,\ldots,P_L$ be row-stochastic matrices of the same size. For $P$ define the Dobrushin coefficient
-\[
- \tau(P)=\tfrac12\max_{i,j}\sum_k|P_{ik}-P_{jk}|.
-\]
-For matrices of size at least two, it is the optimal contraction factor for the oscillation seminorm $\operatorname{osc}(x)=\max_i x_i-\min_i x_i$.
-\begin{proposition}
-For row-stochastic matrices $P,Q$,
-\[
- \tau(PQ)\leq\tau(P)\tau(Q).
-\]
-Consequently, if $\tau(P_i)\leq c<1$ for every $i$, then $\tau(P_L\cdots P_1)\leq c^L$.
+\section{Stability of attention compositions}\label{sec:stability}
+A deep network composes many attention matrices. If each one contracts, differences between tokens disappear exponentially fast. This section states the basic estimate, and finds the exact contraction coefficient in the causal case.
+
+By Proposition~\ref{prop:tau}, if $\tau(P_\ell)\leq c<1$ for all $\ell$, then
+\begin{equation}\label{eq:products}
+ \tau(P_L\cdots P_1)\leq c^L.
+\end{equation}
+For causal attention the coefficient has a simple form.
+
+\begin{proposition}\label{prop:causaltau}
+If $P$ is a causal row-stochastic matrix, then
+\begin{equation}\label{eq:causaltau}
+ \tau(P)=1-\min_iP_{i1}.
+\end{equation}
 \end{proposition}
 \begin{proof}
-For every real vector $x$, subtract its minimum and divide by its oscillation, unless it is constant. The difference of two rows of $P$ acting on the resulting vector in $[0,1]^n$ is bounded by half their $\ell^1$ distance, since the row difference sums to zero. The bound is sharp by selecting the coordinates with positive row differences. Thus $\tau$ is the operator seminorm on vectors modulo constants. Submultiplicativity follows.
+The total variation distance between rows $i$ and $j$ is $1-\sum_k\min(P_{ik},P_{jk})$. This is at most $1-\min(P_{i1},P_{j1})$, which gives the upper bound. The first row is $e_1\T$, so its distance from row $i$ is exactly $1-P_{i1}$. Choosing the best $i$ gives the lower bound.
 \end{proof}
-Actual Transformers have residuals, multiple heads, nonlinear layers, and input-dependent weights. A causal matrix can have $\tau=1$, for example the identity. A uniform strict contraction cannot simply be assumed.
-\begin{question}
-Establish stability and information-preservation estimates for nonlinear, noncommuting attention operators, including residual connections. Investigate nonhomogeneous Markov chains, random matrix products, Lyapunov exponents, and spectral gaps where appropriate.
+So the contraction of causal attention depends only on the weights given to the first token. A strong attention sink makes $\tau$ small, and then~\eqref{eq:products} forces rapid collapse if nothing else intervenes. If some token gives the first token no weight, as in many sparse masks, then $\tau(P)=1$ and a single layer guarantees no contraction. For dense softmax attention $\tau(P)<1$ always. Apply Proposition~\ref{prop:mass} to the final row (which reads all $n$ tokens): then $\tau(P)\geq1-n^{-1+o(1)}$ when the allowed logits are $o(\log n)$.
+
+\begin{example}\label{ex:causaltau}
+In the running example~\eqref{eq:running} the first column is $(1,.6,.3,.1)$. So $\tau(P)=.9$, attained by tokens~1 and~4.
+\end{example}
+
+Actual Transformers have residual connections, several heads, nonlinear layers and weights that depend on the input. With a residual connection a layer acts as $x\mapsto x+Px$ rather than $x\mapsto Px$. The estimates above then do not apply directly.
+
+\begin{question}\label{q:stability}
+Establish stability and information-preservation estimates for nonlinear, noncommuting attention operators with residual connections. Investigate nonhomogeneous Markov chains, random matrix products, Lyapunov exponents and spectral gaps where appropriate. Does training adjust the weight on the first token to control~\eqref{eq:causaltau}?
 \end{question}
 
-\section{Graph quotients, harmonic morphisms, and context compression}
-This section connects directly with the harmonic-morphism and equitable-partition material in \cite{Companion}. Let $P$ be row-stochastic on a finite vertex set $X$, partitioned into nonempty fibers $F_1,\ldots,F_m$. Let $C$ be the $|X|\times m$ partition matrix with $C_{ia}=1$ if $i\in F_a$ and zero otherwise. It lifts a quotient function to a function constant on each fiber.
+\section{Graph quotients, harmonic morphisms, and context compression}\label{sec:quotients}
+One way to shorten a context is to merge tokens into groups and let the groups attend to each other. When is this exact, and how fast do errors grow with depth? The answers connect attention with the equitable partitions and harmonic morphisms of \cite{CCC26}.
 
-\begin{proposition}
-There is a row-stochastic $\overline P$ satisfying $PC=C\overline P$ if and only if, for every pair $a,b$, the quantity $\sum_{j\in F_b}P_{ij}$ is independent of $i\in F_a$. In this case $\overline P$ is unique.
+\subsection{Exact quotients}\label{sec:exactq}
+Let $P$ be row-stochastic on a finite set $X$, partitioned into nonempty cells $F_1,\ldots,F_m$. Let $C$ be the $|X|\times m$ matrix with $C_{ia}=1$ if $i\in F_a$ and $C_{ia}=0$ otherwise. It turns a function on cells into a function on $X$ that is constant on each cell.
+
+\begin{proposition}\label{prop:lump}
+There is a row-stochastic matrix $\Pbar$ with
+\begin{equation}\label{eq:intertwine}
+ PC=C\Pbar
+\end{equation}
+if and only if, for all $a,b$, the sum $\sum_{j\in F_b}P_{ij}$ is the same for every $i\in F_a$. In that case $\Pbar$ is unique.
 \end{proposition}
 \begin{proof}
-The $(i,b)$ entry of $PC$ is the displayed sum, while that of $C\overline P$ is $\overline P_{ab}$ for $i\in F_a$. This proves the criterion and uniqueness. Nonnegativity and unit row sums follow from those of $P$.
+The $(i,b)$ entry of $PC$ is the stated sum. The $(i,b)$ entry of $C\Pbar$ is $\Pbar_{ab}$ for $i\in F_a$. This proves the criterion and uniqueness. Nonnegativity and unit row sums follow from those of $P$.
 \end{proof}
-This is strong Markov-chain lumpability, or a weighted equitable partition. Harmonic morphisms of unweighted graphs may give related Laplacian identities, but they need not produce this stochastic intertwining without additional degree or fiber conditions.
+This is strong lumpability of Markov chains \cite{KS60}, or a weighted equitable partition.
 
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
@@ -431,70 +975,119 @@ This is strong Markov-chain lumpability, or a weighted equitable partition. Harm
 \node[unit,fill=\col!15] (q\a) at (0,-2.1){\name};
 \draw[arr] (0,-.7)--(q\a);
 \end{scope}}
-\draw[gray] (v00)--(v11) (v10)--(v21) (v03) to[bend right=22] (v22);
+\draw[gray] (v00)--(v11) (v10)--(v21) (v01) to[bend left=28] (v20);
 \draw (q0)--(q1)--(q2) (q0) to[bend right=25] (q2);
-\node at (3.2,-3.15){Quotient graph};
+\node at (3.2,-3.3){Quotient graph};
 \end{tikzpicture}
-\caption{Schematic clustering map from a token graph to a quotient. The drawing alone does not assert equitability; the row-sum criterion must be checked.}
+\caption{A clustering map from a token graph to a quotient. The drawing alone does not assert equitability. The criterion of Proposition~\ref{prop:lump} must be checked.}\label{fig:quotient}
 \end{figure}
 
-\begin{proposition}
-If $\norm{PC-C\overline P}_{\infty\to\infty}\leq\epsilon$ and both $P,\overline P$ are row-stochastic, then for every integer $k\geq0$,
+\begin{example}\label{ex:lump}
+In the running example~\eqref{eq:running} take the cells $\{1,2\}$ and $\{3,4\}$. Rows~1 and~2 have cell sums $(1,0)$. Rows~3 and~4 have cell sums $(.5,.5)$. So
 \[
- \norm{P^kC-C\overline P^k}_{\infty\to\infty}\leq k\epsilon.
+ \Pbar=\begin{pmatrix}1&0\\.5&.5\end{pmatrix}.
 \]
+Two tokens now do the work of four, for values that are constant on cells.
+\end{example}
+
+Causality restricts the possible quotients strongly.
+
+\begin{proposition}\label{prop:intervals}
+Let $P$ be a causal row-stochastic matrix with $P_{ij}>0$ whenever $j\leq i$. If a partition satisfies~\eqref{eq:intertwine}, then every cell is an interval of consecutive tokens. With the cells in their natural order, $\Pbar$ is again causal.
 \end{proposition}
 \begin{proof}
-For $k\geq1$, telescope:
-\[
- P^kC-C\overline P^k=
- \sum_{j=0}^{k-1}P^{k-1-j}(PC-C\overline P)\overline P^j.
-\]
-Both stochastic matrices have induced infinity norm one. Apply the triangle inequality and submultiplicativity. The case $k=0$ is immediate.
+Let $F$ be a cell with smallest element $s$. Token $s$ gives positive weight exactly to the cells that contain some $j\leq s$. By the criterion, every $i\in F$ gives positive weight to exactly the same cells. Since $i$ reads all $j\leq i$, each such $j$ lies in a cell whose smallest element is at most $s$.
+
+Now let $F'$ be a cell with smallest element $s'>s$. If some $i\in F$ had $i>s'$, then taking $j=s'$ would contradict the previous sentence. So all of $F$ precedes all of $F'$. Cells ordered in this way are intervals, and no cell gives weight to a later one.
 \end{proof}
-A time-varying version gives a bound $\sum_{\ell=1}^L\epsilon_\ell$ for products $P_L\cdots P_1C-C\overline P_L\cdots\overline P_1$ if the partition is fixed and each one-step error is at most $\epsilon_\ell$.
+This supports examining contiguous chunks of text. A cell cannot contain distant tokens while omitting intervening ones in an exact quotient of dense causal attention, although noncontiguous cells may be good approximations.
 
 \begin{example}
-Consider
+Uniform causal attention has $P_{ij}=1/i$ for $j\leq i$. Suppose a cell is an interval starting at $s\geq2$. The weight that $i$ gives to the earlier tokens is $(s-1)/i$, which changes with $i$. So the cell has one element. The only exact quotients merge an initial segment and leave the other tokens alone.
+\end{example}
+
+\subsection{Quotients from harmonic morphisms}\label{sec:harmonicq}
+Harmonic morphisms of graphs preserve harmonic functions. They do not always give~\eqref{eq:intertwine}. The companion paper identifies when their fibers form an equitable partition. This gives a sufficient condition for random walks.
+
+\begin{corollary}\label{cor:harmonic}
+Let $\phi:G\to H$ be a harmonic morphism of finite loopless undirected graphs, surjective on vertices, where $G$ has no isolated vertices. Suppose the horizontal multiplicity and the vertical degree of $\phi$ are constant on each fiber. Then the simple random walk on $G$ is lumpable with respect to the fibers of $\phi$.
+\end{corollary}
+\begin{proof}
+For loopless undirected graphs with the usual harmonic-morphism convention, count edges with multiplicity. For a distinct target vertex $b$, the number of edges from $x$ into its fiber is the horizontal multiplicity at $x$ times the number of edges from $\phi(x)$ to $b$. The number into the same fiber is the vertical degree. Thus the counts depend only on the fiber of $x$ (compare \cite{CCC26}). Summing over all fibers, so does the degree of $x$. The quotients of these numbers are the cell sums in Proposition~\ref{prop:lump}.
+\end{proof}
+
+\begin{example}
+The map from the hexagon $C_6$ to the triangle $C_3$ that reduces vertices modulo three is a covering. Its horizontal multiplicity is $1$ and its vertical degree is $0$. The random walk on the hexagon, seen modulo three, is the random walk on the triangle.
+\end{example}
+
+\subsection{Approximate quotients}\label{sec:approxq}
+Exact quotients need not exist for a given nontrivial partition, so we need an error estimate. A simple telescoping argument gives a bound that grows linearly with depth. Using the contraction of the quotient gives a bound that does not grow at all.
+
+\begin{theorem}\label{thm:quotient}
+Let $P_1,\ldots,P_L$ be row-stochastic on $X$, let $\Pbar_1,\ldots,\Pbar_L$ be row-stochastic on the cells, and suppose that
+\[
+ \norm{P_\ell C-C\Pbar_\ell}_{\infty\to\infty}\leq\epsilon_\ell\qquad(1\leq\ell\leq L).
+\]
+Then
+\begin{equation}\label{eq:quotient}
+ \norm{P_L\cdots P_1C-C\Pbar_L\cdots\Pbar_1}_{\infty\to\infty}
+ \leq\sum_{\ell=1}^L\epsilon_\ell\prod_{i<\ell}\tau(\Pbar_i).
+\end{equation}
+In particular, if $P_\ell=P$, $\Pbar_\ell=\Pbar$, $\epsilon_\ell=\epsilon$ for all $\ell$ and $\tau=\tau(\Pbar)<1$, then for every $k\geq0$
+\begin{equation}\label{eq:uniform}
+ \norm{P^kC-C\Pbar^k}_{\infty\to\infty}\leq\epsilon\,\frac{1-\tau^k}{1-\tau}\leq\frac\epsilon{1-\tau}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Write $E_\ell=P_\ell C-C\Pbar_\ell$. The sum telescopes:
+\[
+ P_L\cdots P_1C-C\Pbar_L\cdots\Pbar_1
+ =\sum_{\ell=1}^LP_L\cdots P_{\ell+1}\,E_\ell\,\Pbar_{\ell-1}\cdots\Pbar_1.
+\]
+The factor on the left of $E_\ell$ is stochastic and has norm one. The rows of $E_\ell$ sum to zero, because $E_\ell\mathbf 1=\mathbf 1-\mathbf 1=0$. By Proposition~\ref{prop:tau}(3), each multiplication on the right by $\Pbar_i$ reduces the $\ell^1$ norm of a zero-sum row by the factor $\tau(\Pbar_i)$, and the result is again a zero-sum row. This proves~\eqref{eq:quotient}. The special case is a geometric sum.
+\end{proof}
+Since $\tau\leq1$, the bound~\eqref{eq:quotient} is never worse than $\sum_\ell\epsilon_\ell$.
+
+\begin{example}\label{ex:approx}
+Consider the noncausal matrices
 \[
  P=\begin{pmatrix}
  .4&.3&.2&.1\\ .2&.5&.1&.2\\
  .1&.2&.5&.2\\ .2&.1&.4&.3
  \end{pmatrix},\qquad
- C=\begin{pmatrix}1&0\\1&0\\0&1\\0&1\end{pmatrix}.
+ C=\begin{pmatrix}1&0\\1&0\\0&1\\0&1\end{pmatrix},\qquad
+ \Pbar=\begin{pmatrix}.7&.3\\.3&.7\end{pmatrix}.
 \]
-The quotient is
-$\overline P=\begin{pmatrix}.7&.3\\.3&.7\end{pmatrix}$.
-Every fiber-constant value vector evolves exactly on two states. If the first row changes to $(.4,.28,.22,.1)$, the residual norm for the same quotient is $.04$, yielding a ten-step bound of $.4$. These matrices are illustrative noncausal operators.
+Here $PC=C\Pbar$ exactly. Change the first row of $P$ to $(.4,.28,.22,.1)$ and keep $\Pbar$. The defect is $\epsilon=.04$. For ten steps the linear bound gives $k\epsilon=.4$. Since $\tau(\Pbar)=.4$, the bound~\eqref{eq:uniform} gives at most $.04/.6\approx.067$ at every depth. The true error after ten steps is about $.014$.
 \end{example}
 
-The preceding linear bound can be sharpened when the quotient mixes. Put $E=PC-C\overline P$. Every row of $E$ sums to zero, because $P$ and $\overline P$ are stochastic and $C\mathbf 1=\mathbf 1$. For any zero-sum row $u$, write its positive and negative parts as equal multiples of probability vectors. By the definition of $\tau$, the $\ell^1$ distance between the images of two probability rows under $\overline P$ is at most $2\tau(\overline P)$. It follows that
-\[
- \norm{u\overline P}_1\leq\tau(\overline P)\norm{u}_1.
-\]
-Applying this inequality to the rows of $E$ and using the telescoping identity gives, if $c=\tau(\overline P)<1$,
-\begin{equation}\label{eq:mixing-quotient-bound}
- \norm{P^kC-C\overline P^k}_{\infty\to\infty}
- \leq \epsilon\sum_{j=0}^{k-1}c^j
- =\epsilon\frac{1-c^k}{1-c}.
+For general values, choose a pooling matrix $R$ with $RC=I$ and $\norm R_{\infty\to\infty}\leq1$, such as averaging over each cell.
+\begin{corollary}\label{cor:values}
+In the setting of~\eqref{eq:uniform}, for every real vector $v$ on $X$,
+\begin{equation}\label{eq:values}
+ \norm{P^kv-C\Pbar^kRv}_\infty
+ \leq\norm{v-CRv}_\infty+\frac\epsilon{2(1-\tau)}\osc(Rv).
 \end{equation}
-This estimate is uniform in $k$. In the preceding example $c=.4$, so the ten-step bound improves from $.4$ to less than $.066667$. This refinement is still a fixed-operator estimate.
+\end{corollary}
+\begin{proof}
+Write $P^kv-C\Pbar^kRv=P^k(v-CRv)+(P^kC-C\Pbar^k)Rv$. The first term has norm at most $\norm{v-CRv}_\infty$. The rows of $P^kC-C\Pbar^k$ sum to zero, so~\eqref{eq:zerosum} and~\eqref{eq:uniform} bound the second.
+\end{proof}
+The first term is information lost within cells. The second is error in the quotient dynamics. Even an exact quotient cannot preserve distinctions within a cell.
 
-For general values $v$, choose a pooling map $R$ with $RC=I$ and $\norm{R}_{\infty\to\infty}\leq1$, for example fiber averaging. Then
-\[
- \norm{P^kv-C\overline P^kRv}_\infty
- \leq \norm{v-CRv}_\infty+k\epsilon\norm{Rv}_\infty.
-\]
-This separates information lost within fibers from error in the quotient dynamics. Even exact lumpability cannot preserve arbitrary within-fiber distinctions. Dynamic attention may change when values or queries are compressed, so this fixed-operator estimate is not yet a guarantee for a full Transformer.
+There is a tension here. The depth-uniform bound needs $\tau(\Pbar)<1$, and contraction is also what erases distinctions between cells (Section~\ref{sec:stability}). Moreover, real attention weights change when values or queries are compressed. The estimate for fixed operators is not yet a guarantee for a full Transformer.
 
-\begin{question}
-Find task-adaptive partitions and quotient operators minimizing both pooling error and intertwining defect. Extend the estimates to changing partitions, causal masks, multiple heads, and input-dependent attention. Investigate when harmonic graph morphisms yield useful candidate partitions.
+\begin{question}\label{q:quotients}
+Find task-adaptive partitions and quotient operators that minimize both the pooling error and the defect. Extend Theorem~\ref{thm:quotient} to changing partitions, several heads, residual connections and input-dependent attention. For causal attention, how well can interval partitions do? When do harmonic morphisms supply useful candidate partitions?
 \end{question}
 
-\section{Formal languages and length generalization}
-RASP is a restricted programming language for expressing sequence computations. RASP-L is a variant intended to capture length-independent algorithms that Transformers can learn. Zhou et al.\ \cite{RASP} propose a qualitative generalization hypothesis: tasks with short uniform RASP-L programs tend to be learned in a length-generalizing manner. This is not an established if-and-only-if theorem.
+\section{Formal languages and length generalization}\label{sec:length}
+A model trained on short inputs may fail on longer ones, even if its context window accepts them. Formal languages give a way to state the problem precisely.
 
-Counting RASP (C-RASP) and limit Transformers provide more formal models \cite{Limit}. Results on length-generalization bounds \cite{LengthBounds} identify computability obstacles in general classes; compression-based refinements \cite{Compression} investigate description complexity. One must distinguish three questions:
+RASP is a small programming language for sequence computations that resemble attention. RASP-L is a variant meant to capture algorithms that Transformers can learn and that do not depend on the length. Zhou et al.\ \cite{Zh24} propose that tasks with short RASP-L programs tend to be learned in a way that generalizes to longer inputs. This is a hypothesis supported by experiments, not an established equivalence.
+
+Counting RASP (C-RASP) and limit Transformers are more formal models. Huang et al.\ \cite{Hu24} characterize which functions can be identified from sufficiently long inputs under an idealized learning rule. Yang et al.\ \cite{YBZCL26} prove that no computable length generalization bound exists for C-RASP, even with two layers. For a positive fragment, which matches fixed-precision Transformers, they give a computable and optimal exponential bound. Zetzsche et al.\ \cite{Ze26} obtain a polynomial bound when training strings may be given in compressed form.
+
+Three questions must be kept apart.
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}lX@{}}
 \toprule
@@ -504,13 +1097,20 @@ Optimization & Does the actual learning algorithm discover that solution?\\
 \bottomrule
 \end{tabularx}
 \end{center}
-A positive expressibility theorem is not a proof of either of the other two statements. Idealized norm-minimizing inference is not identical to gradient descent in practical training.
-\begin{question}
-Find restricted families, such as finite automata, group products, graph traversal, and elementary arithmetic, for which all three questions can be studied with explicit hypotheses and quantitative bounds.
+A positive answer to the first does not prove the others. Idealized norm-minimizing inference is not the same as gradient descent.
+
+\begin{example}[Parity]\label{ex:parity}
+Parity is the product~\eqref{eq:product} for $C_2$. One uniform attention layer computes the fraction $c/n$ of ones among $n$ bits. A feedforward network must then decide whether $c$ is even. For fixed $n$ some network does this. But a fixed ReLU network has a bounded number of linear pieces along any line, while the parity of $c$ changes $n$ times as $c$ goes from $0$ to $n$. So no single network works at every length by this route. The doubling scan of Proposition~\ref{prop:scan} does work at every length, with a fixed update rule and $\lceil\log_2n\rceil$ layers.
+\end{example}
+
+\begin{question}\label{q:length}
+Find restricted families, such as finite automata, group products, graph traversal and elementary arithmetic, for which all three questions can be studied with explicit hypotheses and quantitative bounds.
 \end{question}
 
-\section{Hierarchical memory for AI agents}
-An agent can maintain a bounded working context and a growing external memory. Model the latter by a graph of facts, documents, definitions, lemmas, decisions, and computations, with directed dependency edges. Given a task $T$, seek a small subgraph $\Gamma_T$ retaining the information required for that task. This requires a precise task-sufficiency criterion; connectivity by itself does not establish logical sufficiency.
+\section{Hierarchical memory for AI agents}\label{sec:hierarchy}
+Section~\ref{sec:information} limits what fits in a fixed state. An agent escapes that limit by consulting an external store after the question is known. This section describes such a store as a graph, and asks what must be loaded and how much working memory is needed.
+
+Model the store by a directed graph of facts, documents, definitions, lemmas, decisions and computations, with edges for dependencies. Given a task $T$, one seeks a small subgraph that contains what the task requires. Connectivity alone does not establish logical sufficiency.
 
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=9mm]
@@ -521,140 +1121,258 @@ An agent can maintain a bounded working context and a growing external memory. M
 \node[unit,below right=12mm and 1mm of summary] (docs) {Documents};
 \node[unit,below left=12mm and 1mm of dep] (dec) {Decisions};
 \node[unit,below right=12mm and 1mm of dep] (proof) {Proofs};
-\node[unit,below=38mm of active,yshift=-22mm,minimum width=10cm] (store) {Persistent external memory};
+\node[unit,below=38mm of active,yshift=-22mm,minimum width=13cm] (store) {Persistent external memory};
 \draw[arr] (active)--(summary);\draw[arr] (active)--(dep);
 \draw[arr] (summary)--(facts);\draw[arr] (summary)--(docs);
 \draw[arr] (dep)--(dec);\draw[arr] (dep)--(proof);
 \foreach \x in {facts,docs,dec,proof}{\draw[arr] (\x.south)--(\x.south |- store.north);}
 \end{tikzpicture}
-\caption{An agent memory hierarchy. Arrows indicate access or organizational relationships, not a requirement that retrieval proceeds in only one direction.}
+\caption{An agent memory hierarchy. Arrows indicate access or organizational relationships. Retrieval need not proceed in only one direction.}\label{fig:hierarchy}
 \end{figure}
-For example, a proof assistant may need the dependency closure of a theorem rather than every paragraph of its manuscript. Graph separators, Steiner trees, tree decompositions, and submodular selection offer possible tools. With an explicitly fixed proof dependency DAG, retaining all ancestors of a target is a simple exact solution; when alternative proofs or compressed lemmas are allowed, optimization becomes more interesting.
-\begin{question}
-Develop task-dependent graph compression with preservation of logical dependencies. Measure retrieval cost, provenance, correctness, and memory size, and handle updates to facts or assumptions.
+
+\begin{example}\label{ex:hops}
+Organize $10^6$ records in a tree in which each index page lists $100$ entries. Every record is three steps from the root, and the working context holds one page at a time. If each step picks the right entry with probability $.99$, independently, then retrieval succeeds with probability $.99^3\approx.970$. In general $n$ records and $u$ entries per page require at least $\log_un$ steps, since $k$ steps reach at most $u^k$ records.
+\end{example}
+
+\subsection{What must be loaded}\label{sec:closure}
+If every statement has one recorded proof, then the answer is simple. The task needs the target and all its ancestors in the dependency graph, which a graph search finds in linear time. Alternative proofs change the problem.
+
+\begin{proposition}\label{prop:setcover}
+Suppose each statement in a store is an axiom or has one or more recorded proofs, each listing its premises. Assume the union of the recorded dependency edges is acyclic. Call a set of statements \emph{self-contained} if each member that is not an axiom has a recorded proof whose premises all belong to the set. Finding a smallest self-contained set that contains a given target is NP-hard.
+\end{proposition}
+\begin{proof}
+Reduce from Set Cover \cite{Ka72}. Let $S_1,\ldots,S_m$ be subsets whose union is $U$. Make each $S_j$ an axiom. For each $u\in U$ make a statement with one proof for each $S_j$ containing $u$, whose only premise is $S_j$. Let the target have one proof, whose premises are all $u\in U$. A self-contained set containing the target contains all of $U$, and the axioms in it form a cover. Its least size is $1+|U|$ plus the size of a smallest cover.
+\end{proof}
+
+\begin{example}
+Let $U=\{1,2,3\}$ with $S_1=\{1,2\}$, $S_2=\{2,3\}$ and $S_3=\{3\}$. The target needs statements $1,2,3$. Keeping $S_1$ and $S_2$ suffices, for a total of six statements. In general, keeping the first recorded proof of every statement gives a self-contained set that need not be smallest.
+\end{example}
+
+\subsection{How much working memory is needed}\label{sec:pebbles}
+Suppose an agent verifies a proof step by step. It must hold the premises of a step in its context to check it. Pebble games model this situation.
+
+In the \emph{black pebble game} on a directed acyclic graph, a pebble on a vertex means that the result is in working memory. A pebble may be placed on a vertex when all its predecessors have pebbles. It may be removed at any time. The number of pebbles in use is the size of the working context. In the \emph{red--blue game} of Hong and Kung \cite{HK81}, red pebbles are working memory, and blue pebbles are external memory of unlimited size. Moving a result between them costs one transfer. Vertices without predecessors start with blue pebbles.
+
+\begin{proposition}\label{prop:redblue}
+Let every vertex of a finite directed acyclic graph have at most $\Delta$ predecessors. In the red--blue game, $\Delta+1$ red pebbles suffice to compute every vertex, with at most one load per edge and one store per vertex.
+\end{proposition}
+\begin{proof}
+Process the noninput vertices in topological order. Input vertices already have blue pebbles. For each noninput vertex, load its predecessors (which have blue pebbles), compute it using one additional red pebble, store the result and remove all red pebbles. Each incoming edge causes at most one load and each noninput vertex at most one store.
+\end{proof}
+
+\begin{example}\label{ex:pebbles}
+Let the graph be a complete binary tree of height $h\geq1$ with edges toward the root. Without external memory, $h+2$ pebbles are necessary and sufficient. We confirmed this by exhaustive search for $h\leq3$. With external memory, three red pebbles suffice for every $h$.
+\end{example}
+
+This is a precise form of the claim in the Introduction. A bounded working context can support arbitrarily long reasoning when a reliable external store is available. The cost moves from memory to transfers. The same game underlies lower bounds on the memory traffic of matrix algorithms (Section~\ref{sec:matmul}).
+
+\begin{question}\label{q:hierarchy}
+Develop task-dependent graph compression that preserves logical dependencies. Measure retrieval cost, provenance, correctness and memory size, and handle updates to facts or assumptions. Study noisy pebble games, in which a load or a computation fails with small probability.
 \end{question}
 
-\section{Research agenda and priorities}
-The first table separates classical conjectures from hypotheses about trained architectures. A refutation of a hardness assumption removes a proof obstruction, not necessarily the obstruction itself.
+\section{Research agenda and priorities}\label{sec:agenda}
+This section collects the conjectures and proposes five projects. The first table separates the conjectures by status. Refuting a hardness assumption removes a proof of an obstruction, not necessarily the obstruction itself.
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
-Conjecture or hypothesis & Domain & Relevance\\\midrule
-SETH / OVC & Fine-grained complexity & Worst-case attention\\
-OMv / Hinted Mv & Dynamic algorithms & Online retrieval\\
-$\TC\ne\NC$ & Circuit complexity & State tracking\\
-Paley ETF & Frame theory, number theory & Sparse recovery\\
-$\omega=2$ (classical) & Algebraic complexity & Matrix products; recent contrary claim\\
-RASP hypotheses & Learning theory & Length extrapolation\\
+Hypothesis & Relevance & Status, December 7, 2026\\\midrule
+SETH (fixed width) & Worst-case attention & Reported false, conditional on verification \cite{OAIeth,Cl26}\\
+OVC & Worst-case attention & Open, as far as we know\\
+OMv & Online retrieval & Open, as far as we know\\
+Hinted OMv variants & Dynamic attention & Reported false for thin hints \cite{AV26}\\
+$\TC\neq\NC$ & State tracking & Open, as far as we know\\
+Paley ETF & Sparse recovery & Open, as far as we know\\
+$\omega=2$ & Matrix products & Reported false \cite{OAIexact}\\
+RASP hypotheses & Length extrapolation & Empirical, with partial theorems\\
 \bottomrule
 \end{tabularx}
 \end{center}
-Five proposed projects form a coherent algebraic research program. Their priority is a judgment of tractability and relevance, not a theorem or a claim of novelty.
+The five projects form an algebraic research program. Their order is a judgment of tractability and relevance, not a claim of novelty.
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
 Project & Mathematical starting point & First deliverable\\\midrule
-A. Group products & Finite groups, circuit complexity & Exact benchmark suite for eight selected groups\\
-B. Sparse masks & Cayley and incidence graphs & Causal reachability and error comparison\\
-C. Positions & Representations of $\Z$ & Separation bounds and frequency experiments\\
-D. Memory & Frames and association schemes & Worst-case and statistical error comparison\\
-E. Quotients & Equitable partitions, lumpability & Exact and approximate quotient examples\\
+A. Group products & Propositions~\ref{prop:scan} and~\ref{prop:faithful} & Exact benchmark suite for eight groups\\
+B. Sparse masks & Propositions~\ref{prop:doubling} and~\ref{prop:causalspec} & Causal reachability and error comparison\\
+C. Positions & Propositions~\ref{prop:dirichlet} and~\ref{prop:badly} & Constants and frequency experiments\\
+D. Memory & Proposition~\ref{prop:framepot} & Error comparison for structured values\\
+E. Quotients & Theorem~\ref{thm:quotient} and Proposition~\ref{prop:intervals} & Best interval partitions of measured attention matrices\\
 \bottomrule
 \end{tabularx}
 \end{center}
-Projects E, A, and C are particularly suitable for rigorous small examples before training models; D and B follow naturally. Discrepancy-based compression and temperature dynamics are additional high-priority directions. General length-generalization theory and the classical complexity conjectures are substantially more ambitious.
+Projects E, A and C are particularly suitable for rigorous small examples before any model is trained. Projects D and B follow naturally. Discrepancy-based compression and temperature dynamics are further high-priority directions. General length-generalization theory and the complexity conjectures are substantially more ambitious.
 
-\section{Computational verification plan}
-Use pure Python for finite group tables and small graph constructions; NumPy can be added for numerical linear algebra. Compare against random constructions with fixed seeds and report dimensions, precision, memory in bits, runtime, and errors separately. For each experiment distinguish an exact theorem check from empirical evidence. The following is a minimal executable illustration of the quotient example:
+\begin{example}
+A first step in Project E needs no training. Take the attention matrices of a small public model on a fixed text. For each number $m$ of intervals, find the partition into $m$ intervals with the least defect, and compare the true error with~\eqref{eq:quotient}.
+\end{example}
+
+\section{Computational verification}\label{sec:verification}
+Draft 2 refers to the accompanying script \texttt{scripts/check\_long\_context.py}. Its reported checks are described below; Draft 3 independently checks selected examples. It checks the numbers in the examples and tests the propositions on small or random cases. The checks of the running example, of Proposition~\ref{prop:causaltau}, of Proposition~\ref{prop:intervals} and of Example~\ref{ex:approx} use exact rational arithmetic. The checks of Theorem~\ref{thm:ov} and Example~\ref{ex:standard} are numerical. No proof in this paper depends on a computation.
+
+\begin{example}
+For the perturbed matrix of Example~\ref{ex:approx} the following lines check~\eqref{eq:uniform} for ten steps.
 \begin{verbatim}
 import numpy as np
-P = np.array([[.4,.3,.2,.1],[.2,.5,.1,.2],
+P = np.array([[.4,.28,.22,.1],[.2,.5,.1,.2],
               [.1,.2,.5,.2],[.2,.1,.4,.3]])
 C = np.array([[1,0],[1,0],[0,1],[0,1]])
 Q = np.array([[.7,.3],[.3,.7]])
-assert np.allclose(P@C,C@Q)
-P[0,1] -= .02
-P[0,2] += .02
-err = np.linalg.norm(P@C-C@Q,ord=np.inf)
-for k in range(1,11):
-    defect = np.linalg.norm(
-        np.linalg.matrix_power(P,k)@C
-        - C@np.linalg.matrix_power(Q,k),ord=np.inf)
-    assert defect <= k*err + 1e-12
+power = np.linalg.matrix_power
+eps = np.linalg.norm(P@C - C@Q, ord=np.inf)      # 0.04
+for k in range(1, 11):
+    err = np.linalg.norm(power(P,k)@C - C@power(Q,k), ord=np.inf)
+    assert err <= eps*(1 - .4**k)/(1 - .4) + 1e-12
 \end{verbatim}
-The NumPy listing is supplied as a reproducible check. The ten inequalities were independently verified in exact integer arithmetic after scaling both stochastic matrices by 100. The ten-step defect is approximately $.01412524$. The listing itself was not executed. Additional experiments should enumerate finite-group products, compare sparse masks at matched edge counts, compute positional separation for increasing $N$, and compare interference under adversarial and random values. No empirical model-training results are claimed.
+\end{example}
 
-\section{Conclusion}
-The central question is not which famous conjectures must be resolved to increase the nominal context window. Rather, it is which mathematical structures allow agents to retain, retrieve, and reason over increasing information with bounded resources. Graph quotients, structured frames, group-theoretic state tracking, positional representations, and sparse graphs provide concrete starting points without requiring access to proprietary model weights.
+Further experiments should enumerate finite-group products, compare sparse masks at equal edge counts, and compare interference under adversarial and random values. They should use fixed seeds and report dimensions, precision, memory in bits, running time and errors separately. No empirical results about trained models are claimed here.
+
+\section{Summary of results and open questions}\label{sec:summary}
+The central question is not which famous conjectures must be resolved to enlarge the context window. It is which mathematical structures allow agents to retain, retrieve and reason over growing information with bounded resources.
+
+\textbf{Proved here.} All of these are elementary, and several are known.
+\begin{itemize}
+\item Approximate attention with logits of order $\log n$ is nearly quadratic under OVC (Theorem~\ref{thm:ov}).
+\item Memory for random bits (Propositions~\ref{prop:exact} and~\ref{prop:rac}), and the two extremes of coreset size (Propositions~\ref{prop:sample} and~\ref{prop:keepall}).
+\item Optimal causal reach, the triangular spectrum and the contraction coefficient (Propositions~\ref{prop:doubling}, \ref{prop:causalspec} and~\ref{prop:causaltau}).
+\item Group tracking by scans and by faithful representations (Propositions~\ref{prop:scan} and~\ref{prop:faithful}).
+\item Average interference of linear memories (Proposition~\ref{prop:framepot}) and the weight bound for small logits (Proposition~\ref{prop:mass}).
+\item The exponent of rotary separation (Propositions~\ref{prop:dirichlet} and~\ref{prop:badly}).
+\item Exact and approximate quotients (Propositions~\ref{prop:lump} and~\ref{prop:intervals}, Theorem~\ref{thm:quotient}).
+\item Hardness of choosing a smallest self-contained set, and bounded working memory with an external store (Propositions~\ref{prop:setcover} and~\ref{prop:redblue}).
+\end{itemize}
+
+\textbf{Cited.} The complexity theorems of \cite{AS23,AY24,GHSXY25,BSZ24,SY24}, the circuit results of \cite{Ba89,BT88,MPS24,LAGKZ23}, the limit~\eqref{eq:rem}, and the length-generalization theorems of Section~\ref{sec:length}.
+
+\textbf{Reported, not verified by us.} The claims of \cite{OAIeth,Cl26,AV26,OAIupper,OAIexact}.
+
+\textbf{Open.} The research questions at the end of each section. Three seem especially attractive.
+\begin{itemize}
+\item Which structure on keys allows both retrieval and subquadratic time (Question~\ref{q:temperature})?
+\item How well can interval partitions approximate causal attention (Question~\ref{q:quotients})?
+\item How many reasoning steps does a fixed-depth model need to track $A_5$ (Question~\ref{q:groups})?
+\end{itemize}
 
 \section*{Glossary}
 \addcontentsline{toc}{section}{Glossary}
 \begin{description}
-\item[Attention] A query-dependent weighted aggregation of values, typically using normalized exponential scores of query--key inner products.
-\item[Attention mask] A specification of allowed query--key interactions, such as the causal condition excluding future tokens.
-\item[Association scheme] A partition of ordered vertex pairs into relations whose adjacency matrices satisfy prescribed closure and intersection-number conditions.
-\item[Autoregressive decoding] Successive generation of tokens conditioned on previous tokens.
-\item[Causal mask] An attention mask that allows a token to read only itself and earlier tokens.
-\item[Cayley graph] A graph on a group whose edges correspond to multiplication by selected generators.
-\item[Coherence] The maximum absolute inner product of distinct normalized frame vectors.
-\item[Coreset] A small weighted representation of data approximating specified functions or objectives of the original data.
-\item[Discrepancy theory] The study of how evenly objects can be distributed or signed so that specified sums remain small.
-\item[Dobrushin coefficient] The maximum total variation distance between rows of a stochastic matrix.
-\item[Effective context length] A task- and resource-dependent length through which a specified performance guarantee holds.
-\item[Equitable partition] A vertex partition for which neighbor counts, or weighted row sums, into each cell are constant on each source cell.
-\item[Equiangular tight frame] A tight frame of unit vectors whose distinct pairwise inner products have constant absolute magnitude.
-\item[Expander] A sparse graph with strong connectivity across vertex subsets, quantified by an expansion inequality.
-\item[Fine-grained complexity] The study of precise polynomial or exponential time exponents and reductions preserving them.
-\item[Gram matrix] The matrix of pairwise inner products of a family of vectors.
-\item[Harmonic graph morphism] A graph map satisfying local balancing of edge multiplicities over incident target edges, under a specified graph-morphism convention.
-\item[Head dimension] The number of coordinates of a query or key in an attention head.
-\item[Intertwining] A relation $PC=C\overline P$ expressing compatibility of two operators with a linear map $C$.
-\item[KV cache] Stored key and value representations used in later attention evaluations.
-\item[Length generalization] Performance on sequence lengths beyond those used for training.
-\item[Logit] An unnormalized score supplied to a probability normalization such as softmax.
-\item[Lumpability] The property that a partition of a Markov state space induces a well-defined quotient transition operator for all initial states.
-\item[Nominal context length] The maximum token length accepted by a model under its configured interface.
-\item[Oversmoothing] Loss of distinctions among node representations under repeated aggregation.
-\item[Oversquashing] Compression of information from many sources through limited representation or communication channels.
-\item[Prefill] Processing the initial supplied token sequence, often with batched attention queries.
-\item[Rate-distortion theory] The study of minimum information rate needed to represent a source at a specified expected distortion.
-\item[RIP] Restricted isometry property: near preservation of Euclidean norms on sparse vectors.
-\item[RoPE] Rotary positional embedding, which encodes positions by coordinate-pair rotations.
-\item[Softmax] The map $z\mapsto(e^{z_i}/\sum_j e^{z_j})_i$.
-\item[Spectral gap] A separation between specified leading eigenvalues of an operator; the convention depends on the operator.
-\item[State-space model] A sequence architecture that evolves a state and computes outputs from the state and input.
-\item[Temperature] The reciprocal of the positive coefficient multiplying scores before softmax.
-\item[Tight frame] A family of vectors whose frame operator is a positive scalar multiple of the identity.
-\item[Transformer] A neural sequence architecture built from attention, feedforward layers, and related operations.
+\item[Association scheme] A partition of the ordered pairs of points of a finite set into relations, including equality, whose adjacency matrices span an algebra. Distance-regular graphs give examples.
+\item[Attention] A weighted average of values. The weights are normalized exponentials of inner products between a query and the keys.
+\item[Attention mask] A specification of which tokens may read which others.
+\item[Attention sink] An early token, often the first, that receives a large share of attention regardless of its content.
+\item[Autoregressive decoding] Generation of tokens one at a time, each depending on the previous ones.
+\item[Badly approximable vector] A real vector whose integer multiples stay as far from integer vectors as Dirichlet's theorem allows, up to a constant factor. The golden ratio is the one-dimensional model.
+\item[Causal mask] A mask that allows a token to read only itself and earlier tokens.
+\item[Cayley graph] A graph whose vertices are the elements of a group and whose edges are multiplications by chosen generators.
+\item[Cell-probe model] A model of computation that counts memory accesses and ignores all other work.
+\item[Clause width] The number of literals in a clause of a Boolean formula. In $k$-SAT every clause has at most $k$ literals.
+\item[Coherence] The largest absolute inner product between distinct vectors of a family of unit vectors.
+\item[Coreset] A small weighted subset of data that approximates chosen functions of the whole.
+\item[Discrepancy theory] The study of how evenly objects can be split or signed so that many prescribed sums stay small at once.
+\item[Dobrushin coefficient] The largest total variation distance between two rows of a stochastic matrix. It is the factor by which the matrix shrinks differences in the worst case.
+\item[Effective context length] The length of history through which an agent meets a stated performance guarantee on a stated task with stated resources.
+\item[Equiangular tight frame] A tight frame of unit vectors in which all pairs have the same absolute inner product. Three vectors at $120$ degrees in the plane form one.
+\item[Equitable partition] A partition of the vertices of a graph such that the number of neighbors a vertex has in each cell depends only on its own cell.
+\item[Expander] A member of a family of sparse graphs in which every set of at most half the vertices has many edges leaving it.
+\item[Faithful representation] A representation in which only the identity acts trivially, so the matrices determine the group elements.
+\item[Fine-grained complexity] The study of exact exponents of running times, and of reductions that preserve them.
+\item[Frame potential] The sum of squared inner products over all pairs of vectors in a family. For unit vectors it is smallest for tight frames.
+\item[Gram matrix] The matrix of inner products of a family of vectors.
+\item[Harmonic morphism] A map of graphs that pulls harmonic functions back to harmonic functions. Locally, each edge at the image vertex is covered equally often.
+\item[Head dimension] The number of coordinates of a query or key in one attention head.
+\item[Interference] The error in reading an associative memory that comes from the other stored items.
+\item[Intertwining] Compatibility of two operators with a map between their spaces, so that applying an operator and then the map agrees with the opposite order.
+\item[KV cache] The stored keys and values of earlier tokens, kept for use in later attention steps.
+\item[Length generalization] Correct performance on inputs longer than those used in training.
+\item[Logit] A score before it is exponentiated and normalized.
+\item[Lumpability] The property that a Markov chain, observed only through the cells of a partition, is again a Markov chain for every starting distribution.
+\item[$\mathsf{NC}^1$] Problems solved by Boolean circuits of logarithmic depth with gates of two inputs.
+\item[Nominal context length] The number of tokens that a model accepts.
+\item[OMv conjecture] The conjecture that multiplying a fixed Boolean matrix by vectors that arrive one at a time takes essentially cubic total time.
+\item[Orthogonal Vectors Conjecture] The conjecture that finding an orthogonal pair between two sets of Boolean vectors takes essentially quadratic time.
+\item[Oscillation] The difference between the largest and the smallest entry of a vector.
+\item[Oversmoothing] Loss of distinctions between nodes under repeated averaging.
+\item[Oversquashing] Loss of information when many sources must pass through a narrow channel.
+\item[Pebble game] A combinatorial model of computation with limited memory, played by moving pebbles on a dependency graph.
+\item[Prefill] Processing of the supplied input tokens, with all queries available at once.
+\item[Prefix scan] The computation of all partial products of a sequence, usually in parallel.
+\item[Random energy model] A model from statistical physics with independent Gaussian energies. It describes when a sum of exponentials is dominated by its largest terms.
+\item[Rate-distortion theory] The study of the least information rate that represents a source with a given expected error.
+\item[Restricted isometry property] Near preservation of the lengths of all sparse vectors by a matrix.
+\item[Rotary positional embedding] An encoding of positions that rotates pairs of coordinates by angles proportional to the position.
+\item[SETH] The Strong Exponential Time Hypothesis. It says that $k$-SAT needs time close to $2^N$ on $N$ variables as the fixed width $k$ grows.
+\item[Softmax] The map that exponentiates a vector of scores and divides by the sum.
+\item[Solvable group] A group that can be built in finitely many steps from abelian groups. The smallest nonsolvable group is $A_5$, of order $60$.
+\item[Spectral gap] The distance between the leading eigenvalue of an operator and the rest of its spectrum. Conventions vary.
+\item[State-space model] A sequence model that updates a hidden state at each token, usually by a linear rule.
+\item[$\mathsf{TC}^0$] Problems solved by circuits of constant depth and polynomial size with threshold (majority) gates.
+\item[Temperature] The reciprocal of the factor that multiplies scores before softmax. High temperature spreads attention, and low temperature sharpens it.
+\item[Tight frame] A family of vectors for which the sum of squared inner products with any unit vector is constant.
+\item[Total variation distance] Half the $\ell^1$ distance between two probability vectors.
+\item[Transformer] A neural network for sequences built from attention layers and feedforward layers.
 \end{description}
 
-\section*{Acknowledgments and verification status}
-\addcontentsline{toc}{section}{Acknowledgments and verification status}
-Gemini (Neon) supplied the initial six-conjecture assessment and discussion of interacting particle systems. ChatGPT assessed the logical implications, added mathematical directions, prepared the manuscript, and performed the Draft 2 mathematical review at David Joyner's request. Claude (Opus) is credited on the author line at Joyner's request; no separate Claude review or proof is certified here. Joyner is responsible for the manuscript. AI review is not independent certification of the results. Further details on AI usage and verification are recorded in the separate revision log. Selected publication records were checked, but the full proofs of external results have not been independently verified. Recent preprints are not treated as independently certified results. No new compilation or external peer review is claimed for Draft 2.
+\section*{Acknowledgments}
+\addcontentsline{toc}{section}{Acknowledgments}
+Gemini (Neon, Google) supplied the initial assessment of six conjectures and the discussion of interacting particle systems. ChatGPT (OpenAI) assessed the logical implications, added mathematical directions, and wrote Draft~1 at David Joyner's request. Claude (Opus, Anthropic) refereed Draft~1 and wrote Draft~2 at his request. It added the statements marked as new in the revision log, the background section, the current status of the complexity hypotheses, and the verification script. ChatGPT reviewed the complete uploaded Draft~2 and prepared Draft~3, retaining its expanded content, at Joyner's request.
 
-\begin{thebibliography}{99}
-\bibitem{Companion} Carbon, ChatGPT, and Claude, edited by D. Joyner, \emph{Graph Theory and the Mathematical Foundations of Artificial Intelligence}, Draft 5, 2026. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
-\bibitem{AS23} J. Alman and Z. Song, \emph{Fast Attention Requires Bounded Entries}, NeurIPS, 2023. \url{https://arxiv.org/abs/2302.13214}.
-\bibitem{AY24} J. Alman and H. Yu, \emph{Fundamental Limitations on Subquadratic Alternatives to Transformers}, first posted 2024. \url{https://arxiv.org/abs/2410.04271}.
-\bibitem{Gupta} Gupta et al., \emph{Subquadratic Algorithms and Hardness for Attention with Any Temperature}, 2025 preprint. \url{https://arxiv.org/abs/2505.14840}.
-\bibitem{HKNS} M. Henzinger, S. Krinninger, D. Nanongkai, and T. Saranurak, \emph{Unifying and Strengthening Hardness for Dynamic Problems via the Online Matrix-Vector Multiplication Conjecture}, STOC, 2015.
-\bibitem{LW} K. G. Larsen and R. Williams, \emph{Faster Online Matrix-Vector Multiplication}, 2016 preprint. \url{https://arxiv.org/abs/1605.01695}.
-\bibitem{VSZ24} J. van den Brand, Z. Song, and T. Zhou, \emph{Algorithm and Hardness for Dynamic Attention Maintenance in Large Language Models}, ICML, 2024. \url{https://proceedings.mlr.press/v235/van-den-brand24a.html}.
-\bibitem{Barr89} D. A. M. Barrington, \emph{Bounded-width polynomial-size branching programs recognize exactly those languages in NC$^1$}, J. Comput. System Sci. 38 (1989), 150--164.
-\bibitem{MPS24} W. Merrill, J. Petty, and A. Sabharwal, \emph{The Illusion of State in State-Space Models}, 2024. \url{https://arxiv.org/abs/2404.08819}.
-\bibitem{IO} \emph{I/O Complexity of Attention, or How Optimal is FlashAttention?}, ICML, 2024. \url{https://proceedings.mlr.press/v235/saha24a.html}.
-\bibitem{OAIUpper} OpenAI, \emph{An Upper Bound of 9/4 for the Matrix Multiplication Exponent}, October 2, 2026. \url{https://github.com/openai/math/tree/main/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026}.
-\bibitem{OAIExact} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, November 24, 2026. \url{https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}.
-\bibitem{BFMW} A. S. Bandeira, M. Fickus, D. G. Mixon, and P. Wong, \emph{The road to deterministic matrices with the restricted isometry property}. \url{https://arxiv.org/abs/1202.1234}.
-\bibitem{Balance} E. Kochetkova, K. Sheth, I. Han, A. Zandieh, and M. Kapralov, \emph{BalanceKV: KV Cache Compression through Discrepancy Theory}, first posted 2025; revised title: \emph{Streaming Attention Approximation via Discrepancy Theory}. \url{https://arxiv.org/abs/2502.07861}.
-\bibitem{Barriers} T. Haris and K. Onak, \emph{Compression Barriers in Autoregressive Transformers}, COLT, 2025. \url{https://arxiv.org/abs/2502.15955}.
-\bibitem{Streaming} J. Y. Chen, Y. Feng, P. Indyk, M. Kapralov, E. Kochetkova, and B. Prokhorov, \emph{Towards Tight Bounds for Streaming Attention}, 2026 preprint. \url{https://arxiv.org/abs/2606.07205}.
-\bibitem{Exphormer} H. Shirzad et al., \emph{Exphormer: Sparse Transformers for Graphs}, ICML, 2023. \url{https://proceedings.mlr.press/v202/shirzad23a.html}.
-\bibitem{RoPE} J. Su et al., \emph{RoFormer: Enhanced Transformer with Rotary Position Embedding}. \url{https://arxiv.org/abs/2104.09864}.
-\bibitem{Critical} S. Chen, Z. Lin, Y. Polyanskiy, and P. Rigollet, \emph{Critical Attention Scaling in Long-Context Transformers}, ICLR, 2026. \url{https://arxiv.org/abs/2510.05554}.
-\bibitem{RASP} H. Zhou et al., \emph{What Algorithms can Transformers Learn? A Study in Length Generalization}, ICLR, 2024. \url{https://arxiv.org/abs/2310.16028}.
-\bibitem{Limit} \emph{A Formal Framework for Understanding Length Generalization in Transformers}, first posted 2024. \url{https://arxiv.org/abs/2410.02140}.
-\bibitem{LengthBounds} \emph{Length Generalization Bounds for Transformers}, 2026. \url{https://proceedings.mlr.press/v306/yang26c.html}.
-\bibitem{Compression} \emph{Length Generalization for Transformers via Compression}, 2026 preprint. \url{https://arxiv.org/abs/2609.08851}.
+Two of the AI systems have an interest in claims reported here. The preprints \cite{OAIeth,OAIupper,OAIexact} come from OpenAI, and the preprint \cite{Cl26} is credited to Claude. Neither kind of claim was verified for this paper.
+
+Review by AI systems is not an independent certification of the results. Further details of the AI usage, and a list of sources that were and were not consulted, are in the revision log \texttt{long-context-ai-revision-log.tex} and the separate Draft~3 revision log.
+
+\begin{thebibliography}{CFIKKP26}
+\addcontentsline{toc}{section}{References}
+\raggedright
+\bibitem[AA22]{AA22} A. Aggarwal and J. Alman, \emph{Optimal-degree polynomial approximations for exponentials and Gaussian kernel density estimation}, Computational Complexity Conference (CCC), 2022.
+\bibitem[ABDN18]{ABDN18} A. Abboud, K. Bringmann, H. Dell, and J. Nederlof, \emph{More consequences of falsifying SETH and the orthogonal vectors conjecture}, STOC 2018, 253--266. \url{https://arxiv.org/abs/1805.08554}.
+\bibitem[ANTV02]{ANTV02} A. Ambainis, A. Nayak, A. Ta-Shma, and U. Vazirani, \emph{Dense quantum coding and quantum finite automata}, J. ACM 49 (2002), 496--511.
+\bibitem[AS23]{AS23} J. Alman and Z. Song, \emph{Fast attention requires bounded entries}, NeurIPS 2023. \url{https://arxiv.org/abs/2302.13214}.
+\bibitem[AV26]{AV26} J. Alman and V. Vassilevska Williams, \emph{Truly subquadratic 3SUM and truly subcubic APSP via triangles in sparse lopsided graphs}, preprint, October 5, 2026. \url{https://arxiv.org/abs/2610.06783}.
+\bibitem[AY24]{AY24} J. Alman and H. Yu, \emph{Fundamental limitations on subquadratic alternatives to Transformers}, preprint, 2024. \url{https://arxiv.org/abs/2410.04271}.
+\bibitem[Ba89]{Ba89} D. A. M. Barrington, \emph{Bounded-width polynomial-size branching programs recognize exactly those languages in NC$^1$}, J. Comput. System Sci. 38 (1989), 150--164.
+\bibitem[BF03]{BF03} J. J. Benedetto and M. Fickus, \emph{Finite normalized tight frames}, Adv. Comput. Math. 18 (2003), 357--385.
+\bibitem[BFMW13]{BFMW13} A. S. Bandeira, M. Fickus, D. G. Mixon, and P. Wong, \emph{The road to deterministic matrices with the restricted isometry property}, J. Fourier Anal. Appl. 19 (2013), 1123--1149. \url{https://arxiv.org/abs/1202.1234}.
+\bibitem[BNS19]{BNS19} J. van den Brand, D. Nanongkai, and T. Saranurak, \emph{Dynamic matrix inverse: improved algorithms and matching conditional lower bounds}, FOCS 2019.
+\bibitem[BSZ24]{BSZ24} J. van den Brand, Z. Song, and T. Zhou, \emph{Algorithm and hardness for dynamic attention maintenance in large language models}, ICML 2024. \url{https://proceedings.mlr.press/v235/van-den-brand24a.html}.
+\bibitem[BT88]{BT88} D. A. M. Barrington and D. Th\'erien, \emph{Finite monoids and the fine structure of NC$^1$}, J. ACM 35 (1988), 941--952.
+\bibitem[Ca57]{Ca57} J. W. S. Cassels, \emph{An introduction to Diophantine approximation}, Cambridge University Press, 1957.
+\bibitem[CCC26]{CCC26} Carbon, ChatGPT, and Claude, edited by D. Joyner, \emph{Graph theory and the mathematical foundations of artificial intelligence}, Draft 5, 2026. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
+\bibitem[CFIKKP26]{CFIKKP26} J. Y. Chen, Y. Feng, P. Indyk, M. Kapralov, E. Kochetkova, and B. Prokhorov, \emph{Towards tight bounds for streaming attention}, preprint, 2026. \url{https://arxiv.org/abs/2606.07205}.
+\bibitem[Cl26]{Cl26} Claude (Anthropic), \emph{A $2^{o(n)}$ time algorithm for 3-SAT}, preprint with Lean formalization, October 26, 2026. \url{https://github.com/anthropics/formal-math/tree/main/eth}.
+\bibitem[CLPR25]{CLPR25} S. Chen, Z. Lin, Y. Polyanskiy, and P. Rigollet, \emph{Critical attention scaling in long-context transformers}, preprint, 2025. \url{https://arxiv.org/abs/2510.05554}.
+\bibitem[De81]{De81} B. Derrida, \emph{Random-energy model: an exactly solvable model of disordered systems}, Phys. Rev. B 24 (1981), 2613--2626.
+\bibitem[GHSXY25]{GHSXY25} S. Gupta, B. Huang, B. Saha, Y. Xu, and C. Ye, \emph{Subquadratic algorithms and hardness for attention with any temperature}, preprint, 2025. \url{https://arxiv.org/abs/2505.14840}.
+\bibitem[GIKW17]{GIKW17} J. Gao, R. Impagliazzo, A. Kolokolova, and R. Williams, \emph{Completeness for first-order properties on sparse structures with algorithmic applications}, SODA 2017.
+\bibitem[HK81]{HK81} J.-W. Hong and H. T. Kung, \emph{I/O complexity: the red-blue pebble game}, STOC 1981, 326--333.
+\bibitem[HKNS15]{HKNS15} M. Henzinger, S. Krinninger, D. Nanongkai, and T. Saranurak, \emph{Unifying and strengthening hardness for dynamic problems via the online matrix-vector multiplication conjecture}, STOC 2015. \url{https://arxiv.org/abs/1511.06773}.
+\bibitem[HO25]{HO25} T. Haris and K. Onak, \emph{Compression barriers for autoregressive transformers}, preprint, 2025. \url{https://arxiv.org/abs/2502.15955}.
+\bibitem[HS86]{HS86} W. D. Hillis and G. L. Steele, \emph{Data parallel algorithms}, Comm. ACM 29 (1986), 1170--1183.
+\bibitem[Hu24]{Hu24} X. Huang, A. Yang, S. Bhattamishra, Y. Sarrof, A. Krebs, H. Zhou, P. Nakkiran, and M. Hahn, \emph{A formal framework for understanding length generalization in transformers}, preprint, 2024. \url{https://arxiv.org/abs/2410.02140}.
+\bibitem[IP01]{IP01} R. Impagliazzo and R. Paturi, \emph{On the complexity of $k$-SAT}, J. Comput. System Sci. 62 (2001), 367--375.
+\bibitem[Ka72]{Ka72} R. M. Karp, \emph{Reducibility among combinatorial problems}, in: Complexity of Computer Computations, Plenum, 1972, 85--103.
+\bibitem[KS60]{KS60} J. G. Kemeny and J. L. Snell, \emph{Finite Markov chains}, Van Nostrand, 1960.
+\bibitem[KSHZK25]{KSHZK25} E. Kochetkova, K. Sheth, I. Han, A. Zandieh, and M. Kapralov, \emph{Streaming attention approximation via discrepancy theory}, preprint, 2025. \url{https://arxiv.org/abs/2502.07861}.
+\bibitem[LAGKZ23]{LAGKZ23} B. Liu, J. T. Ash, S. Goel, A. Krishnamurthy, and C. Zhang, \emph{Transformers learn shortcuts to automata}, ICLR 2023.
+\bibitem[Li19]{Li19} S. Li et al., \emph{Enhancing the locality and breaking the memory bottleneck of Transformer on time series forecasting}, NeurIPS 2019.
+\bibitem[LW17]{LW17} K. G. Larsen and R. Williams, \emph{Faster online matrix-vector multiplication}, SODA 2017. \url{https://arxiv.org/abs/1605.01695}.
+\bibitem[MPS24]{MPS24} W. Merrill, J. Petty, and A. Sabharwal, \emph{The illusion of state in state-space models}, ICML 2024, PMLR 235, 35492--35506. \url{https://arxiv.org/abs/2404.08819}.
+\bibitem[OAI26a]{OAIupper} OpenAI, \emph{An upper bound of 9/4 for the matrix multiplication exponent}, preprint, October 2, 2026. \url{https://github.com/openai/math/tree/main/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026}.
+\bibitem[OAI26b]{OAIeth} OpenAI, \emph{The Exponential Time Hypothesis is false}, preprint with Lean formalization, October 25, 2026. \url{https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}.
+\bibitem[OAI26c]{OAIexact} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, preprint, November 24, 2026. \url{https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}.
+\bibitem[Ra21]{Ra21} H. Ramsauer et al., \emph{Hopfield networks is all you need}, ICLR 2021.
+\bibitem[Ru18]{Ru18} A. Rubinstein, \emph{Hardness of approximate nearest neighbor search}, STOC 2018.
+\bibitem[Se81]{Se81} E. Seneta, \emph{Non-negative matrices and Markov chains}, second edition, Springer, 1981.
+\bibitem[Sh23]{Sh23} H. Shirzad et al., \emph{Exphormer: sparse transformers for graphs}, ICML 2023. \url{https://proceedings.mlr.press/v202/shirzad23a.html}.
+\bibitem[SIS21]{SIS21} I. Schlag, K. Irie, and J. Schmidhuber, \emph{Linear transformers are secretly fast weight programmers}, ICML 2021.
+\bibitem[Su24]{Su24} J. Su et al., \emph{RoFormer: enhanced transformer with rotary position embedding}, Neurocomputing 568 (2024), 127063. \url{https://arxiv.org/abs/2104.09864}.
+\bibitem[SY24]{SY24} B. Saha and C. Ye, \emph{I/O complexity of attention, or how optimal is FlashAttention?}, ICML 2024, PMLR 235, 43024--43042. \url{https://proceedings.mlr.press/v235/saha24a.html}.
+\bibitem[VXXZ24]{VXXZ24} V. Vassilevska Williams, Y. Xu, Z. Xu, and R. Zhou, \emph{New bounds for matrix multiplication: from alpha to omega}, SODA 2024.
+\bibitem[We74]{We74} L. R. Welch, \emph{Lower bounds on the maximum cross correlation of signals}, IEEE Trans. Inform. Theory 20 (1974), 397--399.
+\bibitem[Wi05]{Wi05} R. Williams, \emph{A new algorithm for optimal 2-constraint satisfaction and its implications}, Theoret. Comput. Sci. 348 (2005), 357--365.
+\bibitem[WWJJ25]{WWJJ25} X. Wu, Y. Wang, S. Jegelka, and A. Jadbabaie, \emph{On the emergence of position bias in transformers}, ICML 2025.
+\bibitem[XTCHL24]{XTCHL24} G. Xiao, Y. Tian, B. Chen, S. Han, and M. Lewis, \emph{Efficient streaming language models with attention sinks}, ICLR 2024.
+\bibitem[YBZCL26]{YBZCL26} A. Yang, P. Bergstr\"a\ss er, G. Zetzsche, D. Chiang, and A. W. Lin, \emph{Length generalization bounds for transformers}, ICML 2026, PMLR 306, 144227--144248. \url{https://proceedings.mlr.press/v306/yang26c.html}.
+\bibitem[Ze26]{Ze26} G. Zetzsche, H. Jiang, A. Yang, P. Bergstr\"a\ss er, M. S\"alzer, D. Chiang, and A. W. Lin, \emph{Length generalization for transformers via compression}, preprint, 2026. \url{https://arxiv.org/abs/2609.08851}.
+\bibitem[Zh24]{Zh24} H. Zhou et al., \emph{What algorithms can transformers learn? A study in length generalization}, ICLR 2024. \url{https://arxiv.org/abs/2310.16028}.
 \end{thebibliography}
 \end{document}
