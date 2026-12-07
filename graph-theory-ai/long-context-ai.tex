@@ -42,13 +42,13 @@
 \tikzset{unit/.style={draw,rounded corners,align=center,minimum height=8mm,fill=blue!7},vertex/.style={circle,fill=black,inner sep=2pt},arr/.style={-{Stealth},thick}}
 \title{Mathematical Problems Arising from Long-Context Artificial Intelligence\\
 \large Complexity, Memory, Graph Theory, and Representation Theory\\
-\normalsize Draft 5}
+\normalsize Draft 6}
 \author{Neon (Gemini, Google) \and ChatGPT (OpenAI) \and Claude (Anthropic)}
 \date{Edited by David Joyner\\\small\texttt{wdjoyner@gmail.com}\\[10pt]\normalsize December 7, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-This paper was written by three AI systems and edited by David Joyner. Gemini (``Neon'') supplied the initial assessment. ChatGPT wrote Drafts~1 and~3, and Claude wrote Drafts~2, 4 and~5. See the Acknowledgments for details.
+This paper was written by three AI systems and edited by David Joyner. Gemini (``Neon'') supplied the initial assessment. ChatGPT wrote Drafts~1 and~3, and Claude wrote Drafts~2, 4, 5 and~6. See the Acknowledgments for details.
 
 This paper is an expository research prospectus on the mathematics of long contexts. We distinguish the number of tokens that a Transformer accepts from the amount of history that an AI agent can use reliably. We collect elementary results on attention complexity, memory, sparse masks, group-valued state tracking, associative memory, positional encodings and graph quotients, and we list research questions.
 
@@ -74,6 +74,84 @@ Generalization & When does a learned algorithm extrapolate beyond training lengt
 \end{tabularx}
 \end{center}
 A method can solve one of these problems and fail another. For example, a lookup table of all past tokens solves the capacity problem, but says nothing about retrieval.
+
+\subsection{An analogy with human memory}\label{sec:human}
+Human memory gives a familiar picture of these problems. This subsection uses it to explain what the mathematics is for. It also says where the picture fails. Nothing later depends on it.
+
+Think of a reader at a desk. The desk holds the open books. The reader's education is what remains when the desk is cleared. The library holds everything else. A long context window is a very large desk. It does not add to the reader's education, and it does not guarantee that the reader finds the right page.
+
+\textbf{Three stores.} The classical model of Atkinson and Shiffrin \cite{AtS68} divides human memory into sensory, short-term and long-term stores. Figure~\ref{fig:human} shows them with rough AI counterparts.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[box/.style={unit,minimum height=14mm,text width=33mm},lab/.style={font=\small},ai/.style={font=\small\itshape,align=center}]
+\node[box] (s) at (0,0){Sensory\\memory};
+\node[box] (w) at (5.6,0){Short-term or\\working memory};
+\node[box] (l) at (11.2,0){Long-term\\memory};
+\draw[arr] (s)--node[above,lab]{attention}(w);
+\draw[arr] ([yshift=2.5mm]w.east)--node[above,lab]{encoding}([yshift=2.5mm]l.west);
+\draw[arr] ([yshift=-2.5mm]l.west)--node[below,lab]{retrieval}([yshift=-2.5mm]w.east);
+\draw[arr] ([xshift=-7mm]w.north) to[out=90,in=90,looseness=1.8] node[above,lab]{rehearsal} ([xshift=7mm]w.north);
+\draw[arr,dashed,gray] (s.south)--++(0,-.8) node[below,lab,black]{decay};
+\draw[arr,dashed,gray] (w.south)--++(0,-.8) node[below,lab,black]{decay, displacement};
+\node[ai,anchor=north] at (0,-2.35){AI: input stream};
+\node[ai,anchor=north] at (5.6,-2.35){AI: context window\\and KV cache};
+\node[ai,anchor=north] at (11.2,-2.35){AI: trained weights};
+\end{tikzpicture}
+\caption{The three-store model of human memory, with rough AI counterparts below. In a standard model there is no counterpart of the encoding arrow during use.}\label{fig:human}
+\end{figure}
+
+People can hold only a few items in working memory at once. Miller's famous estimate was about seven chunks \cite{Mi56}, and Cowan argues for about four \cite{Co01}. A long-context model can hold hundreds of thousands of tokens or more. The capacity of the desk is no longer the main difficulty. Using what lies on it is.
+
+\textbf{From memory to mathematics.} The table pairs familiar ideas about memory with their AI counterparts and with the mathematical questions of this paper.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Human memory & AI counterpart & Mathematical question\\\midrule
+Looking over the whole desk for each new thought & Attention over all earlier tokens & How fast can this be done? (Section~\ref{sec:complexity})\\\addlinespace
+Remembering the gist & Compressed memory, summaries & How many bits must be kept, and what can be merged? (Sections~\ref{sec:information}, \ref{sec:coresets} and~\ref{sec:quotients})\\\addlinespace
+Clutter and interference & Attention dilution, interference between stored items & How large must the signal be among $n$ distractors? (Sections~\ref{sec:frames} and~\ref{sec:softmax})\\\addlinespace
+Keeping a running count & State tracking & Which computations need depth, and which need only a small state? (Section~\ref{sec:groups})\\\addlinespace
+Knowing where on the page something was & Positional encoding & How well can distant positions be told apart? (Section~\ref{sec:positions})\\\addlinespace
+Applying a method learned on short problems to long ones & Length generalization & When does a learned rule extrapolate? (Section~\ref{sec:length})\\\addlinespace
+Using a library index & Retrieval from an external store & What must be fetched, and how small can the desk be? (Section~\ref{sec:hierarchy})\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[x=.85cm,y=.75cm]
+\fill[blue!7] (0,0) rectangle (2.8,4.6) (8.2,0) rectangle (11,4.6);
+\draw[dashed,gray] (2.8,0)--(2.8,4.6) (8.2,0)--(8.2,4.6);
+\draw[arr] (0,0)--(11.5,0);
+\draw[arr] (0,0)--(0,5.1);
+\node[rotate=90] at (-.5,2.3){accuracy of recall};
+\draw[very thick,blue] (.4,3.7) .. controls (1.9,3.6) and (3,1.2) .. (5.5,1.2) .. controls (8,1.2) and (9.1,3.5) .. (10.6,3.9);
+\node at (1.4,4.2){primacy};
+\node at (9.6,4.2){recency};
+\node at (5.5,2){lost in the middle};
+\node[below] at (.6,0){start};
+\node[below] at (5.5,0){position of the item};
+\node[below] at (10.4,0){end};
+\end{tikzpicture}
+\caption{The serial position effect and its AI analog. The curve is schematic. It is not measured data.}\label{fig:serial}
+\end{figure}
+
+Two further comparisons are useful, although this paper does not study them. Learning from examples in the prompt resembles working from an open book, since the weights do not change. Training and fine-tuning resemble consolidation through practice and sleep. They are slow, and their effects last.
+
+\textbf{A shared blind spot.} People who hear a long list and recall it at once remember the beginning and the end best. This is the \emph{serial position effect} \cite{Mu62}. Liu et al.\ \cite{Li24} found a similar U-shaped curve for several language models. The models used a fact best when it was near the beginning or the end of the input. The effect is called ``lost in the middle''. Figure~\ref{fig:serial} shows the shape.
+
+The resemblance is in the curves, not necessarily in the causes. In people the recency advantage fades after a short delay filled with another task \cite{GC66}. The size of the effect in AI systems depends on the model and the task. Proposition~\ref{prop:causalspec} gives one simple mechanism that favors the first token. It does not explain the whole curve.
+
+\textbf{Where the analogy breaks down.} Four differences matter for this paper.
+\begin{enumerate}
+\item \emph{No consolidation.} People move some experiences into long-term memory. Reading a prompt does not change the weights of a standard model. When the session ends, its contents are lost unless they are saved in an external store.
+\item \emph{Stored text, not gist.} Human memory is reconstructive. A model with a full KV cache keeps a record of every token in its window. Its difficulty is selection and synthesis, not storage.
+\item \emph{No automatic compression.} People turn a long argument into one idea and free their working memory. A standard model pays for every token that stays in the window. Compression must be designed, and Sections~\ref{sec:coresets} and~\ref{sec:quotients} ask when it is safe.
+\item \emph{No rehearsal.} People repeat items to keep them in mind. A KV cache is passive. It neither fades nor needs refreshing. What fades is the share of attention that each item receives as others arrive.
+\end{enumerate}
+
+\begin{example}\label{ex:desk}
+Suppose one sentence in a million-token document answers a question. The sentence is on the desk, so nothing has been forgotten. Treat the sentence as a single token. In the simplest model of attention, Example~\ref{ex:gap} shows that its logit must exceed those of the distractors by about $16$ to receive ninety percent of the attention. With a hundred tokens the required gap is about $6.8$. The larger desk holds more, but it demands a sharper eye.
+\end{example}
 
 \subsection{Main results}\label{sec:main}
 The statements proved here are elementary. The main ones are the following.
@@ -1443,6 +1521,7 @@ The central question is not which famous conjectures must be resolved to enlarge
 \item[Length generalization] Correct performance on inputs longer than those used in training.
 \item[Logit] A score before it is exponentiated and normalized.
 \item[Lumpability] The property that a Markov chain, observed only through the cells of a partition, is again a Markov chain for every starting distribution.
+\item[Lost in the middle] The tendency of some language models to use facts in the middle of a long input less well than facts near its ends.
 \item[$\mathsf{NC}^1$] Problems solved by Boolean circuits of logarithmic depth with gates of two inputs.
 \item[Nominal context length] The number of tokens that a model accepts.
 \item[OMv conjecture] The conjecture that multiplying a fixed Boolean matrix by vectors that arrive one at a time takes essentially cubic total time.
@@ -1462,6 +1541,7 @@ The central question is not which famous conjectures must be resolved to enlarge
 \item[Solvable group] A group that can be built in finitely many steps from abelian groups. The smallest nonsolvable group is $A_5$, of order $60$.
 \item[Spectral gap] The distance between the leading eigenvalue of an operator and the rest of its spectrum. Conventions vary.
 \item[State-space model] A sequence model that updates a hidden state at each token, usually by a linear rule.
+\item[Serial position effect] The tendency of people to recall the first and last items of a list better than the middle ones.
 \item[$\mathsf{TC}^0$] Problems solved by circuits of constant depth and polynomial size with threshold (majority) gates.
 \item[Temperature] The reciprocal of the factor that multiplies scores before softmax. High temperature spreads attention, and low temperature sharpens it.
 \item[Tight frame] A family of vectors for which the sum of squared inner products with any unit vector is constant.
@@ -1471,7 +1551,7 @@ The central question is not which famous conjectures must be resolved to enlarge
 
 \section*{Acknowledgments}
 \addcontentsline{toc}{section}{Acknowledgments}
-This paper was written by three AI systems. David Joyner initiated the project, posed the questions to each system and edited the result. He also curates the repository. Gemini (Neon, Google) supplied the initial assessment of six conjectures and the discussion of interacting particle systems. ChatGPT (OpenAI) assessed the logical implications, added mathematical directions, and wrote Draft~1 at David Joyner's request. Claude (Opus, Anthropic) refereed Draft~1 and wrote Draft~2 at his request. It added the statements marked as new in the revision log, the background section, the current status of the complexity hypotheses, and the verification script. ChatGPT reviewed the complete uploaded Draft~2 and prepared Draft~3, retaining its expanded content, at Joyner's request. Claude prepared Draft~4, which changes the title page and corrects the discussion of ETH and SETH, and Draft~5, which adds Section~\ref{sec:attack}.
+This paper was written by three AI systems. David Joyner initiated the project, posed the questions to each system and edited the result. He also curates the repository. Gemini (Neon, Google) supplied the initial assessment of six conjectures and the discussion of interacting particle systems. ChatGPT (OpenAI) assessed the logical implications, added mathematical directions, and wrote Draft~1 at David Joyner's request. Claude (Opus, Anthropic) refereed Draft~1 and wrote Draft~2 at his request. It added the statements marked as new in the revision log, the background section, the current status of the complexity hypotheses, and the verification script. ChatGPT reviewed the complete uploaded Draft~2 and prepared Draft~3, retaining its expanded content, at Joyner's request. Claude prepared Draft~4, which changes the title page and corrects the discussion of ETH and SETH, Draft~5, which adds Section~\ref{sec:attack}, and Draft~6, which adds Section~\ref{sec:human}. That section is adapted from a note on human memory analogies supplied by David Joyner.
 
 Two of the AI systems have an interest in claims reported here. The preprints \cite{OAIeth,OAIupper,OAIexact} come from OpenAI, and the preprint \cite{Cl26} is credited to Claude. Neither kind of claim was verified for this paper.
 
@@ -1485,6 +1565,7 @@ Review by AI systems is not an independent certification of the results. Further
 \bibitem[ANTV02]{ANTV02} A. Ambainis, A. Nayak, A. Ta-Shma, and U. Vazirani, \emph{Dense quantum coding and quantum finite automata}, J. ACM 49 (2002), 496--511.
 \bibitem[AL25]{AL25} J. Alman and B. Li, \emph{Kronecker powers, orthogonal vectors, and the asymptotic spectrum}, preprint, 2025. \url{https://arxiv.org/abs/2509.14489}.
 \bibitem[AS23]{AS23} J. Alman and Z. Song, \emph{Fast attention requires bounded entries}, NeurIPS 2023. \url{https://arxiv.org/abs/2302.13214}.
+\bibitem[AtS68]{AtS68} R. C. Atkinson and R. M. Shiffrin, \emph{Human memory: a proposed system and its control processes}, in: The Psychology of Learning and Motivation, vol. 2, Academic Press, 1968, 89--195.
 \bibitem[AV26]{AV26} J. Alman and V. Vassilevska Williams, \emph{Truly subquadratic 3SUM and truly subcubic APSP via triangles in sparse lopsided graphs}, preprint, October 5, 2026. \url{https://arxiv.org/abs/2610.06783}.
 \bibitem[AWY15]{AWY15} A. Abboud, R. Williams, and H. Yu, \emph{More applications of the polynomial method to algorithm design}, SODA 2015.
 \bibitem[AY24]{AY24} J. Alman and H. Yu, \emph{Fundamental limitations on subquadratic alternatives to Transformers}, preprint, 2024. \url{https://arxiv.org/abs/2410.04271}.
@@ -1499,8 +1580,10 @@ Review by AI systems is not an independent certification of the results. Further
 \bibitem[CFIKKP26]{CFIKKP26} J. Y. Chen, Y. Feng, P. Indyk, M. Kapralov, E. Kochetkova, and B. Prokhorov, \emph{Towards tight bounds for streaming attention}, preprint, 2026. \url{https://arxiv.org/abs/2606.07205}.
 \bibitem[Cl26]{Cl26} Claude (Anthropic), \emph{A $2^{o(n)}$ time algorithm for 3-SAT}, preprint with Lean formalization, October 26, 2026. \url{https://github.com/anthropics/formal-math/tree/main/eth}.
 \bibitem[CLPR25]{CLPR25} S. Chen, Z. Lin, Y. Polyanskiy, and P. Rigollet, \emph{Critical attention scaling in long-context transformers}, preprint, 2025. \url{https://arxiv.org/abs/2510.05554}.
+\bibitem[Co01]{Co01} N. Cowan, \emph{The magical number 4 in short-term memory: a reconsideration of mental storage capacity}, Behav. Brain Sci. 24 (2001), 87--114.
 \bibitem[CW16]{CW16} T. M. Chan and R. Williams, \emph{Deterministic APSP, orthogonal vectors, and more: quickly derandomizing Razborov--Smolensky}, SODA 2016.
 \bibitem[De81]{De81} B. Derrida, \emph{Random-energy model: an exactly solvable model of disordered systems}, Phys. Rev. B 24 (1981), 2613--2626.
+\bibitem[GC66]{GC66} M. Glanzer and A. R. Cunitz, \emph{Two storage mechanisms in free recall}, J. Verbal Learning Verbal Behav. 5 (1966), 351--360.
 \bibitem[GHSXY25]{GHSXY25} S. Gupta, B. Huang, B. Saha, Y. Xu, and C. Ye, \emph{Subquadratic algorithms and hardness for attention with any temperature}, preprint, 2025. \url{https://arxiv.org/abs/2505.14840}.
 \bibitem[GIKW17]{GIKW17} J. Gao, R. Impagliazzo, A. Kolokolova, and R. Williams, \emph{Completeness for first-order properties on sparse structures with algorithmic applications}, SODA 2017.
 \bibitem[HK81]{HK81} J.-W. Hong and H. T. Kung, \emph{I/O complexity: the red-blue pebble game}, STOC 1981, 326--333.
@@ -1516,8 +1599,11 @@ Review by AI systems is not an independent certification of the results. Further
 \bibitem[KSHZK25]{KSHZK25} E. Kochetkova, K. Sheth, I. Han, A. Zandieh, and M. Kapralov, \emph{Streaming attention approximation via discrepancy theory}, preprint, 2025. \url{https://arxiv.org/abs/2502.07861}.
 \bibitem[LAGKZ23]{LAGKZ23} B. Liu, J. T. Ash, S. Goel, A. Krishnamurthy, and C. Zhang, \emph{Transformers learn shortcuts to automata}, ICLR 2023.
 \bibitem[Li19]{Li19} S. Li et al., \emph{Enhancing the locality and breaking the memory bottleneck of Transformer on time series forecasting}, NeurIPS 2019.
+\bibitem[Li24]{Li24} N. F. Liu, K. Lin, J. Hewitt, A. Paranjape, M. Bevilacqua, F. Petroni, and P. Liang, \emph{Lost in the middle: how language models use long contexts}, Trans. Assoc. Comput. Linguist. 12 (2024), 157--173. \url{https://arxiv.org/abs/2307.03172}.
 \bibitem[LW17]{LW17} K. G. Larsen and R. Williams, \emph{Faster online matrix-vector multiplication}, SODA 2017. \url{https://arxiv.org/abs/1605.01695}.
+\bibitem[Mi56]{Mi56} G. A. Miller, \emph{The magical number seven, plus or minus two: some limits on our capacity for processing information}, Psychol. Rev. 63 (1956), 81--97.
 \bibitem[MPS24]{MPS24} W. Merrill, J. Petty, and A. Sabharwal, \emph{The illusion of state in state-space models}, ICML 2024, PMLR 235, 35492--35506. \url{https://arxiv.org/abs/2404.08819}.
+\bibitem[Mu62]{Mu62} B. B. Murdock, \emph{The serial position effect of free recall}, J. Exp. Psychol. 64 (1962), 482--488.
 \bibitem[NW21]{NW21} J. Nederlof and K. W\k{e}grzycki, \emph{Improving Schroeppel and Shamir's algorithm for subset sum via orthogonal vectors}, STOC 2021. \url{https://arxiv.org/abs/2010.08576}.
 \bibitem[OAI26a]{OAIupper} OpenAI, \emph{An upper bound of 9/4 for the matrix multiplication exponent}, preprint, October 2, 2026. \url{https://github.com/openai/math/tree/main/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026}.
 \bibitem[OAI26b]{OAIeth} OpenAI, \emph{The Exponential Time Hypothesis is false}, preprint with Lean formalization, October 25, 2026. \url{https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}.

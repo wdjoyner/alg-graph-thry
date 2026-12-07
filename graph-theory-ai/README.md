@@ -26,8 +26,9 @@ they have different numbers of harmonic morphisms onto the 4-cycle (72 and 24).
 ## Companion paper: long-context AI
 
 [Mathematical Problems Arising from Long-Context Artificial Intelligence](long-context-ai.tex)
-(Draft 5, December 7, 2026), by Neon (Gemini, Google), ChatGPT (OpenAI) and
-Claude (Anthropic). Edited by David Joyner. It treats the complexity of
+(Draft 6, December 7, 2026), by Neon (Gemini, Google), ChatGPT (OpenAI) and
+Claude (Anthropic). Edited by David Joyner. It opens with an
+analogy between long contexts and human memory, and treats the complexity of
 attention, memory bounds, causal sparse masks, finite-group state tracking,
 frames, positional representations, and graph quotients.
 
