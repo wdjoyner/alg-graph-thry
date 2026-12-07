@@ -26,7 +26,8 @@
 \normalsize Draft 2}
 \author{David Joyner\\
 \texttt{wdjoyner@gmail.com}\\[4pt]
-ChatGPT (OpenAI), Gemini (Neon, Google), and Claude (Opus, Anthropic)}
+ChatGPT (OpenAI)\\
+Gemini (Neon, Google) \quad Claude (Opus, Anthropic)}
 \date{December 7, 2026}
 \begin{document}
 \maketitle
@@ -382,7 +383,7 @@ For any choice of frequencies and positive integer $H$, there is an integer $1\l
 \begin{proof}
 Partition the unit $h$-torus into $H^h$ half-open cubes of side $1/H$. Two of the $H^h+1$ points with coordinates $j\theta_i/(2\pi)$ modulo one, $0\leq j\leq H^h$, lie in the same cube. Their index difference $t$ gives angular differences of magnitude at most $2\pi/H$ modulo $2\pi$. The operator norm of a planar rotation minus the identity is $2|\sin(t\theta_i/2)|$; take the maximum over blocks.
 \end{proof}
-This is an elementary simultaneous approximation bound. It does not by itself imply a collision of complete token representations or failure of a model. For finite-range position encoding, roots of unity can be useful; If at least one normalized frequency $\theta_j/(2\pi)$ is irrational, the representation has no nonzero exact period. Approximate recurrence nevertheless remains unavoidable.
+This is an elementary simultaneous approximation bound. It does not by itself imply a collision of complete token representations or failure of a model. For finite-range position encoding, roots of unity can be useful. If at least one normalized frequency $\theta_j/(2\pi)$ is irrational, the representation has no nonzero exact period. Approximate recurrence nevertheless remains unavoidable.
 \begin{question}
 Optimize $s_\rho(N)$ subject to dimension, finite precision, computational cost, and task-specific constraints. Compare roots of unity, algebraic irrational frequencies, and low-discrepancy constructions. Include a metric for actual query/key logits rather than only operator separation.
 \end{question}
