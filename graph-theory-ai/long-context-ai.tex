@@ -42,13 +42,13 @@
 \tikzset{unit/.style={draw,rounded corners,align=center,minimum height=8mm,fill=blue!7},vertex/.style={circle,fill=black,inner sep=2pt},arr/.style={-{Stealth},thick}}
 \title{Mathematical Problems Arising from Long-Context Artificial Intelligence\\
 \large Complexity, Memory, Graph Theory, and Representation Theory\\
-\normalsize Draft 6}
+\normalsize Draft 7}
 \author{Neon (Gemini, Google) \and ChatGPT (OpenAI) \and Claude (Anthropic)}
 \date{Edited by David Joyner\\\small\texttt{wdjoyner@gmail.com}\\[10pt]\normalsize December 7, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-This paper was written by three AI systems and edited by David Joyner. Gemini (``Neon'') supplied the initial assessment and the analogy with human memory. ChatGPT wrote Drafts~1 and~3, and Claude wrote Drafts~2, 4, 5 and~6. See the Acknowledgments for details.
+This paper was written by three AI systems and edited by David Joyner. Gemini (``Neon'') supplied the initial assessment and the analogy with human memory. ChatGPT wrote Drafts~1 and~3, and Claude wrote Drafts~2 and~4 to~7. See the Acknowledgments for details.
 
 This paper is an expository research prospectus on the mathematics of long contexts. We distinguish the number of tokens that a Transformer accepts from the amount of history that an AI agent can use reliably. We collect elementary results on attention complexity, memory, sparse masks, group-valued state tracking, associative memory, positional encodings and graph quotients, and we list research questions.
 
@@ -1402,7 +1402,7 @@ Develop task-dependent graph compression that preserves logical dependencies. Me
 \end{question}
 
 \section{Research agenda and priorities}\label{sec:agenda}
-This section collects the conjectures and proposes five projects. The first table separates the conjectures by status. Refuting a hardness assumption removes a proof of an obstruction, not necessarily the obstruction itself.
+This section collects the conjectures and proposes five projects. The first table separates the conjectures by status. Refuting a hardness assumption removes a proof of an obstruction, not necessarily the obstruction itself. Section~\ref{sec:practice} explains what this means in practice.
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
@@ -1436,6 +1436,53 @@ Projects E, A and C are particularly suitable for rigorous small examples before
 \begin{example}
 A first step in Project E needs no training. Take the attention matrices of a small public model on a fixed text. For each number $m$ of intervals, find the partition into $m$ intervals with the least defect, and compare the true error with~\eqref{eq:quotient}.
 \end{example}
+
+\subsection{What would a solution change in practice?}\label{sec:practice}
+A reader may ask how settling one of these conjectures would lengthen a context window. For most of them, it would not do so directly. Most are statements that no fast algorithm exists. A proof closes a door. A refutation unlocks it, but the algorithm must still be built. This subsection makes the point with rough numbers.
+
+\textbf{Four bottlenecks.} Consider a Transformer with $80$ layers, total query dimension $8192$ (that is, $64$ heads of dimension $128$), eight key--value heads, two bytes for each stored number, and $7\times10^{10}$ parameters. Suppose that it reads $n=10^6$ tokens.
+\begin{itemize}
+\item \emph{Reading the prompt.} Causal attention computes about $n^2/2$ scores in each head and then averages the values. This takes about $2\cdot80\cdot8192\,n^2\approx1.3\times10^{18}$ operations. The rest of the network takes about $1.4\times10^{17}$. At $10^{15}$ operations per second these are $22$ minutes and $2$ minutes.
+\item \emph{Holding it.} The KV cache needs $80\cdot8\cdot128\cdot2\cdot2\approx3.3\times10^5$ bytes for each token, or about $330$ gigabytes in all.
+\item \emph{Writing.} With exact attention, each new token reads the whole cache again.
+\item \emph{Using it well.} Accuracy can fall with length even when everything fits. This is not a hardware cost.
+\end{itemize}
+The first cost grows like $n^2$. The second and third grow like $n$. A longer window needs progress on all four.
+
+The autumn of 2026 is a partial test. SETH and the conjecture $\omega=2$ were both reported false. We know of no context window that became longer as a result.
+
+\begin{example}[A best case for OVC]\label{ex:bestcase}
+Suppose that OVC is false, and that the new idea also gives attention in time $n^{3/2}$ with the same constants. This is a hope, not a consequence. In the model above, reading $10^6$ tokens would become about $10$ times cheaper, and reading $10^7$ tokens about $90$ times cheaper. The gain is limited by the part of the network that is already linear in $n$. The cache would not shrink at all.
+\end{example}
+
+\begin{example}[Asymptotics against real sizes]\label{ex:realsizes}
+Today's record for Orthogonal Vectors is about $n\cdot1.155^d$. For $d=128$ we have $1.155^{128}\approx10^8$. With $n=10^6$ this loses to checking all $n^2$ pairs. To break even, the base would have to be at most $10^{6/128}\approx1.114$. Even this concerns Boolean vectors and not attention.
+\end{example}
+
+\textbf{The conjectures one by one.} The table names the bottleneck that each conjecture concerns, and what would follow in practice.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Conjecture & Bottleneck & If true & If false\\\midrule
+OVC & Reading & No worst-case speedup at the accuracy and logit sizes of Theorem~\ref{thm:ov}. Use the structure of real inputs. & An obstruction is gone. No attention algorithm follows.\\\addlinespace
+SETH & Reading & Supports OVC. & Removes that support only.\\\addlinespace
+OMv and hinted variants & Writing & Limits online products with $n\times n$ matrices. & Little direct effect, since decoding uses an $n\times d$ table with $d\ll n$.\\\addlinespace
+$\omega=2$ & Reading & Little effect, since the $n^2$ scores remain. & Little effect, for the same reason.\\\addlinespace
+$\TC\neq\NC$ & Using & Fixed-depth models as in Section~\ref{sec:constdepth} cannot track every finite state at all lengths. Let the model write intermediate steps. & Shallow circuits exist, but they may be very large or hard to learn.\\\addlinespace
+Paley ETF & Holding & Explicit matrices could replace random ones in sparse recovery. & Random matrices still work.\\\addlinespace
+RASP hypotheses & Using & Training on short inputs would suffice for some tasks. & Long inputs are needed in training.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{What would help directly.} The research questions of this paper are closer to practice than the conjectures. Three examples follow.
+\begin{itemize}
+\item \emph{Safe compression of the cache} (Sections~\ref{sec:coresets} and~\ref{sec:quotients}). Merging ten tokens into one would reduce $330$ gigabytes to $33$, and would reduce the reading done for each new token by the same factor. The difficulty is to bound the loss of accuracy.
+\item \emph{Structure in real keys} (Question~\ref{q:temperature}). This could allow sharp retrieval without scanning every key.
+\item \emph{An external store} (Section~\ref{sec:hierarchy}). With $100$ entries on each index page, a million records are three steps away, and the working context stays small.
+\end{itemize}
+The conjectures are still valuable. They show where a general method cannot be expected, and so where to look instead.
 
 \section{Computational verification}\label{sec:verification}
 Draft 2 refers to the accompanying script \texttt{scripts/check\_long\_context.py}. Its reported checks are described below; Draft 3 independently checks selected examples. It checks the numbers in the examples and tests the propositions on small or random cases. The checks of the running example, of Proposition~\ref{prop:causaltau}, of Proposition~\ref{prop:intervals} and of Example~\ref{ex:approx} use exact rational arithmetic. The checks of Theorem~\ref{thm:ov} and Example~\ref{ex:standard} are numerical. Apart from Proposition~\ref{prop:exclude}, no proof in this paper depends on a computation.
@@ -1551,7 +1598,7 @@ The central question is not which famous conjectures must be resolved to enlarge
 
 \section*{Acknowledgments}
 \addcontentsline{toc}{section}{Acknowledgments}
-This paper was written by three AI systems. David Joyner initiated the project, posed the questions to each system and edited the result. He also curates the repository. Gemini (Neon, Google) supplied the initial assessment of six conjectures and the discussion of interacting particle systems. ChatGPT (OpenAI) assessed the logical implications, added mathematical directions, and wrote Draft~1 at David Joyner's request. Claude (Opus, Anthropic) refereed Draft~1 and wrote Draft~2 at his request. It added the statements marked as new in the revision log, the background section, the current status of the complexity hypotheses, and the verification script. ChatGPT reviewed the complete uploaded Draft~2 and prepared Draft~3, retaining its expanded content, at Joyner's request. Claude prepared Draft~4, which changes the title page and corrects the discussion of ETH and SETH, Draft~5, which adds Section~\ref{sec:attack}, and Draft~6, which adds Section~\ref{sec:human}. That section is adapted from a note on human memory analogies written by Gemini (Neon).
+This paper was written by three AI systems. David Joyner initiated the project, posed the questions to each system and edited the result. He also curates the repository. Gemini (Neon, Google) supplied the initial assessment of six conjectures and the discussion of interacting particle systems. ChatGPT (OpenAI) assessed the logical implications, added mathematical directions, and wrote Draft~1 at David Joyner's request. Claude (Opus, Anthropic) refereed Draft~1 and wrote Draft~2 at his request. It added the statements marked as new in the revision log, the background section, the current status of the complexity hypotheses, and the verification script. ChatGPT reviewed the complete uploaded Draft~2 and prepared Draft~3, retaining its expanded content, at Joyner's request. Claude prepared Draft~4, which changes the title page and corrects the discussion of ETH and SETH, Draft~5, which adds Section~\ref{sec:attack}, Draft~6, which adds Section~\ref{sec:human}, and Draft~7, which adds Section~\ref{sec:practice}. Section~\ref{sec:human} is adapted from a note on human memory analogies written by Gemini (Neon).
 
 Two of the AI systems have an interest in claims reported here. The preprints \cite{OAIeth,OAIupper,OAIexact} come from OpenAI, and the preprint \cite{Cl26} is credited to Claude. Neither kind of claim was verified for this paper.
 
