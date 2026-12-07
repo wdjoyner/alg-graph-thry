@@ -1,0 +1,121 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\title{Revision Log and Correctness Review\\
+\large Mathematical Problems Arising from Long-Context Artificial Intelligence\\
+\normalsize Draft 2}
+\author{ChatGPT (OpenAI)}
+\date{December 7, 2026}
+\begin{document}
+\maketitle
+\section{Scope and recommendation}
+The reviewed file is \texttt{graph-theory-ai/long-context-ai.tex},
+Draft 1, blob \texttt{c1f21250161238eabb1934b143eeab555fe43fc4}.
+The author requested correctness review and credit for Gemini (Neon)
+and Claude (Opus). The recommendation is acceptance after minor
+revisions as an expository research prospectus, not certification of
+novel research or of the cited external theorems.
+Verification levels follow the Joyner style guide: Level 1 is
+independent derivation or calculation, Level 2 is checking a consulted
+source, and Level 3 is reliance on established background knowledge
+without a fresh source check.
+
+\section{Mathematical review}
+\begin{description}
+\item[Effective context (Level 1).] Fixable edge case: use a supremum
+with conventions for zero and infinite lengths.
+\item[Attention complexity (Level 2).] Correct with qualifications.
+Alman--Song, arXiv:2302.13214, specifies the entry bound on all
+three matrices, value dimension equal to head dimension, normalization
+by $d$, logarithmically bounded dimension, and entrywise error.
+State the dependence on the proposed exponent saving.
+\item[Matrix multiplication (Level 2).] The October 2 and November 24,
+2026 OpenAI preprint source records were located. The former concerns
+the complex field, and the latter claims equality over every field.
+Their proofs and independent acceptance were not verified. Preserve
+the provisional status.
+\item[Memory lower bounds (Level 1).] Correct by injectivity and
+conditional entropy. Clarify shared randomness and what is
+available to the decoder. Independently evaluated
+$1-H_2(.05)=.7136030428840437$.
+\item[Coreset bound (Level 1).] Correct by adding and subtracting
+the coreset numerator divided by the original denominator.
+\item[Graph constructions (Level 1).] The cubic graph is a cycle
+with opposite-vertex matching. Move its coordinate definitions
+inside the shifted TikZ scope. The Heawood and Paley constructions
+are correct.
+\item[Group products (Levels 1--3).] Associative multiplication
+and finite register bounds are correct. Clarify Barrington's
+theorem and the identity word problem. Consulted the Merrill--Petty--
+Sabharwal publication record and indexed theorem discussion, but
+did not audit its proof or the uniformity details of all reductions.
+\item[Frames and memory (Level 1).] The Gram matrix criterion,
+Gershgorin estimate, and interference bounds are correct.
+Specify RIP parameters and fixed keys with centered independent
+Euclidean random values for the second-moment bound.
+The Paley ETF reference was checked at publication-record level.
+\item[Softmax concentration (Level 1).] Correct for at least
+two tokens. Add the exact log-sum-exp condition for arbitrary
+distractors. Independently checked all 243 plotted coordinates
+against the stated formula (maximum absolute error below
+$5\times 10^{-8}$); the million-token ninety-percent logit gap
+is $16.0127341353$. No change to the precomputed plot coordinates.
+\item[Positional recurrence (Level 1).] Correct by pigeonhole
+on the torus. Use $h$ for the number of frequency blocks to
+avoid collision with the value dimension $r$. State the normalized
+irrational frequency condition for absence of exact periods.
+\item[Dobrushin inequality (Level 1).] Correct. Specify the
+oscillation operator norm convention in dimension at least two.
+\item[Quotient estimates (Level 1).] Exact lumpability,
+telescoping, the example, and pooling bounds are correct.
+New elementary refinement: when $c=\tau(\overline P)<1$,
+the residual has zero row sums and its right multiplication
+contracts in row $\ell^1$ norm. Consequently the $k\epsilon$
+bound improves to $\epsilon(1-c^k)/(1-c)$.
+The ten-step bound for the example is approximately $.06665968$;
+its actual defect is approximately $.01412524$.
+The ten original inequalities were independently verified using
+exact integer arithmetic on matrices scaled by 100. The NumPy
+listing itself was not run. No novelty is asserted for the
+refinement.
+\item[Formal languages and agent memory (Levels 2--3).]
+The distinctions between representation, identifiability,
+optimization, and external memory are sound. These discussions
+remain research proposals, not theorems about trained models.
+\end{description}
+
+\section{Bibliography and readability}
+Corrected or expanded the publication metadata for Alman--Yu,
+Chen--Lin--Polyanskiy--Rigollet (ICLR 2026), Haris--Onak,
+BalanceKV, the streaming attention paper, and the limit-Transformer
+paper. Consulted selected arXiv abstracts, conference records,
+and indexed source excerpts. The bibliography has not been
+exhaustively checked against full papers, and precise theorem/page
+references remain to be supplied where appropriate. In particular,
+the cited dynamic attention, I/O, arbitrary-temperature, RASP,
+length-generalization bounds, and companion results were not
+audited in full. No theorem is upgraded in status.
+Existing citation keys and the article class and mathptmx package
+are retained for this targeted revision. The abstract points to
+the acknowledgments, mathematical hypotheses are clarified,
+and the new quotient formula is displayed and labeled.
+The author block is reflowed over several lines.
+A full style-guide restructuring was outside this targeted review.
+
+\section{Authorship and outstanding checks}
+David Joyner and ChatGPT remain on the author line; Gemini
+(Neon, Google) and Claude (Opus, Anthropic) are added as requested.
+Gemini originated the discussion and ChatGPT performed the present
+review. No separate contribution or independent verification by
+Claude was established by this review, and none is asserted.
+AI review is not independent certification.
+The revised source was committed to the repository.
+The compilation environment could not retrieve the full repository
+source for a local pdflatex test. The PDF has not been regenerated
+or visually inspected for this draft. Check compilation, overfull
+boxes, and the corrected figures before distribution. For formal
+journal submission, follow the venue's AI authorship policy.
+\end{document}
