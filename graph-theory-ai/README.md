@@ -23,6 +23,15 @@ the 4×4 rook graph from the Shrikhande graph, computes their spectra, effective
 resistances, heat kernels and operator-algebra hierarchy, and observes that
 they have different numbers of harmonic morphisms onto the 4-cycle (72 and 24).
 
+## Companion paper: long-context AI
+
+[Mathematical Problems Arising from Long-Context Artificial Intelligence](long-context-ai.tex)
+(Draft 1, December 7, 2026) develops complexity, memory, sparse attention,
+finite-group state tracking, positional representations, frame theory, and
+approximate graph quotients. It is designed for independent compilation with
+`pdflatex` and contains TikZ illustrations, elementary proofs, a glossary,
+and a research agenda. The PDF has not yet been built.
+
 ## Files
 
 | Path | Contents |
