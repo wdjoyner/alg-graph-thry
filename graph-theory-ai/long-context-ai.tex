@@ -338,7 +338,7 @@ Hence a fixed logit gap cannot maintain a fixed positive attention mass as the n
 \draw[arr] (0,0)--(0,1.12) node[above]{$p_n$};
 \foreach \i in {0,...,4}{\pgfmathtruncatemacro{\j}{\i+2}\draw (\i,.015)--(\i,-.015) node[below]{\j};}
 \foreach \y in {0,.25,.5,.75,1}{\draw[gray!35] (0,\y)--(4.2,\y);\node[left] at (0,\y){\y};}
-\foreach \gap/\col in {5/red,10/blue,15/black}{\draw[thick,\col,domain=0:4,samples=100] plot (\x,{1/(1+(pow(10,\x+2)-1)*exp(-\gap))});}
+\foreach \gap/\col in {5/red,10/blue,15/black}{\draw[thick,\col,domain=0:4,samples=100] plot (\x,{1/(1+exp((\x+2)*ln(10)-\gap)-exp(-\gap))});}
 \node[red] at (.65,.43){$\Delta=5$};
 \node[blue] at (2.2,.43){$\Delta=10$};
 \node at (3.45,.85){$\Delta=15$};
@@ -412,7 +412,7 @@ This is strong Markov-chain lumpability, or a weighted equitable partition. Harm
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
 \foreach \a/\col/\name in {0/blue/A,1/teal/B,2/orange/C}{
-\begin{scope}[xshift=\a*3.2cm]
+\begin{scope}[shift={({3.2*\a},0)}]
 \draw[dashed,rounded corners,\col] (-.9,-.65) rectangle (.9,.85);
 \foreach \i in {0,...,3}{\coordinate (v\a\i) at ({45+90*\i}:.65);}
 \foreach \i in {0,...,3}{\foreach \j in {0,...,3}{\ifnum\i<\j \draw[gray!50] (v\a\i)--(v\a\j);\fi}}
