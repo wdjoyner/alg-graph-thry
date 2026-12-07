@@ -1,0 +1,38 @@
+PASS  OV counts recovered from rounded attention outputs (mpmath)
+PASS  1-H_2(0.05) = 0.714  0.7136
+PASS  1-H_2(1/4) = 0.189 (example)  0.1887
+PASS  sampling bound 2M e^{2b}/sqrt(s) (float)
+PASS  doubling mask: full causal reach in log2 n layers, n<=128
+PASS  fixed dyadic mask: reach within ceil(log2 n) steps, n<200
+PASS  running example: rows sum to 1
+PASS  running example: PC = C Pbar
+PASS  running example: tau(P)=9/10, tau(Pbar)=1/2
+PASS  running example: P^k tends to first column  min first-column entry of P^20 = 0.999997
+PASS  tau(P) = 1 - min_i P_{i1} for 300 random causal P (exact)
+PASS  exact lumpings of dense causal P are interval partitions  9079 nontrivial lumpings seen
+PASS  uniform causal attention n=6: first interval plus singletons
+PASS  doubling scan gives all prefix products in S_5
+PASS  S_3 on R^2: h_0=(2,1) has six distinct images (float)
+PASS  simplex keys: rank d, equal values retrieve zero, interference N/d-1
+PASS  mean interference >= N/d - 1 for random keys (float)
+PASS  Paley 13 squares
+PASS  {0,1,3} difference set mod 7
+PASS  gap 16.01 for n=10^6, 90 percent  16.0127
+PASS  half-range 8.01 and B bound  8.0064
+PASS  plotted softmax coordinates
+PASS  golden frequency: ||rho(t)-I|| >= 4/(3t), t<=10^6 (float)
+      RoPE base 10^4, r= 1: s_rho(10^6) = 0.000003 at t = 312689
+      RoPE base 10^4, r= 2: s_rho(10^6) = 0.000529 at t = 735761
+      RoPE base 10^4, r= 4: s_rho(10^6) = 0.003294 at t = 169646
+      RoPE base 10^4, r= 8: s_rho(10^6) = 0.613055 at t = 577996
+      RoPE base 10^4, r=16: s_rho(10^6) = 0.958851 at t = 1
+      RoPE base 10^4, r=32: s_rho(10^6) = 0.958851 at t = 1
+      r=2, theta=2pi(2^(1/3),4^(1/3)): min t^(1/2)||rho(t)-I|| = 1.8535
+PASS  noncausal example: AC = C Abar
+PASS  defect 0.04, tau 0.4
+      k=10: true defect 0.0141, new bound 0.0667, k*eps 0.40
+      k=40: true defect 0.0141, new bound 0.0667, k*eps 1.60
+PASS  contraction bound holds for k<=40 (exact)
+PASS  time-varying bound, 200 random products (float)
+PASS  binary tree of height h needs h+2 pebbles, h=1,2,3
+all checks passed

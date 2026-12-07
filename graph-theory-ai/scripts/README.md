@@ -29,3 +29,24 @@ Section 6.x is Section 7.x.
 
 `harmonic_to_c4.py` uses only the Python standard library. The outputs were
 produced with Python 3.13, SymPy, NetworkX and NumPy on November 30, 2026.
+
+## Scripts for `long-context-ai.tex`
+
+| Script | Purpose |
+| --- | --- |
+| `check_long_context.py` | Checks the examples and propositions (needs `numpy`, `mpmath`) |
+| `ov_factor.py` | Section 3.3: SAT search for sparse factorizations of the disjointness matrix, no symmetry |
+| `ov_sym.py` | The same with an imposed symmetry group |
+| `ov_enum3.cpp` | Enumerates all (2,3)-factorizations for k = 3 (about 35 seconds) |
+| `ov_k5_overnight.py` | Long search for a (3,3)-factorization at k = 5 |
+
+### Overnight search (Mac)
+
+    cd graph-theory-ai/scripts
+    python3 -m venv ~/ovenv
+    ~/ovenv/bin/pip install python-sat
+    ~/ovenv/bin/python ov_k5_overnight.py --test
+    caffeinate -i ~/ovenv/bin/python ov_k5_overnight.py --hours 10
+
+Results are appended to `ov_k5_results.txt`. Stop with Ctrl-C and restart at
+any time. Groups already decided in that file are skipped.

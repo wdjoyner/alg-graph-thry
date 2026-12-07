@@ -42,13 +42,15 @@
 \tikzset{unit/.style={draw,rounded corners,align=center,minimum height=8mm,fill=blue!7},vertex/.style={circle,fill=black,inner sep=2pt},arr/.style={-{Stealth},thick}}
 \title{Mathematical Problems Arising from Long-Context Artificial Intelligence\\
 \large Complexity, Memory, Graph Theory, and Representation Theory\\
-\normalsize Draft 3}
-\author{David Joyner\\\small\texttt{wdjoyner@gmail.com}\\[4pt]\normalsize ChatGPT (OpenAI)\\ Gemini (Neon, Google) \quad Claude (Opus, Anthropic)}
-\date{December 7, 2026}
+\normalsize Draft 5}
+\author{Neon (Gemini, Google) \and ChatGPT (OpenAI) \and Claude (Anthropic)}
+\date{Edited by David Joyner\\\small\texttt{wdjoyner@gmail.com}\\[10pt]\normalsize December 7, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-This paper was written with substantial use of AI systems (Gemini, ChatGPT and Claude), as described in the Acknowledgments. It is an expository research prospectus on the mathematics of long contexts. We distinguish the number of tokens that a Transformer accepts from the amount of history that an AI agent can use reliably. We collect elementary results on attention complexity, memory, sparse masks, group-valued state tracking, associative memory, positional encodings and graph quotients, and we list research questions.
+This paper was written by three AI systems and edited by David Joyner. Gemini (``Neon'') supplied the initial assessment. ChatGPT wrote Drafts~1 and~3, and Claude wrote Drafts~2, 4 and~5. See the Acknowledgments for details.
+
+This paper is an expository research prospectus on the mathematics of long contexts. We distinguish the number of tokens that a Transformer accepts from the amount of history that an AI agent can use reliably. We collect elementary results on attention complexity, memory, sparse masks, group-valued state tracking, associative memory, positional encodings and graph quotients, and we list research questions.
 
 Four statements tie these topics together. First, the quadratic barrier for attention follows from the Orthogonal Vectors Conjecture alone. This matters because recent preprints claim algorithms that would refute the Strong Exponential Time Hypothesis, its usual basis. Second, attention with logits of size $o(\log n)$ cannot concentrate on a single token, so concentration on a single token requires logits at the scale where the worst-case barrier appears (at suitable constants and accuracy). Third, the worst-case one-step oscillation contraction coefficient for causal attention is determined exactly by the smallest weight placed on the first token. Fourth, the error of an approximate quotient of attention stays bounded at every depth when the quotient contracts. No originality is claimed for the elementary results. The proposed applications are research questions, not guarantees. This is a companion to \emph{Graph Theory and the Mathematical Foundations of Artificial Intelligence} \cite{CCC26}.
 \end{abstract}
@@ -77,6 +79,7 @@ A method can solve one of these problems and fail another. For example, a lookup
 The statements proved here are elementary. The main ones are the following.
 \begin{itemize}
 \item Theorem~\ref{thm:ov}: the Orthogonal Vectors Conjecture implies that approximate attention with logits of size $O(\log n)$ needs nearly quadratic time.
+\item Section~\ref{sec:attack}: refuting that conjecture by sparse factorizations of the disjointness matrix, two limits on such factorizations, and the use of symmetry in searching for them.
 \item Proposition~\ref{prop:mass}: if all logits lie in $[-b,b]$ and $b=o(\log n)$, then every attention weight is at most $n^{-1+o(1)}$.
 \item Propositions~\ref{prop:sample} and~\ref{prop:keepall}: attention with small logits can be subsampled in expectation for each fixed query, whereas orthonormal values and strong retrieval of every token can force a weighted subset to retain every token.
 \item Proposition~\ref{prop:doubling}: a causal mask with two reads per token reaches the whole past in $\lceil\log_2n\rceil$ layers, which is optimal. The same schedule computes all prefix products in a group.
@@ -214,7 +217,7 @@ The low-dimensional form implies the moderate-dimensional form. SETH implies bot
 
 \textbf{Recent claims.} Three developments of October and November 2026 bear on these hypotheses.
 \begin{itemize}
-\item The OpenAI preprint \cite{OAIeth} claims subexponential-time algorithms for every fixed clause width. If correct, this refutes SETH as stated above. The Claude preprint \cite{Cl26} claims a subexponential algorithm for 3-SAT, which alone would refute ETH but not SETH without an extension to arbitrary fixed widths. Both repositories report Lean formalizations. We know of no refereed verification so far.
+\item The OpenAI preprint \cite{OAIeth} claims subexponential-time algorithms for every fixed clause width. If correct, this refutes SETH as stated above. The Claude preprint \cite{Cl26} claims a subexponential algorithm for 3-SAT. This would also refute SETH, because SETH implies ETH by the sparsification lemma \cite{IPZ01}. In detail, for each fixed $k$ the lemma writes a $k$-CNF formula on $N$ variables as a disjunction of $2^{\epsilon N}$ formulas with $O_{k,\epsilon}(N)$ clauses. Each of these converts to a 3-CNF formula with $O_{k,\epsilon}(N)$ variables. Both repositories report Lean formalizations. We know of no refereed verification so far.
 \item Alman and Vassilevska Williams \cite{AV26} report algorithms that refute the 3SUM and APSP hypotheses. They also refute three rectangular \emph{hinted} versions of OMv from \cite{BNS19}, in the regime of thin hints. The standard OMv conjecture is not among the hypotheses they list.
 \item OpenAI \cite{OAIupper,OAIexact} claims that the matrix multiplication exponent is exactly $9/4$ (Section~\ref{sec:matmul}).
 \end{itemize}
@@ -317,6 +320,156 @@ An algorithm meeting the time, accuracy and input guarantees excluded by Theorem
 
 \begin{question}\label{q:structure}
 Which geometric, spectral, probabilistic or combinatorial properties of trained queries and keys permit subquadratic attention at useful retrieval accuracy?
+\end{question}
+
+\subsection{Attacking the Orthogonal Vectors Conjecture}\label{sec:attack}
+Theorem~\ref{thm:ov} makes OVC important for attention. This subsection explains what it would take to refute it. The question becomes a concrete one about sparse matrix factorizations. Small cases can be searched by computer, and symmetry makes the search much shorter.
+
+\textbf{What is known.} View a vector in $\{0,1\}^d$ as a subset of $\{1,\ldots,d\}$. Orthogonal vectors are disjoint sets. For $d=c\log n$ the best general algorithms run in time $n^{2-1/O(\log c)}$ \cite{AWY15,CW16}. The saving tends to zero as $c$ grows. Refuting the low-dimensional OVC means finding one $\eta>0$ that works for every $c$. A proof of OVC would be a nearly quadratic lower bound, on general computers, for a simple problem in polynomial time. No method for proving such bounds is known. We therefore look at the other direction.
+
+\textbf{Sparse factorizations.} Williams \cite{Wi24} proposed attacking OVC through small decompositions of the disjointness matrix into ``equality matrices''. Alman and Li \cite{AL25} study its sparse factorizations. We use a variant that is convenient for computer search. Let $R_k$ be the $2^k\times2^k$ matrix with rows and columns indexed by the subsets of $\{1,\ldots,k\}$, and with entry $1$ when $x\cap y=\emptyset$ and $0$ otherwise. Then
+\[
+ R_k=R_1^{\otimes k},\qquad R_1=\begin{pmatrix}1&1\\1&0\end{pmatrix}.
+\]
+An \emph{$(a,b)$-factorization} of $R_k$ is a factorization $R_k=UV$ over $\mathbb F_2$ in which every row of $U$ has at most $a$ ones and every column of $V$ has at most $b$ ones. The columns of $U$ are called \emph{labels}.
+
+\begin{proposition}\label{prop:factor}
+If $R_k$ has an $(a,b)$-factorization, then a randomized algorithm solves Orthogonal Vectors in time
+\[
+ n\,\beta^d\,(d\log n)^{O(1)},\qquad\beta=(ab)^{1/(2k)},
+\]
+for fixed $k$ and all $n,d$. If such factorizations exist with $\beta$ arbitrarily close to $1$, then the low-dimensional OVC is false for randomized algorithms.
+\end{proposition}
+\begin{proof}
+Since $R_k$ is symmetric, $R_k=UV=V\T U\T$. Hence
+\[
+ R_{2k}=R_k\otimes R_k=(U\otimes V\T)(V\otimes U\T).
+\]
+Rows of the first factor and columns of the second have at most $ab$ ones. Pad $d$ to a multiple of $2k$ and take the $d/(2k)$-th tensor power. This writes $R_d$ as a product of two matrices in which each relevant row or column has at most $(ab)^{d/(2k)}=\beta^d$ ones.
+
+Choose random subsets $\mathcal A'$ and $\mathcal B'$ of the two given families. The number of disjoint pairs between them, modulo $2$, is a bilinear form in their indicator vectors. The factorization evaluates it by listing at most $\beta^d$ labels for each vector and sorting. If a disjoint pair exists, the result is $1$ with probability at least $1/4$. Repetition makes the error small.
+
+For the last claim, let $d=\lceil c\log_2n\rceil$ and choose a factorization with $c\log_2\beta\leq1/2$. The running time is $n^{3/2+o(1)}$, whatever $c$ is.
+\end{proof}
+
+\begin{example}\label{ex:trivial}
+Taking $U=R_k$ and $V=I$ gives $(a,b)=(2^k,1)$ and $\beta=\sqrt2$ for every $k$. So $\beta=\sqrt2\approx1.414$ is free, and the task is to improve it.
+\end{example}
+
+\textbf{The record.} The best published running time is $n\cdot1.155^d$ up to polynomial factors \cite{AL25,NW21}. It can be explained by covering. Suppose all sets have size $w$. Choose sets $Z$ of size $d/2$ at random, and look for $A\subseteq Z$ and $B\cap Z=\emptyset$. Enough sets $Z$ are chosen that every disjoint pair is likely to be separated by one of them. Each $A$ then meets about
+\[
+ \binom{d-w}{d/2-w}\Big/\binom{d-2w}{d/2-w}
+\]
+of the chosen sets, up to polynomial factors. The worst case is $w=d/3$, where this is $(2/\sqrt3)^{d}$ to leading exponential order, and $2/\sqrt3\approx1.1547$. Covers cannot do better than this \cite{AL25}. Further progress needs cancellation, such as arithmetic modulo $2$. An $(a,b)$-factorization beats the record exactly when
+\begin{equation}\label{eq:beat}
+ ab<(4/3)^k.
+\end{equation}
+
+\textbf{Two limits.} The first limit holds for all $a$ and $b$. The second disposes of $a=2$.
+
+\begin{proposition}\label{prop:comm}
+There is a constant $c_0>0$ such that every $(a,b)$-factorization of $R_k$ satisfies
+\[
+ \min(a,b)\,\lceil\log_2(3ab)\rceil+1\geq c_0k.
+\]
+\end{proposition}
+\begin{proof}
+Suppose $a\leq b$. Alice holds $x$ and Bob holds $y$. Using a shared random hash function with $\lceil\log_2(3ab)\rceil$ output bits, Alice sends the hash values of the at most $a$ labels in row $x$ of $U$. Bob compares them with the at most $b$ labels in column $y$ of $V$ and reports the parity of the number of matches. A false match occurs with probability at most $1/3$. So the protocol decides disjointness of subsets of $\{1,\ldots,k\}$, which requires communication proportional to $k$ \cite{KS92,Raz92}. The case $b<a$ is symmetric.
+\end{proof}
+So no fixed pair $(a,b)$ works for all $k$. The lower bound is roughly $k/\log k$, while condition~\eqref{eq:beat} allows exponential growth. The gap is wide.
+
+\begin{proposition}\label{prop:a2}
+If $R_k$ has a $(2,b)$-factorization, then
+\begin{equation}\label{eq:a2}
+ k\leq\log_2b+k\,H_2\!\left(\min\Bigl\{\frac12,\frac{2b-1}{2^k}\Bigr\}\right).
+\end{equation}
+Consequently no $(2,b)$-factorization beats the record, for any $k$.
+\end{proposition}
+\begin{proof}
+Form a graph whose vertices are the labels and one extra vertex $g$. Row $x$ of $U$ gives an edge $e_x$. It joins the two labels in the row, or the single label to $g$. No row is zero, and the rows are linearly independent, because $R_k$ is invertible. The rows along a cycle would sum to zero, so the graph is a forest.
+
+Let $T_y$ be the set of labels in column $y$ of $V$, so $|T_y|\leq b$ and $g\notin T_y$. The factorization says that $e_x$ has exactly one end in $T_y$ if and only if $x\cap y=\emptyset$. Put $T=T_\emptyset$. Every edge $e_x$ has exactly one end $v(x)$ in $T$. Call the other end $w(x)$.
+
+Fix an element $i$ and let $y=\{i\}$. Consider the edges with a given $v(x)=v$. If $v\notin T_y$, those with $i\notin x$ have $w(x)\in T_y$. If $v\in T_y$, those with $i\in x$ have $w(x)\in T_y$. Let $\mu_i$ be the sum over $v\in T$ of the smaller of the two counts. Then at least $\mu_i$ edges join $T$ to $T_y\setminus T$. These edges lie in a forest on at most $2b$ vertices, so $\mu_i\leq2b-1$.
+
+Now let $x$ be a uniformly random subset. Its entropy is $k$. Since $v(x)$ takes at most $b$ values,
+\[
+ k\leq\log_2b+\sum_{i=1}^kH(x_i\mid v(x))\leq\log_2b+\sum_{i=1}^kH_2(\mu_i/2^k),
+\]
+where the last step uses the concavity of $H_2$. This gives~\eqref{eq:a2}.
+
+Suppose now that $2b<(4/3)^k$. Then $k\geq3$. For $3\leq k\leq8$ the largest such $b$ is $1,1,2,2,3,4$, and~\eqref{eq:a2} fails in each case by direct calculation. For $k\geq8$ we have $\log_2b<k\log_2(4/3)<0.416k$ and $(2b-1)/2^k<(2/3)^k\leq(2/3)^8<0.04$, so $H_2<0.25$. The right side of~\eqref{eq:a2} is then less than $0.67k$, a contradiction.
+\end{proof}
+
+\textbf{Two uses of symmetry.} The symmetric group $S_k$ permutes $\{1,\ldots,k\}$, and $R_k$ is unchanged when rows and columns are permuted together. This can be used in two different ways.
+
+\emph{Removing duplicates.} Solutions that differ by an element of $S_k$, or by renaming labels, are equivalent. Searching one representative of each class saves a factor of at most $k!$ from $S_k$, and more from renaming. No solutions are lost. For $k=8$ the first factor is $40320$. This helps, but the search space is exponentially larger than that.
+
+\emph{Imposing symmetry.} Choose a subgroup $H$ of $S_k$ and look only for solutions in which $H$ permutes the labels and
+\begin{equation}\label{eq:hinv}
+ U_{hx,hl}=U_{x,l}\qquad(h\in H).
+\end{equation}
+The unknown entries of $U$ are now constant on orbits. With $m$ labels, there are about $2^km/|H|$ free bits instead of $2^km$. The \emph{exponent} of the search space is divided by about $|H|$, which is far more than a constant factor. The price is that solutions without this symmetry are missed. A failed search says only that no $H$-invariant solution exists.
+
+Only $U$ needs to be symmetric. If column $y$ of $R_k$ is a sum of at most $b$ labels, then so is column $hy$, by applying $h$. So one column from each orbit must be checked. This is a problem of coding theory. Regard $U$ as a parity-check matrix with rows of weight at most $a$. The columns of $R_k$ are syndromes, and each must have a coset leader of weight at most $b$.
+
+\begin{example}[Reading the symmetry from the data]\label{ex:s3}
+How should $H$ be chosen? We enumerated all $(2,3)$-factorizations of $R_3$. There are $11075$ matrices $U$ up to renaming labels, and $1964$ up to the action of $S_3$ as well. Of these classes, $1731$ have no symmetry, $228$ have a symmetry group of order two, and five are invariant under all of $S_3$. One of the five has a simple description. Its labels are the seven nonempty subsets of $\{1,2,3\}$ and three more, called $p,q,s$. The rows of $U$ are
+\[
+ \emptyset:\ p+s,\qquad \{i\}:\ \{i\}+p,\qquad \{i,j\}:\ \{i,j\}+q,\qquad \{1,2,3\}:\ \{1,2,3\}+s.
+\]
+With $\{i,j,l\}=\{1,2,3\}$, the columns of $V$ are
+\[
+ \emptyset:\ p+q+\{1,2,3\},\quad \{i\}:\ p+\{i\}+\{j,l\},\quad \{i,j\}:\ p+\{i\}+\{j\},\quad \{1,2,3\}:\ s+\{1,2,3\}.
+\]
+Here $\beta=6^{1/6}\approx1.348$. Williams \cite{Wi24} obtains the same constant from six equality matrices for $R_6$. We have not compared the two constructions in detail.
+\end{example}
+
+\begin{example}[A symmetric solution that blind search missed]\label{ex:s4}
+A SAT solver did not decide within nine minutes whether $R_4$ has a $(3,3)$-factorization with at most $20$ labels. We then required invariance under the group $S_3$ that permutes three of the four elements and fixes the other. A solution appeared in $52$ seconds. Write subsets as binary numbers from $0$ to $15$, with the fixed element as the last bit. The $18$ columns of $U$ are the ten singletons of $1,2,3,4,5,6,8,9,10,12$ and the sets
+\begin{gather*}
+ \{0,1\},\ \{3,12,13\},\ \{5,10,11\},\ \{6,7,9\},\ \{0,2,4,8\},\ \{7,11,13,15\},\\
+ \{0,1,2,3,4,5,8,9\},\ \{6,7,10,11,12,13,14,15\}.
+\end{gather*}
+One checks that each number lies in at most three of these sets, and that every column of $R_4$ is a sum of at most three of them. Here $\beta=9^{1/8}\approx1.316$.
+\end{example}
+
+The table lists what is known for the smallest cases. Where a group is listed, only solutions with that symmetry were sought. The entries marked ``impossible'' were decided by a SAT solver, except the last line.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}llll>{\raggedright\arraybackslash}X@{}}
+\toprule
+$k$ & $(a,b)$ & $\beta$ & Symmetry imposed & Result\\\midrule
+3 & $(2,2)$ & $1.260$ & no restriction & impossible\\
+3 & $(2,3)$ & $1.348$ & $S_3$ & exists\\
+4 & $(2,3)$ & $1.251$ & no restriction & impossible\\
+4 & $(2,5)$ & $1.334$ & $D_8$ & exists\\
+4 & $(3,3)$ & $1.316$ & $S_3$ & exists\\
+4 & $(3,3)$ & $1.316$ & $C_4$, or $C_2^2$ acting regularly & impossible\\
+5 & $(3,3)$ & $1.246$ & $C_5$, or $S_3$ fixing two elements & impossible\\
+7 & $(3,3)$ & $1.170$ & $C_7$ & impossible\\
+$\geq6$ & $(2,4)$ & & no restriction & impossible, by Proposition~\ref{prop:a2}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Symmetry restricts.} Negative results for small $k$ exclude groups for all larger $k$. Let $U$ be $H$-invariant, and let $J$ be a subset of $\{1,\ldots,k\}$ preserved by $H$. Keep only the rows and columns indexed by subsets of $J$. After equal labels are merged, the result is an $(a,b)$-factorization of $R_{|J|}$, invariant under the group that $H$ induces on $J$.
+
+\begin{proposition}[Computer-assisted]\label{prop:exclude}
+Let $k\geq4$ and suppose that $R_k$ has an $H$-invariant $(3,3)$-factorization. Then no element of $H$ has a $4$-cycle, a $5$-cycle or a $7$-cycle on $\{1,\ldots,k\}$, and every $2$-subgroup of $H$ is elementary abelian with orbits of size at most two. In particular, for $k=8$ the group $H$ is not transitive, and its order has the form $2^i3^j$.
+\end{proposition}
+\begin{proof}
+If $h\in H$ has a cycle of length $4$, $5$ or $7$ on a set $J$, restrict to $J$ and to the group generated by $h$. This contradicts the lines for $C_4$, $C_5$ and $C_7$ in the table. A permutation of order $4$ has a $4$-cycle, so $H$ has no element of order $4$. So every $2$-subgroup has exponent two and is elementary abelian. If it had an orbit of size at least four, some subgroup would induce $C_2^2$ acting regularly on a set of four points, contradicting the line for $C_2^2$. Finally, let $k=8$. A transitive group of degree $8$ has a transitive Sylow $2$-subgroup. A permutation of order $5$ or $7$ has a cycle of that length.
+\end{proof}
+This excludes several natural candidates at $k=8$, such as the affine group of the field with eight elements and the group $\mathrm{PSL}(2,7)$ on the projective line.
+
+\textbf{What to try next.} By~\eqref{eq:beat} and Proposition~\ref{prop:a2}, a factorization that beats the record needs $a,b\geq3$ and hence $k\geq8$. The first candidate is a $(3,3)$-factorization of $R_8$, with $\beta=9^{1/16}\approx1.147$. It would contain $(3,3)$-factorizations of $R_5$, $R_6$ and $R_7$. So the sensible order is $k=5$ first. The group $S_3$ succeeded twice, but at $k=5$ it fails when it fixes two elements. Up to conjugacy, the symmetry groups that remain possible at $k=5$ are the twisted copy of $S_3$ generated by $(1\,2\,3)$ and $(1\,2)(4\,5)$, the cyclic group $C_6$, the group generated by two disjoint transpositions, and the cyclic groups of orders three and two. The script \texttt{ov\_k5\_overnight.py} tests them all. If $R_5$ has no $(3,3)$-factorization at all, then this candidate is dead, and the next are $(3,4)$ at $k=9$ and $(4,4)$ at $k=10$.
+
+For larger $k$ the Johnson scheme is the natural setting. The part of $R_k$ indexed by the $w$-element subsets is the adjacency matrix of a Kneser graph. Labels that form the blocks of a design, with a group such as a Mathieu group acting, are candidates. Proposition~\ref{prop:exclude} warns that such large groups need larger $a$ and $b$.
+
+Refuting OVC in this way is very unlikely. Improving the record is considered hard. Classifying small factorizations by symmetry is a finite and feasible project.
+
+\begin{question}\label{q:factor}
+Does $R_5$ have a $(3,3)$-factorization? For given $(a,b)$, what is the largest $k$ for which $R_k$ has an $(a,b)$-factorization, and which subgroups of $S_k$ occur as symmetry groups? Does replacing $\mathbb F_2$ by another field help?
 \end{question}
 
 \subsection{Online matrix--vector multiplication}\label{sec:omv}
@@ -1207,7 +1360,9 @@ A first step in Project E needs no training. Take the attention matrices of a sm
 \end{example}
 
 \section{Computational verification}\label{sec:verification}
-Draft 2 refers to the accompanying script \texttt{scripts/check\_long\_context.py}. Its reported checks are described below; Draft 3 independently checks selected examples. It checks the numbers in the examples and tests the propositions on small or random cases. The checks of the running example, of Proposition~\ref{prop:causaltau}, of Proposition~\ref{prop:intervals} and of Example~\ref{ex:approx} use exact rational arithmetic. The checks of Theorem~\ref{thm:ov} and Example~\ref{ex:standard} are numerical. No proof in this paper depends on a computation.
+Draft 2 refers to the accompanying script \texttt{scripts/check\_long\_context.py}. Its reported checks are described below; Draft 3 independently checks selected examples. It checks the numbers in the examples and tests the propositions on small or random cases. The checks of the running example, of Proposition~\ref{prop:causaltau}, of Proposition~\ref{prop:intervals} and of Example~\ref{ex:approx} use exact rational arithmetic. The checks of Theorem~\ref{thm:ov} and Example~\ref{ex:standard} are numerical. Apart from Proposition~\ref{prop:exclude}, no proof in this paper depends on a computation.
+
+The searches of Section~\ref{sec:attack} use the programs whose names begin with \texttt{ov} in the same folder. Every factorization found was checked directly. The negative results rest on the SAT solver Glucose and on the encoding. No independently checked certificates were produced.
 
 \begin{example}
 For the perturbed matrix of Example~\ref{ex:approx} the following lines check~\eqref{eq:uniform} for ten steps.
@@ -1233,6 +1388,7 @@ The central question is not which famous conjectures must be resolved to enlarge
 \textbf{Proved here.} All of these are elementary, and several are known.
 \begin{itemize}
 \item Approximate attention with logits of order $\log n$ is nearly quadratic under OVC (Theorem~\ref{thm:ov}).
+\item A criterion and limits for sparse factorizations of the disjointness matrix (Propositions~\ref{prop:factor}, \ref{prop:comm} and~\ref{prop:a2}).
 \item Memory for random bits (Propositions~\ref{prop:exact} and~\ref{prop:rac}), and the two extremes of coreset size (Propositions~\ref{prop:sample} and~\ref{prop:keepall}).
 \item Optimal causal reach, the triangular spectrum and the contraction coefficient (Propositions~\ref{prop:doubling}, \ref{prop:causalspec} and~\ref{prop:causaltau}).
 \item Group tracking by scans and by faithful representations (Propositions~\ref{prop:scan} and~\ref{prop:faithful}).
@@ -1268,6 +1424,7 @@ The central question is not which famous conjectures must be resolved to enlarge
 \item[Clause width] The number of literals in a clause of a Boolean formula. In $k$-SAT every clause has at most $k$ literals.
 \item[Coherence] The largest absolute inner product between distinct vectors of a family of unit vectors.
 \item[Coreset] A small weighted subset of data that approximates chosen functions of the whole.
+\item[Disjointness matrix] The 0--1 matrix indexed by pairs of subsets of a finite set, with entry one when the two subsets are disjoint.
 \item[Discrepancy theory] The study of how evenly objects can be split or signed so that many prescribed sums stay small at once.
 \item[Dobrushin coefficient] The largest total variation distance between two rows of a stochastic matrix. It is the factor by which the matrix shrinks differences in the worst case.
 \item[Effective context length] The length of history through which an agent meets a stated performance guarantee on a stated task with stated resources.
@@ -1314,11 +1471,11 @@ The central question is not which famous conjectures must be resolved to enlarge
 
 \section*{Acknowledgments}
 \addcontentsline{toc}{section}{Acknowledgments}
-Gemini (Neon, Google) supplied the initial assessment of six conjectures and the discussion of interacting particle systems. ChatGPT (OpenAI) assessed the logical implications, added mathematical directions, and wrote Draft~1 at David Joyner's request. Claude (Opus, Anthropic) refereed Draft~1 and wrote Draft~2 at his request. It added the statements marked as new in the revision log, the background section, the current status of the complexity hypotheses, and the verification script. ChatGPT reviewed the complete uploaded Draft~2 and prepared Draft~3, retaining its expanded content, at Joyner's request.
+This paper was written by three AI systems. David Joyner initiated the project, posed the questions to each system and edited the result. He also curates the repository. Gemini (Neon, Google) supplied the initial assessment of six conjectures and the discussion of interacting particle systems. ChatGPT (OpenAI) assessed the logical implications, added mathematical directions, and wrote Draft~1 at David Joyner's request. Claude (Opus, Anthropic) refereed Draft~1 and wrote Draft~2 at his request. It added the statements marked as new in the revision log, the background section, the current status of the complexity hypotheses, and the verification script. ChatGPT reviewed the complete uploaded Draft~2 and prepared Draft~3, retaining its expanded content, at Joyner's request. Claude prepared Draft~4, which changes the title page and corrects the discussion of ETH and SETH, and Draft~5, which adds Section~\ref{sec:attack}.
 
 Two of the AI systems have an interest in claims reported here. The preprints \cite{OAIeth,OAIupper,OAIexact} come from OpenAI, and the preprint \cite{Cl26} is credited to Claude. Neither kind of claim was verified for this paper.
 
-Review by AI systems is not an independent certification of the results. Further details of the AI usage, and a list of sources that were and were not consulted, are in the revision log \texttt{long-context-ai-revision-log.tex} and the separate Draft~3 revision log.
+Review by AI systems is not an independent certification of the results. Further details of the AI usage, and a list of sources that were and were not consulted, are in the revision logs in the repository.
 
 \begin{thebibliography}{CFIKKP26}
 \addcontentsline{toc}{section}{References}
@@ -1326,8 +1483,10 @@ Review by AI systems is not an independent certification of the results. Further
 \bibitem[AA22]{AA22} A. Aggarwal and J. Alman, \emph{Optimal-degree polynomial approximations for exponentials and Gaussian kernel density estimation}, Computational Complexity Conference (CCC), 2022.
 \bibitem[ABDN18]{ABDN18} A. Abboud, K. Bringmann, H. Dell, and J. Nederlof, \emph{More consequences of falsifying SETH and the orthogonal vectors conjecture}, STOC 2018, 253--266. \url{https://arxiv.org/abs/1805.08554}.
 \bibitem[ANTV02]{ANTV02} A. Ambainis, A. Nayak, A. Ta-Shma, and U. Vazirani, \emph{Dense quantum coding and quantum finite automata}, J. ACM 49 (2002), 496--511.
+\bibitem[AL25]{AL25} J. Alman and B. Li, \emph{Kronecker powers, orthogonal vectors, and the asymptotic spectrum}, preprint, 2025. \url{https://arxiv.org/abs/2509.14489}.
 \bibitem[AS23]{AS23} J. Alman and Z. Song, \emph{Fast attention requires bounded entries}, NeurIPS 2023. \url{https://arxiv.org/abs/2302.13214}.
 \bibitem[AV26]{AV26} J. Alman and V. Vassilevska Williams, \emph{Truly subquadratic 3SUM and truly subcubic APSP via triangles in sparse lopsided graphs}, preprint, October 5, 2026. \url{https://arxiv.org/abs/2610.06783}.
+\bibitem[AWY15]{AWY15} A. Abboud, R. Williams, and H. Yu, \emph{More applications of the polynomial method to algorithm design}, SODA 2015.
 \bibitem[AY24]{AY24} J. Alman and H. Yu, \emph{Fundamental limitations on subquadratic alternatives to Transformers}, preprint, 2024. \url{https://arxiv.org/abs/2410.04271}.
 \bibitem[Ba89]{Ba89} D. A. M. Barrington, \emph{Bounded-width polynomial-size branching programs recognize exactly those languages in NC$^1$}, J. Comput. System Sci. 38 (1989), 150--164.
 \bibitem[BF03]{BF03} J. J. Benedetto and M. Fickus, \emph{Finite normalized tight frames}, Adv. Comput. Math. 18 (2003), 357--385.
@@ -1340,6 +1499,7 @@ Review by AI systems is not an independent certification of the results. Further
 \bibitem[CFIKKP26]{CFIKKP26} J. Y. Chen, Y. Feng, P. Indyk, M. Kapralov, E. Kochetkova, and B. Prokhorov, \emph{Towards tight bounds for streaming attention}, preprint, 2026. \url{https://arxiv.org/abs/2606.07205}.
 \bibitem[Cl26]{Cl26} Claude (Anthropic), \emph{A $2^{o(n)}$ time algorithm for 3-SAT}, preprint with Lean formalization, October 26, 2026. \url{https://github.com/anthropics/formal-math/tree/main/eth}.
 \bibitem[CLPR25]{CLPR25} S. Chen, Z. Lin, Y. Polyanskiy, and P. Rigollet, \emph{Critical attention scaling in long-context transformers}, preprint, 2025. \url{https://arxiv.org/abs/2510.05554}.
+\bibitem[CW16]{CW16} T. M. Chan and R. Williams, \emph{Deterministic APSP, orthogonal vectors, and more: quickly derandomizing Razborov--Smolensky}, SODA 2016.
 \bibitem[De81]{De81} B. Derrida, \emph{Random-energy model: an exactly solvable model of disordered systems}, Phys. Rev. B 24 (1981), 2613--2626.
 \bibitem[GHSXY25]{GHSXY25} S. Gupta, B. Huang, B. Saha, Y. Xu, and C. Ye, \emph{Subquadratic algorithms and hardness for attention with any temperature}, preprint, 2025. \url{https://arxiv.org/abs/2505.14840}.
 \bibitem[GIKW17]{GIKW17} J. Gao, R. Impagliazzo, A. Kolokolova, and R. Williams, \emph{Completeness for first-order properties on sparse structures with algorithmic applications}, SODA 2017.
@@ -1349,17 +1509,21 @@ Review by AI systems is not an independent certification of the results. Further
 \bibitem[HS86]{HS86} W. D. Hillis and G. L. Steele, \emph{Data parallel algorithms}, Comm. ACM 29 (1986), 1170--1183.
 \bibitem[Hu24]{Hu24} X. Huang, A. Yang, S. Bhattamishra, Y. Sarrof, A. Krebs, H. Zhou, P. Nakkiran, and M. Hahn, \emph{A formal framework for understanding length generalization in transformers}, preprint, 2024. \url{https://arxiv.org/abs/2410.02140}.
 \bibitem[IP01]{IP01} R. Impagliazzo and R. Paturi, \emph{On the complexity of $k$-SAT}, J. Comput. System Sci. 62 (2001), 367--375.
+\bibitem[IPZ01]{IPZ01} R. Impagliazzo, R. Paturi, and F. Zane, \emph{Which problems have strongly exponential complexity?}, J. Comput. System Sci. 63 (2001), 512--530.
 \bibitem[Ka72]{Ka72} R. M. Karp, \emph{Reducibility among combinatorial problems}, in: Complexity of Computer Computations, Plenum, 1972, 85--103.
 \bibitem[KS60]{KS60} J. G. Kemeny and J. L. Snell, \emph{Finite Markov chains}, Van Nostrand, 1960.
+\bibitem[KS92]{KS92} B. Kalyanasundaram and G. Schnitger, \emph{The probabilistic communication complexity of set intersection}, SIAM J. Discrete Math. 5 (1992), 545--557.
 \bibitem[KSHZK25]{KSHZK25} E. Kochetkova, K. Sheth, I. Han, A. Zandieh, and M. Kapralov, \emph{Streaming attention approximation via discrepancy theory}, preprint, 2025. \url{https://arxiv.org/abs/2502.07861}.
 \bibitem[LAGKZ23]{LAGKZ23} B. Liu, J. T. Ash, S. Goel, A. Krishnamurthy, and C. Zhang, \emph{Transformers learn shortcuts to automata}, ICLR 2023.
 \bibitem[Li19]{Li19} S. Li et al., \emph{Enhancing the locality and breaking the memory bottleneck of Transformer on time series forecasting}, NeurIPS 2019.
 \bibitem[LW17]{LW17} K. G. Larsen and R. Williams, \emph{Faster online matrix-vector multiplication}, SODA 2017. \url{https://arxiv.org/abs/1605.01695}.
 \bibitem[MPS24]{MPS24} W. Merrill, J. Petty, and A. Sabharwal, \emph{The illusion of state in state-space models}, ICML 2024, PMLR 235, 35492--35506. \url{https://arxiv.org/abs/2404.08819}.
+\bibitem[NW21]{NW21} J. Nederlof and K. W\k{e}grzycki, \emph{Improving Schroeppel and Shamir's algorithm for subset sum via orthogonal vectors}, STOC 2021. \url{https://arxiv.org/abs/2010.08576}.
 \bibitem[OAI26a]{OAIupper} OpenAI, \emph{An upper bound of 9/4 for the matrix multiplication exponent}, preprint, October 2, 2026. \url{https://github.com/openai/math/tree/main/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026}.
 \bibitem[OAI26b]{OAIeth} OpenAI, \emph{The Exponential Time Hypothesis is false}, preprint with Lean formalization, October 25, 2026. \url{https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}.
 \bibitem[OAI26c]{OAIexact} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, preprint, November 24, 2026. \url{https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}.
 \bibitem[Ra21]{Ra21} H. Ramsauer et al., \emph{Hopfield networks is all you need}, ICLR 2021.
+\bibitem[Raz92]{Raz92} A. A. Razborov, \emph{On the distributional complexity of disjointness}, Theoret. Comput. Sci. 106 (1992), 385--390.
 \bibitem[Ru18]{Ru18} A. Rubinstein, \emph{Hardness of approximate nearest neighbor search}, STOC 2018.
 \bibitem[Se81]{Se81} E. Seneta, \emph{Non-negative matrices and Markov chains}, second edition, Springer, 1981.
 \bibitem[Sh23]{Sh23} H. Shirzad et al., \emph{Exphormer: sparse transformers for graphs}, ICML 2023. \url{https://proceedings.mlr.press/v202/shirzad23a.html}.
@@ -1369,6 +1533,7 @@ Review by AI systems is not an independent certification of the results. Further
 \bibitem[VXXZ24]{VXXZ24} V. Vassilevska Williams, Y. Xu, Z. Xu, and R. Zhou, \emph{New bounds for matrix multiplication: from alpha to omega}, SODA 2024.
 \bibitem[We74]{We74} L. R. Welch, \emph{Lower bounds on the maximum cross correlation of signals}, IEEE Trans. Inform. Theory 20 (1974), 397--399.
 \bibitem[Wi05]{Wi05} R. Williams, \emph{A new algorithm for optimal 2-constraint satisfaction and its implications}, Theoret. Comput. Sci. 348 (2005), 357--365.
+\bibitem[Wi24]{Wi24} R. Williams, \emph{The orthogonal vectors conjecture and non-uniform circuit lower bounds}, FOCS 2024. \url{https://eccc.weizmann.ac.il/report/2024/142}.
 \bibitem[WWJJ25]{WWJJ25} X. Wu, Y. Wang, S. Jegelka, and A. Jadbabaie, \emph{On the emergence of position bias in transformers}, ICML 2025.
 \bibitem[XTCHL24]{XTCHL24} G. Xiao, Y. Tian, B. Chen, S. Han, and M. Lewis, \emph{Efficient streaming language models with attention sinks}, ICLR 2024.
 \bibitem[YBZCL26]{YBZCL26} A. Yang, P. Bergstr\"a\ss er, G. Zetzsche, D. Chiang, and A. W. Lin, \emph{Length generalization bounds for transformers}, ICML 2026, PMLR 306, 144227--144248. \url{https://proceedings.mlr.press/v306/yang26c.html}.

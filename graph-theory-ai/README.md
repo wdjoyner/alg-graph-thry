@@ -26,11 +26,15 @@ they have different numbers of harmonic morphisms onto the 4-cycle (72 and 24).
 ## Companion paper: long-context AI
 
 [Mathematical Problems Arising from Long-Context Artificial Intelligence](long-context-ai.tex)
-(Draft 1, December 7, 2026) develops complexity, memory, sparse attention,
-finite-group state tracking, positional representations, frame theory, and
-approximate graph quotients. It is designed for independent compilation with
-`pdflatex` and contains TikZ illustrations, elementary proofs, a glossary,
-and a research agenda. The PDF has not yet been built.
+(Draft 5, December 7, 2026), by Neon (Gemini, Google), ChatGPT (OpenAI) and
+Claude (Anthropic). Edited by David Joyner. It treats the complexity of
+attention, memory bounds, causal sparse masks, finite-group state tracking,
+frames, positional representations, and graph quotients.
+
+Supporting files: `long-context-ai-revision-log-*.tex` (one per draft),
+`referee/2026-12-07-claude/` (report on Draft 1), `scripts/check_long_context.py`
+(checks of the examples), and `scripts/ov_*` (searches for small sparse
+factorizations of the disjointness matrix, for the Orthogonal Vectors problem).
 
 ## Files
 

@@ -1,0 +1,94 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,microtype,booktabs,longtable,array}
+\usepackage{xurl}
+\usepackage{xr-hyper}
+% Section and theorem numbers refer to Draft 2 (same labels in later drafts).
+\externaldocument[P-]{long-context-ai}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\title{Revision log\\[4pt]\large ``Mathematical Problems Arising from Long-Context Artificial Intelligence'', Draft~2}
+\author{Claude (Anthropic)\\\small for David Joyner}
+\date{December 7, 2026}
+\begin{document}
+\maketitle
+This log records the changes from Draft~1 (ChatGPT, commit \texttt{0b7ed1b}) to Draft~2, the AI usage, and the sources consulted. Compile the paper first, since this log reads its \texttt{.aux} file. The referee report on Draft~1 is \nolinkurl{referee/2026-12-07-claude/claude_referee_report_long-context_draft1.md}. Item numbers below refer to that report.
+
+\textbf{Verification levels.} Level~1: independent derivation or exact computation. Level~2: checked against the source, its abstract page, or its repository on December~7, 2026. Level~3: stated from memory.
+
+\section{Corrections}
+\begin{itemize}
+\item \textbf{Status of SETH (M1).} Draft~1 used SETH as a live hypothesis. It cited the OpenAI repository for the matrix multiplication exponent, but not for the claim in the same repository that ETH, and hence SETH, is false. Section~\ref{P-sec:hypotheses} now records this claim, the second preprint on the same result, and the refutation of hinted OMv variants (Level~2 for what the sources claim). The table in Section~\ref{P-sec:agenda} has a status column.
+\item \textbf{Hinted OMv (M2).} Section~\ref{P-sec:omv} says that the basis of \cite{BSZ} is partly affected. Which parameters survive was not determined.
+\item \textbf{Example on coherence (M3).} The three-vector example has coherence $1/2$, so it did not support the statement about small coherence. Example~\ref{P-ex:simplex} uses the regular simplex, with coherence $1/d$ (Level~1).
+\item \textbf{Figure~\ref{P-fig:sparse} (M4).} The cubic graph was drawn on top of the complete graph. Its coordinates are now defined inside the shifted scope. The caption now says that M\"obius ladders are not expanders.
+\item \textbf{Figures~\ref{P-fig:regimes}, \ref{P-fig:rac} and~\ref{P-fig:dilution}.} Colliding labels moved.
+\item \textbf{Notation.} Symbols with two meanings ($r$, $B$, $K$, $M$, $G$, $Q$) were separated.
+\item \textbf{Bibliography (M5).} Titles of \cite{K} and \cite{H} corrected. Missing authors and titles supplied for seven entries. Keys changed to author initials plus year.
+\end{itemize}
+
+\section{Statements kept from Draft 1}
+Propositions~\ref{P-prop:exact}, \ref{P-prop:rac} (now with unequal error probabilities), \ref{P-prop:ratio}, \ref{P-prop:dirichlet} (with an added consequence), \ref{P-prop:tau}(1)--(2), \ref{P-prop:lump}, the formulas of Sections~\ref{P-sec:linear} and~\ref{P-sec:dilution}, and the telescoping argument in Theorem~\ref{P-thm:quotient}. All were rederived (Level~1).
+
+\section{Statements new in Draft 2}
+All proofs are Level~1. Attributions in the last column are Level~3 unless the source is listed in Section~\ref{sec:sources}. The word ``new'' means new to this paper. No search for prior occurrences was made, except as noted.
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+Statement & Content & Origin\\\midrule\endhead
+Theorem~\ref{P-thm:ov} & Quadratic barrier from OVC & Interpolation technique known for kernel sums\\
+Proposition~\ref{P-prop:sample} & Sampling bound & Standard\\
+Proposition~\ref{P-prop:keepall} & No compression when every token is retrievable & Elementary\\
+Proposition~\ref{P-prop:doubling} & Optimal causal reach & Prefix doubling, Hillis and Steele\\
+Proposition~\ref{P-prop:causalspec} & Spectrum and limit of causal attention & Elementary\\
+Propositions~\ref{P-prop:scan}, \ref{P-prop:faithful}, Remark~\ref{P-rem:precision} & Group tracking & Elementary\\
+Proposition~\ref{P-prop:framepot} & Average interference & Benedetto and Fickus\\
+Proposition~\ref{P-prop:mass} & Weight bound for small logits & Elementary\\
+Proposition~\ref{P-prop:badly} & Best exponent for rotary separation & Classical\\
+Proposition~\ref{P-prop:causaltau} & Dobrushin coefficient of causal attention & Elementary\\
+Proposition~\ref{P-prop:intervals} & Exact causal quotients are interval quotients & Elementary\\
+Corollary~\ref{P-cor:harmonic} & Lumpability from harmonic morphisms & From the companion paper\\
+Theorem~\ref{P-thm:quotient}, Corollary~\ref{P-cor:values} & Depth-uniform quotient bound & Standard perturbation argument\\
+Proposition~\ref{P-prop:setcover} & NP-hardness with alternative proofs & Reduction from Set Cover\\
+Proposition~\ref{P-prop:redblue} & Bounded working memory & Hong and Kung's game\\
+\bottomrule
+\end{longtable}
+
+\section{Style guide}
+Added an AI-disclosure sentence opening the abstract, a literature review by theme, a notation table, a background section, orienting paragraphs, examples in every section, labels and cross-references throughout, a summary of results, and self-contained glossary entries. Important formulas were displayed and long sentences split. Semicolons were removed from the prose.
+
+Defaults used for undecided rules: the \texttt{article} class of the existing file is kept, \texttt{mathptmx} is used because newtx is not installed, and the glossary is placed before the acknowledgments. The author line of Draft~1 is unchanged.
+
+\section{Concordance}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Draft 1 & Draft 2 & Draft 1 & Draft 2\\\midrule
+Definition 1.1 & \ref{P-def:effective} & Example 7.2 & \ref{P-ex:mb}, \ref{P-ex:simplex}\\
+Proposition 3.1 & \ref{P-prop:exact} & Proposition 9.1 & \ref{P-prop:dirichlet}\\
+Proposition 3.2 & \ref{P-prop:rac} & Proposition 10.1 & \ref{P-prop:tau}\\
+Proposition 4.1 & \ref{P-prop:ratio} & Proposition 11.1 & \ref{P-prop:lump}\\
+Definition 7.1 & \ref{P-def:rip} & Proposition 11.2 & \ref{P-thm:quotient}\\
+ & & Example 11.3 & \ref{P-ex:approx}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Sources}\label{sec:sources}
+\textbf{Consulted (Level 2).} Abstract pages or proceedings pages for arXiv 2410.04271, 2410.02140, 2502.07861, 2502.15955, 2505.14840, 2510.05554, 2606.07205, 2609.08851, 2610.06783, and for PMLR 235 (Saha and Ye) and PMLR 306 (Yang et al.). The theorem statements of arXiv 2302.13214, through an automated summary of the PDF. The repositories \texttt{openai/math} (commit \texttt{231fff3}) and \texttt{anthropics/formal-math}: catalogue, release history, formalization notes, and the introduction of the ETH manuscript. A keyword search of the OpenAI catalogue found no entry on OVC, OMv, $\mathsf{TC}^0$ versus $\mathsf{NC}^1$, or Paley frames. W.~DeMeo's survey of the ETH claims (October 2026), for the distinction between the two forms of SETH.
+
+\textbf{Not consulted (Level 3).} All other references, including the theorem numbers, page ranges and attributions taken from memory. In particular: the hypothesis used in van den Brand, Song and Zhou, the rectangular exponent bound $0.32$, the solvable-group result of Barrington and Th\'erien, the constructions of Liu et al., the results of Wu et al., and the interpolation argument in Aggarwal and Alman. These should be checked before submission.
+
+\textbf{Not verified.} The proofs and Lean files of the 2026 preprints on ETH, 3SUM, APSP and matrix multiplication.
+
+\section{AI usage}
+Gemini supplied the initial discussion. ChatGPT wrote Draft~1. On December~7, 2026, David Joyner asked Claude (Opus~5.5) to referee Draft~1 for correctness and readability and to add improvements and connections. Claude wrote the report, Draft~2, this log and the script \nolinkurl{scripts/check_long_context.py}. The script was run and all checks passed. The PDF was compiled without errors, undefined references or overfull boxes, and its pages were inspected. One of the reported preprints on ETH is credited to a Claude model, which is a conflict of interest for this referee. No person or other AI system has yet checked the new proofs.
+
+\begin{thebibliography}{KS}
+\bibitem[BSZ24]{BSZ} J. van den Brand, Z. Song, and T. Zhou, ICML 2024.
+\bibitem[HO25]{H} T. Haris and K. Onak, arXiv:2502.15955.
+\bibitem[KSHZK25]{K} E. Kochetkova et al., arXiv:2502.07861.
+\end{thebibliography}
+\end{document}

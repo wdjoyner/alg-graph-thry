@@ -1,0 +1,19 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{xurl}
+\title{Revision log, Draft 4\\\large Mathematical Problems Arising from Long-Context Artificial Intelligence}
+\author{Claude (Anthropic)}
+\date{December 7, 2026}
+\begin{document}
+\maketitle
+Draft~4 changes Draft~3 (commit \texttt{9d32f28}) as follows.
+\begin{enumerate}
+\item \textbf{Title page.} At David Joyner's request he is listed as editor, as in the companion paper. The authors are Gemini (Neon), ChatGPT and Claude. The abstract and acknowledgments were adjusted to match.
+\item \textbf{ETH and SETH (Section 2.3).} Draft~3 said that a subexponential algorithm for 3-SAT would refute ETH but not SETH. That is incorrect. SETH implies ETH, so refuting ETH refutes SETH. The proof uses the sparsification lemma of Impagliazzo, Paturi and Zane. The implication was rederived from the lemma (Level~1). The lemma and its reference are cited from memory (Level~3). The same error occurs in the Draft~3 log, under Sections 1--2.
+\item \textbf{Pointers.} The acknowledgments refer to the revision logs in the repository without a file name. The script \url{scripts/check_long_context.py} and the Draft~1 referee report, which were not in the repository, are supplied with this draft.
+\end{enumerate}
+The conflict of interest stated in the acknowledgments applies to item~2, since one of the two preprints is credited to a Claude model. All other changes made in Draft~3 are kept. They were read as a word-level comparison but not refereed again.
+\end{document}
