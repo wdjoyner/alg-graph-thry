@@ -42,17 +42,17 @@
 \tikzset{unit/.style={draw,rounded corners,align=center,minimum height=8mm,fill=blue!7},vertex/.style={circle,fill=black,inner sep=2pt},arr/.style={-{Stealth},thick}}
 \title{Mathematical Problems Arising from Long-Context Artificial Intelligence\\
 \large Complexity, Memory, Graph Theory, and Representation Theory\\
-\normalsize Draft 8}
+\normalsize Draft 9}
 \author{Neon (Gemini, Google) \and ChatGPT (OpenAI) \and Claude (Anthropic)}
 \date{Edited by David Joyner\\\small\texttt{wdjoyner@gmail.com}\\[10pt]\normalsize December 8, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-This paper was written by three AI systems and edited by David Joyner. Gemini (``Neon'') supplied the initial assessment and the analogy with human memory. ChatGPT wrote Drafts~1 and~3, and Claude wrote Drafts~2 and~4 to~8. See the Acknowledgments for details.
+This paper was written by three AI systems and edited by David Joyner. Gemini (``Neon'') supplied the initial assessment and the analogy with human memory. ChatGPT wrote Drafts~1 and~3, and Claude wrote Drafts~2 and~4 to~8, and ChatGPT added the number-theoretic companion summary in Draft~9. See the Acknowledgments for details.
 
 This paper is an expository research prospectus on the mathematics of long contexts. We distinguish the number of tokens that a Transformer accepts from the amount of history that an AI agent can use reliably. We collect elementary results on attention complexity, memory, sparse masks, group-valued state tracking, associative memory, positional encodings and graph quotients, and we list research questions.
 
-Four statements tie these topics together. First, the quadratic barrier for attention follows from the Orthogonal Vectors Conjecture alone. This matters because recent preprints claim algorithms that would refute the Strong Exponential Time Hypothesis, its usual basis. Second, attention with logits of size $o(\log n)$ cannot concentrate on a single token, so concentration on a single token requires logits at the scale where the worst-case barrier appears (at suitable constants and accuracy). Third, the worst-case one-step oscillation contraction coefficient for causal attention is determined exactly by the smallest weight placed on the first token. Fourth, the error of an approximate quotient of attention stays bounded at every depth when the quotient contracts. No originality is claimed for the elementary results. The proposed applications are research questions, not guarantees. This is a companion to \emph{Graph Theory and the Mathematical Foundations of Artificial Intelligence} \cite{CCC26}.
+Four statements tie these topics together. First, the quadratic barrier for attention follows from the Orthogonal Vectors Conjecture alone. This matters because recent preprints claim algorithms that would refute the Strong Exponential Time Hypothesis, its usual basis. Second, attention with logits of size $o(\log n)$ cannot concentrate on a single token, so concentration on a single token requires logits at the scale where the worst-case barrier appears (at suitable constants and accuracy). Third, the worst-case one-step oscillation contraction coefficient for causal attention is determined exactly by the smallest weight placed on the first token. Fourth, the error of an approximate quotient of attention stays bounded at every depth when the quotient contracts. Draft~9 also summarizes a companion study of finite Fourier conditioning, weighted phase recurrence, arithmetic frequency schedules, and their conditional implications for long-context retrieval. No originality is claimed for the elementary results. The proposed applications are research questions, not guarantees. This is a companion to \emph{Graph Theory and the Mathematical Foundations of Artificial Intelligence} \cite{CCC26}.
 \end{abstract}
 \setcounter{tocdepth}{1}
 \tableofcontents
@@ -1173,6 +1173,93 @@ A near recurrence of $\rho$ does not by itself imply a collision of complete tok
 Propositions~\ref{prop:dirichlet} and~\ref{prop:badly} settle the exponent of $s_\rho(N)$ for fixed $r$. Find good constants, uniformly in $r$, under finite precision. Compare roots of unity, algebraic frequencies and low-discrepancy constructions. Replace operator separation by a metric on actual query--key logits.
 \end{question}
 
+\subsection{Number theory and finite-horizon frequency design}\label{sec:numbertheory}
+The companion paper \emph{Number theory in Long-Context Artificial Intelligence} \cite{Jo26nt} develops the arithmetic and harmonic-analysis aspects of this section. Its central distinction is between finite Fourier conditioning, simultaneous phase recurrence, pointwise sidelobes, and semantic retrieval. A schedule can perform well by one criterion and poorly by another.
+
+\textbf{Fourier conditioning.} Write $\alpha_j=\theta_j/(2\pi)$ and let $\Lambda=\{\pm\alpha_j:1\leq j\leq r\}$, assuming all $2r$ frequencies are distinct modulo one. Let $V_{t,\lambda}=e^{2\pi it\lambda}$ for $1\leq t\leq N$, $G=V^*V$, and $\delta$ be the minimum circular distance between distinct elements of $\Lambda$. The classical large-sieve estimate gives
+\[
+ (N-\delta^{-1})\|u\|^2\leq\|Vu\|^2
+ \leq(N+\delta^{-1})\|u\|^2.
+\]
+For $N\delta>1$, it follows that
+\[
+ \|G/N-I\|_{2\to2}\leq (N\delta)^{-1},
+ \qquad
+ \kappa(G)\leq\frac{N\delta+1}{N\delta-1}.
+\]
+Here $\kappa(G)$ is the ratio of the extreme eigenvalues. This is a guarantee for the identifiability of fixed Fourier coefficients, not for semantic attention.
+
+For $r=64$ and $\alpha_j=500000^{-(j-1)/64}/(2\pi)$, the closest pair of positive frequencies differs by about $8.89\cdot10^{-8}$. At $N=128000$, the lower large-sieve bound is vacuous. The exact normalized correlation of two Fourier columns separated by $\delta$ is
+\[
+ R_N(\delta)=\frac{|\sin(\pi N\delta)|}{N|\sin(\pi\delta)|}.
+\]
+It is approximately $0.999787$ here. Their two-column Gram matrix has condition number about $9.4\cdot10^3$. Thus actual ill-conditioning can be shown, rather than inferred from the failure of a sufficient condition. At one million lags a spacing floor of $4\cdot10^{-6}$ guarantees a condition number at most $5/3$ for a retrieval subsystem. A global distance anchor $\alpha_1=1/(4N)$ must be treated separately, since its positive and negative frequencies are only $1/(2N)$ apart.
+
+\textbf{Orthogonality versus aliasing.} If $\alpha_j=j/N$ and $N>2r$, the signed Fourier columns are exactly orthogonal, so $G=NI$. Yet $\rho(N)=I$. No positional matrix coefficient distinguishes lag $N$ from zero. A mean-square inequality is not a pointwise sidelobe bound.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=4.6cm,y=3cm]
+\draw[arr] (0,0)--(2.1,0) node[right]{$t$};
+\draw[arr] (0,0)--(0,1.12) node[above]{$|S(t)|/8$};
+\draw[dashed,gray] (0,1)--(2,1);
+\draw[blue,thick,domain=.008:.992,samples=120] plot (\x,{abs(sin(1440*\x)/(8*sin(180*\x)))});
+\draw[blue,thick,domain=1.008:1.992,samples=120] plot (\x,{abs(sin(1440*\x)/(8*sin(180*\x)))});
+\foreach \x/\lab in {0/0,1/N,2/2N}{\fill[orange!85!black] (\x,1) circle (1.5pt);\node[below] at (\x,0){$\lab$};}
+\end{tikzpicture}
+\caption{Eight equally spaced frequencies give exact Fourier orthogonality and exact periodic aliasing at the same time. The curve interpolates the integer-lag power sum.}\label{fig:nt-alias}
+\end{figure}
+
+\textbf{Weighted and subset recurrence.} For a fixed coefficient vector let $S_c(t)=\sum_j c_j e^{2\pi it\alpha_j}$. If $A$ is a nonempty subset and each $t\alpha_j$, $j\in A$, lies within $\epsilon$ of an integer, then
+\[
+ |S_c(t)-S_c(0)|
+ \leq 2\pi\epsilon\sum_{j\in A}|c_j|
+      +2\sum_{j\notin A}|c_j|.
+\]
+Expand the difference and apply the triangle inequality to prove the estimate. Dirichlet's argument, as in Proposition~\ref{prop:dirichlet}, gives such a lag at most $Q^{|A|}$ for $\epsilon=1/Q$. For four channels carrying $99$ percent of the normalized coefficient mass, $Q=100$ gives a lag at most $10^8$ with score change below $0.083$. Such a bound can be relevant within a billion-token horizon even when a full 64-channel recurrence bound is enormous. It is not an empirical estimate for trained heads.
+
+The number-field construction in Proposition~\ref{prop:badly} attains the optimal exponent for a full basis. A proper subset need not inherit that exponent. The classical Littlewood conjecture concerns the product
+\[
+ \liminf_{t\to\infty}t\|t\alpha\|_{\R/\Z}\|t\beta\|_{\R/\Z}=0,
+\]
+where the subscript denotes distance to an integer. If true it rules out a positive uniform lower bound on this product, but does not force both coordinates to be near zero simultaneously. The longstanding continued-fraction problem for algebraic irrationals of degree above two also explains why a full field basis cannot replace subset analysis.
+
+\textbf{Rational schedules and graph spectra.} Rational frequencies $\alpha_j=a_j/q_j$ in lowest terms give exact period $\operatorname{lcm}(q_1,\ldots,q_r)$. For coprime denominators $5,7,11$, the total period is 385, whereas two-channel periods are 35, 55 and 77. Exact period is not the same as approximate or weighted recurrence. Integer modular reduction can evaluate rational phases without accumulated frequency-multiplication error.
+
+For $\alpha_j=a_j/L$ and weights $w_j\geq0$ of sum one, define
+\[
+ K(t)=\sum_j w_j\cos(2\pi a_jt/L).
+\]
+This is precisely the spectrum of the normalized weighted Cayley adjacency operator on $\Z/L\Z$,
+\[
+ (Pf)(x)=\tfrac12\sum_j w_j(f(x+a_j)+f(x-a_j)).
+\]
+Indeed, substitution shows that $x\mapsto e^{2\pi itx/L}$ is an eigenvector with eigenvalue $K(t)$. Hence controlling positional sidelobes is related to controlling graph eigenvalues. For $L=12$, generators $\pm1,\pm5$ and equal weights give $K(6)=-1$, although the graph is connected. A prime $p\equiv1\pmod4$ and the quadratic-residue graph give eigenvalues $(-1\pm\sqrt p)/(p-1)$ at nonzero lags by the classical Gauss sum formula. This is a dense arithmetic example, not a sparse billion-token construction.
+
+Uniform independent cyclic generators give a rigorous random baseline. With equal weights, Hoeffding's inequality and a union bound yield
+\[
+ \Pr\!\left(\max_{1\leq t<L}|K(t)|>\mu\right)
+ \leq2(L-1)e^{-r\mu^2/2}.
+\]
+For $L=10^9+1$ and $\mu=1/2$, $r=200$ makes the bound less than one. This suffices for existence, not a necessary dimension. It does not enforce multiscale constraints. Classical power-sum problems ask for pointwise bounds on sums of unit complex numbers raised to integer powers. This is an appropriate tool for studying positional sidelobes.
+
+\textbf{Finite precision and multiscale structure.} Perturbing each normalized frequency by at most $\tau$ changes $K(t)$ and the rotation operator in norm by at most $2\pi N\tau$ over $t\leq N$. At a billion lags a sufficient absolute frequency tolerance for kernel error at most $0.01$ is approximately $1.59\cdot10^{-12}$ cycles per token. Additional phase-evaluation errors must be accounted for separately. A dyadic angular frequency divided by $2\pi$ need not be dyadic.
+
+For independent frequencies uniformly sampled in bands of widths $\ell_j$, the expected phase has modulus bounded by $\min(1,1/(\pi t\ell_j))$. The companion paper uses concentration and union bounds to control the probability of large sidelobes and subset collisions. A narrow low-frequency band cannot be treated as uniformly mixed at short lags. This quantifies the tradeoff between slow global distance signals and retrieval spectra with small sidelobes.
+
+\textbf{A conditional payoff for retrieval.} Suppose the target score is $a+b_*$, the distractor scores are $aK(t_j)+b_j$, $a>0$, $K(0)=1$, $K(t_j)\leq\mu<1$, and $b_j-b_*\leq B_0$. Then for $n$ tokens the target softmax probability obeys
+\[
+ p_*\geq\frac{1}{1+(n-1)\exp[-a(1-\mu)+B_0]}.
+\]
+Inverting gives the sufficient token budget for a specified probability $p$,
+\[
+ n\leq1+\frac{1-p}{p}\exp(a(1-\mu)-B_0).
+\]
+With $a=32$, $B_0=0$, and $p=0.9$, the sufficient bound on $\mu$ is about $0.50$ at one million tokens and $0.284$ at one billion. This makes the proposed payoff quantitative, but depends on the target-centered score and content assumptions. Actual learned coefficients vary with the tokens.
+
+\textbf{Research program.} The companion paper distinguishes classical conjectures from proposed finite-horizon questions. It asks for efficient deterministic small-bias spectra, bandwise derandomization of multiscale designs, and subset-robust arithmetic constructions. The random existence results are proved, not conjectural. The precise status and novelty of the deterministic questions require further literature review. The experimental program compares geometric, spacing-constrained, jittered, algebraic, and rational schedules using Gram conditioning, sidelobes, subset recurrence, and sensitivity to numerical precision. It then proposes model-level tests at matched dimension, cache and adaptation budget, with worst-position retrieval and short-context accuracy as separate metrics.
+
+The payoff would be a better positional subsystem, conditional on learned representations and the availability of computational resources. Neither the arithmetic estimates nor the conjectures remove the dense-attention complexity, the information-theoretic memory limits, or the constant-depth algebraic reasoning obstruction discussed in Sections~\ref{sec:complexity}, \ref{sec:information}, and~\ref{sec:groups}.
+
 \section{Stability of attention compositions}\label{sec:stability}
 A deep network composes many attention matrices. If each one contracts, differences between tokens disappear exponentially fast. This section states the basic estimate, and finds the exact contraction coefficient in the causal case.
 
@@ -1624,7 +1711,7 @@ The central question is not which famous conjectures must be resolved to enlarge
 
 \section*{Acknowledgments}
 \addcontentsline{toc}{section}{Acknowledgments}
-This paper was written by three AI systems. David Joyner initiated the project, posed the questions to each system and edited the result. He also curates the repository. Gemini (Neon, Google) supplied the initial assessment of six conjectures and the discussion of interacting particle systems. ChatGPT (OpenAI) assessed the logical implications, added mathematical directions, and wrote Draft~1 at David Joyner's request. Claude (Opus, Anthropic) refereed Draft~1 and wrote Draft~2 at his request. It added the statements marked as new in the revision log, the background section, the current status of the complexity hypotheses, and the verification script. ChatGPT reviewed the complete uploaded Draft~2 and prepared Draft~3, retaining its expanded content, at Joyner's request. Claude prepared Draft~4, which changes the title page and corrects the discussion of ETH and SETH, Draft~5, which adds Section~\ref{sec:attack}, Draft~6, which adds Section~\ref{sec:human}, Draft~7, which adds Section~\ref{sec:practice}, and Draft~8, which adds the results for $k=5$ in Section~\ref{sec:attack}. David Joyner ran the search for $k=5$. Section~\ref{sec:human} is adapted from a note on human memory analogies written by Gemini (Neon).
+This paper was written by three AI systems. David Joyner initiated the project, posed the questions to each system and edited the result. He also curates the repository. Gemini (Neon, Google) supplied the initial assessment of six conjectures and the discussion of interacting particle systems. ChatGPT (OpenAI) assessed the logical implications, added mathematical directions, and wrote Draft~1 at David Joyner's request. Claude (Opus, Anthropic) refereed Draft~1 and wrote Draft~2 at his request. It added the statements marked as new in the revision log, the background section, the current status of the complexity hypotheses, and the verification script. ChatGPT reviewed the complete uploaded Draft~2 and prepared Draft~3, retaining its expanded content, at Joyner's request. Claude prepared Draft~4, which changes the title page and corrects the discussion of ETH and SETH, Draft~5, which adds Section~\ref{sec:attack}, Draft~6, which adds Section~\ref{sec:human}, Draft~7, which adds Section~\ref{sec:practice}, and Draft~8, which adds the results for $k=5$ in Section~\ref{sec:attack}. David Joyner ran the search for $k=5$. ChatGPT prepared Draft~9 by adding Section~\ref{sec:numbertheory}, summarizing the companion number-theory manuscript. The earlier mathematical content was retained. Section~\ref{sec:human} is adapted from a note on human memory analogies written by Gemini (Neon).
 
 Two of the AI systems have an interest in claims reported here. The preprints \cite{OAIeth,OAIupper,OAIexact} come from OpenAI, and the preprint \cite{Cl26} is credited to Claude. Neither kind of claim was verified for this paper.
 
@@ -1698,5 +1785,6 @@ Review by AI systems is not an independent certification of the results. Further
 \bibitem[YBZCL26]{YBZCL26} A. Yang, P. Bergstr\"a\ss er, G. Zetzsche, D. Chiang, and A. W. Lin, \emph{Length generalization bounds for transformers}, ICML 2026, PMLR 306, 144227--144248. \url{https://proceedings.mlr.press/v306/yang26c.html}.
 \bibitem[Ze26]{Ze26} G. Zetzsche, H. Jiang, A. Yang, P. Bergstr\"a\ss er, M. S\"alzer, D. Chiang, and A. W. Lin, \emph{Length generalization for transformers via compression}, preprint, 2026. \url{https://arxiv.org/abs/2609.08851}.
 \bibitem[Zh24]{Zh24} H. Zhou et al., \emph{What algorithms can transformers learn? A study in length generalization}, ICLR 2024. \url{https://arxiv.org/abs/2310.16028}.
+\bibitem[Jo26nt]{Jo26nt} D. Joyner, \emph{Number theory in Long-Context Artificial Intelligence}, Draft 1 (2026), AI-aided companion manuscript. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
 \end{thebibliography}
 \end{document}
