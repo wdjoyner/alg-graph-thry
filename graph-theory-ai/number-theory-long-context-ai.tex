@@ -8,6 +8,7 @@
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
 \setlength{\parskip}{4pt}
+\raggedbottom
 \numberwithin{equation}{section}
 \numberwithin{figure}{section}
 \newtheorem{theorem}{Theorem}[section]
@@ -37,11 +38,13 @@
 \title[Number Theory in Long-Context AI]{Number theory in Long-Context Artificial Intelligence}
 \author{ChatGPT (OpenAI)}
 \author{Gemini (Neon, Google)}
-\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}; December 8, 2026; Draft 2}
+\author{Claude (Anthropic)}
+\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 8, 2026. Draft 3}
 \begin{document}
 \begin{abstract}
-This paper was written by ChatGPT (OpenAI) and Gemini (Neon, Google) and edited by David Joyner. Gemini supplied the initial proposals, and ChatGPT developed the mathematical analysis and exposition. See the Acknowledgments for further details.
-We study rotary positional embeddings as finite-dimensional orthogonal representations of the integer group. Four distinct objectives are considered: conditioning of finite Fourier systems, recurrence of weighted phases, suppression of pointwise sidelobes, and retrieval in a model with softmax attention. We give explicit bounds and counterexamples, relate rational frequency design to the spectra of cyclic Cayley graphs, and derive finite-horizon perturbation and random-design estimates. Classical problems in simultaneous Diophantine approximation and complexity theory are placed alongside proposed conjectures about multiscale spectra and length extrapolation. The goal is to identify mathematically testable mechanisms for extending usable context, not to claim that a positional encoding alone solves long-context reasoning. No novelty is claimed for the classical or elementary ingredients.
+This paper was written by ChatGPT (OpenAI), Gemini (Neon, Google) and Claude (Anthropic), and edited by David Joyner. Gemini supplied the initial proposals, ChatGPT developed the mathematical analysis and exposition, and Claude refereed Draft 2 and added results and conjectures in Draft 3. See the Acknowledgments for further details.
+We study rotary positional embeddings as finite-dimensional orthogonal representations of the integer group. Four distinct objectives are considered: conditioning of finite Fourier systems, recurrence of weighted phases, suppression of pointwise sidelobes, and retrieval in a model with softmax attention. We give explicit bounds and counterexamples, relate rational frequency design to the spectra of cyclic Cayley graphs, and derive finite-horizon perturbation and random-design estimates.
+For the usual geometric frequencies with an integer base, we determine the dimension of the recurrence torus and bound the recurrence exponent between $1/m$ and $1/(m-1)$, where $m$ is that dimension. We observe that a finite-field construction of Chung and Katz gives 64 rotations whose normalized exponential sums are at most $1/2$ at every lag up to one billion. We also prove matching upper and lower estimates, up to a constant factor, for the softmax weight lost to distant positions. Classical problems in simultaneous Diophantine approximation and complexity theory are placed alongside proposed conjectures about multiscale spectra and length extrapolation. The goal is to identify mathematically testable mechanisms for extending usable context, not to claim that a positional encoding alone solves long-context reasoning. No priority is claimed.
 \end{abstract}
 \maketitle
 \setcounter{tocdepth}{2}
@@ -55,14 +58,18 @@ Consider a reference to a lemma buried in a long mathematical manuscript. A mode
 \subsection{Summary of contributions}
 The mathematical results below separate four quantities that have sometimes been conflated. The large sieve controls the Gram matrix of a finite Fourier system. It does not bound every Fourier sidelobe. Simultaneous approximation controls the return of a vector of phases to the origin. A weighted version controls recurrence when only a few rotation blocks contribute materially. The normalized adjacency spectrum of a cyclic Cayley graph gives an exact interpretation of one positional kernel. A softmax calculation then shows what margin would be required for reliable retrieval in an idealized model.
 
+Three results concern the running example directly. Theorem~\ref{thm:geomrec} shows that the recurrence of a geometric schedule depends on whether its base is a perfect power. Theorem~\ref{thm:katz} supplies an explicit schedule with 64 channels and horizon above one billion. Theorem~\ref{thm:softcap} shows that the average of $e^{aK(t)}$, rather than the largest sidelobe, controls retrieval in the idealized model. Section~\ref{sec:new} then states six conjectures, one of which is a known open problem, and five research questions.
+
 The practical research objective is a schedule with good local resolution, manageable long-range ambiguity, and robustness under finite precision. We state proposed conjectures separately from the established estimates. We do not assert that the conjectures are novel or that they hold for trained models.
 
 \subsection{Literature review}\label{sec:lit}
-The representation underlying RoPE is introduced in Su et al.\ \cite{Su24}. Position Interpolation \cite{CWCT23} and YaRN \cite{PQFS24} alter positional scales to adapt models to longer contexts. Their empirical success motivates arithmetic frequency design but does not establish that arithmetic recurrence is the main cause of long-context failures. Barbero et al.\ \cite{BVP+25} investigate the roles of different frequencies and the limits of a universal decay interpretation. Liu et al.\ \cite{LHP+24} document positional effects in retrieval tasks. These are task- and model-dependent observations.
+The representation underlying RoPE is introduced in Su et al.\ \cite{Su24}. Position Interpolation \cite{CWCT23} and YaRN \cite{PQFS24} alter positional scales to adapt models to longer contexts. Their empirical success motivates arithmetic frequency design but does not establish that arithmetic recurrence is the main cause of long-context failures. Barbero et al.\ \cite{BVP+25} investigate the roles of different frequencies and the limits of a universal decay interpretation. Liu et al.\ \cite{LHP+24} document positional effects in retrieval tasks. These are task- and model-dependent observations. Men et al.\ \cite{MXW+24} argue that the base of a geometric schedule limits the usable context length. Wang et al.\ \cite{WKL+24} round each wavelength to an integer, which is a rational schedule in the sense of Section~\ref{sec:arithmetic}.
 
 The classical large sieve of Montgomery and Vaughan \cite{MV73} and the Hilbert-inequality approach \cite{MV74} supply the finite Fourier estimates. Moitra \cite{Mo15} and Aubel and B\"olcskei \cite{AB19} study Vandermonde conditioning in super-resolution. This literature is particularly relevant to the separation of close frequencies. Dirichlet approximation, transference and badly approximable systems are treated in Cassels \cite{Ca57} and Schmidt \cite{Sc80}. The Littlewood conjecture and the exceptional-set theorem of Einsiedler, Katok and Lindenstrauss \cite{EKL06} concern multiplicative, rather than maximum-norm, approximation.
 
-Cyclic Cayley graphs connect our problem with character sums and random graph expansion. The theorem of Alon and Roichman \cite{AR94} gives a general logarithmic-size random generating-set construction. We prove an elementary cyclic-group version for the particular kernel here. Finally, Alman and Song \cite{AS23} analyze approximate dense attention under entry bounds. Their complexity results show why a good positional code cannot by itself remove the cost of attention.
+Cyclic Cayley graphs connect our problem with character sums and random graph expansion. The theorem of Alon and Roichman \cite{AR94} gives a general logarithmic-size random generating-set construction. We prove an elementary cyclic-group version for the particular kernel here. Deterministic constructions are due to Chung \cite{Ch89} and Katz \cite{Ka89} for certain cyclic groups, and to Jalan and Moshkovitz \cite{JM21} for all finite abelian groups. Andersson \cite{An07} used the theorem of Katz to settle power-sum problems of Montgomery and Tur\'an. These are the sidelobe problems of this paper in another language.
+
+The positions $x_0,\ldots,x_N$ of Section~\ref{sec:alias} lie on a flat torus in a sphere. When the schedule is rational they form part of a commutative group code. Siqueira and Costa \cite{SC08} bound such codes by lattice packings in half the dimension. The general bounds for spherical codes are due to Delsarte, Goethals and Seidel \cite{DGS77} and to Kabatiansky and Levenshtein \cite{KL78}. Finally, Alman and Song \cite{AS23} analyze approximate dense attention under entry bounds. Their complexity results show why a good positional code cannot by itself remove the cost of attention.
 
 \subsection{Notation}\label{sec:notation}
 The following symbols are used throughout. A horizon $N$ is the largest lag tested. A window of $n$ consecutive tokens has maximum lag $n-1$.
@@ -82,6 +89,10 @@ $w,c$ & Nonnegative normalized weights and complex coefficients\\
 $L$ & Period of a rational schedule, or an ambient cyclic-group order\\
 $h$ & Radius of a local neighborhood excluded from a sidelobe test\\
 $\mu$ & Maximum absolute sidelobe on a specified range\\
+$B,m$ & Base of a geometric schedule, and dimension of its recurrence torus\\
+$a$ & Coupling: the logit of the positional peak\\
+$I_n$ & Modified Bessel function of the first kind\\
+$I(\mu)$ & Rate function $\sup_{s\geq0}(s\mu-\log I_0(s))$\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -165,20 +176,20 @@ For distinct frequencies $\Lambda\subset\T$, the Fourier--Vandermonde matrix is
 \]
 Its Gram matrix is $G=V^*V$. If $|\Lambda|\geq2$, its minimum separation is
 \[
- \delta=\min_{\lambda\ne\mu}\dist{\lambda-\mu}.
+ \delta=\min_{\lambda\ne\lambda'}\dist{\lambda-\lambda'}.
 \]
 \end{definition}
 For a real score use the signed set $\Lambda=\{\alpha_1,-\alpha_1,\ldots,\alpha_M,-\alpha_M\}$ and check that there are no repeated entries. In particular, zero and $1/2$ need separate treatment. The following classical estimate applies to arbitrary complex coefficients, so it also applies to conjugate-paired ones.
 
 \begin{theorem}[Large-sieve estimate, classical]\label{thm:mv}
-For distinct frequencies and every vector $u\in\C^{|\Lambda|}$,
+For at least two distinct frequencies and every vector $u\in\C^{|\Lambda|}$,
 \begin{equation}\label{eq:mv}
  (N-\delta^{-1})\norm{u}^2
  \leq \norm{Vu}^2
  \leq (N+\delta^{-1})\norm{u}^2.
 \end{equation}
 \end{theorem}
-This is the two-sided finite Fourier form of the large-sieve/Hilbert-inequality estimates of Montgomery and Vaughan; see \cite{MV73,MV74,Mo15,AB19}. The bounds here are deliberately not the sharpest endpoint constants. The lower bound is informative when $N\delta>1$.
+This is the two-sided finite Fourier form of the large-sieve/Hilbert-inequality estimates of Montgomery and Vaughan \cite{MV73,MV74}. See also \cite{Mo15,AB19}. The bounds here are deliberately not the sharpest endpoint constants. The lower bound is informative when $N\delta>1$.
 
 \begin{corollary}\label{cor:cond}
 If $N\delta>1$ then
@@ -215,7 +226,14 @@ The closest two positive frequencies have separation
  \delta=\frac{B^{-63/64}(B^{1/64}-1)}{2\pi}
  \simeq 8.89\cdot10^{-8}.
 \]
-The distance between the smallest frequency and its negative is larger, so this is also the signed minimum separation. For $N=128000$, $N\delta\simeq .01138$. The large-sieve lower bound is vacuous. Equation~\eqref{eq:corr}, on the other hand, gives $r_N\simeq .999787$ and condition number about $9.4\cdot10^3$. Interlacing gives at least that much ill-conditioning for the full Gram matrix, if it is nonsingular. The calculation concerns the Fourier columns, not empirical token retrieval.
+The distance between the smallest frequency and its negative is larger, so this is also the signed minimum separation. For $N=128000$, $N\delta\simeq .01138$. The large-sieve lower bound is vacuous. Equation~\eqref{eq:corr}, on the other hand, gives $r_N\simeq .999787$ and condition number about $9.4\cdot10^3$. 
+
+By interlacing, the full Gram matrix is at least this ill-conditioned. In fact it is far worse. A computation with 400 digits gives
+\[
+ \kappa(G)\simeq2.3\cdot10^{138}\quad(N=128000),\qquad
+ \kappa(G)\simeq1.0\cdot10^{42}\quad(N=10^6).
+\]
+The cause is a cluster rather than a pair. At $N=128000$, fifteen channels have wavelength above $N$, so thirty signed frequencies lie within one cycle of zero over the window. The calculation concerns the Fourier columns, not empirical token retrieval.
 \end{example}
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[x=2.5cm,y=4cm]
@@ -281,7 +299,18 @@ If $N+1>2M$ then
 \begin{proof}
 Let $H$ be the Gram matrix of $x_0,\ldots,x_N$. It is positive semidefinite, has rank at most $2M$, and has trace $N+1$. Cauchy--Schwarz on the nonzero eigenvalues gives $\tr(H^2)\geq(N+1)^2/(2M)$. The diagonal entries contribute $N+1$. Each of the $N(N+1)$ off-diagonal squared entries is at most the square of the maximum in the statement. Rearranging proves the result.
 \end{proof}
-This is the familiar Welch-bound argument in a positional setting. It bounds the maximum over all nonzero lags and does not imply the same bound with the local region excluded. For $M=64$ and $N$ large the lower bound on the maximum is approximately $1/\sqrt{128}$.
+This is the familiar Welch-bound argument in a positional setting. It bounds the maximum over all nonzero lags. A similar bound survives when the local region is excluded.
+
+\begin{corollary}\label{cor:localwelch}
+Let $0\leq h<N$ and $N'=\lfloor N/(h+1)\rfloor$. If $N'+1>2M$ then
+\[
+ \max_{h<t\leq N}|K(t)|^2\geq\frac{N'+1-2M}{2MN'}.
+\]
+\end{corollary}
+\begin{proof}
+Apply Proposition~\ref{prop:welch} to the frequencies $(h+1)\alpha_k$ and horizon $N'$. Their kernel at $t$ is $K((h+1)t)$.
+\end{proof}
+For $M=64$ and $N$ large the lower bound on the maximum is approximately $1/\sqrt{128}$.
 
 \section{Diophantine approximation and weighted recurrence}\label{sec:rec}
 The large sieve compares frequencies with one another. Diophantine approximation instead asks when a single lag simultaneously brings several phases close to integers.
@@ -370,13 +399,13 @@ At much larger horizons choose denominators with product exceeding $N$. For exam
 The next classical construction achieves the Dirichlet exponent for the full active spectrum. We include its proof to make the field-theoretic connection explicit.
 
 \begin{theorem}[Number-field basis]\label{thm:field}
-Let $K\subset\R$ have degree $M+1$ over $\Q$. Suppose that $1,\alpha_1,\ldots,\alpha_M$ is a $\Q$-basis of $K$. There is a constant $c>0$, depending on this basis, such that for every positive integer $t$,
+Let $F\subset\R$ be a field of degree $M+1$ over $\Q$. Suppose that $1,\alpha_1,\ldots,\alpha_M$ is a $\Q$-basis of $F$. There is a constant $c>0$, depending on this basis, such that for every positive integer $t$,
 \[
  \max_k\dist{t\alpha_k}\geq c\,t^{-1/M}.
 \]
 \end{theorem}
 \begin{proof}
-Write $\alpha_0=1$. Let $\beta_0,\ldots,\beta_M$ be the trace-dual basis, so $\tr_{K/\Q}(\alpha_i\beta_j)=\delta_{ij}$. Enumerate the embeddings of $K$ into $\C$ as $\sigma_0=\mathrm{id},\ldots,\sigma_M$. The embedding matrix of the $\alpha_i$ is inverse transpose to that of the $\beta_i$, giving
+Write $\alpha_0=1$. Let $\beta_0,\ldots,\beta_M$ be the trace-dual basis, so $\tr_{F/\Q}(\alpha_i\beta_j)=\delta_{ij}$. Enumerate the embeddings of $F$ into $\C$ as $\sigma_0=\mathrm{id},\ldots,\sigma_M$. The embedding matrix of the $\alpha_i$ is inverse transpose to that of the $\beta_i$, giving
 \[
  \sum_{i=0}^M\alpha_i\sigma_j(\beta_i)=
  \begin{cases}1&j=0,\\0&j>0.\end{cases}
@@ -388,19 +417,79 @@ Let $p_i$ be the integer nearest $t\alpha_i$ and $\epsilon_i=t\alpha_i-p_i$ for 
 \]
 For a constant $C$ depending only on the basis, $|\sigma_0(y)|\leq Ct$ and $|\sigma_j(y)|\leq C\epsilon$ for $j>0$. Choose a fixed positive integer $b$ clearing denominators so that $by$ is an algebraic integer. Its nonzero norm is an integer. Therefore
 \[
- b^{-(M+1)}\leq |N_{K/\Q}(y)|\leq C^{M+1}t\epsilon^M.
+ b^{-(M+1)}\leq |N_{F/\Q}(y)|\leq C^{M+1}t\epsilon^M.
 \]
 Taking $M$th roots proves the bound.
 \end{proof}
-The result is classical; cf.\ \cite{Ca57,Sc80} and the independent exposition in \cite{NCC26}. The exponent is optimal by Theorem~\ref{thm:dir}. Its constant need not be uniform as $M$ increases.
+The result is classical. Compare \cite{Ca57,Sc80} and the exposition in \cite{NCC26}. The exponent is optimal by Theorem~\ref{thm:dir}. Its constant need not be uniform as $M$ increases.
 
 \begin{example}[Golden ratio]
-Let $\varphi=(1+\sqrt5)/2$. Its conjugate is $\varphi'=(1-\sqrt5)/2$. For an integer $p$ nearest $t\varphi$, the product $(t\varphi-p)(t\varphi'-p)$ is a nonzero integer. Since $|t\varphi'-p|\leq\sqrt5t+1/2\leq3t$, it follows that $\dist{t\varphi}\geq1/(3t)$. The positive normalized frequency $\varphi-1$ has the same phase distances. For a cubic example, $1,\sqrt[3]2,\sqrt[3]4$ is a basis; the theorem gives the full two-frequency exponent $1/2$ after reducing both modulo one.
+Let $\varphi=(1+\sqrt5)/2$. Its conjugate is $\varphi'=(1-\sqrt5)/2$. For an integer $p$ nearest $t\varphi$, the product $(t\varphi-p)(t\varphi'-p)$ is a nonzero integer. Since $|t\varphi'-p|\leq\sqrt5t+1/2\leq3t$, it follows that $\dist{t\varphi}\geq1/(3t)$. The positive normalized frequency $\varphi-1$ has the same phase distances. For a cubic example, $1,\sqrt[3]2,\sqrt[3]4$ is a basis. The theorem gives the full two-frequency exponent $1/2$ after reducing both modulo one.
 \end{example}
-The theorem does not imply the optimal exponent for a proper subset. Indeed the one-dimensional badly approximable property for a cubic irrational is a famous open question in continued fractions. For algebraic $\alpha_1,\ldots,\alpha_r$ with $1,\alpha_1,\ldots,\alpha_r$ linearly independent over $\Q$, the Subspace Theorem yields the weaker exponent $1/r+\varepsilon$ for each $\varepsilon>0$, with a constant depending on the data and $\varepsilon$; see \cite{Sc80}.
+The theorem does not imply the optimal exponent for a proper subset. Indeed the one-dimensional badly approximable property for a cubic irrational is a famous open question in continued fractions. For algebraic $\alpha_1,\ldots,\alpha_r$ with $1,\alpha_1,\ldots,\alpha_r$ linearly independent over $\Q$, the Subspace Theorem yields the weaker exponent $1/r+\varepsilon$ for each $\varepsilon>0$, with a constant depending on the data and $\varepsilon$. See \cite{Sc80}.
 
 \subsection{Geometric and jittered multiscale frequencies}
-An ordinary geometric schedule can be expressed as $\theta_k=B^{-(k-1)/M}$. For integer $B>1$ the angles are algebraic and nonzero. Some are rational. The normalized frequencies $\theta_k/(2\pi)$ are transcendental because $\pi$ is transcendental. This observation alone says little about finite-horizon recurrence.
+An ordinary geometric schedule can be expressed as $\theta_k=B^{-(k-1)/M}$. For integer $B>1$ the angles are algebraic and nonzero. Some are rational. The normalized frequencies $\theta_k/(2\pi)$ are transcendental because $\pi$ is transcendental. This fact and Theorem~\ref{thm:field} together determine the recurrence exponent almost completely.
+
+Write $B=b^s$, where $b\geq2$ is an integer that is not a perfect power. Put
+\begin{equation}\label{eq:mdef}
+ g=\gcd(s,M),\qquad m=M/g,\qquad D(t)=\max_{1\leq k\leq M}\dist{t\theta_k/(2\pi)}.
+\end{equation}
+
+\begin{theorem}[Recurrence of geometric schedules]\label{thm:geomrec}
+Let $B=b^s$ and $m$ be as above.
+\begin{enumerate}
+\item[(i)] The angles satisfy $\theta_{k+m}=b^{-s/g}\theta_k$. The closure of $\{t(\alpha_1,\ldots,\alpha_M):t\in\Z\}$ in $\T^M$ is a torus of dimension $m$.
+\item[(ii)] For every positive integer $Q$ there is a lag $1\leq t\leq Q^m$ with
+\[
+ D(t)\leq B^{(g-1)/g}/Q.
+\]
+\item[(iii)] If $m\geq2$, there is a constant $c>0$, depending on $B$ and $M$, such that for every $t\geq1$
+\[
+ D(t)\geq c\,t^{-1/(m-1)}.
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) We have $B^{-m/M}=B^{-1/g}=b^{-s/g}$, which gives the first claim. Put $\gamma=B^{-1/M}$. Then $\gamma^{-m}=b^{s/g}$, and $s/g$ is prime to $m$. Since $b$ is not a perfect power, $b^{s/g}$ is not a $p$th power for any prime $p$ dividing $m$. It is also positive. Hence $x^m-b^{s/g}$ is irreducible over $\Q$ by Capelli's criterion. So $\theta_1,\ldots,\theta_m$, which are $1,\gamma,\ldots,\gamma^{m-1}$, form a basis of the real field $F=\Q(\gamma)$ of degree $m$.
+
+The closure is the annihilator of the group of $n\in\Z^M$ with $\sum n_k\alpha_k\in\Z$. Such a relation reads $\sum n_k\theta_k=2\pi n_0$ with $n_0\in\Z$. The left side is algebraic and $\pi$ is transcendental, so $n_0=0$. The relations are therefore the integer vectors with $\sum n_k\theta_k=0$. They form a group of rank $M-m$. If a nonzero integer multiple of $n$ is a relation, so is $n$. The annihilator is thus connected of dimension $m$.
+
+(ii) Apply Theorem~\ref{thm:dir} to the $m$ lowest frequencies. Each other frequency is one of these multiplied by $b^{js/g}$ with $1\leq j\leq g-1$. This integer is at most $b^{(g-1)s/g}=B^{(g-1)/g}$.
+
+(iii) Let $p_k$ be the integer nearest $t\theta_k/(2\pi)$ and let $\delta_k$ be the difference, so $|\delta_k|\leq D(t)$. Since $\theta_1=1$, we have $p_k+\delta_k=\theta_k(p_1+\delta_1)$. Therefore
+\[
+ |p_1\theta_k-p_k|=|\delta_k-\theta_k\delta_1|\leq2D(t),\qquad 2\leq k\leq m.
+\]
+For $t\geq4$ we have $p_1\geq1$. Theorem~\ref{thm:field}, applied to the basis $1,\theta_2,\ldots,\theta_m$ of $F$, gives $2D(t)\geq c'p_1^{-1/(m-1)}$. Finally $p_1\leq t$. The lags $t\leq3$ only change the constant, since $D(t)>0$.
+\end{proof}
+
+The proof eliminates $\pi$ by comparing each channel with the first one. The elimination costs one dimension. This is why the exponents in (ii) and (iii) are $1/m$ and $1/(m-1)$.
+
+\begin{example}[Three common bases]\label{ex:bases}
+Take $M=64$.
+\begin{center}
+\begin{tabular}{lllll}
+\toprule
+Base $B$ & Factorization & $g$ & $m$ & Exponent lies in\\\midrule
+$10000$ & $10^4$ & $4$ & $16$ & $[1/16,1/15]$\\
+$1000000$ & $10^6$ & $2$ & $32$ & $[1/32,1/31]$\\
+$500000$ & $2^5\cdot5^6$ & $1$ & $64$ & $[1/64,1/63]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $B=10000$ the spectrum consists of 16 decimal combs, such as the angles $1,10^{-1},10^{-2},10^{-3}$. That comb nearly returns at lag $6283\simeq2000\pi$, where its largest phase error is $0.03$ cycles.
+
+The effect is large for small $M$. With $M=4$ and $t\leq10^8$, the smallest value of $D(t)$ is $5.6\cdot10^{-6}$ for $B=10000$, where $m=1$. It is $5.3\cdot10^{-3}$ for the prime base $B=10007$, where $m=4$. A change of base by less than one part in a thousand changes the best return by a factor of nearly 1000.
+\end{example}
+
+\begin{example}[The first channel and $355/113$]\label{ex:355}
+Every geometric schedule contains the angle $\theta_1=1$, whose recurrence is the rational approximation of $\pi$. Since $\pi\simeq355/113$, we have
+\[
+ \dist{710/(2\pi)}\simeq9.6\cdot10^{-6}.
+\]
+The fastest channel therefore returns almost exactly at lag $710$. For $m=1$, part (iii) must be replaced by a bound on the irrationality exponent of $\pi$. The bound $7.1033$ of Zeilberger and Zudilin \cite{ZZ20} gives $D(t)\geq c\,t^{-6.1033}$. A small improvement is announced in the preprint \cite{Ba26}.
+\end{example}
 
 A Pisot number is a real algebraic integer greater than one with all other conjugates of absolute value less than one. If $\beta$ is Pisot, its powers approach integers exponentially because their algebraic traces are integers and the conjugate powers decay. Salem numbers have conjugates on the unit circle, so the same conclusion does not follow. Neither construction automatically solves conditioning or sidelobes.
 
@@ -449,11 +538,55 @@ A prime modulus supplies an explicit character-sum construction. Let $p\equiv1\p
 \[
  \lambda_t=\frac{-1+\chi(t)\sqrt p}{p-1},
 \]
-where $\chi$ is the quadratic character. For completeness, the indicator of $A$ on the nonzero residues is $(1+\chi(a))/2$. Hence its exponential sum is half the sum of $-1$ and $\sum_{a\ne0}\chi(a)e(ta/p)$. The latter is $\chi(t)$ times the quadratic Gauss sum, whose classical value for $p\equiv1\pmod4$ is $\sqrt p$; see \cite{IK04}. In particular $|\lambda_t|\leq(\sqrt p+1)/(p-1)$. This example uses the classical Gauss sum evaluation, not a new conjecture.
+where $\chi$ is the quadratic character. For completeness, the indicator of $A$ on the nonzero residues is $(1+\chi(a))/2$. Hence its exponential sum is half the sum of $-1$ and $\sum_{a\ne0}\chi(a)e(ta/p)$. The latter is $\chi(t)$ times the quadratic Gauss sum, whose classical value for $p\equiv1\pmod4$ is $\sqrt p$. See \cite{IK04}. In particular $|\lambda_t|\leq(\sqrt p+1)/(p-1)$. This example uses the classical Gauss sum evaluation, not a new conjecture.
 
 \begin{example}
 For $p=13$, the squares are $1,3,4,9,10,12$. There are three generator pairs, giving $M=3$ with uniform pair weights. The two nontrivial eigenvalues are $(-1+\sqrt{13})/12$ and $(-1-\sqrt{13})/12$. A period of 13 prevents exact returns before lag 13. The spectral bound controls all other residues. The construction is dense in its modulus and is not suitable by itself for a billion-token horizon with only 64 channels.
 \end{example}
+
+\subsection{A finite-field schedule with 64 channels}\label{sec:ff}
+The quadratic-residue example needs about as many channels as lags. Discrete logarithms in an extension field do far better. With 64 channels they reach a horizon above one billion.
+
+Let $q$ be a prime power and $n\geq2$. Let $E$ be the field with $q^n$ elements and put $L=q^n-1$. Choose a generator $\gamma$ of $E^\times$ and an element $\theta$ with $E=\mathbb F_q(\theta)$. For $x\in\mathbb F_q$ let $\ell_x$ be the discrete logarithm of $\theta+x$, so that $\gamma^{\ell_x}=\theta+x$. Use the $q$ frequencies
+\begin{equation}\label{eq:ffsched}
+ \alpha_x=\ell_x/L,\qquad x\in\mathbb F_q,\qquad\text{and put}\quad S(t)=\frac1q\sum_{x\in\mathbb F_q}e(t\alpha_x).
+\end{equation}
+
+\begin{theorem}[Katz, Bose--Chowla]\label{thm:katz}
+\begin{enumerate}
+\item[(i)] If $t\not\equiv0\pmod L$ then $|S(t)|\leq(n-1)/\sqrt q$.
+\item[(ii)] For $1\leq j\leq n$, the average of $|S(t)|^{2j}$ over $t$ modulo $L$ is the same as for $q$ independent uniform phases.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) The map $\chi(\gamma^i)=e(it/L)$ is a nontrivial character of $E^\times$, and $qS(t)=\sum_x\chi(\theta+x)$. This is the sum bounded by Katz \cite[Theorem 1]{Ka89}. Chung \cite{Ch89} used it to construct graphs.
+
+(ii) By orthogonality, the average of $|qS(t)|^{2j}$ counts the solutions of
+\[
+ \prod_{i=1}^j(\theta+x_i)=\prod_{i=1}^j(\theta+y_i),\qquad x_i,y_i\in\mathbb F_q.
+\]
+The difference of the corresponding monic polynomials has degree less than $j\leq n$ and vanishes at $\theta$. Since $\theta$ has degree $n$, the difference is zero. Unique factorization shows that $(y_i)$ is a permutation of $(x_i)$. Independent uniform phases give the same count. This is the argument of Bose and Chowla \cite{BC62}.
+\end{proof}
+
+\begin{example}[One billion lags]\label{ex:billion}
+Take $q=64$, so that the head dimension is 128. The theorem gives
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & Period $L=64^n-1$ & Bound $(n-1)/8$ & Computed $\max|S(t)|$\\\midrule
+2 & 4095 & 0.125 & 0.1250\\
+3 & 262143 & 0.250 & 0.2499\\
+4 & 16777215 & 0.375 & 0.3703\\
+5 & 1073741823 & 0.500 & 0.4639\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column is an exhaustive floating-point computation over a full period. For $n=5$ the real kernel satisfies $K(t)\leq0.4541$. Three random schedules with 64 channels had $\max K(t)$ between $0.50$ and $0.55$ for $t\leq10^9$.
+
+The phases are computed exactly from $t\ell_x\bmod L$ with 64-bit integers. So this schedule also avoids the frequency-rounding problem of Section~\ref{sec:finite}.
+\end{example}
+
+Small sidelobes do not prevent the return of a subset of channels. In the schedule with $n=5$, seventeen of the 64 logarithms are divisible by 3. Those seventeen channels return exactly at lag $L/3=357913941$. The remaining channels cancel them in the sum. The example again separates sidelobes from subset recurrence. A uniformly small kernel also has no local peak, so this schedule suits retrieval heads rather than heads that use proximity.
 
 \subsection{A logarithmic-size random baseline}
 Random frequencies give a useful rigorous baseline against which arithmetic constructions should be compared. This result is a special case of the general philosophy of random Cayley expansion \cite{AR94}.
@@ -468,7 +601,25 @@ In particular, if this expression is less than one, a schedule with every nontri
 \begin{proof}
 For a fixed nonzero residue $t$, each cosine has expectation zero by character orthogonality and lies in $[-1,1]$. Hoeffding's inequality \cite{Ho63} bounds the two-sided deviation of their average by $2\exp(-M\mu^2/2)$. Sum this bound over the $L-1$ nonzero residues.
 \end{proof}
-For $L=10^9+1$ and $\mu=1/2$, $M=200$ gives a bound less than one, since $200/8=25>\log(2\cdot10^9)$. This is a sufficient estimate, not a necessary dimension. Uniform draws do not enforce local resolution, a geometric ladder, distinct generators, or full signed conditioning. Those constraints motivate the more specialized questions below.
+For $L=10^9+1$ and $\mu=1/2$, $M=200$ gives a bound less than one, since $200/8=25>\log(2\cdot10^9)$. This is a sufficient estimate, not a necessary dimension. Hoeffding's inequality ignores the variance of the cosine, and the estimate can be sharpened as follows.
+
+\begin{proposition}\label{prop:bessel}
+Choose $\alpha_1,\ldots,\alpha_M$ independently and uniformly in $[0,1)$, with weights $w_k$ of sum one. For $0<\mu<1$,
+\[
+ \Pr\Bigl(\max_{1\leq t\leq N}|K(t)|\geq\mu\Bigr)\leq2N\exp\Bigl(-\mu^2\Big/\sum_kw_k^2\Bigr).
+\]
+For equal weights the bound is at most $2N\exp(-MI(\mu))$, and $I(\mu)\geq\mu^2$.
+\end{proposition}
+\begin{proof}
+For an integer $t\geq1$ the phases $t\alpha_k$ are independent and uniform modulo one. Hence $\mathbb E e^{sK(t)}=\prod_kI_0(sw_k)$. Comparing power series,
+\[
+ I_0(x)=\sum_{j\geq0}\frac{(x^2/4)^j}{(j!)^2}\leq e^{x^2/4}.
+\]
+Markov's inequality with $s=2\mu/\sum_kw_k^2$ gives the first bound for one sign and one lag. The second sign and the union over lags give the factor $2N$. For equal weights, optimize over $s$ instead.
+\end{proof}
+For $N=10^9$ and $\mu=1/2$ we have $I(1/2)\simeq0.2683$, so $M=80$ suffices in place of 200.
+
+ Uniform draws do not enforce local resolution, a geometric ladder, distinct generators, or full signed conditioning. Those constraints motivate the more specialized questions below.
 
 \section{Finite-horizon design under perturbations}\label{sec:finite}
 Asymptotic arithmetic properties do not determine what happens at positions below a given horizon. Numerical precision and the locations of the frequency bands both matter.
@@ -486,6 +637,8 @@ The exponential map $e(x)$ is $2\pi$-Lipschitz, and distance to the nearest inte
 \end{proof}
 \begin{example}
 At $N=10^9$, guaranteeing a phase-kernel error no greater than $0.01$ by this bound requires $\tau\leq0.01/(2\pi N)$, about $1.59\cdot10^{-12}$ cycles per token. This is an absolute accuracy requirement in the worst case. Rounding the stored angular frequency to a dyadic rational does not imply that its normalization by $2\pi$ is dyadic. Further errors in multiplying positions and evaluating trigonometric functions must be accounted for separately.
+
+The requirement concerns the transfer of a certificate from the designed schedule to the rounded one. Rounded frequencies still define an exact rotary representation, with its own kernel. By contrast, errors that depend on the absolute position destroy the dependence on lag alone.
 \end{example}
 A rational schedule can avoid accumulated frequency-multiplication error by computing exact residues before converting the phase to a floating-point value. An irrational schedule might instead use high-precision angle reduction or an accurate recurrence with periodic correction.
 
@@ -514,15 +667,16 @@ At each lag, subtract the expectation of $K(t)$, bounded in modulus by $b_h$ usi
 When some bands have widths much smaller than $1/h$, their contribution to $b_h$ may be close to one. Thus the bound quantifies one cost of retaining slowly rotating channels. Separate local and retrieval heads may be preferable to imposing incompatible constraints on every head.
 
 \subsection{Subset collision probability}
-For a uniform phase in a band of length $\ell$, the preimage of $\dist{t\alpha}\leq\epsilon$ is periodic with period $1/t$. Each complete period contains a fraction $2\epsilon$ of favorable phases, for $0<\epsilon<1/2$. At most two partial periods remain. Thus
+For a uniform phase in a band of length $\ell$, the preimage of $\dist{t\alpha}\leq\epsilon$ is periodic with period $1/t$. Each complete period contains a fraction $2\epsilon$ of favorable phases, for $0<\epsilon<1/2$. What remains is shorter than one period, so its favorable part has length at most $2\epsilon/t$. Thus
 \[
  \Pr(\dist{t\alpha}\leq\epsilon)
- \leq \min\{1,2\epsilon+2/(t\ell)\}.
+ \leq \min\{1,2\epsilon(1+1/(t\ell))\}.
 \]
+The error is a relative one, so the estimate is useful as soon as $t\ell$ exceeds a constant.
 By independence, for any subset $A$ and any $h<t\leq N$ the probability that all its phases are close to integers is at most the product of these factors. A union bound over lags and subsets gives the following sufficient failure bound for all subsets of size $r$:
 \begin{equation}\label{eq:subsetprob}
  \sum_{t=h+1}^N\sum_{|A|=r}
- \prod_{k\in A}\min\{1,2\epsilon+2/(t\ell_k)\}.
+ \prod_{k\in A}\min\{1,2\epsilon(1+1/(t\ell_k))\}.
 \end{equation}
 This bound can be vacuous. It is useful when bands are wide enough at the lags of interest. For uniform phases on the full circle the exact factor is $2\epsilon$, so a sufficient condition for avoiding every $r$-subset collision is $N\binom{M}{r}(2\epsilon)^r<1$. Conversely Dirichlet forces a return of every fixed $r$-subset by $Q^r$ at tolerance $1/Q$ if the range includes all those lags. These conditions constrain, rather than promise, a feasible design.
 
@@ -546,6 +700,79 @@ Inverting~\eqref{eq:margin}, a sufficient token budget for $p_*\geq p$ is
  n\leq1+\frac{1-p}{p}\exp(a(1-\mu)-B_0).
 \]
 A reduction in the sidelobe from $\mu$ to $\mu'$ increases this idealized sufficient budget minus one by a factor $\exp(a(\mu-\mu'))$. This is a concrete, conditional connection between arithmetic design and context length.
+
+\subsection{Average sidelobes decide retrieval}\label{sec:softcap}
+Proposition~\ref{prop:margin} treats every distractor as if it sat at the largest sidelobe. Almost all distractors have a much smaller kernel value. The softmax denominator is an exponential average over lags, and that average has a sharp lower bound.
+
+For a target at lag zero and no content scores, the attention weight $p_*$ on the target satisfies
+\begin{equation}\label{eq:Z}
+ \frac1{p_*}=1+Z_a(N),\qquad Z_a(N)=\sum_{t=1}^Ne^{-a(1-K(t))},
+\end{equation}
+when the distractors occupy lags $1,\ldots,N$.
+
+\begin{theorem}[Softmax capacity of rotary schedules]\label{thm:softcap}
+Let $a>0$ and $N\geq1$.
+\begin{enumerate}
+\item[(i)] For all real frequencies and all weights $w_k\geq0$ of sum one,
+\[
+ \frac1{N+1}\sum_{i=0}^N\sum_{j=0}^Ne^{-a(1-K(i-j))}
+ \geq(N+1)\,e^{-a}I_0(a/M)^M.
+\]
+\item[(ii)] For equal weights there are frequencies with
+\[
+ Z_a(N)\leq N\,e^{-a}I_0(a/M)^M.
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) The Jacobi--Anger expansion is $e^{x\cos\phi}=\sum_{n\in\Z}I_n(x)e^{in\phi}$, and $I_n(x)\geq0$ for $x\geq0$. Multiplying over the channels gives
+\[
+ e^{aK(t)}=\sum_{n\in\Z^M}c_n\,e(t\langle n,\alpha\rangle),\qquad c_n=\prod_kI_{n_k}(aw_k)\geq0.
+\]
+Sum over $t=i-j$. The term for $n$ contributes $c_n\bigl|\sum_{i=0}^Ne(i\langle n,\alpha\rangle)\bigr|^2\geq0$. The term $n=0$ contributes $c_0(N+1)^2$. Hence the double sum is at least $e^{-a}(N+1)^2\prod_kI_0(aw_k)$. The function $\log I_0$ is convex, because it is the cumulant generating function of the cosine of a uniform angle. By Jensen's inequality the product is smallest for equal weights.
+
+(ii) For independent uniform frequencies, every $t\geq1$ gives $\mathbb Ee^{aK(t)}=I_0(a/M)^M$. Hence the expected value of $Z_a(N)$ is the right side. Some choice does not exceed its expectation.
+\end{proof}
+
+The left side of (i) is the average of $1/p_*$ over queries at positions $i$ that attend to the whole window. For causal queries, which see only $j\leq i$, symmetry gives an average of at least
+\[
+ \tfrac12\bigl(1+(N+1)e^{-a}I_0(a/M)^M\bigr).
+\]
+So random frequencies are optimal up to a constant factor, whatever the arithmetic of the competitor. The quantity
+\begin{equation}\label{eq:capacity}
+ \log N\simeq a-M\log I_0(a/M)
+\end{equation}
+is the softmax capacity of $M$ rotations at coupling $a$. The correction to the ideal value $a$ is at most $a^2/(4M)$.
+
+\begin{example}[The billion-token requirement revisited]\label{ex:revisit}
+Take $M=64$, $N=10^9$ and $p_*=0.9$. Part (ii) shows that $a=25.43$ suffices. Orthogonal positions would need $22.92$. At $a=32$ some schedule has $Z_a\leq6.6\cdot10^{-4}$, hence $p_*\geq0.999$. No bound $\mu\leq0.284$ on the sidelobes is needed. The worst-case condition of Proposition~\ref{prop:margin} is sufficient but far from necessary.
+\end{example}
+
+\begin{example}[Computed schedules]\label{ex:computed}
+The table gives $Z_{32}(N)$ for $M=64$ and equal weights. Every lag was evaluated in floating-point arithmetic.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Schedule & $N=128000$ & $N=10^6$ & $N=10^9$\\\midrule
+Geometric, $B=10000$ & 0.4262 & 0.4262 & 0.4268\\
+Geometric, $B=500000$ & 0.6138 & 0.6138 & 0.6145\\
+Geometric, $B=1000000$ & 0.6485 & 0.6485 & 0.6491\\
+Finite field ($n=3,4,5$) & $5.2\cdot10^{-8}$ & $8.6\cdot10^{-7}$ & $6.1\cdot10^{-4}$\\
+Random (expected value) & $8.3\cdot10^{-8}$ & $6.5\cdot10^{-7}$ & $6.5\cdot10^{-4}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The geometric schedules lose weight only to nearby positions. Passing from $10^6$ to $10^9$ lags adds about $6\cdot10^{-4}$, which is the same as for random frequencies. In this model distant aliasing is not what limits geometric RoPE.
+\end{example}
+
+The local loss is a consequence of smoothness. The inequality $|\sin(tx/2)|\leq t|\sin(x/2)|$ gives
+\[
+ 1-K(t)\leq t^2(1-K(1)).
+\]
+If adjacent positions have similar encodings, then several neighbors necessarily compete with the target. Content scores must separate them.
+
+\subsection{Limits of the idealized model}
+The bounds above concern positional scores only. This subsection records what they leave out.
 
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=8mm]
@@ -575,15 +802,36 @@ For $\alpha$ irrational and $\beta=0$, the product is identically zero, yet the 
 \end{example}
 
 \subsection{Continued fractions and explicit constants}
-For one irrational $\alpha$, bounded continued-fraction partial quotients are equivalent to $\inf_{t\geq1}t\dist{t\alpha}>0$; see \cite{Ca57}. Quadratic irrationals have periodic continued fractions. Whether algebraic irrationals of degree at least three must have unbounded partial quotients is a longstanding open problem. It would constrain any attempt to use individual higher-degree algebraic frequencies for optimal one-channel uniform separation. The number-field theorem for the whole basis does not settle this question.
+For one irrational $\alpha$, bounded continued-fraction partial quotients are equivalent to $\inf_{t\geq1}t\dist{t\alpha}>0$. See \cite{Ca57}. Quadratic irrationals have periodic continued fractions. Whether algebraic irrationals of degree at least three must have unbounded partial quotients is a longstanding open problem. It would constrain any attempt to use individual higher-degree algebraic frequencies for optimal one-channel uniform separation. The number-field theorem for the whole basis does not settle this question.
 
 For example, Theorem~\ref{thm:field} gives a $t^{-1/2}$ full two-channel lower bound for the cubic example. It gives no $t^{-1}$ lower bound for $\sqrt[3]2$ on its own. For finite context, explicit continued-fraction convergents and modular tests can be more informative than a qualitative asymptotic theorem.
 
 \subsection{Power sums and arithmetic cancellation}
-Tur\'an-type power-sum problems ask how small one can make $\max_{1\leq t\leq N}|\sum_k z_k^t|$ for $|z_k|=1$. Here $z_k=e(\alpha_k)$, so these problems are precisely unweighted complex positional sidelobe problems. A uniform bound for a particular range immediately bounds the real cosine kernel. Conversely the real kernel need not control its imaginary part. Classical character sums and difference sets supply explicit examples for particular ranges. For the smooth geometric spectrum, the phase function in the frequency index is $f(x)=tB^{-x/M}/(2\pi)$. Its second derivative is $(\log B/M)^2 f(x)$. On a band where this derivative is comparable to $\lambda>0$, a van der Corput second-derivative bound is of order $m\sqrt{\lambda}+1/\sqrt{\lambda}$ for a sum over $m$ consecutive indices (with the usual derivative comparability hypotheses). Partial summation can transfer such bounds to sufficiently regular coefficients. Arbitrary learned coefficients need not be regular. At fixed $M=64$, numerical constants and exact finite sums may be more informative than asymptotic estimates. A distinct tool is torus discrepancy: the Erd\H{o}s--Tur\'an--Koksma inequality controls the distribution of $t\boldsymbol{\alpha}$ using sums of $e(t\langle\mathbf{h},\boldsymbol{\alpha}\rangle)$ for integer frequency vectors $\mathbf{h}$. It concerns distribution of the phase trajectory, not automatically the largest return or learned logit. See \cite{IK04,KN74}. The difficult extra features of RoPE are the multiscale constraint, varying coefficient weights, and robustness under quantization. No specific unresolved Tur\'an constant is assumed in this draft.
+Tur\'an-type power-sum problems ask for the smallest possible value of
+\[
+ \max_{1\leq t\leq N}\Bigl|\sum_{k=1}^Mz_k^t\Bigr|,\qquad |z_k|=1.
+\]
+With $z_k=e(\alpha_k)$ these are precisely the unweighted complex sidelobe problems. A bound for the complex sum bounds the real cosine kernel. Conversely the real kernel need not control the imaginary part.
+
+\begin{theorem}[Andersson {\cite[Theorem 1]{An07}}]\label{thm:andersson}
+Fix $\delta>0$. For $1+\delta\leq\beta\leq M$ and $N=\lfloor M^\beta\rfloor$, the smallest possible maximum lies between constant multiples of $\sqrt{\beta M}$ and $\beta\sqrt M$.
+\end{theorem}
+The upper bound uses Theorem~\ref{thm:katz}. The gap between $\sqrt\beta$ and $\beta$ is open. Andersson asks whether the constant $n-1$ is sharp for $N=M^n$.
+
+For the geometric spectrum one can use exponential sums over the frequency index. The phase function is
+\[
+ f(x)=\frac{tB^{-x/M}}{2\pi},\qquad f''(x)=\Bigl(\frac{\log B}M\Bigr)^2f(x).
+\]
+Suppose $f''$ is comparable to $\lambda>0$ on a band of $r$ consecutive indices. The van der Corput second-derivative bound for the sum over the band is of order $r\sqrt\lambda+1/\sqrt\lambda$. Partial summation extends it to sufficiently regular coefficients. Arbitrary learned coefficients need not be regular. At fixed $M=64$, exact finite sums are more informative than asymptotic estimates.
+
+A distinct tool is torus discrepancy. The Erd\H{o}s--Tur\'an--Koksma inequality controls the distribution of $t\boldsymbol\alpha$ using the sums of $e(t\langle\mathbf n,\boldsymbol\alpha\rangle)$ for integer vectors $\mathbf n$. It concerns the distribution of the phase trajectory, not automatically the largest return or a learned logit. See \cite{IK04,KN74}.
+
+\begin{example}
+For $M=64$ and $N=64^5-2$, Example~\ref{ex:billion} gives a maximum of at most $32$ for the unnormalized sum. The computed value is $29.7$.
+\end{example}
 
 \subsection{Complexity and algebraic conjectures}
-The Orthogonal Vectors Conjecture predicts the absence of truly subquadratic algorithms for certain high-dimensional instances of Orthogonal Vectors. The conditional approximate-attention barrier of \cite{AS23} is a separate issue from positional ambiguity. The Strong Exponential Time Hypothesis is a classical proposed basis for such fine-grained barriers; we do not assume its present status, nor assert that refuting it constructs fast attention. For the current discussion of claims and hypotheses see \cite{NCC26}. Even a matrix multiplication exponent of two would not permit explicit construction of an $n$-by-$n$ matrix in subquadratic time.
+The Orthogonal Vectors Conjecture predicts the absence of truly subquadratic algorithms for certain high-dimensional instances of Orthogonal Vectors. The conditional approximate-attention barrier of \cite{AS23} is a separate issue from positional ambiguity. The Strong Exponential Time Hypothesis is a classical proposed basis for such fine-grained barriers. We do not assume its present status, nor assert that refuting it constructs fast attention. For the current discussion of claims and hypotheses see \cite{NCC26}. Even a matrix multiplication exponent of two would not permit explicit construction of an $n$-by-$n$ matrix in subquadratic time.
 
 The separation $\mathsf{TC}^0\ne\mathsf{NC}^1$ is another classical conjecture. Barrington's theorem \cite{Ba89} makes the word problem of a fixed nonsolvable finite group such as $S_5$ complete for $\mathsf{NC}^1$ under suitable reductions. Under the separation and the relevant precision/uniformity hypotheses, fixed-depth single-pass Transformer circuits in $\mathsf{TC}^0$ cannot solve all such products at arbitrary lengths. Arithmetic improvements to position do not remove the depth restriction. Recurrence, tools, or variable computational depth are different architectures.
 
@@ -605,27 +853,29 @@ The separation $\mathsf{TC}^0\ne\mathsf{NC}^1$ is another classical conjecture. 
 For a million group factors, an ordinary balanced binary reduction needs about 20 levels, versus a million serial steps. The algorithmic challenge is learning and implementing the group structure, not proving the existence of associative parallel scans.
 
 \section{Proposed conjectures and a research program}\label{sec:new}
-The questions here are new formulations for this draft, not claims of priority. They deliberately use finite-horizon objectives so that small examples can be tested. A negative result would also be useful.
+This section separates questions already present in the literature from those formulated here. No priority is claimed. The questions deliberately use finite-horizon objectives so that small examples can be tested. A negative result would also be useful.
 
 \subsection{Constrained deterministic spectral design}
 The random baseline in Theorem~\ref{thm:random} uses order $\mu^{-2}\log L$ frequencies for uniform sidelobes. The following proposes a deterministic efficient construction for the retrieval subsystem.
 
-\begin{conjecture}[Arithmetic retrieval subsystem]\label{conj:construct}
-There is an absolute constant $C$ and a deterministic algorithm polynomial in $\log L$, $\mu^{-1}$, and the encoding length of $\mu$ which, for prime $L$ and rational $0<\mu<1$, outputs a multiset of at most $C\mu^{-2}\log L$ residues $a_k$ with
+\begin{conjecture}[Optimal small-bias sets in cyclic groups]\label{conj:construct}
+There are an absolute constant $C$ and a deterministic algorithm with the following property. For every prime $L$ and rational $0<\mu<1$ it outputs a multiset of $M\leq C\mu^{-2}\log L$ residues $a_k$ with
 \[
  \max_{1\leq t<L}\left|\frac1M\sum_k e(ta_k/L)\right|\leq\mu.
 \]
-In the bit model take $\mu$ to be rational.
+Its running time is polynomial in $\log L$, $\mu^{-1}$ and the encoding length of $\mu$.
 \end{conjecture}
-This is an explicit small-bias construction target. Known small-bias constructions are relevant, and this exact formulation must be checked against the derandomization literature before claiming it is unresolved. It is not the Alon--Roichman existence theorem. If established or already available, the construction supplies a retrieval spectrum with reproducible guarantees in a succinct representation. A separate global anchor can be added with small total weight, at the cost of adding that weight to the sidelobe bound. The algorithm is not required to read or output $L$ tokens.
+This is a case of a known open problem, not a new conjecture. Jalan and Moshkovitz \cite{JM21} give a deterministic polynomial-time construction for every finite abelian group. For a cyclic group its size is $\mu^{-2-o(1)}$ times a power of $\log L$. They list the removal of both losses as open. Theorem~\ref{thm:katz} has the exact factor $\mu^{-2}$, with $(\log L)^2$ in place of $\log L$, for the moduli $L=q^n-1$.
 
-\subsection{A multiscale constrained hypothesis}
+A separate global anchor can be added with small total weight, at the cost of adding that weight to the sidelobe bound. The algorithm is not required to read or output $L$ tokens.
+
+\subsection{Multiscale and subset-robust designs}
 In practice a spectrum is initialized on geometric bands. A natural question is whether deterministic intra-band choices can match random designs in the range where their bandwise means are small.
 
 \begin{question}[Bandwise derandomization]\label{q:bands}
 Given rational intervals $I_k$, rational tolerance $\epsilon>0$ and integers $h<N$ for which the probability bound of Proposition~\ref{prop:bands} is less than one, can one deterministically construct rational frequencies in the bands with polynomial bit complexity in $M,\log N,\epsilon^{-1}$ and the input encoding lengths, achieving $|K(t)|\leq b_h+2\epsilon$ for all $h<t\leq N$?
 \end{question}
-The slack allows rational approximation via Proposition~\ref{prop:pert}. If the algorithm is available, it gives a certified alternative to searching every possible frequency vector. Extra spacing and subset objectives should be imposed only when feasible. The random existence bound is already proved; the succinct algorithm is the open design question.
+The slack allows rational approximation via Proposition~\ref{prop:pert}. If the algorithm is available, it gives a certified alternative to searching every possible frequency vector. Extra spacing and subset objectives should be imposed only when feasible. The random existence bound is already proved. The succinct algorithm is the open design question.
 
 \begin{proposition}[Finite-horizon subset existence]\label{prop:subsetexist}
 For every $2\leq r\leq M$ and $N\geq2$ there exist rational frequencies in $(0,1/2)$ with
@@ -636,13 +886,133 @@ For every $2\leq r\leq M$ and $N\geq2$ there exist rational frequencies in $(0,1
 \end{proposition}
 \begin{proof}
 Choose independent uniform phases on the full circle. Set $\epsilon=\frac14(N\binom{M}{r})^{-1/r}$.
-The probability of any subset collision at tolerance $\epsilon$ is at most $N\binom{M}{r}(2\epsilon)^r=2^{-r}<1$. Thus a vector avoiding all such collisions exists. Folding each phase into $(0,1/2)$ preserves all distances to integers; endpoints occur with probability zero. Approximate by rationals in the same open interval with coordinate errors at most $\epsilon/(2N)$. Proposition~\ref{prop:pert} shows that the resulting minimum is at least $\epsilon/2$, as asserted.
+The probability of any subset collision at tolerance $\epsilon$ is at most $N\binom{M}{r}(2\epsilon)^r=2^{-r}<1$. Thus a vector avoiding all such collisions exists. Folding each phase into $(0,1/2)$ preserves all distances to integers. Endpoints occur with probability zero. Approximate by rationals in the same open interval with coordinate errors at most $\epsilon/(2N)$. Proposition~\ref{prop:pert} shows that the resulting minimum is at least $\epsilon/2$, as asserted.
 \end{proof}
 
 \begin{conjecture}[Efficient finite-horizon subset design]\label{conj:subset}
 For every fixed $r\geq2$, there exists a deterministic algorithm, polynomial in $M$ and $\log N$, which for every $M\geq r$ and $N\geq2$ constructs rational frequencies in $(0,1/2)$ satisfying the bound in Proposition~\ref{prop:subsetexist}, possibly with a smaller positive constant depending only on $r$.
 \end{conjecture}
-Only the efficient construction is conjectural here. Requiring one schedule valid for every $N$, or prescribing multiscale bands, would be stronger problems. A finite-horizon construction would protect any active $r$-subset against simultaneous return below the stated threshold.
+Only the deterministic construction is conjectural. The next result settles two weaker versions.
+
+\begin{proposition}\label{prop:lasvegas}
+Fix $r\geq2$.
+\begin{enumerate}
+\item[(i)] Conjecture~\ref{conj:subset} holds for $M=r$.
+\item[(ii)] Conjecture~\ref{conj:subset} holds for all $M\geq r$ if the algorithm may use random bits. The output is always correct, and the expected running time is polynomial in $M$ and $\log N$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) Fix a real number field of degree $r+1$ and a basis $1,\alpha_1,\ldots,\alpha_r$. Reduce each $\alpha_k$ modulo one and fold it into $(0,1/2)$. Theorem~\ref{thm:field} gives $D(t)\geq cN^{-1/r}$ for $1\leq t\leq N$, where $c$ depends only on $r$. Approximate each $\alpha_k$ by a rational in $(0,1/2)$ with error at most $cN^{-1-1/r}/2$. Proposition~\ref{prop:pert} preserves half of the bound.
+
+(ii) Let $E$ be the least integer with $E^r\geq N\binom Mr$, and put $\epsilon=1/(6E)$. Choose a power of two $P\geq\max(N/\epsilon,16M)$ and independent uniform $a_k\in\{0,\ldots,P-1\}$. Let $\alpha_k=a_k/P$. If $2^v$ is the largest power of two dividing $t$, then $ta_k/P$ is uniform modulo one on the multiples of $2^v/P$. Therefore
+\[
+ \Pr(\dist{t\alpha_k}\leq\epsilon)\leq2\epsilon+2^v/P\leq2\epsilon+N/P\leq3\epsilon.
+\]
+The probability that some $r$-subset collides at some lag is at most $N\binom Mr(3\epsilon)^r\leq2^{-r}\leq1/4$. The probability that some $\alpha_k$ is $0$ or $1/2$ is at most $2M/P\leq1/8$. So a random choice succeeds with probability above $1/2$.
+
+It remains to verify success. For each $r$-subset $A$ we must decide whether there are integers $t$ and $p_k$ with
+\[
+ 1\leq t\leq N,\qquad |t\alpha_k-p_k|\leq\epsilon\quad(k\in A).
+\]
+This is an integer program in $r+1$ variables. Since $r$ is fixed, Lenstra's algorithm \cite{Le83} solves it in polynomial time. There are at most $M^r$ subsets. Repeat until a choice passes, then fold into $(0,1/2)$. Since $E\leq2(N\binom Mr)^{1/r}$, the constant is at least $1/12$.
+\end{proof}
+
+The verification step needs $r$ to be fixed. For unrestricted dimension, related simultaneous approximation problems are NP-hard by Lagarias \cite{La85}. So a short certificate for all 64 channels cannot be expected from this method.
+ Requiring one schedule valid for every $N$, or prescribing multiscale bands, would be stronger problems. A finite-horizon construction would protect any active $r$-subset against simultaneous return below the stated threshold.
+
+\subsection{The recurrence exponent of geometric RoPE}
+Theorem~\ref{thm:geomrec} leaves a gap between $1/m$ and $1/(m-1)$. Almost every point of a torus of dimension $m$ has exponent $1/m$.
+
+\begin{conjecture}[Geometric schedules are typical]\label{conj:geom}
+Let $B\geq2$ be an integer and let $m$ be as in~\eqref{eq:mdef}. For every $\varepsilon>0$ there is $c>0$, depending on $B$, $M$ and $\varepsilon$, such that for every $t\geq1$
+\[
+ \max_{1\leq k\leq M}\dist{\frac{tB^{-(k-1)/M}}{2\pi}}\geq c\,t^{-1/m-\varepsilon}.
+\]
+\end{conjecture}
+For $M=1$ this says that the irrationality exponent of $\pi$ is two, which is a well-known open problem. For larger $m$ it is a simultaneous version, involving $1/\pi$ and the powers of one radical. Theorem~\ref{thm:geomrec} proves the exponent $1/(m-1)$. For $M=64$ and $B=500000$ only the step from $1/63$ to $1/64$ is missing.
+
+\begin{example}
+For $M=2$ and $B=500000$ we have $m=2$. Among the lags $1000<t\leq10^8$, the smallest value of $t^{1/2}D(t)$ is $0.101$. This is consistent with the conjecture but is weak evidence, since the conjecture is asymptotic.
+\end{example}
+
+\subsection{Far lags of a geometric schedule}
+In Example~\ref{ex:computed} the far lags of a geometric schedule behave like random ones already at moderate horizons. Suppose $B$ is not a perfect power. Then $m=M$, and Weyl's theorem shows that the average of $e^{aK(t)}$ over $t\leq N$ tends to $I_0(a/M)^M$ as $N\to\infty$. Standard discrepancy bounds require $N$ to be exponentially large in $M$. The next conjecture asks for the upper bound once $N$ exceeds $M$ times the longest wavelength scale.
+
+\begin{conjecture}[Early equidistribution]\label{conj:equi}
+Fix $\kappa>0$ and an integer $B\geq2$ that is not a perfect power. Let $K$ be the equal-weight geometric kernel with $M$ channels. Then
+\[
+ \limsup_{M\to\infty}\,\sup_{N\geq MB}\,
+ \frac1M\log\Bigl(\frac1N\sum_{N<t\leq2N}e^{\kappa MK(t)}\Bigr)\leq\log I_0(\kappa).
+\]
+\end{conjecture}
+If true, distant aliasing costs a geometric schedule no more, to first exponential order, than it costs the best schedule of Theorem~\ref{thm:softcap}. The hypothesis on $B$ is needed. For $B=4$ and even $M$ the channels pair as $(x,2x)$. The limiting average is then the power $M/2$ of
+\[
+ \sum_{j\in\Z}I_{2j}(\kappa)I_j(\kappa)>I_0(\kappa)^2.
+\]
+For $B=10000$ the first resonance is $10:1$. Its relative effect at $M=64$ and $a=32$ is below $10^{-11}$. So the arithmetic of the base matters for exact recurrence but is invisible to softmax.
+
+\subsection{Positional capacity at a fixed sidelobe level}
+How many lags can $M$ rotations keep below a given kernel value? Let $N(M,\mu)$ be the largest $N$ for which some frequencies and weights satisfy
+\[
+ K(t)\leq\mu\qquad(1\leq t\leq N).
+\]
+
+\begin{proposition}\label{prop:capacity}
+For fixed $0<\mu<1$,
+\[
+ I(\mu)\leq\liminf_{M\to\infty}\frac{\log N(M,\mu)}M
+ \leq\limsup_{M\to\infty}\frac{\log N(M,\mu)}M\leq U(\mu),
+\]
+where $I(\mu)\geq\mu^2$ and $U(\mu)=\tfrac12\mu^2\log(4e/\mu^2)\,(1+o(1))$ as $\mu\to0$.
+\end{proposition}
+\begin{proof}
+The lower bound is the one-sided form of Proposition~\ref{prop:bessel}. For the upper bound, the unit vectors $x_0,\ldots,x_N$ in $\R^{2M}$ have pairwise inner products $K(i-j)\leq\mu$. So they form a spherical code, and the bound of Kabatiansky and Levenshtein \cite{KL78} applies. With $\sigma=\sqrt{1-\mu^2}$ and $H$ the natural-log entropy function, it gives
+\[
+ U(\mu)=2\cdot\frac{1+\sigma}{2\sigma}\,H\Bigl(\frac{1-\sigma}{1+\sigma}\Bigr).
+\]
+The argument of $H$ is asymptotic to $\mu^2/4$, and the expansion follows.
+\end{proof}
+
+\begin{conjecture}[No logarithmic gain]\label{conj:capacity}
+There is an absolute constant $C$ such that for every $0<\mu\leq1/2$
+\[
+ \limsup_{M\to\infty}\frac{\log N(M,\mu)}M\leq C\mu^2.
+\]
+\end{conjecture}
+The order of limits matters. If $\mu$ decreases like $(n-1)/\sqrt M$, then Theorem~\ref{thm:katz} gives $\log N$ of order $n\log M$, which exceeds $C\mu^2M$ for large $M$. The corresponding question for binary codes near distance one half is a well-known open problem. Here the code is an orbit of a cyclic group, which may make the question easier.
+
+\begin{question}[Are random frequencies optimal?]\label{q:gv}
+Does $\log N(M,\mu)/M$ converge to $I(\mu)$ for every $0<\mu<1$?
+\end{question}
+As $\mu\to1$ the kernel condition becomes a minimum distance on a flat torus of dimension $M$. The value $I(\mu)$ then corresponds to the packing density $2^{-M}$ of Minkowski's theorem. The question formally becomes the old problem of whether lattice packings can beat that exponent. Compare \cite{SC08}. We therefore do not conjecture an answer.
+
+\begin{question}[The billion-lag design problem]\label{q:billion}
+What is the smallest $M$ for which some schedule has $K(t)\leq1/2$ for $1\leq t\leq10^9$?
+\end{question}
+\begin{example}
+The answer lies between 24 and 64. Example~\ref{ex:billion} gives the upper bound. The lower bound is a linear programming certificate \cite{DGS77}, checked in exact rational arithmetic. It shows that a code in $\R^{46}$ with inner products at most $1/2$ has fewer than $6.3\cdot10^8$ points.
+
+The same method bounds the best sidelobe for $M=64$. A code in $\R^{128}$ with inner products at most $0.245$ has fewer than $6.8\cdot10^8$ points. So every schedule with 64 rotations has $K(t)>0.245$ at some lag $t\leq10^9$. The optimum lies between $0.245$ and the computed value $0.4541$.
+\end{example}
+
+\subsection{Explicit schedules for retrieval}
+Theorem~\ref{thm:softcap}(ii) is an existence statement. An exact evaluation of $Z_a(N)$ takes about $MN$ operations, which is practical at $10^9$ lags but not succinct.
+
+\begin{question}[Efficient softmax design]\label{q:soft}
+Are there an absolute constant $C$ and a deterministic algorithm, polynomial in $M$, $\log N$ and the encoding length of the rational number $a>0$, that outputs rational frequencies with
+\[
+ Z_a(N)\leq C\,N\,e^{-a}I_0(a/M)^M\,?
+\]
+\end{question}
+The finite-field schedule satisfies this with $C=1$ in the computed case $M=64$, $N=10^9$, $a=32$. Its moments agree with those of independent phases only up to order $2n$, so Theorem~\ref{thm:katz} alone does not prove such a bound.
+
+\subsection{A combined local and retrieval design}
+A useful head may need both a smooth local peak and weak distant competition.
+
+\begin{question}[Price of locality]\label{q:local}
+Fix $M$, $a$, $N$ and $0<\eta<1$. Among schedules with $1-K(1)\leq\eta$, what is the smallest possible value of $Z_a(N)$?
+\end{question}
+The smoothness inequality of Section~\ref{sec:softcap} gives the lower bound $\sum_{t=1}^Ne^{-a\eta t^2}$. For $B=10000$ we have $\eta\simeq0.0298$. At $a=32$ this lower bound is $0.408$, while the geometric schedule has $Z_{32}=0.426$. So the geometric schedule is within five percent of optimal for its own smoothness.
 
 \subsection{A model-dependent extrapolation conjecture}
 The main empirical uncertainty is whether improved positional metrics survive content variation and training.
@@ -650,15 +1020,15 @@ The main empirical uncertainty is whether improved positional metrics survive co
 \begin{conjecture}[Testable extrapolation hypothesis]\label{conj:emp}
 For at least one specified pretrained RoPE model, there is a multiscale retrieval schedule with the same head dimension and cache size, adapted with a fixed token and compute budget, that improves worst-position retrieval accuracy on held-out lengths beyond the training horizon relative to matched geometric and interpolation baselines, without degrading short-context accuracy by more than one percentage point.
 \end{conjecture}
-This is an empirical conjecture, not a theorem about every model. Before running a test, specify the model, adaptation budget, lengths, tasks, and confidence intervals. Also specify the minimum improvement (for example, five percentage points). The theorem about logit margins predicts a possible benefit but does not imply this conjecture.
+This is an empirical conjecture, not a theorem about every model. Before running a test, specify the model, adaptation budget, lengths, tasks, and confidence intervals. Also specify the minimum improvement (for example, five percentage points). The theorem about logit margins predicts a possible benefit but does not imply this conjecture. Example~\ref{ex:computed} suggests that any benefit would come from local competition or from content, not from the removal of distant aliases.
 
 \section{Reproducible experiments and benchmarks}\label{sec:experiments}
-This section describes a staged experiment. The small analytical examples above are independently derived. No language-model training experiment or exhaustive billion-lag search was performed for this draft.
+This section describes a staged experiment. The small analytical examples above are independently derived. No language-model training experiment was performed. The exhaustive searches up to $10^9$ lags are in the repository scripts \texttt{check\_nt\_sidelobes.py} and \texttt{check\_nt\_bounds.py}.
 
 \subsection{Arithmetic diagnostics}
-Compare five schedules at matched $M$, horizon and local bandwidth: standard geometric RoPE; the spacing-floor construction; jittered multiscale bands; algebraic number-field frequencies; and rational frequencies (both coprime denominators and random cyclic generators). Include the unstructured random baseline, and report the anchor separately. The first test can use $M=4,N=1000$. Then use $M=64,N=128000$ and $N=10^6$. A billion-lag target is initially a theoretical design horizon.
+Compare five schedules at matched $M$, horizon and local bandwidth: standard geometric RoPE, the spacing-floor construction, jittered multiscale bands, algebraic number-field frequencies, and rational frequencies. The last group includes coprime denominators, random cyclic generators and the finite-field schedule of Section~\ref{sec:ff}. Include the unstructured random baseline, and report the anchor separately. The first test can use $M=4,N=1000$. Then use $M=64,N=128000$ and $N=10^6$. At $M=64$, all lags up to $10^9$ take under a minute on two processor cores when the sums are organized as matrix products.
 
-Compute $G/N$ using the geometric sum in Proposition~\ref{prop:pair}, including complex phase, rather than allocating an $N$-by-$2M$ matrix. For very close frequency pairs use a stable sinc evaluation. Compute minimum and maximum eigenvalues. Report minimum phase distances, maxima of absolute and positive sidelobes, and results for each octave and each subset of size two or four when feasible. For a fixed lag, the minimum over all subsets of size $r$ is simply the $r$th smallest of the $M$ phase distances. Thus exhaustive subset enumeration is not required for that particular metric.
+Compute $G/N$ using the geometric sum in Proposition~\ref{prop:pair}, including complex phase, rather than allocating an $N$-by-$2M$ matrix. For very close frequency pairs use a stable sinc evaluation. Compute minimum and maximum eigenvalues. Report minimum phase distances, maxima of absolute and positive sidelobes, the softmax mass $Z_a(N)$, and results for each octave and each subset of size two or four when feasible. For a fixed lag, the minimum over all subsets of size $r$ is simply the $r$th smallest of the $M$ phase distances. Thus exhaustive subset enumeration is not required for that particular metric.
 
 \begin{example}[An exact small regression test]
 For denominators 5, 7 and 11, test all lags from 1 through 385 with rational residues. At lag 35, the first two blocks return exactly and the third has residue 2 modulo 11. At lag 385 all return. At lag 384 all three phase distances are positive. For the signed Fourier grid in Example~\ref{ex:alias}, check that the Gram matrix is exactly a multiple of the identity by character orthogonality while $K(N)=1$.
@@ -668,7 +1038,7 @@ Repeat the diagnostic after rounding the angular frequencies to float32 and bflo
 \subsection{Model-level tests}
 Use a common model, fixed training and adaptation budget, matched head size, and equal inference resources. Test passkey retrieval with distractors of controlled similarity, multiple independent keys, middle-position retrieval, repeated keys, and order-dependent queries. Add permutation-product tasks and theorem-dependency retrieval to distinguish positional lookup from sequential reasoning. Report performance as a function of both absolute and relative position, not just average accuracy.
 
-A useful metric is the largest tested context for which every positional bin meets a preregistered accuracy threshold. Report uncertainty across seeds and evaluation examples. The comparison is meaningful only if short-context regression, cache use, runtime, and adaptation cost are reported as well. A negative correlation between aliasing diagnostics and failure rates would be informative; no correlation should also be reported.
+A useful metric is the largest tested context for which every positional bin meets a preregistered accuracy threshold. Report uncertainty across seeds and evaluation examples. The comparison is meaningful only if short-context regression, cache use, runtime, and adaptation cost are reported as well. A correlation between aliasing diagnostics and failure rates would be informative. No correlation should also be reported.
 
 \section{Summary of results and open questions}\label{sec:summary}
 The main lesson is that conditioning, phase recurrence and semantic retrieval are different mathematical objectives. The following table records what is established and what remains to be tested.
@@ -676,41 +1046,44 @@ The main lesson is that conditioning, phase recurrence and semantic retrieval ar
 \begin{tabularx}{\linewidth}{@{}p{3.3cm}XX@{}}
 \toprule
 Objective & Established statement & Remaining question\\\midrule
-Fourier conditioning & Corollary~\ref{cor:cond}; pairwise example & Multiscale spectra with good constants\\
-Phase recurrence & Theorems~\ref{thm:dir}, \ref{thm:field}; Proposition~\ref{prop:weighted} & Subset-robust finite-horizon design\\
-Pointwise aliasing & Example~\ref{ex:alias}; dimension obstruction & Locality-constrained power sums\\
-Graph spectrum & Theorem~\ref{thm:cayley}; random baseline & Explicit sparse arithmetic graphs\\
+Fourier conditioning & Corollary~\ref{cor:cond}, pairwise example & Multiscale spectra with good constants\\
+Phase recurrence & Theorems~\ref{thm:dir}, \ref{thm:field}, \ref{thm:geomrec}, Proposition~\ref{prop:weighted} & Conjectures~\ref{conj:subset}, \ref{conj:geom}\\
+Pointwise aliasing & Example~\ref{ex:alias}, Corollary~\ref{cor:localwelch}, Theorem~\ref{thm:katz}, Proposition~\ref{prop:capacity} & Conjecture~\ref{conj:capacity}, Questions~\ref{q:gv}, \ref{q:billion}\\
+Graph spectrum & Theorem~\ref{thm:cayley}, random baseline & Conjecture~\ref{conj:construct}\\
 Finite precision & Proposition~\ref{prop:pert} & Certified efficient phase reduction\\
-Retrieval & Conditional margin, Proposition~\ref{prop:margin} & Model-level accuracy and training stability\\
+Retrieval & Proposition~\ref{prop:margin}, Theorem~\ref{thm:softcap} & Conjectures~\ref{conj:equi}, \ref{conj:emp}, Questions~\ref{q:soft}, \ref{q:local}\\
 \bottomrule
 \end{tabularx}
 \end{center}
-For the running example, the closest geometric RoPE pair has correlation about $0.999787$ at 128,000 lags. Increasing the horizon to one million does not justify assuming the full signed spectrum is well-conditioned, but explicit spacing can guarantee conditioning of a retrieval subsystem. At a billion lags, weighted subset recurrence and frequency precision become concrete design constraints. The toy softmax model gives a quantitative link between sidelobes and a sufficient context budget. None of these claims removes dense attention complexity or proves language understanding at that horizon.
+For the running example, the closest geometric RoPE pair has correlation about $0.999787$ at 128,000 lags. Increasing the horizon to one million does not justify assuming the full signed spectrum is well-conditioned, but explicit spacing can guarantee conditioning of a retrieval subsystem. At a billion lags, weighted subset recurrence and frequency precision become concrete design constraints. In the idealized softmax model, 64 rotations suffice for a billion positions at a coupling of about 25.4. There a geometric schedule loses weight to its neighbors and not to distant aliases. None of these claims removes dense attention complexity or proves language understanding at that horizon.
 
 Our recommended order is to verify the finite examples, compare spectra, study efficient constructions, and only then adapt trained models. Classical conjectures provide context and limits. The most accessible contributions are explicit finite-horizon bounds, reproducible counterexamples, and better arithmetic design criteria.
 
 \section*{Glossary}
-\addcontentsline{toc}{section}{Glossary}
 The following terms distinguish the mathematical objects from their engineering interpretations.
 \begin{description}
 \item[Active subset] A subset of frequency channels carrying a specified fraction of coefficient mass.
 \item[Aliasing] Equality or near equality of positional responses at distinct lags.
 \item[Attention] A map that combines value vectors using weights determined by query--key scores.
 \item[Badly approximable vector] A vector whose simultaneous rational approximations satisfy a positive lower bound at the Dirichlet exponent.
+\item[Bose--Chowla set] A set of residues whose sums of a fixed number of elements are distinct, apart from reordering.
 \item[Cache (KV)] Stored key and value vectors used to avoid recomputing past token projections.
 \item[Cayley graph] A graph on a group whose edges are specified by multiplication or addition by generators.
 \item[Character] A one-dimensional complex representation, such as $t\mapsto e(t\alpha)$.
 \item[Chinese remainder theorem] The isomorphism between residues modulo a product of coprime integers and tuples of residues modulo the factors.
 \item[Condition number] For a positive definite matrix, the ratio of largest to smallest eigenvalue.
 \item[Context horizon] The maximum positional lag under consideration.
+\item[Coupling] The factor multiplying the positional kernel inside the softmax logit.
 \item[Diophantine approximation] The study of approximating real numbers or vectors by rational data.
 \item[Discrepancy] A measure of the difference between an empirical distribution of points and a reference distribution.
 \item[Dual basis] A basis paired to another basis by a specified nondegenerate bilinear form.
+\item[Discrete logarithm] The exponent to which a fixed generator of a cyclic group must be raised to give a specified element.
 \item[Exponential sum] A finite sum of complex exponentials, possibly with coefficients.
 \item[Fourier--Vandermonde matrix] A matrix whose columns sample complex characters at consecutive integer lags.
 \item[Gauss sum] A finite exponential sum weighted by a multiplicative character.
 \item[Gram matrix] A matrix of inner products between a list of vectors.
 \item[Head] One set of query, key and value projections in a multihead attention layer.
+\item[Irrationality exponent] A number measuring how well a real number is approximated by fractions, as a power of the denominator. It is two for almost every real number.
 \item[Large sieve] A family of inequalities controlling squared Fourier sums at separated frequencies.
 \item[Logit] A real score supplied to softmax.
 \item[Multiscale spectrum] A collection of frequencies spanning several distinct wavelength ranges.
@@ -722,35 +1095,50 @@ The following terms distinguish the mathematical objects from their engineering 
 \item[Sidelobe] A kernel response away from its designated central peak or local neighborhood.
 \item[Small-bias set] A multiset of group elements whose average under each nontrivial character has small modulus.
 \item[Softmax] The map sending real scores $(s_i)$ to probabilities $e^{s_i}/\sum_j e^{s_j}$.
+\item[Softmax capacity] The number of positions among which a target at the positional peak can still hold a fixed share of the attention weight.
 \item[Spectral gap] The difference between the trivial top eigenvalue and the next largest eigenvalue of a normalized graph operator.
-\item[Trace form] The bilinear pairing $(x,y)\mapsto\tr_{K/\Q}(xy)$ on a number field.
+\item[Spherical code] A finite set of unit vectors whose pairwise inner products do not exceed a given bound.
+\item[Trace form] The bilinear pairing $(x,y)\mapsto\tr_{F/\Q}(xy)$ on a number field.
 \item[Torus] Here the compact group $(\R/\Z)^r$ of normalized phase vectors.
 \item[Usable context] A task-dependent range of positions at which a specified reliability criterion is met.
 \end{description}
 
 \section*{Acknowledgments}
-\addcontentsline{toc}{section}{Acknowledgments}
-David Joyner served as editor, initiated the research questions, and requested this companion manuscript. Gemini (Neon, Google) suggested the Montgomery--Vaughan, Diophantine, and multiscale frequency-design directions. ChatGPT (OpenAI) assessed those proposals, supplied additional mathematical arguments and counterexamples, prepared the TikZ diagrams, and drafted the manuscript. Claude's work on the companion manuscript \cite{NCC26} provides background, especially its number-field argument and context-complexity discussion. Claude did not referee this draft. AI review is not independent certification. Further details of AI usage, source checks, and verification limitations appear in the revision log. ChatGPT and Gemini are credited as AI co-authors at the editor's request. David Joyner is credited solely as editor.
+David Joyner served as editor, initiated the research questions, and requested this companion manuscript. Gemini (Neon, Google) suggested the Montgomery--Vaughan, Diophantine, and multiscale frequency-design directions. ChatGPT (OpenAI) assessed those proposals, supplied additional mathematical arguments and counterexamples, prepared the TikZ diagrams, and drafted the manuscript. Claude's work on the companion manuscript \cite{NCC26} provides background, especially its number-field argument and context-complexity discussion. Claude (Anthropic) refereed Draft 2. For Draft 3 it corrected and revised the text, and supplied Theorems~\ref{thm:geomrec} and~\ref{thm:softcap}, the application of the Chung--Katz construction, the new propositions, conjectures and questions, and the computations. No other system has reviewed these additions. AI review is not independent certification. Further details of AI usage, source checks, and verification limitations appear in the revision log. ChatGPT, Gemini and Claude are credited as AI co-authors at the editor's request. David Joyner is credited solely as editor.
 
 \begin{thebibliography}{BVP+25}
 \bibitem[AB19]{AB19} C. Aubel and H. B\"olcskei, \emph{Vandermonde matrices with nodes in the unit disk and the large sieve}, Appl. Comput. Harmon. Anal. 47 (2019), 53--86.
+\bibitem[An07]{An07} J. Andersson, \emph{On some power sum problems of Montgomery and Tur\'an}, 2007. \url{https://arxiv.org/abs/0706.4131}.
 \bibitem[AR94]{AR94} N. Alon and Y. Roichman, \emph{Random Cayley graphs and expanders}, Random Structures Algorithms 5 (1994), 271--284.
 \bibitem[AS23]{AS23} J. Alman and Z. Song, \emph{Fast attention requires bounded entries}, NeurIPS 36 (2023).
 \bibitem[Ba89]{Ba89} D. A. Barrington, \emph{Bounded-width polynomial-size branching programs recognize exactly those languages in NC$^1$}, J. Comput. System Sci. 38 (1989), 150--164.
+\bibitem[Ba26]{Ba26} Y. Bai, \emph{The irrationality measure of $\pi$ is at most 7.101862832357}, preprint, 2026. \url{https://arxiv.org/abs/2609.11276}.
+\bibitem[BC62]{BC62} R. C. Bose and S. Chowla, \emph{Theorems in the additive theory of numbers}, Comment. Math. Helv. 37 (1962), 141--147.
 \bibitem[BVP+25]{BVP+25} F. Barbero, A. Vitvitskyi, C. Perivolaropoulos, R. Pascanu, and P. Veli\v{c}kovi\'c, \emph{Round and round we go! What makes rotary positional encodings useful?}, ICLR 2025. \url{https://arxiv.org/abs/2410.06205}.
 \bibitem[Ca57]{Ca57} J. W. S. Cassels, \emph{An Introduction to Diophantine Approximation}, Cambridge University Press, 1957.
+\bibitem[Ch89]{Ch89} F. R. K. Chung, \emph{Diameters and eigenvalues}, J. Amer. Math. Soc. 2 (1989), 187--196.
 \bibitem[CWCT23]{CWCT23} S. Chen, S. Wong, L. Chen, and Y. Tian, \emph{Extending context window of large language models via positional interpolation}, 2023. \url{https://arxiv.org/abs/2306.15595}.
+\bibitem[DGS77]{DGS77} P. Delsarte, J. M. Goethals, and J. J. Seidel, \emph{Spherical codes and designs}, Geom. Dedicata 6 (1977), 363--388.
 \bibitem[EKL06]{EKL06} M. Einsiedler, A. Katok, and E. Lindenstrauss, \emph{Invariant measures and the set of exceptions to Littlewood's conjecture}, Ann. of Math. 164 (2006), 513--560.
 \bibitem[Ho63]{Ho63} W. Hoeffding, \emph{Probability inequalities for sums of bounded random variables}, J. Amer. Statist. Assoc. 58 (1963), 13--30.
 \bibitem[IK04]{IK04} H. Iwaniec and E. Kowalski, \emph{Analytic Number Theory}, American Mathematical Society, 2004.
+\bibitem[JM21]{JM21} A. Jalan and D. Moshkovitz, \emph{Near-optimal Cayley expanders for abelian groups}, FSTTCS 2021, LIPIcs 213, 24:1--24:23. \url{https://arxiv.org/abs/2105.01149}.
+\bibitem[Ka89]{Ka89} N. M. Katz, \emph{An estimate for character sums}, J. Amer. Math. Soc. 2 (1989), 197--200.
+\bibitem[KL78]{KL78} G. A. Kabatiansky and V. I. Levenshtein, \emph{Bounds for packings on a sphere and in space}, Probl. Inf. Transm. 14 (1978), 1--17.
 \bibitem[KN74]{KN74} L. Kuipers and H. Niederreiter, \emph{Uniform Distribution of Sequences}, Wiley, 1974.
+\bibitem[La85]{La85} J. C. Lagarias, \emph{The computational complexity of simultaneous Diophantine approximation problems}, SIAM J. Comput. 14 (1985), 196--209.
+\bibitem[Le83]{Le83} H. W. Lenstra, Jr., \emph{Integer programming with a fixed number of variables}, Math. Oper. Res. 8 (1983), 538--548.
 \bibitem[LHP+24]{LHP+24} N. F. Liu et al., \emph{Lost in the middle: How language models use long contexts}, Trans. Assoc. Comput. Linguist. 12 (2024), 157--173. \url{https://arxiv.org/abs/2307.03172}.
 \bibitem[Mo15]{Mo15} A. Moitra, \emph{Super-resolution, extremal functions and the condition number of Vandermonde matrices}, STOC 2015. \url{https://arxiv.org/abs/1408.1681}.
 \bibitem[MV73]{MV73} H. L. Montgomery and R. C. Vaughan, \emph{The large sieve}, Mathematika 20 (1973), 119--134.
 \bibitem[MV74]{MV74} H. L. Montgomery and R. C. Vaughan, \emph{Hilbert's inequality}, J. London Math. Soc. (2) 8 (1974), 73--82.
+\bibitem[MXW+24]{MXW+24} X. Men, M. Xu, B. Wang, Q. Zhang, H. Lin, X. Han, and W. Chen, \emph{Base of RoPE bounds context length}, 2024. \url{https://arxiv.org/abs/2405.14591}.
 \bibitem[NCC26]{NCC26} Neon (Gemini), ChatGPT, and Claude, edited by D. Joyner, \emph{Mathematical Problems Arising from Long-Context Artificial Intelligence}, Draft 9 (2026), companion manuscript. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
 \bibitem[PQFS24]{PQFS24} B. Peng, J. Quesnelle, H. Fan, and E. Shippole, \emph{YaRN: Efficient context window extension of large language models}, ICLR 2024. \url{https://arxiv.org/abs/2309.00071}.
 \bibitem[Sc80]{Sc80} W. M. Schmidt, \emph{Diophantine Approximation}, Lecture Notes in Mathematics 785, Springer, 1980.
+\bibitem[SC08]{SC08} R. M. Siqueira and S. I. R. Costa, \emph{Flat tori, lattices and bounds for commutative group codes}, Des. Codes Cryptogr. 49 (2008), 307--312.
 \bibitem[Su24]{Su24} J. Su et al., \emph{RoFormer: Enhanced transformer with rotary position embedding}, Neurocomputing 568 (2024), 127063. \url{https://arxiv.org/abs/2104.09864}.
+\bibitem[WKL+24]{WKL+24} S. Wang, I. Kobyzev, P. Lu, M. Rezagholizadeh, and B. Liu, \emph{Resonance RoPE: Improving context length generalization of large language models}, Findings of ACL 2024. \url{https://arxiv.org/abs/2403.00071}.
+\bibitem[ZZ20]{ZZ20} D. Zeilberger and W. Zudilin, \emph{The irrationality measure of $\pi$ is at most $7.103205334137\dots$}, Mosc. J. Comb. Number Theory 9 (2020), 407--419.
 \end{thebibliography}
 \end{document}

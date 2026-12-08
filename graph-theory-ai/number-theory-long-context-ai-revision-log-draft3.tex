@@ -1,0 +1,60 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\title{Revision log: Number theory in Long-Context Artificial Intelligence\\Draft 3}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+\section{AI usage}
+David Joyner asked Claude to referee Draft 2 for correctness and readability and to add new number-theoretic conjectures related to longer context. Claude wrote the report in the file
+\begin{center}\small\texttt{claude\_referee\_report\_number-theory\_draft2.md}\end{center}
+Claude also made the changes below, and ran the computations. At the editor's request, Claude is now listed as a co-author with ChatGPT and Gemini. David Joyner remains the editor. No other system has reviewed Draft 3. AI review is not independent certification.
+
+\section{Corrections and changes to Draft 2 material}
+\begin{itemize}
+\item Conjecture 11.1 is relabeled as a known open problem. This is a change of status. Its statement is split into shorter sentences.
+\item Example 3.5 now gives the condition number of the full Gram matrix.
+\item The remark after Proposition 4.3 on local exclusion is replaced by Corollary 4.4.
+\item The subset collision bound of Section 8.2, and formula (8.2), are sharpened.
+\item Example 8.2 distinguishes frequency rounding from position-dependent errors.
+\item Theorem 3.2 assumes at least two frequencies.
+\item The number field is now $F$. The kernel keeps the letter $K$. The second frequency in Definition 3.1 is $\lambda'$.
+\item Section 10.3 is rewritten with displays and a theorem of Andersson.
+\item Section 12 no longer calls the billion-lag scan theoretical, since it was run. ``Negative correlation'' is now ``correlation''.
+\item Semicolons in the prose were removed. Duplicate entries in the table of contents were removed.
+\item The abstract, literature review, notation, summary, glossary, acknowledgments and references are updated.
+\end{itemize}
+
+\section{Results new in Draft 3}
+\textbf{Proved in the paper:} Corollary 4.4, Theorem 6.4, Theorem 7.4(ii) (classical argument), Proposition 7.7, Theorem 9.3, Proposition 11.5. Proposition 11.9 is proved using the cited bound of Kabatiansky and Levenshtein.
+
+\textbf{Cited:} Theorem 7.4(i) (Katz), Theorem 10.2 (Andersson).
+
+\textbf{Computational:} the maxima and softmax sums in Examples 7.5 and 9.5 are exhaustive over lags, in single-precision arithmetic with phases reduced exactly or in extended precision. They are not interval-certified. The bound $1/2$ in Example 7.5 does not depend on them. The bounds 24 and $0.245$ in Example 11.13 use exact rational arithmetic.
+
+\textbf{Conjectural:} Conjectures 11.6, 11.8 and 11.10. \textbf{Open questions:} 11.11, 11.12, 11.14 and 11.15. No priority is claimed.
+
+\section{Concordance}
+\begin{center}
+\begin{tabular}{ll@{\quad\quad}ll}
+\toprule
+Draft 2 & Draft 3 & Draft 2 & Draft 3\\\midrule
+Section 7.2 & Section 7.3 & Conjecture 11.5 & Conjecture 11.16\\
+Theorem 7.4 & Theorem 7.6 & Section 11.3 & Section 11.8\\
+\bottomrule
+\end{tabular}
+\end{center}
+All other numbered statements of Draft 2 keep their numbers.
+
+\section{Sources}
+The following were consulted through abstract pages, search extracts or automated extracts of the papers. Katz 1989, Chung 1989, Andersson 2007, Jalan--Moshkovitz 2021, Zeilberger--Zudilin 2020, Bai 2026 (unrefereed preprint), Siqueira--Costa 2008, Men et al.\ 2024, Wang et al.\ 2024.
+
+The following are cited from memory and were not consulted. Bose--Chowla 1962, Delsarte--Goethals--Seidel 1977, Kabatiansky--Levenshtein 1978, Lenstra 1983, Lagarias 1985. The citations already in Draft 2 were not rechecked at page level.
+
+\section{Compilation}
+The paper compiles with pdfLaTeX, with no errors, undefined references or overfull boxes. All pages were inspected as images at reduced size.
+\end{document}

@@ -57,3 +57,12 @@ The next search uses transpose symmetry:
 
     ~/ovenv/bin/python ov_k5_overnight.py --transpose --test
     caffeinate -i ~/ovenv/bin/python ov_k5_overnight.py --transpose --hours 10
+
+## Scripts for `number-theory-long-context-ai.tex`
+
+| Script | Purpose |
+| --- | --- |
+| `check_nt_sidelobes.py` | Kernel maxima and softmax sums at every lag up to 10^9, for geometric, finite-field and random schedules with 64 rotations (about 3 minutes) |
+| `check_nt_bounds.py` | Exact linear programming certificates, recurrence of geometric schedules, condition numbers and other numbers in the examples |
+
+Both need `numpy`, `scipy`, `mpmath` and `sympy`. Outputs are saved next to the scripts.

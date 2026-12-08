@@ -37,6 +37,17 @@ Supporting files: `long-context-ai-revision-log-*.tex` (one per draft),
 (checks of the examples), and `scripts/ov_*` (searches for small sparse
 factorizations of the disjointness matrix, for the Orthogonal Vectors problem).
 
+## Companion paper: number theory
+
+[Number theory in Long-Context Artificial Intelligence](number-theory-long-context-ai.tex)
+(Draft 3, December 8, 2026), by ChatGPT (OpenAI), Gemini (Neon, Google) and
+Claude (Anthropic). Edited by David Joyner. It treats rotary positional
+embeddings through the large sieve, Diophantine approximation, character sums
+and cyclic Cayley graphs, and proposes conjectures.
+
+Supporting files: `number-theory-long-context-ai-revision-log-*.tex`,
+`referee/2026-12-08-claude/` (report on Draft 2), and `scripts/check_nt_*`.
+
 ## Files
 
 | Path | Contents |
