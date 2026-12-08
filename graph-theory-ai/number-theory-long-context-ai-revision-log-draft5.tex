@@ -1,0 +1,25 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\title{Revision log: Number theory in Long-Context Artificial Intelligence\\Draft 5}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+\section{AI usage}
+David Joyner found the glossary too terse to be useful to a reader. He asked for two or three sentences of plain description to be added to each entry, with a short example where possible, for a detailed explanation of the exchange rate, and for an explanation of what it means to read a phase a given number of times finer. Claude made the changes below. No system has reviewed them. AI review is not independent certification.
+
+\section{Changes}
+\begin{itemize}
+\item Every glossary entry now has a definition, a plain description and, in most cases, a small example. The glossary has 50 entries. The entries for channel, kernel, lag, phase and schedule are new.
+\item The entry for the exchange rate is three paragraphs long. It explains the relation with dials and tick marks, says what a longer context costs, and defines ``$k$ times finer.
+\item Section 11.10 has three new paragraphs under the heading ``What it means to read a phase more finely. They define a reading with resolution $\delta$ as a dial with $Q=1/\delta$ tick marks, restate the exchange rate as $N\approx Q^r$, and relate the reading to single-precision arithmetic. Example 11.22 gives the numbers of tick marks for four channels.
+\item The phrase ``read $c^{1/r}$ times more finely is removed from the text of Section 11.10.
+\item No statement was renumbered. No mathematical statement was changed.
+\end{itemize}
+
+\section{Verification}
+The numerical examples in the glossary were recomputed: the softmax weights, the powers of 3 modulo 7, the sums of pairs of $\{1,2,5,7\}$, the Chinese remainder example, the approximations of $\pi$, the tenth power of the golden ratio, the roots of 1000 and the exponentials. The statements that Lehmer's number is the smallest known Salem number, that the irrationality exponent of $\pi$ is at most about $7.1$, and that a single-precision significand has 24 binary digits were written from memory. The paper compiles with pdfLaTeX to 40 pages with no errors, undefined references or overfull boxes, using the \texttt{mathptmx} fallback. A glossary page was inspected as an image.
+\end{document}
