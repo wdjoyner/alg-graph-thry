@@ -1,0 +1,86 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amssymb}
+\usepackage{mathptmx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage[hidelinks]{hyperref}
+\title{Revision log: Deterministic Subset-Robust Rotary Schedules\\ for Long-Context Artificial Intelligence\\Draft 2}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+\section{AI usage}
+David Joyner asked Claude to assess the conjectures of \emph{Number theory in Long-Context Artificial Intelligence} (Draft 3), to write up a proof of Conjecture 11.4, and to explain its meaning for context length. Claude wrote Draft 1, with the title \emph{Deterministic subset-robust rotary schedules: a proof of Conjecture 11.4}. It is kept unchanged in
+\begin{center}\small\texttt{original/subset-robust-rotary-schedules\_draft1.tex}\end{center}
+David Joyner obtained a referee report on Draft 1 from ChatGPT (OpenAI). It is kept as received in
+\begin{center}\footnotesize\texttt{referee/2026-12-08-chatgpt/}\\\texttt{chatgpt\_referee\_report\_subset-robust-rotary-schedules\_draft1.md}\end{center}
+The report was pasted from a chat window, so it contains some fragments of interactive figures. David Joyner then asked Claude to make the changes it agreed with, to add the suggested diagrams, and to list ChatGPT as a co-author if its additions were substantial. Claude judged that they were: the report supplied a new proposition with its proof, five corrections of substance, two tables, a research question and most of the glossary. Claude made the changes below and reran the computations. No system has reviewed Draft 2. AI review is not independent certification.
+
+\section{Response to the referee report}
+Claude agreed with every numbered correction.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}X@{}}
+\toprule
+Report & Action in Draft 2\\\midrule
+C01, distinct frequencies & The claim that requiring sizes 1 to 4 forces distinct frequencies is withdrawn. The text now gives the referee's counterexample and states when the inequality for pairs does exclude equal frequencies (Section 6).\\
+C02, positions and scores & ``Whatever the content'' is removed. Remark 8.2 states the inequality between scores and rotations and that its converse fails. The subsection is renamed as suggested.\\
+C03, practical cost & ``Cheap'' is removed. Remark 5.6 and Table 5.1 give the number of lattice-point counts, and Research question 10.3 asks whether the algorithm can be run.\\
+C04, fixed $r$ & Remark 5.6 now says that the construction is valid for every $r$ and that only the running-time bound needs $r$ bounded.\\
+C05, constant schedules & Proposition 6.2 has a new part (b), by Dirichlet's theorem, for the failure of constant schedules. The text says that between the two thresholds nothing is decided.\\
+C06, exact phases & Example 1.3 and Section 9.2 distinguish the exact modular residue from the approximate evaluation of the rotation.\\
+C07, package order & The AMS packages are loaded before \texttt{newtxmath}.\\
+Section 2.2 & States lie in $[0,1)$. Corollary 4.3 bounds the bit lengths of the coefficients and of the numerator and denominator of the potential.\\
+Section 2.4 & Remark 5.4 states that a tolerance must be in the design data.\\
+Section 2.5 & $WV=dI_r$. Perron's theorem is cited. Example 7.2 and Table 7.1 are new.\\
+Section 4 & Figure 6.1 plots the softmax mass. The script, its output and the schedules are in the repository. The seed and the running time are stated. The schedule of Case 5 is in the Appendix.\\
+Section 5 & Proposition 6.3 (short-lag kernel control), with Figure 6.2.\\
+Section 6 & Table 8.2 and Research question 10.1.\\
+Section 7 & New title. Introduction with motivation, literature review and notation. New background section. Figures 3.1, 4.1, 4.2 and 5.1. Formal consequences (Section 8) separated from interpretation (Section 9). Glossary expanded from 7 to 28 entries.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Three suggestions were followed in a different form. The numbers of subsets are given as Table 5.1 and not as a bar chart. The interactive illustration of the certified resolution is represented by the existing Table 8.1 and Figure 8.1. The list of suggested changes to the parent paper is kept as Section 10.1, with a note that it should be removed when the changes are made, because the two papers are still separate.
+
+The report asks that the formulation of Conjecture 11.4 be compared with the parent paper, which the referee did not have. Draft 2 quotes the conjecture from Draft 3 of the parent paper in Section 1.2. Theorem 1.1 proves it, for $r\geq1$ and with the constant $1/32$.
+
+\section{Results new in Draft 2}
+\textbf{Proved in the paper:} Proposition 6.2(b); Proposition 6.3 (statement and proof by ChatGPT, written out and checked by Claude); the bit-length statements in Corollary 4.3; Remark 8.2.
+
+\textbf{Cited:} Perron's theorem, equation (7.1).
+
+\textbf{Computational:} Examples 3.5 and 4.2 were checked by hand and agree with the script's counting function. The short-lag bound of Proposition 6.3 was checked for $t\leq200$ on the schedules of Cases 5 and 6. Table 6.1 is unchanged from Draft 1 and was regenerated. Table 5.1 is arithmetic.
+
+\textbf{Unchanged:} the statements and proofs of Theorems 1.1 and 1.2, Lemmas 3.2, 3.4, 3.8 and 4.1, Proposition 5.2, Corollary 5.3, Proposition 7.1 and Corollary 8.1, apart from the restriction of states to $[0,1)$ and the notation $\|x\|_{\mathbb T}$ for the distance to the nearest integer.
+
+\section{Concordance}
+\begin{center}\small
+\begin{tabular}{ll@{\qquad\qquad}ll}
+\toprule
+Draft 1 & Draft 2 & Draft 1 & Draft 2\\\midrule
+Theorems 1.1, 1.2 & the same & Proposition 4.2 & Proposition 5.2\\
+Example 1.3 & the same & Corollary 4.3 & Corollary 5.3\\
+Lemma 2.2 & Lemma 3.2 & Remark 4.4 & Remark 5.5\\
+Example 2.3 & Example 3.5 & Remark 4.5 & Remark 5.6\\
+Lemma 2.5 & Lemma 3.4 & Table 1, Example 5.1 & Table 6.1, Example 6.1\\
+Remark 2.6 & Remark 3.6 & Proposition 5.2 & Proposition 6.2(a)\\
+Definition 2.7 & Definition 3.7 & Proposition 6.1 & Proposition 7.1\\
+Lemma 2.8 & Lemma 3.8 & Question 6.3 & Question 10.2\\
+Lemma 3.1 & Lemma 4.1 & Corollary 7.1 & Corollary 8.1\\
+Theorem 3.2 & Theorem 2.3 & Table 2, Example 7.2 & Table 8.1, Example 8.3\\
+Corollary 3.3 & Corollary 4.3 & Figure 7.1 & Figure 8.1\\
+Remark 3.4 & Remark 4.4 & Sections 7.4, 7.5 & Sections 9.2, 9.3\\
+Definition 4.1 & Definition 5.1 & Section 8 & Section 10.1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Sources}
+ChatGPT reported that it verified the statement and bibliographic details of Barvinok's 1994 paper. All other references, including the attribution to Perron (1921) and the references for the method of conditional expectations, were written by Claude from memory and were not consulted. The literature was not searched for earlier deterministic constructions of subset-robust schedules.
+
+\section{Verification}
+The script \texttt{scripts/check\_nt\_subset\_design.py} was run with the options \texttt{--big --save}. All certified floors pass. Its output is in \texttt{scripts/check\_nt\_subset\_design\_output.txt} and the schedules are in \texttt{scripts/nt\_subset\_design\_schedules.txt}. The script evaluates the potential by direct summation over the lags. The evaluation by Barvinok's algorithm is not implemented, so the polynomial running time is proved and not tested.
+
+\section{Compilation}
+The paper compiles with pdfLaTeX to 23 pages, with no errors, undefined references or overfull boxes. Claude's environment does not have the \texttt{newtx} fonts, so this was tested with the \texttt{mathptmx} fallback. ChatGPT reported that the corrected package order compiles with \texttt{newtx} on Draft 1. Draft 2 has not been compiled with \texttt{newtx}. All pages were inspected as images at reduced size.
+\end{document}
