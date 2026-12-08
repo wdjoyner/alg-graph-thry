@@ -2,7 +2,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{newtxtext,newtxmath}
 \usepackage[letterpaper,margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,array}
+\usepackage{amsmath,amsthm,booktabs,tabularx,array}
 \usepackage{microtype}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
@@ -451,7 +451,7 @@ A prime modulus supplies an explicit character-sum construction. Let $p\equiv1\p
 \[
  \lambda_t=\frac{-1+\chi(t)\sqrt p}{p-1},
 \]
-where $\chi$ is the quadratic character. For completeness, the indicator of $A$ on the nonzero residues is $(1+\chi(a))/2$. Hence its exponential sum is half the sum of $-1$ and $\sum_{a\ne0}\chi(a)e(ta/p)$. The latter is $\chi(t)$ times the quadratic Gauss sum, whose classical value for $p\equiv1\pmod4$ is $\sqrt p$. In particular $|\lambda_t|\leq(\sqrt p+1)/(p-1)$. This example uses the classical Gauss sum evaluation, not a new conjecture.
+where $\chi$ is the quadratic character. For completeness, the indicator of $A$ on the nonzero residues is $(1+\chi(a))/2$. Hence its exponential sum is half the sum of $-1$ and $\sum_{a\ne0}\chi(a)e(ta/p)$. The latter is $\chi(t)$ times the quadratic Gauss sum, whose classical value for $p\equiv1\pmod4$ is $\sqrt p$; see \cite{IK04}. In particular $|\lambda_t|\leq(\sqrt p+1)/(p-1)$. This example uses the classical Gauss sum evaluation, not a new conjecture.
 
 \begin{example}
 For $p=13$, the squares are $1,3,4,9,10,12$. There are three generator pairs, giving $M=3$ with uniform pair weights. The two nontrivial eigenvalues are $(-1+\sqrt{13})/12$ and $(-1-\sqrt{13})/12$. A period of 13 prevents exact returns before lag 13. The spectral bound controls all other residues. The construction is dense in its modulus and is not suitable by itself for a billion-token horizon with only 64 channels.
@@ -526,7 +526,7 @@ By independence, for any subset $A$ and any $h<t\leq N$ the probability that all
  \sum_{t=h+1}^N\sum_{|A|=r}
  \prod_{k\in A}\min\{1,2\epsilon+2/(t\ell_k)\}.
 \end{equation}
-This bound can be vacuous. It is useful when bands are wide enough at the lags of interest. For uniform phases on the full circle the exact factor is $2\epsilon$, so a sufficient condition for avoiding every $r$-subset collision is $N\binom Mr(2\epsilon)^r<1$. Conversely Dirichlet forces a return of every fixed $r$-subset by $Q^r$ at tolerance $1/Q$ if the range includes all those lags. These conditions constrain, rather than promise, a feasible design.
+This bound can be vacuous. It is useful when bands are wide enough at the lags of interest. For uniform phases on the full circle the exact factor is $2\epsilon$, so a sufficient condition for avoiding every $r$-subset collision is $N\binom{M}{r}(2\epsilon)^r<1$. Conversely Dirichlet forces a return of every fixed $r$-subset by $Q^r$ at tolerance $1/Q$ if the range includes all those lags. These conditions constrain, rather than promise, a feasible design.
 
 \section{From arithmetic guarantees to usable context}\label{sec:payoff}
 The preceding results constrain positional scores. To relate them to attention, we must introduce an explicit model of how those scores interact with content.
@@ -582,7 +582,7 @@ For one irrational $\alpha$, bounded continued-fraction partial quotients are eq
 For example, Theorem~\ref{thm:field} gives a $t^{-1/2}$ full two-channel lower bound for the cubic example. It gives no $t^{-1}$ lower bound for $\sqrt[3]2$ on its own. For finite context, explicit continued-fraction convergents and modular tests can be more informative than a qualitative asymptotic theorem.
 
 \subsection{Power sums and arithmetic cancellation}
-Tur\'an-type power-sum problems ask how small one can make $\max_{1\leq t\leq N}|\sum_k z_k^t|$ for $|z_k|=1$. Here $z_k=e(\alpha_k)$, so these problems are precisely unweighted complex positional sidelobe problems. A uniform bound for a particular range immediately bounds the real cosine kernel. Conversely the real kernel need not control its imaginary part. Classical character sums and difference sets supply explicit examples for particular ranges. The difficult extra features of RoPE are the multiscale constraint, varying coefficient weights, and robustness under quantization. No specific unresolved Tur\'an constant is assumed in this draft.
+Tur\'an-type power-sum problems ask how small one can make $\max_{1\leq t\leq N}|\sum_k z_k^t|$ for $|z_k|=1$. Here $z_k=e(\alpha_k)$, so these problems are precisely unweighted complex positional sidelobe problems. A uniform bound for a particular range immediately bounds the real cosine kernel. Conversely the real kernel need not control its imaginary part. Classical character sums and difference sets supply explicit examples for particular ranges. For the smooth geometric spectrum, the phase function in the frequency index is $f(x)=tB^{-x/M}/(2\pi)$. Its second derivative is $(\log B/M)^2 f(x)$. On a band where this derivative is comparable to $\lambda>0$, a van der Corput second-derivative bound is of order $m\sqrt{\lambda}+1/\sqrt{\lambda}$ for a sum over $m$ consecutive indices (with the usual derivative comparability hypotheses). Partial summation can transfer such bounds to sufficiently regular coefficients. Arbitrary learned coefficients need not be regular. At fixed $M=64$, numerical constants and exact finite sums may be more informative than asymptotic estimates. A distinct tool is torus discrepancy: the Erd\H{o}s--Tur\'an--Koksma inequality controls the distribution of $t\boldsymbol{\alpha}$ using sums of $e(t\langle\mathbf{h},\boldsymbol{\alpha}\rangle)$ for integer frequency vectors $\mathbf{h}$. It concerns distribution of the phase trajectory, not automatically the largest return or learned logit. See \cite{IK04,KN74}. The difficult extra features of RoPE are the multiscale constraint, varying coefficient weights, and robustness under quantization. No specific unresolved Tur\'an constant is assumed in this draft.
 
 \subsection{Complexity and algebraic conjectures}
 The Orthogonal Vectors Conjecture predicts the absence of truly subquadratic algorithms for certain high-dimensional instances of Orthogonal Vectors. The conditional approximate-attention barrier of \cite{AS23} is a separate issue from positional ambiguity. The Strong Exponential Time Hypothesis is a classical proposed basis for such fine-grained barriers; we do not assume its present status, nor assert that refuting it constructs fast attention. For the current discussion of claims and hypotheses see \cite{NCC26}. Even a matrix multiplication exponent of two would not permit explicit construction of an $n$-by-$n$ matrix in subquadratic time.
@@ -610,10 +610,10 @@ For a million group factors, an ordinary balanced binary reduction needs about 2
 The questions here are new formulations for this draft, not claims of priority. They deliberately use finite-horizon objectives so that small examples can be tested. A negative result would also be useful.
 
 \subsection{Constrained deterministic spectral design}
-The random baseline in Theorem~\ref{thm:random} uses order $\mu^{-2}\log L$ frequencies for uniform sidelobes. The following proposes a deterministic efficient construction, with an explicit locality component.
+The random baseline in Theorem~\ref{thm:random} uses order $\mu^{-2}\log L$ frequencies for uniform sidelobes. The following proposes a deterministic efficient construction for the retrieval subsystem.
 
 \begin{conjecture}[Arithmetic retrieval subsystem]\label{conj:construct}
-There is an absolute constant $C$ and a deterministic algorithm polynomial in $\log L$ and $\mu^{-1}$ which, for prime $L$ and $0<\mu<1$, outputs a multiset of at most $C\mu^{-2}\log L$ residues $a_k$ with
+There is an absolute constant $C$ and a deterministic algorithm polynomial in $\log L$, $\mu^{-1}$, and the encoding length of $\mu$ which, for prime $L$ and rational $0<\mu<1$, outputs a multiset of at most $C\mu^{-2}\log L$ residues $a_k$ with
 \[
  \max_{1\leq t<L}\left|\frac1M\sum_k e(ta_k/L)\right|\leq\mu.
 \]
@@ -629,14 +629,22 @@ Given rational intervals $I_k$, rational tolerance $\epsilon>0$ and integers $h<
 \end{question}
 The slack allows rational approximation via Proposition~\ref{prop:pert}. If the algorithm is available, it gives a certified alternative to searching every possible frequency vector. Extra spacing and subset objectives should be imposed only when feasible. The random existence bound is already proved; the succinct algorithm is the open design question.
 
-\begin{conjecture}[Finite-horizon subset design hypothesis]\label{conj:subset}
-For each fixed $r\geq2$ and $M\geq r$, there is $c_{M,r}>0$ such that for every integer $N\geq2$ one can choose $M$ rational frequencies in $(0,1/2)$ with
+\begin{proposition}[Finite-horizon subset existence]\label{prop:subsetexist}
+For every $2\leq r\leq M$ and $N\geq2$ there exist rational frequencies in $(0,1/2)$ with
 \[
- \min_{1\leq t\leq N}\min_{|A|=r}D_A(t)\geq c_{M,r}N^{-1/r}.
+ \min_{1\leq t\leq N}\min_{|A|=r}D_A(t)
+ \geq \frac{N^{-1/r}}{8\binom{M}{r}^{1/r}}.
 \]
-Moreover, a version with $c_{M,r}$ bounded below by an inverse polynomial in $M$ for fixed $r$ admits a deterministic construction polynomial in $M$ and $\log N$.
+\end{proposition}
+\begin{proof}
+Choose independent uniform phases on the full circle. Set $\epsilon=\frac14(N\binom{M}{r})^{-1/r}$.
+The probability of any subset collision at tolerance $\epsilon$ is at most $N\binom{M}{r}(2\epsilon)^r=2^{-r}<1$. Thus a vector avoiding all such collisions exists. Folding each phase into $(0,1/2)$ preserves all distances to integers; endpoints occur with probability zero. Approximate by rationals in the same open interval with coordinate errors at most $\epsilon/(2N)$. Proposition~\ref{prop:pert} shows that the resulting minimum is at least $\epsilon/2$, as asserted.
+\end{proof}
+
+\begin{conjecture}[Efficient finite-horizon subset design]\label{conj:subset}
+For every fixed $r\geq2$, there exists a deterministic algorithm, polynomial in $M$ and $\log N$, which for every $M\geq r$ and $N\geq2$ constructs rational frequencies in $(0,1/2)$ satisfying the bound in Proposition~\ref{prop:subsetexist}, possibly with a smaller positive constant depending only on $r$.
 \end{conjecture}
-The existence part is elementary, not conjectural: uniform independent phases on the full circle and the union bound give it with $c_{M,r}$ of order $\binom Mr^{-1/r}$, then fold phases into $(0,1/2)$ (distances are invariant under sign), and perturb to rational frequencies with slack. For clarity, only the efficient deterministic construction in Conjecture~\ref{conj:subset} is proposed as unresolved here. Requiring a single schedule valid for every $N$, or requiring prescribed multiscale bands, would be a substantially stronger problem. A finite-horizon construction would protect any active $r$-subset against simultaneous return below the stated threshold.
+Only the efficient construction is conjectural here. Requiring one schedule valid for every $N$, or prescribing multiscale bands, would be stronger problems. A finite-horizon construction would protect any active $r$-subset against simultaneous return below the stated threshold.
 
 \subsection{A model-dependent extrapolation conjecture}
 The main empirical uncertainty is whether improved positional metrics survive content variation and training.
@@ -712,7 +720,7 @@ The following terms distinguish the mathematical objects from their engineering 
 \item[Pisot number] A real algebraic integer greater than one whose other conjugates have modulus less than one.
 \item[Representation] A group homomorphism into a group of invertible linear transformations.
 \item[RoPE] A positional embedding obtained by applying rotations to query and key coordinate pairs.
-\item[Salem number] A real algebraic integer greater than one with conjugates of modulus at most one, including at least one on the unit circle.
+\item[Salem number] A real algebraic integer greater than one whose other conjugates have modulus at most one, including its reciprocal and at least one conjugate on the unit circle.
 \item[Sidelobe] A kernel response away from its designated central peak or local neighborhood.
 \item[Small-bias set] A multiset of group elements whose average under each nontrivial character has small modulus.
 \item[Softmax] The map sending real scores $(s_i)$ to probabilities $e^{s_i}/\sum_j e^{s_j}$.
@@ -736,6 +744,8 @@ David Joyner posed the research questions and requested this companion manuscrip
 \bibitem[CWCT23]{CWCT23} S. Chen, S. Wong, L. Chen, and Y. Tian, \emph{Extending context window of large language models via positional interpolation}, 2023. \url{https://arxiv.org/abs/2306.15595}.
 \bibitem[EKL06]{EKL06} M. Einsiedler, A. Katok, and E. Lindenstrauss, \emph{Invariant measures and the set of exceptions to Littlewood's conjecture}, Ann. of Math. 164 (2006), 513--560.
 \bibitem[Ho63]{Ho63} W. Hoeffding, \emph{Probability inequalities for sums of bounded random variables}, J. Amer. Statist. Assoc. 58 (1963), 13--30.
+\bibitem[IK04]{IK04} H. Iwaniec and E. Kowalski, \emph{Analytic Number Theory}, American Mathematical Society, 2004.
+\bibitem[KN74]{KN74} L. Kuipers and H. Niederreiter, \emph{Uniform Distribution of Sequences}, Wiley, 1974.
 \bibitem[LHP+24]{LHP+24} N. F. Liu et al., \emph{Lost in the middle: How language models use long contexts}, Trans. Assoc. Comput. Linguist. 12 (2024), 157--173. \url{https://arxiv.org/abs/2307.03172}.
 \bibitem[Mo15]{Mo15} A. Moitra, \emph{Super-resolution, extremal functions and the condition number of Vandermonde matrices}, STOC 2015. \url{https://arxiv.org/abs/1408.1681}.
 \bibitem[MV73]{MV73} H. L. Montgomery and R. C. Vaughan, \emph{The large sieve}, Mathematika 20 (1973), 119--134.
