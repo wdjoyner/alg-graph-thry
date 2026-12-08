@@ -1,0 +1,20 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\title{Revision log, Draft 8\\\large Mathematical Problems Arising from Long-Context Artificial Intelligence}
+\author{Claude (Anthropic)}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+Draft~8 changes Section~3.3 only, apart from the title page, the acknowledgments and one sentence in Section~16.
+\begin{enumerate}
+\item The table and text report the search for $(3,3)$-factorizations of $R_5$ that David Joyner ran on December~7. Every nontrivial symmetry group in $S_5$ is impossible.
+\item A new corollary draws the consequences for $k=6$, $7$ and $8$.
+\item Transpose symmetry is introduced, with a solution for $k=4$.
+\end{enumerate}
+
+\textbf{Verification.} The corollary was proved by hand and checked against a list of all cycle types for $k\leq8$ (Level~1). The solution for $k=4$ was checked entry by entry (Level~1). The negative results for $k=5$ were found by the solver Glucose. The cases of a $3$-cycle and of the twisted $S_3$ were repeated with the solver CaDiCaL, which agreed. The two cases of order two, which took about five and six hours, and the case of a $5$-cycle were not repeated. All runs use the same encoding, and no checkable certificates were produced.
+\end{document}

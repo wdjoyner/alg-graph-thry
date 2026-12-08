@@ -38,7 +38,8 @@ produced with Python 3.13, SymPy, NetworkX and NumPy on November 30, 2026.
 | `ov_factor.py` | Section 3.3: SAT search for sparse factorizations of the disjointness matrix, no symmetry |
 | `ov_sym.py` | The same with an imposed symmetry group |
 | `ov_enum3.cpp` | Enumerates all (2,3)-factorizations for k = 3 (about 35 seconds) |
-| `ov_k5_overnight.py` | Long search for a (3,3)-factorization at k = 5 |
+| `ov_transpose.py` | The same with a transpose symmetry |
+| `ov_k5_overnight.py` | Long searches for a (3,3)-factorization at k = 5 |
 
 ### Overnight search (Mac)
 
@@ -50,3 +51,9 @@ produced with Python 3.13, SymPy, NetworkX and NumPy on November 30, 2026.
 
 Results are appended to `ov_k5_results.txt`. Stop with Ctrl-C and restart at
 any time. Groups already decided in that file are skipped.
+
+The run of December 7, 2026 decided every symmetry group: all are impossible.
+The next search uses transpose symmetry:
+
+    ~/ovenv/bin/python ov_k5_overnight.py --transpose --test
+    caffeinate -i ~/ovenv/bin/python ov_k5_overnight.py --transpose --hours 10

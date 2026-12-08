@@ -8,6 +8,14 @@ Setup (once):   python3 -m venv ~/ovenv
 Run on a Mac:   caffeinate -i ~/ovenv/bin/python ov_k5_overnight.py --hours 10
 Quick test:     ~/ovenv/bin/python ov_k5_overnight.py --test
 
+Transpose mode: caffeinate -i ~/ovenv/bin/python ov_k5_overnight.py --transpose --hours 10
+
+The run of December 7, 2026 decided every group below: all are impossible.
+The transpose mode looks for solutions where V is U transposed, up to
+involutions of the labels and of the five elements (see ov_transpose.py).
+Only FULL jobs can prove impossibility. CAPPED jobs allow fewer labels and
+are there to find a solution faster.
+
 Each symmetry group is tried with two SAT solvers, one process per job.
 Results are appended to ov_k5_results.txt as they come in. The run can be
 stopped with Ctrl-C and started again: groups already decided are skipped.
@@ -46,6 +54,55 @@ def job(name, k, gens, a, b, solver, q):
     q.put((name, solver, r, full, m, sol, time.time() - t))
 
 
+def tjob(name, k, h, solver, cap, q):
+    import ov_transpose
+    t = time.time()
+    r, full, sol = ov_transpose.solve(k, 3, h, solver, cap)
+    q.put((name, f"{solver}/{cap or 'FULL'}", r, full, 0, sol, time.time() - t))
+
+
+def transpose(o):
+    k, hs = 5, {"T-id": (0, 1, 2, 3, 4), "T-a": (1, 0, 2, 3, 4), "T-b": (1, 0, 3, 2, 4)}
+    if o.test:
+        k, hs = 4, {"test-T": (0, 1, 2, 3)}
+    done = {} if o.test else decided()
+    todo = [(g, s, c) for s, c in [("glucose4", None), ("glucose4", 16), ("cadical195", None),
+                                   ("cadical195", 16), ("glucose4", 24)] for g in hs if g not in done]
+    end, q, live = time.time() + 3600 * o.hours, mp.Queue(), {}
+    say(f"START transpose k={k} (3,3), {len(todo)} jobs, {o.jobs} at a time, limit {o.hours} h")
+    try:
+        while (todo or live) and time.time() < end:
+            while todo and len(live) < o.jobs:
+                g, s, c = todo.pop(0)
+                p = mp.Process(target=tjob, args=(g, k, hs[g], s, c, q), daemon=True)
+                p.start()
+                live[g, f"{s}/{c or 'FULL'}"] = p
+            try:
+                g, s, r, full, _, sol, t = q.get(timeout=5)
+            except Exception:
+                for key in [x for x, p in live.items() if p.exitcode not in (None, 0)]:
+                    say(f"JOB FAILED {key} exit code {live.pop(key).exitcode} (out of memory?)")
+                continue
+            live.pop((g, s), None)
+            if g in done:
+                continue
+            if not r and not full:
+                say(f"NOTE {g} no solution with few labels {s} {t:.0f}s")
+                continue
+            done[g] = "EXISTS" if r else "impossible"
+            say(f"RESULT {g} {done[g]} solver={s} {t:.0f}s")
+            if r:
+                say(f"SOLUTION {g} rows of U: {sol[0]} pi: {sol[1]}")
+            todo[:] = [x for x in todo if x[0] != g]
+            for key in [x for x in live if x[0] == g]:
+                live.pop(key).terminate()
+    except KeyboardInterrupt:
+        say("stopped by user")
+    for p in live.values():
+        p.terminate()
+    say("SUMMARY " + ", ".join(f"{g}: {done.get(g, 'undecided')}" for g in hs))
+
+
 def say(text):
     line = time.strftime("%Y-%m-%d %H:%M:%S  ") + text
     print(line, flush=True)
@@ -68,7 +125,10 @@ def main():
     ap.add_argument("--hours", type=float, default=10)
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--test", action="store_true", help="two known k=4 cases, a few minutes")
+    ap.add_argument("--transpose", action="store_true", help="transpose symmetry")
     o = ap.parse_args()
+    if o.transpose:
+        return transpose(o)
     k, gens, done, above = 5, GENS, decided(), ABOVE
     if o.test:
         k, done, above = 4, {}, {}
