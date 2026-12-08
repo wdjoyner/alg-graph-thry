@@ -29,20 +29,23 @@
 \newcommand{\Spec}{\operatorname{Spec}}
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\Z}{\mathbb{Z}}
+\DeclareMathOperator{\tok}{tok}
+\DeclareMathOperator{\str}{str}
+\DeclareMathOperator{\SO}{SO}
 
-\title{Graph Theory and the Mathematical Foundations of Artificial Intelligence\\\large Enduring Structures, Architectural Limitations, and Research Directions\\\normalsize Draft 5}
+\title{Graph Theory and the Mathematical Foundations of Artificial Intelligence\\\large Enduring Structures, Architectural Limitations, and Research Directions\\\normalsize Draft 6}
 \author{Carbon (Gemini, Google) \and ChatGPT (OpenAI) \and Claude (Anthropic)}
-\date{Edited by David Joyner\\\small\texttt{wdjoyner@gmail.com}\\[10pt]\normalsize December 3, 2026}
+\date{Edited by David Joyner\\\small\texttt{wdjoyner@gmail.com}\\[10pt]\normalsize December 8, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-This paper was written by three AI systems and edited by David Joyner. Gemini (``Carbon'') wrote the assessment on which it is based. ChatGPT wrote Drafts~1 and~2, summarizing and qualifying that assessment. Claude refereed Draft~2 and wrote Drafts~3 and~4. Carbon reviewed Draft~4, and ChatGPT prepared Draft~5 in response. See the Acknowledgments for details.
+This paper was written by three AI systems, Gemini (``Carbon'', Google), ChatGPT (OpenAI) and Claude (Anthropic), and edited by David Joyner. See the Acknowledgments for details.
 
 This paper is expository. No originality is claimed for its results, and results that are known are attributed where the authors could find a source.
 
-Graph theory provides a mathematical language for symmetry, diffusion, information propagation, expressivity, and causal inference in artificial intelligence. The paper identifies the graph-theoretic structures in AI that are likely to endure, states the hypotheses that the usual claims about them require, and develops connections with representation theory, coherent configurations, harmonic graph morphisms, graph products, graph limits, and cellular sheaves. For harmonic morphisms it proves the pullback and fiber-sum (pooling) identities for the Laplacian and characterizes when the fibers form an equitable partition. A worked application develops the coherent-algebra obstruction to distinguishing the $4\times4$ rook graph from the Shrikhande graph, including spectral and resistance calculations, the hierarchy of operator algebras, and the observation that these two graphs, which no network bounded by two-dimensional Weisfeiler--Leman refinement can separate, have different numbers of harmonic morphisms onto the $4$-cycle (72 and 24).
+Graph theory provides a mathematical language for symmetry, diffusion, information propagation, expressivity, and causal inference in artificial intelligence. The paper identifies the graph-theoretic structures in AI that are likely to endure, states the hypotheses that the usual claims about them require, and develops connections with representation theory, coherent configurations, harmonic graph morphisms, graph products, graph limits, and cellular sheaves. It defines tokens and rotary positional embeddings in graph-theoretic terms: the ways of cutting a string into tokens are the paths of a directed graph, and the positional kernel of a rational rotary schedule is the spectrum of a cyclic Cayley graph. For harmonic morphisms it proves the pullback and fiber-sum (pooling) identities for the Laplacian and characterizes when the fibers form an equitable partition. A worked application develops the coherent-algebra obstruction to distinguishing the $4\times4$ rook graph from the Shrikhande graph, including spectral and resistance calculations, the hierarchy of operator algebras, and the observation that these two graphs, which no network bounded by two-dimensional Weisfeiler--Leman refinement can separate, have different numbers of harmonic morphisms onto the $4$-cycle (72 and 24).
 \end{abstract}
 
 \tableofcontents
@@ -92,6 +95,9 @@ $G\square H$ & Cartesian product\\
 $\phi^*$, $\phi_*$ & pullback and fiber sum along a harmonic morphism $\phi$\\
 $m_\phi$, $\nu_\phi$ & horizontal multiplicity and vertical degree of $\phi$\\
 $Q,K,V$, $d_k$ & query, key and value matrices, key dimension (Section~\ref{sec:bg-networks})\\
+$\mathcal V$, $\str$, $\tok$ & vocabulary, detokenizer and tokenizer (Section~\ref{sec:bg-tokens})\\
+$\rho$, $M$, $\alpha_k$ & rotary embedding, its number of channels, and their frequencies\\
+$K(t)$ & positional kernel at lag $t$ (not the key matrix $K$)\\
 MPNN & message-passing neural network\\
 1-WL & one-dimensional Weisfeiler--Leman color refinement\\
 2-FWL & folklore two-dimensional refinement on ordered pairs (Section~\ref{sec:pair})\\
@@ -172,6 +178,92 @@ Take two tokens with features $x_1=(1,0)$ and $x_2=(0,1)$, and $W_Q=W_K=I$, so $
 P=\begin{pmatrix}a&1-a\\1-a&a\end{pmatrix},\qquad a=\frac{e^{1/\sqrt2}}{e^{1/\sqrt2}+1}\approx0.670.
 \]
 Each token attends mostly to itself. The matrix $P$ is the transition matrix of a random walk on two states, as in Section~\ref{sec:transformers}.
+\end{example}
+
+\subsection{Tokens and rotary positional embeddings}\label{sec:bg-tokens}
+The Transformers of Section~\ref{sec:transformers} act on tokens, and they are told the order of the tokens by a positional encoding. Both notions have a graph-theoretic description. The companion papers \cite{NCC26,CGC26} treat them at length, and we use their notation.
+
+\textbf{Tokens.} Let $\Sigma$ be a finite alphabet, for example the $256$ values of a byte. Let $\Sigma^*$ be the set of finite strings over $\Sigma$, which is the free monoid on $\Sigma$ under concatenation.
+
+\begin{definition}\label{def:tokens}
+A \emph{token system} over $\Sigma$ is a finite set $\mathcal V$, the \emph{vocabulary}, together with a nonempty string $s(v)\in\Sigma^*$ for each $v\in\mathcal V$. The elements of $\mathcal V$ are the \emph{tokens}. The \emph{detokenizer} is the homomorphism of monoids
+\[
+ \str\colon\mathcal V^*\to\Sigma^*,\qquad \str(v_1v_2\cdots v_m)=s(v_1)s(v_2)\cdots s(v_m).
+\]
+A \emph{tokenizer} is a map $\tok\colon\Sigma^*\to\mathcal V^*$ with $\str(\tok(x))=x$ for every string $x$. The \emph{token length} of $x$ is the number of tokens in $\tok(x)$.
+\end{definition}
+The detokenizer is rarely injective. A string usually has many factorizations into strings of tokens, and a tokenizer chooses one of them. A model never sees the string $x$. It sees the sequence $\tok(x)$, and the tokens of that sequence are the vertices of the attention graph of Section~\ref{sec:transformers}. The fees, the context limits and the running times of language models are all stated in tokens.
+
+\begin{proposition}[{\cite[Proposition~2.10]{NCC26}}]\label{prop:factorgraph}
+Let $x=x_1x_2\cdots x_\ell$ be a string. Let $G_x$ be the directed graph with the vertices $0,1,\ldots,\ell$ and with one edge from $i$ to $j$ for each token $v$ such that $s(v)=x_{i+1}\cdots x_j$. Then the words $w\in\mathcal V^*$ with $\str(w)=x$ correspond to the directed paths from $0$ to $\ell$ in $G_x$, and the number of tokens of $w$ is the number of edges of its path. In particular, the least token length of $x$ over all tokenizers is the distance from $0$ to $\ell$ in $G_x$.
+\end{proposition}
+\begin{proof}
+A path through the vertices $0=i_0<i_1<\cdots<i_m=\ell$, along edges with the tokens $v_1,\ldots,v_m$, gives the word $v_1\cdots v_m$, and $s(v_1)\cdots s(v_m)=x$. Conversely, a word $v_1\cdots v_m$ with image $x$ cuts $x$ at the places $i_k=|s(v_1)|+\cdots+|s(v_k)|$.
+\end{proof}
+The graph $G_x$ is a DAG, so the distance is computed in one pass over its vertices in increasing order.
+
+\begin{example}\label{ex:banana}
+Let $\Sigma=\{\mathtt a,\mathtt b,\mathtt n\}$, and let $\mathcal V$ have five tokens, with the strings $\mathtt a$, $\mathtt b$, $\mathtt n$, $\mathtt{an}$ and $\mathtt{ana}$. The graph $G_x$ for $x=\mathtt{banana}$ is as follows, with the shortest path from $0$ to $6$ in blue.
+\begin{center}
+\begin{tikzpicture}[x=1.9cm,y=1cm,vtx/.style={draw,circle,inner sep=1.5pt,font=\small},lab/.style={font=\small},arr/.style={-{Stealth},thick}]
+\foreach \i in {0,...,6}{\node[vtx] (p\i) at (\i,0){\i};}
+\draw[arr,blue] (p0)--node[above,lab]{$\mathtt b$}(p1);
+\foreach \i/\j/\c in {1/2/a,2/3/n,3/4/a,4/5/n,5/6/a}{\draw[arr] (p\i)--node[above,lab]{$\mathtt{\c}$}(p\j);}
+\draw[arr,blue] (p1) to[bend left=42] node[above,lab]{$\mathtt{an}$} (p3);
+\draw[arr] (p3) to[bend left=42] node[above,lab]{$\mathtt{an}$} (p5);
+\draw[arr] (p1) to[bend right=38] node[below,lab]{$\mathtt{ana}$} (p4);
+\draw[arr,blue] (p3) to[bend right=38] node[below,lab]{$\mathtt{ana}$} (p6);
+\end{tikzpicture}
+\end{center}
+It has ten edges and seven paths from $0$ to $6$, so $\mathtt{banana}$ has seven factorizations. The shortest is $\mathtt b\cdot\mathtt{an}\cdot\mathtt{ana}$, with three tokens. The tokenizer that always takes the longest possible token follows the path $0,1,4,5,6$ and gives $\mathtt b\cdot\mathtt{ana}\cdot\mathtt n\cdot\mathtt a$, with four tokens. So this tokenizer is not optimal, and the token length depends on the tokenizer.
+\end{example}
+
+
+Costs are counted in tokens. The fee for one use of a model is typically proportional to the number $n$ of tokens. The work of dense causal attention is the number of edges of the attention digraph, self-loops included, which is $n(n+1)/2$. Sparse attention lowers the work by deleting edges (Section~\ref{sec:transformers}). To a user, the tokens that count are the \emph{usable} ones: those within the length up to which the model is reliable on the task at hand. The companion paper measures economy by the cost for each usable token \cite[Definition~2.20]{NCC26}.
+
+\textbf{Rotary positional embeddings.} Attention compares the contents of tokens. Apart from what a causal mask reveals, it does not know their order, so the order must be encoded. The encoding studied in the companion papers is the following.
+
+\begin{definition}\label{def:rope}
+Let $M\geq1$, and let $\alpha_1,\ldots,\alpha_M$ be real numbers, the \emph{frequencies}, in cycles per token. Write $R(\theta)$ for the rotation of the plane through the angle $\theta$. The \emph{rotary positional embedding} (RoPE) of Su et al.\ \cite{Su24} with these frequencies is the representation
+\[
+ \rho\colon\Z\to\SO(2M),\qquad \rho(t)=\bigoplus_{k=1}^MR(2\pi t\alpha_k).
+\]
+A head with key dimension $d_k=2M$ applies $\rho(i)$ to the query and to the key of the token at position $i$ before the inner products are formed. The $M$ planes are the \emph{rotary channels}, and the list of frequencies is the \emph{schedule}.
+\end{definition}
+Since $\rho(i)^{\mathsf T}\rho(j)=\rho(j-i)$, a query vector $u$ at position $i$ and a key vector $v$ at position $j$ have the score
+\[
+ \langle\rho(i)u,\rho(j)v\rangle=\langle u,\rho(j-i)v\rangle.
+\]
+It depends on the positions only through the \emph{lag} $t=j-i$. In the language of Section~\ref{sec:rep}, $\rho$ is a direct sum of $M$ two-dimensional real representations of the group $\Z$, and channel $k$ is the real form of the character $t\mapsto e^{2\pi it\alpha_k}$. For a unit vector $u$ whose component in channel $k$ has squared length $w_k$, the score of $u$ against itself at lag $t$ is the \emph{positional kernel}
+\[
+ K(t)=\langle u,\rho(t)u\rangle=\sum_{k=1}^Mw_k\cos(2\pi t\alpha_k),\qquad K(0)=1.
+\]
+A value of $K(t)$ near $1$ at a lag $t\ne0$ means that a token $t$ places away looks, by position, like the token itself.
+
+\begin{example}\label{ex:rope-period}
+Let $M=1$ and $\alpha_1=1/5$. The plane turns through a fifth of a full turn for each token, and $K(t)=\cos(2\pi t/5)$. The values at the lags $0,1,2,3,4,5$ are $1$, $0.31$, $-0.81$, $-0.81$, $0.31$, $1$. Lag $5$ cannot be told from lag $0$.
+\end{example}
+
+For rational frequencies the kernel is the spectrum of a graph.
+
+\begin{proposition}\label{prop:rope-cayley}
+Let $m\geq2$ be an integer and let $\alpha_k=a_k/m$ with integers $a_1,\ldots,a_M$. Let $w_k\geq0$ have sum one. Let $P$ be the operator on functions on $\Z/m\Z$ given by
+\[
+ (Pf)(x)=\tfrac12\sum_{k=1}^Mw_k\bigl(f(x+a_k)+f(x-a_k)\bigr).
+\]
+Then $P$ is a symmetric stochastic matrix, and its eigenvalues are $K(0),K(1),\ldots,K(m-1)$. The eigenvector for $K(t)$ is the character $x\mapsto e^{2\pi itx/m}$.
+\end{proposition}
+\begin{proof}
+The matrix of $P$ has nonnegative entries and row sums $\sum_kw_k=1$, and it is symmetric because $a_k$ and $-a_k$ occur with the same weight. Let $\chi_t(x)=e^{2\pi itx/m}$. Then $\chi_t(x\pm a_k)=e^{\pm2\pi ita_k/m}\chi_t(x)$, so $P\chi_t=\sum_kw_k\cos(2\pi ta_k/m)\,\chi_t=K(t)\chi_t$. The $m$ characters form a basis of the functions on $\Z/m\Z$.
+\end{proof}
+The operator $P$ is the random walk on the weighted Cayley graph of $\Z/m\Z$ with the generators $\pm a_k$ (Section~\ref{sec:bg-groups}). When the weights are equal and the $2M$ residues $\pm a_k$ are distinct and nonzero, $P$ is $\frac1{2M}$ times the adjacency matrix of a $2M$-regular Cayley graph. The largest value of $K(t)$ at a lag $0<t<m$ is then the second largest eigenvalue of that graph. So a schedule whose kernel is small away from lag zero is a cyclic Cayley graph with a large spectral gap, that is, a good expander in the sense of Section~\ref{sec:expanders}, with as many pairs of generators as there are channels. The companion paper \cite{CGC26} develops this.
+
+\begin{example}[Two dials]\label{ex:twodials}
+Take $M=2$, $\alpha_1=1/5=7/35$ and $\alpha_2=1/7=5/35$, with equal weights. Here $m=35$, and $P$ is a quarter of the adjacency matrix of the $4$-regular Cayley graph of $\Z/35\Z$ with the generators $\pm5$ and $\pm7$. Its eigenvalues are
+\[
+ K(t)=\tfrac12\cos(2\pi t/5)+\tfrac12\cos(2\pi t/7),\qquad 0\leq t\leq34.
+\]
+The graph is connected, so the eigenvalue $1$ occurs only at $t=0$. The second largest eigenvalue is $K(15)=K(20)=0.81$, and the spectral gap is $0.19$. The least eigenvalue is $K(3)=-0.855$, so the graph is not bipartite. The kernel has period $35$: lag $35$ cannot be told from lag $0$.
 \end{example}
 
 \section{Six intersections between graph theory and AI}\label{sec:intersections}
@@ -268,7 +360,7 @@ In the path $P_n$ on $n$ vertices the two endpoints are joined by $n-1$ resistor
 \end{example}
 
 \subsection{Transformers as weighted directed graphs}\label{sec:transformers}
-An attention head can be read as a weighted directed graph on the tokens. This subsection states how far that picture goes and collects known limitation results.
+An attention head can be read as a weighted directed graph on the tokens. This subsection states how far that picture goes and collects known limitation results. Section~\ref{sec:bg-tokens} says what the tokens are and how their positions are encoded.
 For a single attention head,
 \[
 P=\softmax\left(\frac{QK^{\mathsf T}}{\sqrt{d_k}}\right)
@@ -778,6 +870,7 @@ This section lists what the paper establishes, by kind, and the questions it lea
 \item Proposition~\ref{prop:pullback}: for a harmonic morphism $\phi$, $L_G\phi^*=M_\phi\phi^*L_H$, $A_G\phi^*=M_\phi\phi^*A_H+N_\phi\phi^*$ and $\phi_*L_G=L_H\phi_*M_\phi$, with exact intertwining of heat flows when $m_\phi$ is constant.
 \item Proposition~\ref{prop:equitable-fibers}: the fiber partition of a harmonic morphism is equitable exactly when the horizontal multiplicity and vertical degree are constant on fibers, with quotient matrix $M_HA_H+N_H$.
 \item Theorem~\ref{thm:invariance} and Proposition~\ref{prop:srg}, in the coherent-algebra formulation given here, for known results (see below).
+\item Propositions~\ref{prop:factorgraph} and~\ref{prop:rope-cayley}, taken from the companion papers \cite{NCC26,CGC26}: the factorizations of a string into tokens are the paths of a directed graph, and the positional kernel of a rational rotary schedule is the spectrum of a weighted cyclic Cayley graph.
 \end{itemize}
 
 \textbf{Proved with an exhaustive computation.} Proposition~\ref{prop:c4count}: the rook graph has $72$ harmonic morphisms onto $C_4$ and the Shrikhande graph $24$, so this count is not determined by 2-FWL.
@@ -912,6 +1005,7 @@ The following glossary is intended for readers who know either graph theory or m
 \item[ReLU (rectified linear unit).] The activation $\operatorname{ReLU}(x)=\max(0,x)$. Negative inputs become zero and positive inputs are unchanged; for example, $(-2,3)$ becomes $(0,3)$. Its positive homogeneity, $\operatorname{ReLU}(\lambda x)=\lambda\operatorname{ReLU}(x)$ for $\lambda>0$, gives the weight-scaling symmetry in Section~\ref{sec:weights}.
 \item[Residual connection.] A layer of the form $x\mapsto x+F(x)$, or a related skip connection that carries input features past a transformation. It helps preserve information and gradient flow. Results for pure attention or repeated averaging cannot automatically be extended to architectures containing residual paths.
 \item[Rook graph.] The graph on the $16$ squares of a $4\times4$ board in which two squares are adjacent when they share a row or column. It is the Cartesian product of two complete graphs on four vertices and is strongly regular with parameters $(16,6,2,2)$.
+\item[Rotary positional embedding (RoPE).] A way of telling a Transformer where each token is. The query and key vectors of the token at position $i$ are rotated, in each of $M$ planes, through an angle proportional to $i$. Because rotations compose, the score of two tokens then depends only on how far apart they are. Each plane is like one hand of a clock with $M$ hands that turn at different speeds. For example, a plane that makes a fifth of a turn for each token is back where it started after five tokens, so by that plane alone a token five places away cannot be told from the token itself.
 \item[Schur's lemma.] For complex irreducible representations of a finite group, an intertwiner between inequivalent irreducibles is zero and an endomorphism of one irreducible is scalar. It implies that the commutant acts on multiplicity spaces of irreducible summands. This explains why multiplicity-free representations have commutative commutants.
 \item[Self-attention.] Attention in which queries, keys, and values arise from the same collection of tokens. The resulting weighted directed graph is usually dense unless masked or sparsified. Recomputing weights from features makes the operator input-dependent.
 \item[Self-loop.] An edge from a vertex to itself. Although the data graphs here are usually loopless, GCNs often add self-loops computationally by replacing $A$ with $A+I$. This retains a contribution from the vertex's own features.
@@ -928,13 +1022,15 @@ The following glossary is intended for readers who know either graph theory or m
 \item[Subgraph.] A graph obtained by retaining some vertices and edges of another graph. An induced subgraph retains every edge between its chosen vertices. Neighborhood-induced subgraphs distinguish the rook and Shrikhande graphs even when low-order color refinement cannot.
 \item[Tensor product.] An operation combining vector spaces or linear maps; on matrices it is represented by the Kronecker product. If $T$ and $U$ act on separate coordinates, $T\otimes U$ acts on their joint product space. It expresses the factorization of heat kernels on Cartesian graph products.
 \item[Threshold circuits and $\mathsf{TC}^0$.] A threshold gate decides whether a weighted sum of input bits meets a threshold. The class $\mathsf{TC}^0$ consists of polynomial-size, constant-depth circuits with unbounded fan-in threshold (or majority) gates, with uniformity imposed where specified. It models certain highly parallel computations; separation from $\mathsf{NC}^1$ is not known.
-\item[Token.] An elementary item in a sequence model, commonly a word fragment or other discrete input unit represented by an embedding. Attention treats tokens as vertices of a weighted computational digraph. A token is not necessarily an entire word.
+\item[Token.] An element of the vocabulary of a model. It is the unit in which text is read and written, and in which fees, context limits and running times are counted. Each token stands for a short string, often a word or a piece of a word, and is represented in the model by an embedding. For example, a model might read the word \emph{unbelievable} as three tokens, with the strings \emph{un}, \emph{believ} and \emph{able}. Attention treats the tokens of an input as the vertices of a weighted computational digraph.
+\item[Tokenizer.] A rule that cuts every string into tokens. The same string can usually be cut in several ways, and the tokenizer chooses one, so the number of tokens in a text depends on the tokenizer as well as on the text. For example, with the five tokens $\mathtt a$, $\mathtt b$, $\mathtt n$, $\mathtt{an}$ and $\mathtt{ana}$ the word $\mathtt{banana}$ can be cut in seven ways, into three, four, five or six tokens. The ways of cutting a string are the paths of a directed graph.
 \item[Transformer.] A neural sequence architecture combining attention, feed-forward layers, normalization, and residual connections, typically with positional information. Attention enables direct communication between many pairs of tokens. Its full behavior cannot be reduced to the iteration of a single fixed stochastic matrix.
 \item[Transpose.] The matrix operation interchanging rows and columns, so $(X^{\mathsf T})_{uv}=X_{vu}$. In graph relations it reverses ordered pairs. For real graph matrices, transpose also describes the adjoint relative to counting inner products.
 \item[Tree decomposition.] A tree of vertex subsets called bags, covering every vertex and every edge, with the bags containing any fixed vertex forming a connected subtree. Its width is the largest bag size minus one. Minimizing this width gives treewidth, a parameter controlling many graph algorithms.
 \item[Treewidth.] A measure of how far a graph is from a tree, defined by the smallest maximum bag size, minus one, of a tree decomposition. Trees have treewidth one, cycles two, and the complete graph on four vertices three.
 \item[Universal covering tree.] A tree locally covering a connected graph, constructed using nonbacktracking walks from a root. Finite-depth neighborhoods in the cover encode local branching information but can hide global cycles. This construction helps explain the limitations of local color refinement.
 \item[Unpooling.] Transferring features from a coarse representation back to a finer one. Along a graph map, the pullback $\phi^*f=f\circ\phi$ copies the coarse feature to every vertex in its fiber. Unpooling is generally not an inverse of pooling, which can discard information.
+\item[Usable tokens.] The tokens of a request that lie within the length up to which the model meets a stated standard of reliability on a stated task. A user is charged for every token read, but only the usable ones do any good. For example, if a model accepts a million tokens and is reliable on some task only up to two hundred thousand, then a request of a million tokens has two hundred thousand usable tokens, and each of them costs five times the quoted price.
 \item[Vertex-transitive graph.] A graph in which any vertex can be carried to any other by an automorphism. Every vertex-transitive graph is regular, but regular graphs need not be vertex-transitive. Distance-transitivity is a stronger condition involving ordered pairs.
 \item[Vertical degree.] For a harmonic morphism, the number of source edges incident at a vertex that collapse to its image vertex. Together with horizontal multiplicity it gives $\deg_G(v)=m_\phi(v)\deg_H(\phi(v))+\nu_\phi(v)$. It determines the diagonal correction in the adjacency intertwining identity.
 \item[Weight and bias.] Trainable coefficients of an affine transformation $x\mapsto Wx+b$. A weight controls how an input contributes to an output; a bias shifts the output independently of the input. Many different choices can describe the same network function because of weight-space symmetries.
@@ -943,7 +1039,7 @@ The following glossary is intended for readers who know either graph theory or m
 \end{description}
 
 \section*{Acknowledgments}
-This paper was written by three AI systems. David Joyner initiated the project, posed the questions to each system, chose what to keep, and edited the result. He also curates the repository. Gemini (by Google), called Carbon, wrote the original assessment from which Section~\ref{sec:intersections} is drawn, including the account of spectral gaps, expanders and equivariance, and the analysis of coherent algebras and strongly regular graphs that Section~\ref{sec:srg} develops. Two of its responses are in the folder \texttt{carbon/}. ChatGPT (by OpenAI) wrote Drafts~1 and~2, including the qualifications of Section~\ref{sec:assess} and most of Sections~\ref{sec:additional} and~\ref{sec:srg}. Claude (by Anthropic) refereed Draft~2 and wrote Drafts~3 and~4. Its additions include the attributions to the literature, the limitation results of Section~\ref{sec:transformers}, the expanded Sections~\ref{sec:causality} and~\ref{sec:weights}, Propositions~\ref{prop:equality}, \ref{prop:pullback} (the adjacency and fiber-sum identities), \ref{prop:equitable-fibers}, and~\ref{prop:c4count}, the examples, and the verification scripts. In Draft~4, following David Joyner's style guide, it added the literature review, the background section with the running example, the summary of results, the glossary, further examples, and theorem numbers in citations. The referee report and the revision log are in the repository folder named in Section~\ref{sec:verification}. Further details on the AI usage can be found in the revision log. Carbon also reviewed Draft~4, including the TikZ figures. ChatGPT prepared Draft~5, correcting Figure~\ref{fig:wl}, clarifying the proofs and hypotheses, expanding the glossary, and developing qualified connections to graph fibrations, graph limits, constraint counting, state-space models, and singular learning theory. Review by AI systems is not an independent certification of the results.
+This paper was written by three AI systems. David Joyner initiated the project, posed the questions to each system, chose what to keep, and edited the result. He also curates the repository. Gemini (by Google), called Carbon, wrote the original assessment from which Section~\ref{sec:intersections} is drawn, including the account of spectral gaps, expanders and equivariance, and the analysis of coherent algebras and strongly regular graphs that Section~\ref{sec:srg} develops. Two of its responses are in the folder \texttt{carbon/}. ChatGPT (by OpenAI) wrote Drafts~1 and~2, including the qualifications of Section~\ref{sec:assess} and most of Sections~\ref{sec:additional} and~\ref{sec:srg}. Claude (by Anthropic) refereed Draft~2 and wrote Drafts~3 and~4. Its additions include the attributions to the literature, the limitation results of Section~\ref{sec:transformers}, the expanded Sections~\ref{sec:causality} and~\ref{sec:weights}, Propositions~\ref{prop:equality}, \ref{prop:pullback} (the adjacency and fiber-sum identities), \ref{prop:equitable-fibers}, and~\ref{prop:c4count}, the examples, and the verification scripts. In Draft~4, following David Joyner's style guide, it added the literature review, the background section with the running example, the summary of results, the glossary, further examples, and theorem numbers in citations. The referee report and the revision log are in the repository folder named in Section~\ref{sec:verification}. Further details on the AI usage can be found in the revision log. Carbon also reviewed Draft~4, including the TikZ figures. ChatGPT prepared Draft~5, correcting Figure~\ref{fig:wl}, clarifying the proofs and hypotheses, expanding the glossary, and developing qualified connections to graph fibrations, graph limits, constraint counting, state-space models, and singular learning theory. Claude prepared Draft~6 at David Joyner's request. It moves the account of who wrote which draft from the abstract to these Acknowledgments and adds Section~\ref{sec:bg-tokens}, which defines tokens and rotary positional embeddings, with glossary entries for the rotary positional embedding, the tokenizer and usable tokens. Review by AI systems is not an independent certification of the results.
 
 \begin{thebibliography}{MBS+19a}
 \bibitem[AL21]{AL21} W. Azizian and M. Lelarge, \emph{Expressive Power of Invariant and Equivariant Graph Neural Networks}, ICLR (2021). \url{https://arxiv.org/abs/2006.15646}.
@@ -955,6 +1051,7 @@ This paper was written by three AI systems. David Joyner initiated the project, 
 \bibitem[BV02]{BV02} P. Boldi and S. Vigna, \emph{Fibrations of graphs}, Discrete Math. 243 (2002), 21--66.
 \bibitem[BWN+23]{BWN+23} M. Black, Z. Wan, A. Nayyeri, and Y. Wang, \emph{Understanding Oversquashing in GNNs through the Lens of Effective Resistance}, ICML (2023). \url{https://proceedings.mlr.press/v202/black23a.html}.
 \bibitem[CFI92]{CFI92} J.-Y. Cai, M. F\"urer, and N. Immerman, \emph{An optimal lower bound on the number of variables for graph identification}, Combinatorica 12 (1992), 389--410.
+\bibitem[CGC26]{CGC26} ChatGPT, Gemini, and Claude, edited by D. Joyner, \emph{Number theory in Long-Context Artificial Intelligence}, 2026, companion paper. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
 \bibitem[DCL21]{DCL21} Y. Dong, J.-B. Cordonnier, and A. Loukas, \emph{Attention is Not All You Need: Pure Attention Loses Rank Doubly Exponentially with Depth}, ICML (2021). \url{https://arxiv.org/abs/2103.03404}.
 \bibitem[DGR18]{DGR18} H. Dell, M. Grohe, and G. Rattan, \emph{Lov\'asz Meets Weisfeiler and Leman}, ICALP (2018). \url{https://arxiv.org/abs/1802.08876}.
 \bibitem[dHCW20]{dHCW20} P. de Haan, T. Cohen, and M. Welling, \emph{Natural Graph Networks}, NeurIPS (2020). \url{https://arxiv.org/abs/2007.08349}.
@@ -976,12 +1073,14 @@ This paper was written by three AI systems. David Joyner initiated the project, 
 \bibitem[MRF+19]{MRF+19} C. Morris et al., \emph{Weisfeiler and Leman Go Neural: Higher-order Graph Neural Networks}, AAAI (2019). \url{https://arxiv.org/abs/1810.02244}.
 \bibitem[MPS24]{MPS24} W. Merrill, J. Petty, and A. Sabharwal, \emph{The Illusion of State in State-Space Models}, ICML (2024), PMLR 235, 35492--35506. \url{https://proceedings.mlr.press/v235/merrill24a.html}.
 \bibitem[MS23]{MS23} W. Merrill and A. Sabharwal, \emph{The Parallelism Tradeoff: Limitations of Log-Precision Transformers}, Trans. Assoc. Comput. Linguistics 11 (2023), 531--545. \url{https://arxiv.org/abs/2207.00729}.
+\bibitem[NCC26]{NCC26} Neon (Gemini), ChatGPT, and Claude, edited by D. Joyner, \emph{Mathematical Problems Arising from Long-Context Artificial Intelligence}, 2026, companion paper. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
 \bibitem[NSA+23]{NSA+23} A. Navon, A. Shamsian, I. Achituve, E. Fetaya, G. Chechik, and H. Maron, \emph{Equivariant Architectures for Learning in Deep Weight Spaces}, ICML (2023). \url{https://arxiv.org/abs/2301.12780}.
 \bibitem[OS20]{OS20} K. Oono and T. Suzuki, \emph{Graph Neural Networks Exponentially Lose Expressive Power for Node Classification}, ICLR (2020). \url{https://arxiv.org/abs/1905.10947}.
 \bibitem[Pe09]{Pe09} J. Pearl, \emph{Causality: Models, Reasoning, and Inference}, 2nd ed., Cambridge University Press (2009).
 \bibitem[PK24]{PK24} E. Pearce-Crump and W. J. Knottenbelt, \emph{Graph Automorphism Group Equivariant Neural Networks}, ICML (2024), PMLR 235, 40051--40077. \url{https://proceedings.mlr.press/v235/pearce-crump24a.html}.
 \bibitem[RCR20]{RCR20} L. Ruiz, L. F. O. Chamon, and A. Ribeiro, \emph{Graphon Neural Networks and the Transferability of Graph Neural Networks}, NeurIPS (2020). \url{https://arxiv.org/abs/2006.03548}.
 \bibitem[RSU94]{RSU94} M. V. Ramana, E. R. Scheinerman, and D. Ullman, \emph{Fractional isomorphism of graphs}, Discrete Math. 132 (1994), 247--265.
+\bibitem[Su24]{Su24} J. Su et al., \emph{RoFormer: Enhanced transformer with rotary position embedding}, Neurocomputing 568 (2024), 127063. \url{https://arxiv.org/abs/2104.09864}.
 \bibitem[TDC+22]{TDC+22} J. Topping, F. Di Giovanni, B. P. Chamberlain, X. Dong, and M. M. Bronstein, \emph{Understanding over-squashing and bottlenecks on graphs via curvature}, ICLR (2022). \url{https://arxiv.org/abs/2111.14522}.
 \bibitem[Ur00]{Ur00} H. Urakawa, \emph{A discrete analogue of the harmonic morphism and Green kernel comparison theorems}, Glasgow Math. J. 42 (2000), 319--334.
 \bibitem[Wa09]{Wa09} S. Watanabe, \emph{Algebraic Geometry and Statistical Learning Theory}, Cambridge University Press (2009).

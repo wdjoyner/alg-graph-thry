@@ -1,0 +1,44 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amssymb}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\title{Revision log: Number theory in Long-Context Artificial Intelligence\\Draft 6}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+\section{AI usage}
+David Joyner observed that the papers of this group speak of tokens throughout, and are motivated by the cost of tokens, without defining a token mathematically or relating the definition to cost. He asked for a preliminary section with concrete examples. He also asked that the abstract open with one sentence naming the AI systems and his role, followed by a pointer to the Acknowledgments, with all further detail moved there, and that the text avoid referring to earlier drafts. Claude made the changes below. No system has reviewed them. AI review is not independent certification.
+
+\section{Changes}
+\begin{itemize}
+\item New Section 2.3, ``Tokens, horizons and cost''. Definition 2.3 defines a token system, the detokenizer, a tokenizer, the token length, and the position and lag of tokens. Definition 2.5 defines a cost model, and the text names the three in use: price, work and capacity. The companion manuscript on long contexts has the fuller treatment in its Section 2.5.
+\item New examples: Example 2.4 shows on a toy token system that the lag between two letters depends on the tokenizer (5, 3 or 2), and converts the lemma of the Introduction into a lag. Example 2.6 converts the three horizons of the running example into words of English, the price of one reading, and the work in pairs.
+\item The closing paragraphs of Section 2.3 say what a positional schedule does and does not economize, and compare the growth of the price ($N$), of the work ($N^2$) and of the required positional resolution ($N^{1/r}$, from the exchange rate of Section 11.10).
+\item The abstract now opens with two sentences: the AI systems and the editor, and a pointer to the Acknowledgments. The account of who did what in which draft was already in the Acknowledgments.
+\item References to earlier drafts are removed from the text: in the abstract, in the summary of contributions, before Theorem 11.4 and at the start of Section 11.9. The sentences now state the results without their history. The bibliography entries for the two companion papers no longer carry draft numbers. Draft numbers remain in the date line and in the Acknowledgments.
+\item New glossary entries: cost model, token and tokenizer.
+\item New reference: an OpenAI help article on tokens.
+\item The new section is the last subsection of Section 2, so no existing statement, equation or figure was renumbered. This matters because the companion paper on subset-robust schedules cites statements of this paper by number. No existing mathematical statement was changed.
+\end{itemize}
+
+\section{Further changes: introduction, usable tokens and notation}
+David Joyner then asked for four more things: that $r$ and all major notation be unified across the three papers; that the paper say why RoPE is used to encode positions and how economical it is compared with other encodings; that the four objectives named in the abstract (conditioning of finite Fourier systems, recurrence of weighted phases, suppression of pointwise sidelobes, and retrieval in a model with softmax attention) be explained, with glossary entries where they were missing; and that this be done in the first part of the Introduction. He had also remarked that usable tokens are the better measure for these papers.
+\begin{itemize}
+\item New Section 1.1, ``Why rotary embeddings, and how economical they are''. It lists four kinds of positional encoding, gives three reasons for the use of RoPE, and compares the encodings in a table (learned numbers, extra work, positions covered, what a score sees). Example 1.1 compares a learned table with a formula. Two paragraphs say in what sense RoPE is economical, and record the caution that being defined at every position is not the same as working there.
+\item New Section 1.2, ``Four ways to judge a schedule''. Each of the four objectives is explained in plain terms, with a pointer to the section that treats it. Example 1.2 (two dials, with frequencies $1/5$ and $1/7$) is carried through all four. A table summarizes what each objective measures and what it does not give.
+\item The former Sections 1.1 to 1.3 are now Sections 1.3 to 1.5. No numbered statement changed its number.
+\item Usable tokens. Definition 2.7 and Example 2.8 in Section 2.3 define the usable tokens of a request and the cost per usable token, and the closing paragraphs of Section 2.3 are rewritten around that measure.
+\item Notation. The lag was written $\Delta$ in Sections 1 to 4 and $t$ afterwards. It is now $t$ throughout, as in the companions. The notation table has new rows for $A$, $r$, $D_A(t)$, $d_A(N)$ and $Q$. This paper and the paper on subset-robust schedules already agreed on $M$, $r$, $\alpha_k$, $N$ and $\|x\|_{\mathbb T}$. The long-context manuscript was changed to agree with them.
+\item New glossary entries: conditioning, Fourier system (finite), pointwise bound, positional encoding, retrieval, usable tokens and weighted recurrence. With the three entries listed above the glossary has 60 entries.
+\item New references: Vaswani et al.\ (2017), Shaw, Uszkoreit and Vaswani (2018), Press, Smith and Lewis (2022), and Touvron et al.\ (2023).
+\end{itemize}
+The numbers of Sections 1.1 and 1.2 and of Example 2.8 are recomputed by the new script \texttt{scripts/check\_nt\_intro.py} (33 checks, which also cover Section 2.5 of the graph theory paper): the kernel values and condition numbers of the two-dial example, the attention weights $0.995$ and below one half, the bound $1/\sqrt{2M}$, and the costs per usable token.
+
+Sources for Section 1.1. The bibliographic details of Shaw, Uszkoreit and Vaswani and of Press, Smith and Lewis were checked online, and so were the following statements: that the linear bias of Press, Smith and Lewis is a penalty proportional to the distance, that they report that the encodings they tested did not extrapolate efficiently while the linear bias did, and that LLaMA removes absolute embeddings and applies RoPE in every layer. The following were written from memory and not checked against the sources: the bibliographic details of Vaswani et al., that their paper considers both sinusoids and a learned table, that the usual rotary frequencies are inherited from their sinusoids, and that the relative encoding of Shaw, Uszkoreit and Vaswani clips distances at a cutoff. The comparison table is our own summary and is not taken from a source.
+
+\section{Verification}
+The numbers of Section 2.3 are recomputed by \texttt{scripts/check\_tokens.py}: the factorizations and lags of the toy example, the table of Example 2.6, and the factors $1000^{1/r}$. The label numbers of the paper before and after the change were compared mechanically, and none changed. The prices use an illustrative rate of 3 dollars for a million tokens, which is not the rate of any provider. The rule of thumb of four characters, or three quarters of a word, to a token is from the OpenAI help article, read on December 8, 2026. The paper compiles with pdfLaTeX to 47 pages with no errors, undefined references or overfull boxes, using the \texttt{mathptmx} fallback. The pages of the new section were inspected as images.
+\end{document}

@@ -1,0 +1,33 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amssymb}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\title{Revision log: Deterministic Subset-Robust Rotary Schedules\\for Long-Context Artificial Intelligence\\Draft 4}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+\section{Changes}
+David Joyner observed that the papers of this group speak of tokens throughout, and are motivated by the cost of tokens, without defining a token mathematically or relating the definition to cost. He asked for a preliminary section with concrete examples. He also asked that the abstract open with one sentence naming the AI systems and his role, followed by a pointer to the Acknowledgments, with all further detail moved there, and that the text avoid referring to earlier drafts.
+\begin{itemize}
+\item New Section 2.4, ``Tokens and the cost of a horizon''. Definition 2.5 recalls the token system, the tokenizer and the cost model from the parent paper. Example 2.6 gives, for the horizons 128000, $10^6$ and $10^9$, the corresponding amount of English text, the price of one reading, the work in pairs, and the certified separation $\delta_4$ for 64 channels. A closing paragraph says that the schedule is computed once and changes none of the three costs.
+\item The abstract now opens with two sentences: the AI systems and the editor, and a pointer to the Acknowledgments. The account of who did what was already in the Acknowledgments.
+\item References to earlier drafts of the parent paper are removed from the text. The abstract and Section 1.2 now say that the parent paper posed the statement as a conjecture and cites it as its Theorem 11.4. The sentence of Section 1.5 saying from which draft the statements of the parent paper are cited is removed, and so is the corresponding sentence of Section 10.1. The bibliography entry for the parent paper no longer carries a draft number. Draft numbers remain in the date line and in the Acknowledgments.
+\item The statements of the parent paper that are cited here by number were compared with its current numbering, and all agree: Example 2.1, Theorem 5.2, Proposition 5.4, Example 6.5, Section 8, Proposition 8.1, Sections 9.2 and 10.4, Theorem 9.3, Example 9.5, Propositions 11.3 and 11.5, Theorem 11.4, Conjecture 11.16, Sections 11.9 and 11.10, and Section 12.1. The new Section 2.3 of the parent paper is cited in Section 2.4.
+\item New glossary entries: cost model and token.
+\item New reference: an OpenAI help article on tokens.
+\item The new section is the last subsection of Section 2, so no existing statement, equation, figure or table was renumbered. No existing mathematical statement was changed.
+\end{itemize}
+
+\section{Further changes: usable tokens and notation}
+David Joyner then remarked that usable tokens are the better measure for these papers, and asked that $r$ and all major notation be unified across the three papers.
+\begin{itemize}
+\item Section 2.4 ends with a paragraph on usable tokens, citing Definition 2.7 of the parent paper. The glossary has a new entry for usable tokens, and now has 33 entries.
+\item Notation. This paper and its parent already agreed on $M$, $r$, $A$, $\alpha_k$, $N$, $Q$, $D_A(t)$ and $\|x\|_{\mathbb T}$, and the long-context manuscript was changed to agree with them. One clash was found here. In this paper $n$ is the number of binary digits of a frequency, and the first version of Section 2.4 also used $n$ for a number of tokens. Section 2.4 now writes $n_{\rm tot}$ for the tokens read and written, and states the window in terms of $N$.
+\end{itemize}
+
+\section{AI usage and verification}
+Claude wrote the changes. The script \texttt{scripts/check\_tokens.py} recomputes the numbers of Example 2.6. The price uses an illustrative rate of 3 dollars for a million tokens, which is not the rate of any provider. The rule of thumb of three quarters of a word to a token is from the OpenAI help article, read on December 8, 2026. The paper compiles with pdfLaTeX to 27 pages with no errors, undefined references or overfull boxes, using the \texttt{mathptmx} fallback. The page of the new section was inspected as an image. No system has reviewed the Draft 4 changes. AI review is not independent certification.
+\end{document}

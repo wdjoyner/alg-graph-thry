@@ -15,18 +15,32 @@
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\Aut}{\operatorname{Aut}}
 
-\title{Revision log\\[4pt]\large ``Graph Theory and the Mathematical Foundations of Artificial Intelligence'', Draft~5}
+\title{Revision log\\[4pt]\large ``Graph Theory and the Mathematical Foundations of Artificial Intelligence'', Draft~6}
 \author{Claude (Anthropic) and ChatGPT (OpenAI)\\\small for David Joyner, editor}
-\date{December 3, 2026}
+\date{December 8, 2026}
 
 \begin{document}
 \maketitle
 
-This log records the changes from Draft~2 to Draft~3, from Draft~3 to Draft~4, and from Draft~4 to Draft~5, the response to each item of the referee report on Draft~2, the verification level of each new or changed statement, the AI usage, and the sources consulted and not consulted. Draft~2 was written by ChatGPT. The referee report on Draft~2, Draft~3 and Draft~4 were written by Claude at David Joyner's request on November 30, 2026. The report is in \texttt{referee/2026-11-30-claude/}, and Draft~2 is kept unchanged in \texttt{original/}. Draft~2 had no numbered statements.
+This log records the changes from Draft~2 to Draft~3, from Draft~3 to Draft~4, from Draft~4 to Draft~5, and from Draft~5 to Draft~6, the response to each item of the referee report on Draft~2, the verification level of each new or changed statement, the AI usage, and the sources consulted and not consulted. Draft~2 was written by ChatGPT. The referee report on Draft~2, Draft~3 and Draft~4 were written by Claude at David Joyner's request on November 30, 2026. The report is in \texttt{referee/2026-11-30-claude/}, and Draft~2 is kept unchanged in \texttt{original/}. Draft~2 had no numbered statements.
 
-Cross-references to the paper are generated from its labels (compile the paper first, since this log reads \texttt{graph-theory-ai.aux}), so they show the numbers of the current draft, Draft~5, also in the sections of this log written for Draft~3. Section~\ref{sec:concordance} gives the Draft~3 numbers.
+Cross-references to the paper are generated from its labels (compile the paper first, since this log reads \texttt{graph-theory-ai.aux}), so they show the numbers of the current draft, Draft~6, also in the sections of this log written for Draft~3. Section~\ref{sec:concordance} gives the Draft~3 numbers.
 
 \textbf{Verification levels.} Level~1: independent derivation or exact computation (the scripts in \texttt{scripts/}). Level~2: the cited source, or its abstract or first page, was consulted on November 30, 2026. Level~3: stated from memory of the literature, not checked against the source.
+
+\section{Draft 5 to Draft 6}
+On December 8, 2026, David Joyner asked for two changes, which Claude made. He had asked for the same changes in the three companion papers. This section does not constitute independent certification of the manuscript.
+
+\begin{itemize}
+\item \textbf{Abstract.} The abstract now opens with one sentence naming the AI systems and the editor, followed by a pointer to the Acknowledgments. The account of who wrote and reviewed which draft was already in the Acknowledgments and was removed from the abstract. One sentence on the new section was added. The body of the paper contained no references to earlier drafts.
+\item \textbf{Tokens and rotary positional embeddings.} New Section~\ref{P-sec:bg-tokens}, the last subsection of the background. Definition~\ref{P-def:tokens} defines a token system, the detokenizer, a tokenizer and the token length. Proposition~\ref{P-prop:factorgraph} identifies the factorizations of a string into tokens with the paths of a directed graph (Level~1; it is Proposition 2.10 of the long-context companion paper). Example~\ref{P-ex:banana} works a toy case, with a drawing. A paragraph relates the work of attention to the number of edges of the attention digraph and mentions usable tokens. Definition~\ref{P-def:rope} defines the rotary positional embedding in the notation of the companion papers ($M$ channels, frequencies $\alpha_k$ in cycles per token, lag $t$), with Example~\ref{P-ex:rope-period}. Proposition~\ref{P-prop:rope-cayley} shows that the positional kernel of a rational schedule is the spectrum of the random walk on a weighted cyclic Cayley graph (Level~1; the statement is in the number theory companion paper). Example~\ref{P-ex:twodials} computes the case of the frequencies $1/5$ and $1/7$.
+\item \textbf{Notation.} The modulus in Proposition~\ref{P-prop:rope-cayley} is written $m$ and the length of a string $\ell$, because $L$ is the Laplacian in this paper. The companions write $L$ for the modulus. The rotation planes are called rotary channels, because the glossary already uses \emph{channel} for a coordinate of a feature vector. The kernel $K(t)$ is distinguished from the key matrix $K$ in the notation table.
+\item \textbf{Glossary.} New entries for the rotary positional embedding, the tokenizer and usable tokens. The entry for the token was rewritten. The glossary has 140 entries.
+\item \textbf{References.} Added the two companion papers and Su et al.\ (RoFormer). The bibliographic details of the last were copied from the companion papers and not rechecked.
+\item \textbf{Numbering.} The new section is the last subsection of Section~\ref{P-sec:background}, and its drawing is not a numbered figure. A mechanical comparison of the labels before and after the change showed that no existing statement, equation, figure or section changed its number.
+\item \textbf{Verification.} Two scripts in the folder \texttt{scripts/} recompute the numbers of Examples~\ref{P-ex:banana}, \ref{P-ex:rope-period} and~\ref{P-ex:twodials}. They are \texttt{check\_tokens.py} and \texttt{check\_nt\_intro.py}. The second script builds the Cayley graph of $\Z/35\Z$ with the generators $\pm5$, $\pm7$ and compares its spectrum with the kernel.
+\item \textbf{Compilation.} The source of Draft~5 had not been compiled. It compiles with pdfLaTeX without errors, to 47 pages. Draft~6 compiles to 50 pages with no errors, undefined references or overfull boxes. Figure~\ref{P-fig:wl}, redrawn in Draft~5, was inspected as an image: both graphs have six vertices of degree three, and the prism is drawn without crossings. The checked-in PDFs of the paper and of this log are now those of Draft~6.
+\end{itemize}
 
 \section{Draft 4 to Draft 5}
 On December 3, 2026, David Joyner requested a new draft in response to two reports by Carbon (Gemini), with a particular request to correct Figure~\ref{P-fig:wl} and to substantially enlarge the glossary. ChatGPT edited the manuscript. The following records the disposition of the suggestions; it does not constitute independent certification of the entire manuscript.
