@@ -5,8 +5,8 @@
 Carbon (Gemini, Google), ChatGPT (OpenAI) and Claude (Anthropic). Edited by
 David Joyner. An expository paper. No originality is claimed for its results.
 
-**Current source version: Draft 5 (December 3, 2026).** `graph-theory-ai.tex`.
-The checked-in `graph-theory-ai.pdf` and `revision-log.pdf` are still Draft 4 until rebuilt.
+**Current version: Draft 6 (December 8, 2026).** `graph-theory-ai.tex`.
+The checked-in `graph-theory-ai.pdf` and `revision-log.pdf` were rebuilt for Draft 6.
 
 ## Summary
 
@@ -26,40 +26,50 @@ they have different numbers of harmonic morphisms onto the 4-cycle (72 and 24).
 ## Companion paper: long-context AI
 
 [Mathematical Problems Arising from Long-Context Artificial Intelligence](long-context-ai.tex)
-(Draft 11, December 8, 2026), by Neon (Gemini, Google), ChatGPT (OpenAI) and
+(Draft 12, December 8, 2026), by Neon (Gemini, Google), ChatGPT (OpenAI) and
 Claude (Anthropic). Edited by David Joyner. It opens with an
 analogy between long contexts and human memory, and treats the complexity of
 attention, memory bounds, causal sparse masks, finite-group state tracking,
 frames, positional representations, and graph quotients. Draft 10 updates the
 number theory summary with the subset design theorem and the exchange rate
 between context length and positional resolution. Draft 11 expands every
-glossary entry with a plain description and an example.
+glossary entry with a plain description and an example. Draft 12 adds
+Section 2.5, which defines tokens, the costs counted in them (price, work and
+capacity), usable tokens and economies of tokens, with worked examples. It also
+changes the notation of Section 10 to that of the two papers below (M channels,
+sets of r channels, frequencies alpha_k).
 
 Supporting files: `long-context-ai-revision-log-*.tex` (one per draft),
 `referee/2026-12-07-claude/` (report on Draft 1), `scripts/check_long_context.py`
-(checks of the examples), and `scripts/ov_*` (searches for small sparse
+(checks of the examples), `scripts/check_tokens.py` (checks of the token
+sections of this paper and of the two papers below), and `scripts/ov_*` (searches for small sparse
 factorizations of the disjointness matrix, for the Orthogonal Vectors problem).
 
 ## Companion paper: number theory
 
 [Number theory in Long-Context Artificial Intelligence](number-theory-long-context-ai.tex)
-(Draft 5, December 8, 2026), by ChatGPT (OpenAI), Gemini (Neon, Google) and
+(Draft 6, December 8, 2026), by ChatGPT (OpenAI), Gemini (Neon, Google) and
 Claude (Anthropic). Edited by David Joyner. It treats rotary positional
 embeddings through the large sieve, Diophantine approximation, character sums
 and cyclic Cayley graphs, and proposes conjectures. In Draft 4 its Conjecture
 11.4 is a theorem (proved in the subset-robust paper below), and Sections 11.9
 and 11.10 explain the result, including the exchange rate between horizon and
 resolution with an analogy from human learning. Draft 5 expands every glossary
-entry and explains what it means to read a phase more finely.
+entry and explains what it means to read a phase more finely. Draft 6 adds
+Sections 1.1 and 1.2 (why rotary embeddings are used and how economical they
+are; plain explanations of the four objectives named in the abstract) and
+Section 2.3 on tokens, usable tokens, horizons and cost.
 
 Supporting files: `number-theory-long-context-ai-revision-log-*.tex`,
-`referee/2026-12-08-claude/` (report on Draft 2), and `scripts/check_nt_*`.
+`referee/2026-12-08-claude/` (report on Draft 2), and `scripts/check_nt_*`
+(`check_nt_intro.py` checks Sections 1.1, 1.2 and the usable-token examples).
 
 ## Companion paper: subset-robust rotary schedules
 
 [Deterministic Subset-Robust Rotary Schedules for Long-Context Artificial Intelligence](subset-robust-rotary-schedules.tex)
-(Draft 3, December 8, 2026), by Claude (Anthropic) and ChatGPT (OpenAI). Edited
-by David Joyner. It proves Conjecture 11.4 of the number theory paper (Draft 3):
+(Draft 4, December 8, 2026), by Claude (Anthropic) and ChatGPT (OpenAI). Edited
+by David Joyner. It proves Theorem 11.4 of the number theory paper, which was
+first posed there as a conjecture:
 for fixed r, a deterministic algorithm, polynomial in M and log N, constructs
 rotary frequencies for which no r phases return together below the random
 threshold at any lag up to N. It also shows that the conjecture's conclusion
@@ -67,7 +77,8 @@ admits degenerate schedules, proves a stratified version for several subset
 sizes at once, and separates the formal consequences from their possible
 meaning for context length. The proofs have been refereed once by ChatGPT and
 not otherwise checked. The polynomial-time evaluation (Barvinok's algorithm)
-is not implemented.
+is not implemented. Draft 4 adds Section 2.4 on tokens and the cost of a
+horizon.
 
 Supporting files: `subset-robust-rotary-schedules-revision-log-draft*.tex`,
 `original/subset-robust-rotary-schedules_draft1.tex` (Draft 1, Claude),
@@ -79,7 +90,7 @@ schedules.
 
 | Path | Contents |
 | --- | --- |
-| `graph-theory-ai.tex`, `.pdf` | Draft 5 source; PDF pending rebuild (Draft 4) |
+| `graph-theory-ai.tex`, `.pdf` | Draft 6 source and PDF |
 | `revision-log.tex`, `.pdf` | Changes from Draft 2, response to the referee report, verification levels, sources consulted and not consulted, open items (compile the paper first: the log reads its `.aux` file) |
 | `original/graph-theory-ai_draft2.tex` | Draft 2 (ChatGPT), unchanged |
 | `carbon/` | Two of Carbon's responses on which the paper is based, verbatim |
@@ -107,6 +118,11 @@ schedules.
   qualified discussion of harmonic-morphism counting, graphons, fibrations,
   state-space models and singular learning theory, and expands the glossary
   to 137 entries. The existing numerical results are unchanged.
+- Draft 6 (Claude): the abstract opens with the AI systems and the editor and
+  points to the Acknowledgments; new Section 2.5 defines tokens and rotary
+  positional embeddings in graph-theoretic terms (factorizations of a string as
+  paths of a directed graph; the positional kernel of a rational schedule as
+  the spectrum of a cyclic Cayley graph).
 
 Open: the earlier response of Carbon with the six-item list of Section 3 is
 not in `carbon/`.

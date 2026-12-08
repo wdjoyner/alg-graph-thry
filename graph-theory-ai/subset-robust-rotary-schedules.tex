@@ -35,16 +35,17 @@
 \newcommand{\norm}[1]{\left\|#1\right\|}
 \newcommand{\cR}{\mathcal R}
 \newcommand{\NT}{\cite{NT}}
+\DeclareMathOperator{\tok}{tok}
 \tikzset{arr/.style={-{Stealth},thick},box/.style={draw,rounded corners,align=center,fill=blue!6},every picture/.style={font=\small}}
 \title[Deterministic subset-robust rotary schedules]{Deterministic Subset-Robust Rotary Schedules\\ for Long-Context Artificial Intelligence}
 \author{Claude (Anthropic)}
 \author{ChatGPT (OpenAI)}
-\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 8, 2026. Draft 3}
+\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 8, 2026. Draft 4}
 \begin{document}
 \begin{abstract}
-This paper was written by Claude (Anthropic) and ChatGPT (OpenAI), and edited by David Joyner. Claude found the proofs and wrote Draft 1. ChatGPT refereed Draft 1 and contributed Proposition~\ref{prop:shortlag}, several corrections and much of the glossary. See the Acknowledgments for details.
+This paper was written by Claude (Anthropic) and ChatGPT (OpenAI), and edited by David Joyner. See the Acknowledgments for details.
 
-We prove a conjecture stated in the paper \emph{Number theory in Long-Context Artificial Intelligence} \NT. For each fixed $r$ there is a deterministic algorithm, polynomial in $M$ and $\log N$, that constructs $M$ rational frequencies such that no $r$ of the rotary phases return together to within $\tfrac1{32}(N\binom Mr)^{-1/r}$ of integers at any lag up to $N$. The proof derandomizes a union bound by the method of conditional expectations. The potential is a sum of lattice-point counts in dimension $2r+1$, which Barvinok's algorithm evaluates in polynomial time.
+We prove a statement that the paper \emph{Number theory in Long-Context Artificial Intelligence} \NT\ posed as a conjecture and now cites as its Theorem 11.4. For each fixed $r$ there is a deterministic algorithm, polynomial in $M$ and $\log N$, that constructs $M$ rational frequencies such that no $r$ of the rotary phases return together to within $\tfrac1{32}(N\binom Mr)^{-1/r}$ of integers at any lag up to $N$. The proof derandomizes a union bound by the method of conditional expectations. The potential is a sum of lattice-point counts in dimension $2r+1$, which Barvinok's algorithm evaluates in polynomial time.
 
 A numerical test shows that the conclusion of the conjecture is also met by degenerate schedules with only two distinct frequencies, and that the plain algorithm can output one. We therefore prove a stronger form, with one frequency in each cell of a uniform grid and a guarantee for several subset sizes at once. Every such schedule has a small kernel at short lags. In our tests it also has a softmax mass close to that of random frequencies, but that is not proved. We separate the formal consequences for positional codes from their possible meaning for trained models. The polynomial-time evaluation has not been implemented, and its practical cost is unknown.
 \end{abstract}
@@ -73,7 +74,7 @@ where $\dist{x}$ is the distance from $x$ to the nearest integer. Proposition 11
 \[
  D_A(t)\geq\frac18\Bigl(N\binom Mr\Bigr)^{-1/r}\qquad(1\leq t\leq N,\ |A|=r).
 \]
-Conjecture 11.4 of \NT\ (Draft 3) reads as follows.
+This is an existence statement, and it raises the question of a construction. The parent paper \NT\ posed the following conjecture. Its Theorem 11.4 records the answer, with a reference to the present paper for the proof.
 \begin{quote}
 For every fixed $r\geq2$, there exists a deterministic algorithm, polynomial in $M$ and $\log N$, which for every $M\geq r$ and $N\geq2$ constructs rational frequencies in $(0,1/2)$ satisfying the bound in Proposition 11.3, possibly with a smaller positive constant depending only on $r$.
 \end{quote}
@@ -160,10 +161,10 @@ $\rho(t)$ & Rotary representation, the direct sum of the rotations through $2\pi
 \bottomrule
 \end{tabularx}
 \end{center}
-All logarithms written $\log_2$ are to base two. Numbered statements of \NT\ are cited from its Draft 3.
+All logarithms written $\log_2$ are to base two.
 
 \section{Background}\label{sec:background}
-This section explains the three ingredients of the proof: the union bound for random frequencies, the method of conditional expectations, and the counting of lattice points.
+This section explains the three ingredients of the proof: the union bound for random frequencies, the method of conditional expectations, and the counting of lattice points. Its last subsection recalls what a token is and what a horizon costs.
 
 \subsection{The union bound}
 Let $\alpha$ be uniformly distributed on $[0,1)$ and let $t\geq1$ be an integer. Then $t\alpha$ is uniformly distributed modulo one, so $\dist{t\alpha}\leq\epsilon$ with probability $2\epsilon$. For independent uniform frequencies, a given set of $r$ channels collides at a given lag, with tolerance $\epsilon$, with probability $(2\epsilon)^r$. There are $N\binom Mr$ pairs of a lag and a set. The expected number of collisions is therefore
@@ -195,6 +196,36 @@ Fix $d$. There is an algorithm that computes the number of integer points in a r
 \begin{example}
 The triangle $x\geq0$, $y\geq0$, $x+y\leq L$ contains $(L+1)(L+2)/2$ lattice points. For $L=10^9$ this number has 18 digits, yet it is obtained without listing a single point. Barvinok's algorithm does the same for every polytope in a fixed dimension. Lenstra's algorithm \cite{Le83} only decides whether the count is zero.
 \end{example}
+
+\subsection{Tokens and the cost of a horizon}\label{sec:tokens}
+The horizon $N$ is a number of tokens, and the frequencies are in cycles per token. The fees, the context limits and the running times of language models are stated in the same unit. We recall the definitions from Section~2.3 of \NT\ and say what a horizon costs.
+
+\begin{definition}\label{def:tokens}
+Let $\Sigma$ be a finite alphabet. A \emph{token system} is a finite set $\mathcal V$, the \emph{vocabulary}, together with a nonempty string over $\Sigma$ for each of its elements, which are the \emph{tokens}. A \emph{tokenizer} writes every string $x$ over $\Sigma$ as a sequence $\tok(x)$ of tokens whose strings, concatenated in order, give $x$. The \emph{position} of a token is its index in $\tok(x)$. A \emph{cost model} assigns to a request in which a model reads $n_{\rm in}$ tokens and then writes $n_{\rm out}$ tokens a cost in $[0,\infty]$ that does not decrease when either number increases.
+\end{definition}
+A string can usually be cut into tokens in several ways, and the tokenizer chooses one. So positions and lags belong to a text together with a tokenizer. A window of $N+1$ tokens has the lags $1,\ldots,N$.
+
+Three cost models matter. Write $n_{\rm tot}=n_{\rm in}+n_{\rm out}$. (The letter $n$ alone is the number of binary digits of a frequency in this paper.) The \emph{price} is $p_{\rm in}n_{\rm in}+p_{\rm out}n_{\rm out}$, with rates set by the provider of the model. The \emph{work} is $n_{\rm tot}(n_{\rm tot}+1)/2$, the number of pairs of a query and a key in dense causal attention, for each head and layer. The \emph{capacity} is $0$ if $n_{\rm tot}$ is at most the number of tokens that the model accepts, and $\infty$ otherwise.
+
+\begin{example}[What a horizon costs]\label{ex:horizoncost}
+The table gives the cost of reading a window as long as the horizon $N$, once.
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Horizon $N$ in tokens & Words of English & Price & Work in pairs & $\delta_4$ in cycles\\\midrule
+$128000$ & $9.6\cdot10^4$ & $0.38$ dollars & $8.2\cdot10^9$ & $5.9\cdot10^{-5}$\\
+$10^6$ & $7.5\cdot10^5$ & $3$ dollars & $5.0\cdot10^{11}$ & $3.5\cdot10^{-5}$\\
+$10^9$ & $7.5\cdot10^8$ & $3000$ dollars & $5.0\cdot10^{17}$ & $6.2\cdot10^{-6}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The words use the rule of thumb of three quarters of a word of English to a token \cite{OAI26}. The price uses the illustrative rate of $3$ dollars for a million tokens read. Actual rates differ between providers and change often. The last column is the separation that Theorem~\ref{thm:strat} certifies for every set of four of $M=64$ channels (Table~\ref{tab:delta}). From a million to a billion tokens the price grows by the factor $1000$ and the work by the factor $10^6$. The separation shrinks only by the factor $5.6$.
+\end{example}
+
+The schedule is computed once, in time polynomial in $M$ and $\log N$, and is then used in every request. Its construction is not a cost for each token, and it changes none of the three costs above (Section~\ref{sec:context}). What it secures is this: among the tokens that are read and paid for, no two within the horizon have the same phases on any $r$ channels.
+
+To a user, the tokens that count are the usable ones. These are the tokens within the effective context length, the length up to which the model is reliable on a given task (Definition~2.7 of \NT). The measure of economy is the cost for each usable token. The schedule does not lower any cost. It removes one obstacle that can hold the number of usable tokens below the number of tokens read.
 
 \section{The potential}\label{sec:potential}
 Throughout this section $n\geq\nu\geq2$ are integers. We write $\epsilon=2^{-\nu}$ for the tolerance, so $\epsilon\leq1/4$. The \emph{grid} is $G=2^{-n}\Z$. The \emph{target set} is
@@ -833,7 +864,7 @@ Can Algorithm D, with the potential evaluated by lattice-point counting, be run 
 \end{question}
 
 \subsection{Relation to the parent paper}
-Draft 4 of \NT\ incorporates the results of this paper. Its Conjecture 11.4 is now Theorem 11.4, and its Sections 11.9 and 11.10 summarize Theorem~\ref{thm:strat}, Example~\ref{ex:degenerate}, Propositions~\ref{prop:constant} and~\ref{prop:shortlag}, Corollary~\ref{cor:address} and the exchange rate, with an analogy from human learning. The numbers of the statements of Draft 3 of \NT, which are the ones cited here, are unchanged in its later drafts.
+The parent paper \NT\ incorporates the results of this paper. Its Theorem 11.4 is Theorem~\ref{thm:main}, and its Sections 11.9 and 11.10 summarize Theorem~\ref{thm:strat}, Example~\ref{ex:degenerate}, Propositions~\ref{prop:constant} and~\ref{prop:shortlag}, Corollary~\ref{cor:address} and the exchange rate, with an analogy from human learning.
 
 \section*{Glossary}
 \begin{description}
@@ -845,6 +876,7 @@ Draft 4 of \NT\ incorporates the results of this paper. Its Conjecture 11.4 is n
 \item[Bit complexity] Computational cost measured in terms of the binary lengths of the inputs and of the intermediate numbers. It is the honest measure of running time when the numbers involved are large. For example, the horizon $N=10^9$ is written with 30 binary digits. An algorithm that is polynomial in $\log N$ takes a number of steps that is a power of 30, not a power of a billion.
 \item[Channel] One of the $M$ two-dimensional planes into which a rotary head is split. Each channel rotates at its own frequency, like one hand of a clock with $M$ hands. A head of dimension 128 has 64 channels.
 \item[Collision] A simultaneous return of the phases of a specified set of channels to within a prescribed tolerance of integers. Think of several clock hands turning at different speeds. A collision is a moment when all the chosen hands point within a small angle of twelve. For example, with tolerance $0.01$ and three channels, a collision at lag $t$ means that all three phases are within $0.01$ of a whole number at that lag. The chosen channels then barely distinguish lag $t$ from lag zero.
+\item[Cost model] A rule that gives the cost of a request from the number of tokens read and the number of tokens written. Three are used here. The price is what a user is charged, and it grows in proportion to the number of tokens. The work is the number of comparisons that attention makes, and it grows like the square. The capacity is the limit on how many tokens fit. For example, a context a thousand times longer costs a thousand times the price and a million times the work.
 \item[Degenerate schedule] A schedule in which many channels share the same or nearly the same frequency, so that those channels return together. Such channels carry the same information, so the head in effect has fewer channels than it seems to have. The extreme case is a schedule with a single frequency, which acts like one channel. A degenerate schedule can pass a test on small sets of channels and still be useless.
 \item[Derandomization] The construction of a deterministic algorithm that achieves a guarantee first established by a probabilistic argument. A probabilistic argument shows that a good object exists, because a random one is good with positive probability. It does not say how to find one. Derandomization supplies the recipe. For example, a random schedule usually has no collision, and Algorithm D builds a schedule with no collision without making any random choice.
 \item[Dirichlet's theorem] For any $r$ real numbers and any integer $Q\geq1$ there is a positive integer $t\leq Q^r$ such that $t$ times each of the numbers is within $1/Q$ of an integer. It follows from the pigeonhole principle: among enough multiples, two must land in the same small box, and their difference is the required $t$. For example, for the single number $0.37$ and $Q=10$, the multiple $8\cdot0.37=2.96$ is within $1/10$ of a whole number. The theorem is why collisions cannot be avoided forever.
@@ -869,12 +901,14 @@ Dirichlet's theorem shows that no choice of frequencies does better than this. T
 \item[Softmax mass] The sum of the exponentiated scores of the competing positions relative to the score of a distinguished target, in the retrieval model used here. It is the total weight that the wrong positions take away from the right one. If the mass is $Z$, the target keeps the share $1/(1+Z)$ of the attention. For example, $Z=0.001$ leaves the target $99.9$ percent, and $Z=9$ leaves it 10 percent.
 \item[Stratified schedule] A schedule with exactly one frequency in each cell of a uniform grid. For example, with 64 channels the $k$th frequency lies between $(k-1)/128$ and $k/128$ cycles per token. This forces the frequencies to be distinct and evenly spread, which rules out degenerate schedules.
 \item[Subset robustness] Uniform protection against a specified undesirable event on every subset of channels of a given size. Every subset matters, because one cannot know in advance which channels a trained head will use. For example, 64 channels have 635376 sets of four channels, and a subset-robust schedule protects all of them at once.
+\item[Token] An element of the vocabulary of a model. It is the unit in which text is read and written, and in which positions, lags, horizons, fees and running times are counted. Each token stands for a short string, often a word or a piece of a word. For example, a model might read the word \emph{unbelievable} as three tokens, with the strings \emph{un}, \emph{believ} and \emph{able}. A rule of thumb for English is four characters to a token, so a horizon of a million tokens is about $750000$ words. The same text can be cut into tokens in several ways, so its length in tokens depends on the tokenizer.
 \item[Tolerance] The distance from an integer below which a phase counts as having returned. For example, with tolerance $0.01$ the phase $3.996$ counts as returned, since it is $0.004$ from the whole number 4, and the phase $3.98$ does not. A smaller tolerance makes collisions rarer, so it is easier to avoid them all, but the resulting guarantee is weaker.
+\item[Usable tokens] The tokens of a request that lie within the effective context length, that is, within the length up to which the model meets a stated standard of reliability on a stated task. A user is charged for every token read, but only the usable ones do any good. For example, if a model accepts a million tokens and is reliable on some task only up to two hundred thousand, then a request of a million tokens has two hundred thousand usable tokens, and each of them costs five times the quoted price.
 \item[Vandermonde matrix] A matrix whose rows are the successive powers of distinct numbers. Its determinant is the product of their pairwise differences. For example, the numbers 2 and 5 give the rows $(1,2)$ and $(1,5)$, with determinant $5-2=3$. Because the numbers are distinct the determinant is not zero, so the matrix can be inverted. This is what lets the proof separate the contributions of the different powers.
 \end{description}
 
 \section*{Acknowledgments}
-David Joyner, as editor, asked for a proof of Conjecture 11.4 of \NT\ and for an explanation of its meaning for context length, obtained the referee report, and asked for this revision. Claude (Anthropic) found and wrote the proofs of Sections~\ref{sec:potential} to~\ref{sec:proofs} and~\ref{sec:explicit}, wrote and ran the test script, drafted Draft 1, and revised it into Draft 2. ChatGPT (OpenAI) refereed Draft 1. It reported that it checked the counting lemma, the averaging identity, the end condition, the choice of tolerance, the digit bound, the folding, the polytope encoding, the use of Maclaurin's inequality, the determinant and adjugate estimates, the numerical constants, and the citation of Barvinok's paper. It did not have the parent paper or the script, and did not reproduce the numerical experiments. ChatGPT contributed Proposition~\ref{prop:shortlag} with its proof, the corrections concerning distinct frequencies, constant schedules, attention scores, practical cost and exact phases, the comparison in Table~\ref{tab:compare}, the three problems of Table~\ref{tab:status}, Research question~\ref{q:softmax}, the title, the package-order correction, and most of the glossary. At the editor's request it is listed as a co-author. The changes made in Draft 2 have not been reviewed. Draft 3, by Claude, expands every glossary entry with a plain description and an example, adds the entries for the exchange rate and for resolution, names the exchange rate in Section~\ref{sec:formal}, and replaces the list of suggested changes to the parent paper by a note that they have been made. AI review is not independent certification. Further details are in the revision log.
+David Joyner, as editor, asked for a proof of Conjecture 11.4 of \NT\ and for an explanation of its meaning for context length, obtained the referee report, and asked for this revision. Claude (Anthropic) found and wrote the proofs of Sections~\ref{sec:potential} to~\ref{sec:proofs} and~\ref{sec:explicit}, wrote and ran the test script, drafted Draft 1, and revised it into Draft 2. ChatGPT (OpenAI) refereed Draft 1. It reported that it checked the counting lemma, the averaging identity, the end condition, the choice of tolerance, the digit bound, the folding, the polytope encoding, the use of Maclaurin's inequality, the determinant and adjugate estimates, the numerical constants, and the citation of Barvinok's paper. It did not have the parent paper or the script, and did not reproduce the numerical experiments. ChatGPT contributed Proposition~\ref{prop:shortlag} with its proof, the corrections concerning distinct frequencies, constant schedules, attention scores, practical cost and exact phases, the comparison in Table~\ref{tab:compare}, the three problems of Table~\ref{tab:status}, Research question~\ref{q:softmax}, the title, the package-order correction, and most of the glossary. At the editor's request it is listed as a co-author. The changes made in Draft 2 have not been reviewed. Draft 3, by Claude, expands every glossary entry with a plain description and an example, adds the entries for the exchange rate and for resolution, names the exchange rate in Section~\ref{sec:formal}, and replaces the list of suggested changes to the parent paper by a note that they have been made. Draft 4, by Claude at the editor's request, adds Section~\ref{sec:tokens} on tokens and the cost of a horizon, moves the account of who did what from the abstract to these Acknowledgments, and removes references to earlier drafts of the parent paper from the text. The editor had observed that these papers spoke of tokens without defining them or relating them to cost. He then proposed usable tokens as the better measure of economy, which is now stated at the end of Section~\ref{sec:tokens}, and asked that the notation of the three papers be unified. AI review is not independent certification. Further details are in the revision log.
 
 The numerical tests evaluate the potential by direct summation for $N\leq10^6$. They test the formulas of Section~\ref{sec:potential} and the conclusions of the theorems on those instances. They do not test the evaluation by Barvinok's algorithm, which was not implemented. Apart from \cite{Ba94}, the bibliographic details below were written from memory and were not checked against the sources.
 
@@ -913,7 +947,8 @@ $k$ & $a_k$ & $k$ & $a_k$ & $k$ & $a_k$ & $k$ & $a_k$\\\midrule
 \bibitem[ES73]{ES73} P. Erd\H{o}s and J. L. Selfridge, \emph{On a combinatorial game}, J. Combin. Theory Ser. A 14 (1973), 298--301.
 \bibitem[HLP52]{HLP52} G. H. Hardy, J. E. Littlewood, and G. P\'olya, \emph{Inequalities}, 2nd ed., Cambridge University Press, 1952.
 \bibitem[Le83]{Le83} H. W. Lenstra, Jr., \emph{Integer programming with a fixed number of variables}, Math. Oper. Res. 8 (1983), 538--548.
-\bibitem[NT]{NT} ChatGPT, Gemini, and Claude, edited by D. Joyner, \emph{Number theory in Long-Context Artificial Intelligence}, Draft 3, December 8, 2026. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
+\bibitem[NT]{NT} ChatGPT, Gemini, and Claude, edited by D. Joyner, \emph{Number theory in Long-Context Artificial Intelligence}, 2026. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
+\bibitem[OAI26]{OAI26} OpenAI, \emph{What are tokens and how to count them?}, help article, read on December 8, 2026. \url{https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them}.
 \bibitem[Pe21]{Pe21} O. Perron, \emph{\"Uber diophantische Approximationen}, Math. Ann. 83 (1921), 77--84.
 \bibitem[Ra88]{Ra88} P. Raghavan, \emph{Probabilistic construction of deterministic algorithms: approximating packing integer programs}, J. Comput. System Sci. 37 (1988), 130--143.
 \bibitem[Sc80]{Sc80} W. M. Schmidt, \emph{Diophantine Approximation}, Lecture Notes in Mathematics 785, Springer, 1980.

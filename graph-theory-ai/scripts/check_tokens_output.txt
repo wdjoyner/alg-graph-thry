@@ -1,0 +1,58 @@
+ok   banana has 7 factorizations
+ok   the factorization graph of banana has 7 paths from 0 to 6
+ok   the factorization graph of banana has 10 edges
+ok   the shortest factorization of banana has 3 tokens
+ok   the unique shortest factorization is b.an.ana
+ok   the longest factorization of banana has 6 tokens
+ok   greedy tokenizer: banana -> b.ana.n.a (4 tokens)
+ok   greedy tokenizer: ban -> b.an and ana -> ana
+ok   greedy token length is not subadditive: 2 + 1 < 4
+ok   lag from first to last token of banana: 5 with letters, 3 with the greedy tokenizer
+ok   one request, 100000 in and 1000 out: $0.315
+ok   work of that request: about 5.1e9 pairs
+ok   doubling the input adds $0.30 to the price
+ok   and multiplies the work by about 3.96
+ok   prefill pairs plus decoding pairs equal n(n+1)/2 with n = n_in + n_out
+ok   conversation formula agrees with direct simulation (unequal turns)
+ok   k = 20: 97000 input tokens
+ok   k = 20: cost $0.411
+ok   k = 40: 394000 input tokens
+ok   k = 40: cost $1.422
+ok   doubling the conversation multiplies the cost by 3.46
+ok   the 40-turn conversation contains 20000 tokens of text
+ok   with a cached prefix at one tenth of the rate: $0.369
+ok   16000 random bits need 1000 tokens when |V| = 65536
+ok   with five percent error the bound is about 714 tokens
+ok   saving 15000 input tokens saves 4.5 cents a request
+ok   a token of a vocabulary of 100000 names at most 16.6 bits
+ok   four bits per token is about a quarter of 16.6 bits
+ok   100 bits of memory, history of 1000 bits: expected loss 0.45
+ok   the same agent at n = 200: expected loss 1/4
+
+horizon N   characters   words      price of one read   pairs per head and layer
+    128000   5.12e+05    9.60e+04   $      0.38        8.19e+09
+   1000000   4.00e+06    7.50e+05   $      3.00        5.00e+11
+1000000000   4.00e+09    7.50e+08   $   3000.00        5.00e+17
+ok   128000 tokens: about 512000 characters, 96000 words
+ok   128000 tokens: $0.38 for one read
+ok   one million tokens: $3; one billion: $3000
+ok   128000 tokens: 8.2e9 pairs
+ok   one million tokens: 5.0e11 pairs
+ok   one billion tokens: 5.0e17 pairs
+ok   a lemma 40000 words back is about 53000 tokens back
+ok   a thousandfold horizon needs 5.6 times the resolution on four channels
+ok   and 32 times on two channels, 2.4 times on eight
+ok   certified resolution of four channels: 3.5e-5 at a million lags, 6.2e-6 at a billion
+ok   their ratio is 5.6
+ok   in tick marks: about 29000 and about 160000
+ok   logit gaps for probability 0.9: 16.01 at a million tokens, 22.92 at a billion
+ok   distances in the factorization graph of banana: 0,1,2,2,2,3,3
+ok   at most 3 * 6 = 18 substrings are examined
+ok   KV cache: 3.3e5 bytes, or 2.6e6 bits, for each token
+ok   the cache is about 1.6e5 times larger than the 16.6 bits a token names
+ok   in aaabdaaabac the most frequent adjacent pair is aa
+ok   banana can be cut into 3, 4, 5 or 6 tokens
+ok   glossary: about 17 bits, 16 bits, and 1 bit for each token
+ok   100000 tokens are about 75000 words; a million tokens about 750000 words
+
+All 51 checks passed.

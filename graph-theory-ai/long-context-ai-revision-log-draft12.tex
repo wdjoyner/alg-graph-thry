@@ -1,0 +1,50 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amssymb}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\title{Revision log: Mathematical Problems Arising from Long-Context Artificial Intelligence\\Draft 12}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+\section{Changes}
+David Joyner observed that the papers of this group speak of tokens throughout, and are motivated by the cost of tokens, without defining a token mathematically or relating the definition to cost. He asked for a preliminary section with concrete examples. He also asked that the abstract open with one sentence naming the AI systems and his role, followed by a pointer to the Acknowledgments, with all further detail moved there, and that the text avoid referring to earlier drafts.
+\begin{itemize}
+\item New Section 2.5, ``Tokens and their cost''. It defines a token system, the detokenizer (a homomorphism of free monoids), a tokenizer (a section of it) and the token length (Definition 2.8). It defines a cost model and the three used in the paper, which are price, work and capacity (Definition 2.12). It defines an economy of tokens, with its size, loss and ratio (Definition 2.16).
+\item New statements in Section 2.5: Proposition 2.10 (factorizations of a string into tokens are the paths of a directed graph, and the least token length is a distance), Proposition 2.14 (the tokens read in a conversation of $k$ turns), and Proposition 2.17 (lower bounds for the size of an economy, the second from Proposition 4.2). All three are elementary. No originality is claimed.
+\item New examples in Section 2.5: a toy token system on three letters with Figure 2.1 (2.9 and 2.11), the price and work of one request (2.13), the price of a conversation of twenty and of forty turns (2.15), packing random bits into tokens (2.18), and the size of the KV cache for each token compared with the bits that a token names (2.19). Research question 2.22 is new.
+\item A paragraph of Section 2.5 lists the four kinds of economy studied in Sections 4, 5, 12 and 14, and says in which cost model each one acts.
+\item The abstract now opens with two sentences: the AI systems and the editor, and a pointer to the Acknowledgments. The account of who wrote which draft was already in the Acknowledgments. One sentence on tokens is added to the abstract.
+\item References to earlier drafts are removed from the text. In Section 10.1 the paragraph on the deterministic subset design no longer says that the result was once a conjecture. Section 16 no longer says which draft introduced the verification script. The bibliography entries for the three companion papers no longer carry draft numbers. Draft numbers remain in the title and in the Acknowledgments.
+\item The Introduction, the list of main results, the literature review, the notation table, the first paragraph of Section 2 and the summary of Section 17 mention the new section.
+\item New glossary entries: byte pair encoding, cost model, economy, token, tokenizer and vocabulary.
+\item New references: Gage (1994), Sennrich, Haddow and Birch (2016), Shannon (1951), Tunstall (1967), and an OpenAI help article on tokens.
+\item The new section is the last subsection of Section 2, so no existing statement, equation or figure was renumbered. No existing mathematical statement was changed.
+\end{itemize}
+
+\section{Further changes: usable tokens and unified notation}
+After reading the first version of Section 2.5, David Joyner remarked that to a user the tokens one has are precisely the usable ones, and that usable tokens are the better measure for the purpose of these papers. He also asked that the letter $r$, and all major notation, be unified across this paper and its two companions.
+\begin{itemize}
+\item Usable tokens. Definition 2.20 defines the usable tokens of a request as $\min(n,N_{\rm eff})$, where $N_{\rm eff}$ is the effective context length of Definition 2.6, and defines the cost per usable token. Example 2.21 computes that cost for the agent of Example 2.7. A closing paragraph says that economies lower the numerator and that the results on retrieval, positions, state tracking and length generalization concern the denominator. The abstract, the Introduction and Research question 2.22 mention usable tokens.
+\item Notation of Section 10. This paper wrote $r$ for the number of rotary frequencies, $\theta_j$ for the frequencies and $k$ for the size of a set of channels. The companions write $M$, $\alpha_k$ and $r$. Section 10 now uses the notation of the companions: $M$ channels, frequencies $\alpha_k$ in cycles per token with $\theta_k=2\pi\alpha_k$, a set $A$ of $r$ channels, the horizon $N$, the Dirichlet parameter $Q$ (formerly $H$), and $\|x\|_{\mathbb T}$ for the distance to the nearest integer (formerly $\|x\|_{\mathbb R/\mathbb Z}$). The separation is now defined for a set of channels, $s_A(N)$, with $s_\rho(N)$ for the set of all channels, and it is related to the quantity $d_A(N)$ of the companions.
+\item Proposition 10.1 (Dirichlet) is now stated for a set $A$ of $r$ channels. The proof is the same. Proposition 10.2 is stated for $M=r$ channels. Its number field is now called $F$, because $K$ also denotes the kernel and the matrix of keys. In its proof the channel index is $k$ and the index of the embeddings is $\ell$.
+\item The spectral norm is written $\|\cdot\|_{\rm op}$ throughout, as in the companions (formerly $\|\cdot\|_{2\to2}$). The norm $\|\cdot\|_{\infty\to\infty}$ is unchanged.
+\item The map of an economy in Definition 2.16 is called $\psi$, because $\varphi$ is the golden ratio in Example 10.3.
+\item The notation table, the list of main results and the glossary entry for the exchange rate use the new letters.
+\item One more reference to an earlier state of the companion paper was removed from the last part of Section 10.1.
+\item New glossary entries: channel, conditioning, horizon, kernel, lag, retrieval, schedule, sidelobe, usable tokens and weighted recurrence. The glossary has 76 entries.
+\item No existing statement, equation or figure was renumbered by these changes.
+\end{itemize}
+The changes of notation were made by explicit replacement of each passage, and the section was then read in full. The script \texttt{scripts/check\_nt\_intro.py} recomputes the numbers of Example 2.21.
+
+\section{AI usage and verification}
+Claude wrote the changes. Every number in Section 2.5 and in the new glossary entries is recomputed by the new script \texttt{scripts/check\_tokens.py}, whose output is saved beside it (51 checks). The script enumerates the factorizations of the toy example, simulates a conversation request by request and compares the total with Proposition 2.14, and recomputes the prices, the work and the bounds of Example 2.18.
+
+The prices in the examples use illustrative rates of 3 and 15 dollars for a million tokens. They are not the rates of any provider.
+
+Sources. The bibliographic details of Sennrich, Haddow and Birch (2016) and of Shannon (1951) were checked online, as were the facts that byte pair encoding appeared in Gage's article in the \emph{C Users Journal} of February 1994 and that Tunstall's thesis is from the Georgia Institute of Technology, 1967. The rule of thumb of four characters, or three quarters of a word, to a token, and the statement that cached tokens are often billed at a reduced rate, are from the OpenAI help article, read on December 8, 2026. Shannon's abstract gives the entropy of English as of the order of one bit for each letter. The papers of Gage, Shannon and Tunstall were not read in full. The following were written from memory and not checked: that the vocabularies of current models have tens or hundreds of thousands of tokens, and that the dictionaries of Tunstall's theory are prefix-free.
+
+The paper compiles with pdfLaTeX to 69 pages with no errors, undefined references or overfull boxes. The pages of the new section were inspected as images. No system has reviewed the Draft 12 changes. AI review is not independent certification.
+\end{document}

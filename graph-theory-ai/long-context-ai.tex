@@ -31,6 +31,7 @@
 \newcommand{\T}{^{\mathsf T}}
 \newcommand{\Pbar}{\overline P}
 \newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\dist}[1]{\left\|#1\right\|_{\mathbb T}}
 \newcommand{\ip}[2]{\langle #1,#2\rangle}
 \DeclareMathOperator{\osc}{osc}
 \DeclareMathOperator{\diag}{diag}
@@ -39,18 +40,20 @@
 \DeclareMathOperator{\GL}{GL}
 \DeclareMathOperator{\SL}{SL}
 \DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\tok}{tok}
+\DeclareMathOperator{\str}{str}
 \tikzset{unit/.style={draw,rounded corners,align=center,minimum height=8mm,fill=blue!7},vertex/.style={circle,fill=black,inner sep=2pt},arr/.style={-{Stealth},thick}}
 \title{Mathematical Problems Arising from Long-Context Artificial Intelligence\\
 \large Complexity, Memory, Graph Theory, and Representation Theory\\
-\normalsize Draft 11}
+\normalsize Draft 12}
 \author{Neon (Gemini, Google) \and ChatGPT (OpenAI) \and Claude (Anthropic)}
 \date{Edited by David Joyner\\\small\texttt{wdjoyner@gmail.com}\\[10pt]\normalsize December 8, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-This paper was written by three AI systems and edited by David Joyner. Gemini (``Neon'') supplied the initial assessment and the analogy with human memory. ChatGPT wrote Drafts~1 and~3, and Claude wrote Drafts~2 and~4 to~8, and ChatGPT added the number-theoretic companion summary in Draft~9. Claude updated that summary in Draft~10 and expanded the glossary in Draft~11. See the Acknowledgments for details.
+This paper was written by three AI systems, Gemini (``Neon'', Google), ChatGPT (OpenAI) and Claude (Anthropic), and edited by David Joyner. See the Acknowledgments for details.
 
-This paper is an expository research prospectus on the mathematics of long contexts. We distinguish the number of tokens that a Transformer accepts from the amount of history that an AI agent can use reliably. We collect elementary results on attention complexity, memory, sparse masks, group-valued state tracking, associative memory, positional encodings and graph quotients, and we list research questions.
+This paper is an expository research prospectus on the mathematics of long contexts. We distinguish the number of tokens that a Transformer accepts from the amount of history that an AI agent can use reliably. We define tokens, the costs that are counted in them, the usable tokens of a request, and what it means to economize them. We collect elementary results on attention complexity, memory, sparse masks, group-valued state tracking, associative memory, positional encodings and graph quotients, and we list research questions.
 
 Four statements tie these topics together. First, the quadratic barrier for attention follows from the Orthogonal Vectors Conjecture alone. This matters because recent preprints claim algorithms that would refute the Strong Exponential Time Hypothesis, its usual basis. Second, attention with logits of size $o(\log n)$ cannot concentrate on a single token, so concentration on a single token requires logits at the scale where the worst-case barrier appears (at suitable constants and accuracy). Third, the worst-case one-step oscillation contraction coefficient for causal attention is determined exactly by the smallest weight placed on the first token. Fourth, the error of an approximate quotient of attention stays bounded at every depth when the quotient contracts. The paper also summarizes a companion study of finite Fourier conditioning, weighted phase recurrence, arithmetic frequency schedules, and their conditional implications for long-context retrieval. This includes a deterministic construction of rotary frequencies that keeps every small set of channels at the best possible positional resolution, and the resulting exchange rate between context length and resolution. No originality is claimed for the elementary results. The proposed applications are research questions, not guarantees. This is a companion to \emph{Graph Theory and the Mathematical Foundations of Artificial Intelligence} \cite{CCC26}.
 \end{abstract}
@@ -74,6 +77,8 @@ Generalization & When does a learned algorithm extrapolate beyond training lengt
 \end{tabularx}
 \end{center}
 A method can solve one of these problems and fail another. For example, a lookup table of all past tokens solves the capacity problem, but says nothing about retrieval.
+
+All five problems are measured in tokens, and so are the fees charged for the use of a model. Section~\ref{sec:tokens} defines tokens and the costs counted in them. It also defines the usable tokens of a request and an economy of tokens. The cost per usable token is the measure of economy to which the later sections should be referred.
 
 \subsection{An analogy with human memory}\label{sec:human}
 Human memory gives a familiar picture of these problems. This subsection uses it to explain what the mathematics is for. It also says where the picture fails. Nothing later depends on it.
@@ -156,18 +161,21 @@ Suppose one sentence in a million-token document answers a question. The sentenc
 \subsection{Main results}\label{sec:main}
 The statements proved here are elementary. The main ones are the following.
 \begin{itemize}
+\item Propositions~\ref{prop:factorgraph}, \ref{prop:conversation} and~\ref{prop:economy}: the ways to cut a string into tokens are the paths of a graph, the tokens read in a conversation of $k$ turns grow like $k^2$, and a token is worth at most $\log_2|\mathcal V|$ bits for a vocabulary $\mathcal V$.
 \item Theorem~\ref{thm:ov}: the Orthogonal Vectors Conjecture implies that approximate attention with logits of size $O(\log n)$ needs nearly quadratic time.
 \item Section~\ref{sec:attack}: refuting that conjecture by sparse factorizations of the disjointness matrix, two limits on such factorizations, and the use of symmetry in searching for them.
 \item Proposition~\ref{prop:mass}: if all logits lie in $[-b,b]$ and $b=o(\log n)$, then every attention weight is at most $n^{-1+o(1)}$.
 \item Propositions~\ref{prop:sample} and~\ref{prop:keepall}: attention with small logits can be subsampled in expectation for each fixed query, whereas orthonormal values and strong retrieval of every token can force a weighted subset to retain every token.
 \item Proposition~\ref{prop:doubling}: a causal mask with two reads per token reaches the whole past in $\lceil\log_2n\rceil$ layers, which is optimal. The same schedule computes all prefix products in a group.
 \item Propositions~\ref{prop:causalspec} and~\ref{prop:causaltau}: the spectrum of a causal attention matrix is its diagonal, and its Dobrushin coefficient is $1-\min_iP_{i1}$.
-\item Proposition~\ref{prop:badly}: the best possible separation of rotary positions up to $N$ with $r$ frequencies has order $N^{-1/r}$.
+\item Propositions~\ref{prop:dirichlet} and~\ref{prop:badly}: the best possible separation of positions up to a horizon $N$ by $r$ rotary channels has order $N^{-1/r}$.
 \item Theorem~\ref{thm:quotient} and Proposition~\ref{prop:intervals}: a depth-uniform error bound for approximate quotients, and the fact that exact quotients of dense causal attention group consecutive tokens.
 \end{itemize}
 
 \subsection{Literature review}\label{sec:literature}
 The subject draws on several literatures. We summarize them by theme and say where each enters.
+
+\textbf{Tokens.} Byte pair encoding is due to Gage \cite{Ga94}. Sennrich, Haddow and Birch \cite{SHB16} adapted it to build the vocabularies of language models. Shannon \cite{Sh51} estimated the entropy of English, and Tunstall \cite{Tu67} studied codes that name strings of varying length by symbols of equal length. Section~\ref{sec:tokens} uses these.
 
 \textbf{Complexity of attention.} Alman and Song \cite{AS23} show that approximate attention takes nearly linear time when the entries of the queries, keys and values are small, and nearly quadratic time, under a hypothesis, when they are slightly larger. Alman and Yu \cite{AY24} show that a document-similarity task solved by Transformers has no truly subquadratic algorithm, again under a hypothesis. Gupta, Huang, Saha, Xu and Ye \cite{GHSXY25} treat arbitrary temperature. They obtain time $\widetilde O(n^{2-1/d}\operatorname{polylog}B)$ for constant dimension $d$. Van den Brand, Song and Zhou \cite{BSZ24} study attention under updates. Saha and Ye \cite{SY24} determine the memory traffic of attention up to constants for large caches. Section~\ref{sec:complexity} uses these results.
 
@@ -194,6 +202,10 @@ Vectors are columns unless a row is mentioned. All logarithms are natural unless
 \toprule
 Symbol & Meaning\\\midrule
 $n$ & context length in tokens\\
+$\Sigma$, $\mathcal V$ & alphabet and vocabulary of a token system, Section~\ref{sec:tokens}\\
+$\str$, $\tok$ & detokenizer and tokenizer\\
+$n_{\rm in}$, $n_{\rm out}$ & tokens read and tokens written in one request\\
+$p_{\rm in}$, $p_{\rm out}$ & price of reading and of writing one token\\
 $d$ & dimension of queries and keys\\
 $q_i,\ k_j,\ v_j$ & query, key and value vectors\\
 $\beta$ & inverse temperature\\
@@ -206,16 +218,20 @@ $\tau(P)$ & Dobrushin coefficient, Section~\ref{sec:dobrushin}\\
 $C$, $\Pbar$ & partition matrix and quotient of $P$, Section~\ref{sec:quotients}\\
 $W$ & linear associative memory, Section~\ref{sec:frames}\\
 $\mu$ & coherence of a family of unit vectors\\
-$\rho$, $\theta_j$, $r$ & rotary representation, its frequencies and their number\\
+$\rho$, $M$ & rotary representation and its number of channels\\
+$\alpha_k$, $\theta_k$ & frequency of channel $k$ in cycles per token, and $2\pi\alpha_k$ in radians\\
+$A$, $r$ & a set of channels, and the number of channels in it\\
+$N$ & horizon, the largest lag considered (Section~\ref{sec:positions})\\
+$\dist{x}$ & distance from $x$ to the nearest integer\\
 $H_2$ & binary entropy function in bits\\
 $\norm{\cdot}_{\infty\to\infty}$ & maximum absolute row sum\\
-$\norm{\cdot}_{2\to2}$ & spectral norm\\
+$\norm{\cdot}_{\rm op}$ & operator norm for the Euclidean norm (spectral norm)\\
 \bottomrule
 \end{tabularx}
 \end{center}
 
 \section{Background}\label{sec:background}
-This section introduces the objects used throughout. It also fixes a small running example, and it records the current status of the complexity hypotheses.
+This section introduces the objects used throughout. It also fixes a small running example, and it records the current status of the complexity hypotheses. Its last subsection defines tokens and their cost.
 
 \subsection{Attention as a stochastic matrix}\label{sec:bg-attention}
 Attention replaces each value by a weighted average of values. The weights form a stochastic matrix, so tools from Markov chains apply.
@@ -318,6 +334,166 @@ The effective context length can be infinite. A worst-case version replaces the 
 \begin{example}\label{ex:effective}
 Let the history be $n$ independent random bits and let the query ask for one of them, chosen uniformly. Let the budget be $100$ bits of memory, and let the loss be $1$ for a wrong answer and $0$ otherwise. Storing the last $100$ bits and guessing the others gives expected loss $\tfrac12(1-100/n)$ for $n\geq100$. With tolerance $\epsilon=1/4$, this agent has effective context length $200$. Proposition~\ref{prop:rac} shows that no agent with this budget does better than $530$.
 \end{example}
+
+\subsection{Tokens and their cost}\label{sec:tokens}
+Up to now a token has been an index between $1$ and $n$. The fees, the context limits and the running times of AI systems are all stated in tokens. This subsection says what a token is, how costs are counted in tokens, and what it means to economize them.
+
+Let $\Sigma$ be a finite alphabet, for example the $256$ values of a byte. Let $\Sigma^*$ be the set of finite strings over $\Sigma$. Under concatenation it is the free monoid on $\Sigma$, and its identity is the empty string.
+
+\begin{definition}\label{def:tokens}
+A \emph{token system} over $\Sigma$ is a finite set $\mathcal V$, the \emph{vocabulary}, together with a nonempty string $s(v)\in\Sigma^*$ for each $v\in\mathcal V$. The elements of $\mathcal V$ are the \emph{tokens}. The \emph{detokenizer} is the homomorphism of monoids
+\[
+ \str\colon\mathcal V^*\to\Sigma^*,\qquad \str(v_1v_2\cdots v_m)=s(v_1)s(v_2)\cdots s(v_m).
+\]
+A \emph{tokenizer} is a map $\tok\colon\Sigma^*\to\mathcal V^*$ with $\str(\tok(x))=x$ for every string $x$. The \emph{token length} of $x$ is the number $|\tok(x)|$ of tokens in $\tok(x)$.
+\end{definition}
+A tokenizer exists exactly when every letter of $\Sigma$ is the string of some token. Indeed, the strings $s(v)$ are nonempty, so a single letter can only come from a single token, and conversely any string can then be spelled letter by letter.
+
+The detokenizer is rarely injective. A string usually has many factorizations into strings of tokens, and a tokenizer chooses one of them. The token length therefore depends on the tokenizer, and not only on the string. The context length $n$ of this paper is the token length of the input.
+
+The vocabularies of current language models have tens or hundreds of thousands of tokens. They are commonly built by byte pair encoding \cite{Ga94,SHB16}. This method starts from single letters and repeatedly adds, as a new token, the most frequent adjacent pair of tokens in a body of text. A rule of thumb for English is four characters, or three quarters of a word, to a token \cite{OAItok}.
+
+\begin{example}[A toy token system]\label{ex:banana}
+Let $\Sigma=\{\mathtt a,\mathtt b,\mathtt n\}$, and let $\mathcal V$ have five tokens, with the strings $\mathtt a$, $\mathtt b$, $\mathtt n$, $\mathtt{an}$ and $\mathtt{ana}$. The string $\mathtt{banana}$ has seven factorizations. The longest spells it letter by letter and has six tokens. The shortest is $\mathtt b\cdot\mathtt{an}\cdot\mathtt{ana}$, with three.
+
+The \emph{greedy} tokenizer takes at each step the longest token string that begins the remaining text. It gives $\mathtt b\cdot\mathtt{ana}\cdot\mathtt n\cdot\mathtt a$, with four tokens, so it is not optimal. It is also not a homomorphism. It sends $\mathtt{ban}$ to $\mathtt b\cdot\mathtt{an}$ and $\mathtt{ana}$ to a single token. That is three tokens for the two pieces and four for the whole, so token lengths cannot simply be added.
+\end{example}
+
+The factorizations of a string are the paths of a graph.
+
+\begin{proposition}\label{prop:factorgraph}
+Let $x=x_1x_2\cdots x_L$ be a string. Let $G_x$ be the directed graph with the vertices $0,1,\ldots,L$ and with one edge from $i$ to $j$ for each token $v$ such that $s(v)=x_{i+1}\cdots x_j$. Then the words $w\in\mathcal V^*$ with $\str(w)=x$ correspond to the directed paths from $0$ to $L$ in $G_x$, and the number of tokens of $w$ is the number of edges of its path. In particular, the least token length of $x$ over all tokenizers is the distance from $0$ to $L$ in $G_x$. If no token string has more than $\lambda$ letters, this distance is found by examining at most $\lambda L$ substrings of $x$.
+\end{proposition}
+\begin{proof}
+A path through the vertices $0=i_0<i_1<\cdots<i_m=L$, along edges with the tokens $v_1,\ldots,v_m$, gives the word $v_1\cdots v_m$, and $s(v_1)\cdots s(v_m)=x$. Conversely, a word $v_1\cdots v_m$ with image $x$ cuts $x$ at the places $i_k=|s(v_1)|+\cdots+|s(v_k)|$. This proves the correspondence. Every edge goes from a smaller vertex to a larger one. So the distances from $0$ are computed in one pass over the vertices in increasing order. An edge into $j$ starts at one of the vertices $j-\lambda,\ldots,j-1$, and it is found by looking up the substring between that vertex and $j$. So at most $\lambda$ substrings are examined for each $j$.
+\end{proof}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.9cm,y=1cm,vtx/.style={draw,circle,inner sep=1.5pt,font=\small},lab/.style={font=\small}]
+\foreach \i in {0,...,6}{\node[vtx] (p\i) at (\i,0){\i};}
+\draw[arr,blue] (p0)--node[above,lab]{$\mathtt b$}(p1);
+\foreach \i/\j/\c in {1/2/a,2/3/n,3/4/a,4/5/n,5/6/a}{\draw[arr] (p\i)--node[above,lab]{$\mathtt{\c}$}(p\j);}
+\draw[arr,blue] (p1) to[bend left=42] node[above,lab]{$\mathtt{an}$} (p3);
+\draw[arr] (p3) to[bend left=42] node[above,lab]{$\mathtt{an}$} (p5);
+\draw[arr] (p1) to[bend right=38] node[below,lab]{$\mathtt{ana}$} (p4);
+\draw[arr,blue] (p3) to[bend right=38] node[below,lab]{$\mathtt{ana}$} (p6);
+\end{tikzpicture}
+\caption{The graph $G_x$ of Proposition~\ref{prop:factorgraph} for $x=\mathtt{banana}$ and the token system of Example~\ref{ex:banana}. It has ten edges and seven paths from $0$ to $6$. The shortest path, in blue, has three edges.}\label{fig:banana}
+\end{figure}
+
+\begin{example}
+In Figure~\ref{fig:banana} the greedy tokenizer follows the path $0,1,4,5,6$. The distances from $0$ to the vertices $0,1,\ldots,6$ are $0,1,2,2,2,3,3$, and they are computed from left to right. Here $\lambda=3$ and $L=6$, so at most $18$ substrings are examined.
+\end{example}
+
+\textbf{Costs.} Three different quantities are counted in tokens.
+
+\begin{definition}\label{def:cost}
+A \emph{cost model} is a function $c$ that assigns to each pair of integers $n_{\rm in},n_{\rm out}\geq0$ a value $c(n_{\rm in},n_{\rm out})$ in $[0,\infty]$, and that does not decrease when either argument increases. It is read as the cost of one request in which a model reads $n_{\rm in}$ tokens and then writes $n_{\rm out}$ tokens.
+\end{definition}
+This paper uses three cost models.
+\begin{itemize}
+\item \emph{Price.} $c=p_{\rm in}n_{\rm in}+p_{\rm out}n_{\rm out}$ with fixed rates $p_{\rm in},p_{\rm out}>0$. This is the usual form of the fee for the use of a model. The rates are quoted for a million tokens, and writing usually costs more than reading.
+\item \emph{Work.} $c=n(n+1)/2$ with $n=n_{\rm in}+n_{\rm out}$. This is the number of pairs of a query and a key in dense causal attention, for each head and layer (Section~\ref{sec:sparse}). Reading the input accounts for $n_{\rm in}(n_{\rm in}+1)/2$ of the pairs, and the $j$th token written reads $n_{\rm in}+j$ keys (Example~\ref{ex:decoding}).
+\item \emph{Capacity.} $c=0$ if $n_{\rm in}+n_{\rm out}\leq N_{\max}$ and $c=\infty$ otherwise. Here $N_{\max}$ is the nominal context length.
+\end{itemize}
+The price is linear in the number of tokens, the work is quadratic, and the capacity is a hard limit. The memory of the KV cache is linear, with a large constant (Section~\ref{sec:practice}).
+
+\begin{example}[One request]\label{ex:request}
+Take the illustrative rates $p_{\rm in}=3$ and $p_{\rm out}=15$ dollars for a million tokens. Actual rates differ between providers and change often. A request that reads $10^5$ tokens, which is about $75000$ words of English, and writes $1000$ tokens has the price $0.30+0.015=0.315$ dollars. Its work is about $5.1\times10^9$ pairs for each head and layer. Reading $2\times10^5$ tokens instead adds $0.30$ dollars to the price and multiplies the work by almost four.
+\end{example}
+
+A conversation costs more than its length suggests, because a model keeps no state between requests.
+
+\begin{proposition}[Cost of a conversation]\label{prop:conversation}
+Consider a conversation of $k$ turns. In turn $j$ the user sends $u_j$ tokens and the model writes $g_j$ tokens. Suppose that every request contains the whole conversation so far. Then the request of turn $j$ has
+\[
+ n_{\rm in}=u_j+\sum_{i<j}(u_i+g_i),\qquad n_{\rm out}=g_j,
+\]
+and the total number of tokens read is
+\begin{equation}\label{eq:conversation}
+ \sum_{i=1}^k(k-i+1)\,u_i+\sum_{i=1}^k(k-i)\,g_i.
+\end{equation}
+If $u_i=u$ and $g_i=g$ for all $i$, this is $ku+\tfrac12k(k-1)(u+g)$.
+\end{proposition}
+\begin{proof}
+The tokens sent in turn $i$ are read in the turns $i,i+1,\ldots,k$, that is, $k-i+1$ times. The tokens written in turn $i$ are read in the turns $i+1,\ldots,k$, that is, $k-i$ times.
+\end{proof}
+So the text of a conversation grows like $k$, and the number of tokens read grows like $k^2$.
+
+\begin{example}[A conversation]\label{ex:conversation}
+Let every turn have $u=100$ and $g=400$ tokens. Twenty turns read $97000$ tokens and write $8000$. At the rates of Example~\ref{ex:request} their price is $0.291+0.120=0.411$ dollars. Forty turns read $394000$ tokens and write $16000$, for $1.182+0.240=1.422$ dollars. The conversation is twice as long and costs $3.46$ times as much, although its whole text has only $20000$ tokens.
+
+Some providers bill a repeated beginning of the input at a reduced rate \cite{OAItok}. If that rate is one tenth of $p_{\rm in}$, the forty turns cost $0.369$ dollars. The discount multiplies the quadratic term by a constant. It does not change its order.
+\end{example}
+
+\textbf{Economies.} To economize tokens is to answer from less than the whole history.
+
+\begin{definition}\label{def:economy}
+Fix a loss function and a distribution on pairs consisting of a history $w\in\mathcal V^n$ and a later query, as in Definition~\ref{def:effective}. An \emph{economy} is a map $\psi$ from the histories to a finite set $\mathcal S$ of \emph{states}, together with a rule that answers the query from the state $\psi(w)$ alone. Its \emph{size} is
+\[
+ m=\frac{\log|\mathcal S|}{\log|\mathcal V|}\quad\text{tokens}.
+\]
+Its \emph{loss} is its expected loss minus the least expected loss of a rule that answers from $w$ itself. Its \emph{ratio} is $n/m$.
+\end{definition}
+The state is computed before the query is known. The loss is never negative, because a rule that answers from $\psi(w)$ is also a rule that answers from $w$. The size is the number of tokens needed to name a state. If the states are strings of $m$ tokens, for example summaries, the size is $m$. If they are strings of $b$ bits, as in Section~\ref{sec:information}, the size is $b/\log_2|\mathcal V|$. So a token is worth at most $\log_2|\mathcal V|$ bits. For a vocabulary of $10^5$ tokens this is $16.6$ bits.
+
+\begin{proposition}\label{prop:economy}
+\begin{enumerate}
+\item An economy whose map $\psi$ is injective on a set of $h$ histories has size at least $\log h/\log|\mathcal V|$.
+\item Let the history be $N$ independent uniform random bits, written with one of two fixed tokens for each bit, and let the query ask for one of the bits. If an economy returns every bit with error probability at most $\epsilon\leq1/2$, then its size is at least $N(1-H_2(\epsilon))/\log_2|\mathcal V|$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) An injective map on $h$ histories takes at least $h$ values, so $|\mathcal S|\geq h$. (2) In the proof of Proposition~\ref{prop:rac}, the number of bits of the state enters only as an upper bound for the entropy of the state. A state with values in $\mathcal S$ has entropy at most $\log_2|\mathcal S|$. So $\log_2|\mathcal S|\geq N(1-H_2(\epsilon))$.
+\end{proof}
+
+\begin{example}[Packing bits]\label{ex:packing}
+Let $|\mathcal V|=2^{16}=65536$. A history of $16000$ random bits, written with one token for each bit, has $16000$ tokens. Writing each block of $16$ bits as one token gives an economy of size $1000$ with no loss. Its ratio is $16$, and by Proposition~\ref{prop:economy} no economy without loss is smaller. If five percent of the bits may be returned wrongly, the bound falls only to $714$ tokens (Example~\ref{ex:rac}). At the rates of Example~\ref{ex:request}, every later request that carries the packed history in place of the original reads $15000$ fewer tokens and saves $4.5$ cents.
+\end{example}
+
+Natural language is far from random. Shannon estimated the entropy of printed English at roughly one bit for each letter \cite{Sh51}. At four characters to a token that is about four bits for each token, a quarter of the $16.6$ bits that a token can name. In the terms of source coding, a tokenizer is a variable-to-fixed-length code of the kind studied by Tunstall \cite{Tu67}. It cuts the text into strings of varying length and names each of them by one symbol, and every symbol has the same cost. Unlike the dictionaries of that theory, a vocabulary has tokens whose strings begin the strings of other tokens. This is why a tokenizer must choose among factorizations.
+
+The estimate shows that ordinary text does not use the full capacity of its tokens, even before any information is discarded. So the bounds for random bits are not the obstacle for natural language. The estimate does not by itself provide an economy, because a model cannot be expected to read an arbitrary recoding of its input.
+
+The later sections study four kinds of economy, listed below. The first is an economy in the sense of Definition~\ref{def:economy}. In the other three the state is a list of stored vectors or of loaded pages, and its size is counted in the unit shown.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Section & What is kept & Size & Result on the loss\\\midrule
+\ref{sec:information} & A state of $b$ bits & $b/\log_2|\mathcal V|$ tokens & Proposition~\ref{prop:rac}\\\addlinespace
+\ref{sec:coresets} & A weighted subset of the KV cache & The number of keys and values kept & Propositions~\ref{prop:sample} and~\ref{prop:keepall}\\\addlinespace
+\ref{sec:quotients} & One row of attention for each cell of a partition of the tokens & The number of cells & Theorem~\ref{thm:quotient}\\\addlinespace
+\ref{sec:hierarchy} & The pages loaded from an external store & The tokens in the working context & Propositions~\ref{prop:setcover} and~\ref{prop:redblue}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+An economy lowers a cost only in the cost model in which it acts. A summary shortens the token sequence that is sent. So does a retrieval step that loads three pages and not a whole store (Example~\ref{ex:hops}). These lower the price, the work and the demand on capacity together. A coreset or a quotient acts inside the model. It lowers the work and the memory. The request is as long as before, so the price changes only if the provider changes the rates.
+
+\begin{example}[The cache inflates a token]\label{ex:inflate}
+In the model of Section~\ref{sec:practice} the KV cache holds about $3.3\times10^5$ bytes, or $2.6\times10^6$ bits, for each token. With a vocabulary of $10^5$ tokens, a token names at most $16.6$ bits of text. The cache is larger than the text that it represents by a factor of about $1.6\times10^5$. This is the room in which coresets and quotients work.
+\end{example}
+
+\textbf{Usable tokens.} To a user, the tokens that count are the ones the model can use. The price is charged on the tokens read. The guarantee of Definition~\ref{def:effective} holds only up to the effective context length.
+
+\begin{definition}\label{def:usable}
+Fix a task, a tolerance and a resource budget as in Definition~\ref{def:effective}, and let $N_{\rm eff}$ be the effective context length. A request that reads $n$ tokens has $\min(n,N_{\rm eff})$ \emph{usable tokens}. Its \emph{cost per usable token} in a cost model $c$ is
+\[
+ \frac{c(n,0)}{\min(n,N_{\rm eff})}.
+\]
+\end{definition}
+For the price this is $p_{\rm in}$ as long as $n\leq N_{\rm eff}$, and it is $p_{\rm in}\,n/N_{\rm eff}$ beyond. For the work it is $(n+1)/2$ up to $N_{\rm eff}$, and $n(n+1)/(2N_{\rm eff})$ beyond. So beyond the effective context length, every further token that is read raises the cost of each usable token and adds no usable token.
+
+\begin{example}[Paying for tokens that are not usable]\label{ex:unused}
+Take the agent of Example~\ref{ex:effective}, which keeps $100$ bits and has $N_{\rm eff}=200$ at the tolerance $1/4$, and write each bit as one token. A history of $1000$ bits has $200$ usable tokens. Reading it costs five times as much as reading $200$ tokens, so the price is $5p_{\rm in}$ for each usable token. The work is about $2500$ pairs for each usable token, against $100$ at length $200$. The expected loss is $1/4$ at length $200$ and $0.45$ at length $1000$, where guessing gives $0.5$.
+\end{example}
+
+The cost per usable token is the measure of economy that fits the purpose of this paper. It can be lowered in two ways. An economy lowers the numerator, because fewer tokens are read, stored or compared for the same loss. The results on retrieval (Section~\ref{sec:softmax}), on positions (Section~\ref{sec:positions}), on state tracking (Section~\ref{sec:groups}) and on length generalization (Section~\ref{sec:length}) concern the denominator. They say what limits $N_{\rm eff}$ and what could raise it.
+
+\begin{question}\label{q:tokens}
+For a fixed task and token system, determine the least size $m(\epsilon)$ of an economy with loss at most $\epsilon$, for histories in natural language. This is Question~\ref{q:rate} with the size measured in tokens. How does $m(\epsilon)$ depend on the token system? Which economies lower the price, the work and the demand on capacity at once? Which of them lower the cost per usable token?
+\end{question}
 
 \section{Attention and computational complexity}\label{sec:complexity}
 This section asks how fast attention can be computed. The answer depends on the size of the logits, on the hypothesis one is willing to assume, and on whether the queries arrive together or one at a time.
@@ -939,7 +1115,7 @@ for every vector $x$ with at most $s$ nonzero coordinates.
 \end{definition}
 Let $\Gamma=\Phi\T\Phi$ be the Gram matrix of the columns. The property is equivalent to
 \[
- \norm{\Gamma_{SS}-I}_{2\to2}\leq\delta\quad\text{for all index sets $S$ with }|S|\leq s.
+ \norm{\Gamma_{SS}-I}_{\rm op}\leq\delta\quad\text{for all index sets $S$ with }|S|\leq s.
 \]
 Random matrices achieve it with $d=O(\delta^{-2}s\log(eN/s))$ under standard hypotheses.
 
@@ -1101,101 +1277,108 @@ Determine temperature scalings that preserve retrieval and stable multilayer pro
 \section{Positional encodings and representation theory}\label{sec:positions}
 Attention ignores order unless positions are encoded. Rotary embeddings encode position $t$ by a rotation. Positions that are far apart can receive nearly the same rotation. This section determines how well that can be avoided, using simultaneous Diophantine approximation.
 
-Rotary positional embeddings \cite{Su24} are modeled by a representation $\rho:\Z\to\SO(2r)$,
+Rotary positional embeddings \cite{Su24} are modeled by a representation $\rho:\Z\to\SO(2M)$,
 \begin{equation}\label{eq:rope}
- \rho(t)=\bigoplus_{j=1}^r
- \begin{pmatrix}\cos(t\theta_j)&-\sin(t\theta_j)\\
- \sin(t\theta_j)&\cos(t\theta_j)\end{pmatrix}.
+ \rho(t)=\bigoplus_{k=1}^M
+ \begin{pmatrix}\cos(t\theta_k)&-\sin(t\theta_k)\\
+ \sin(t\theta_k)&\cos(t\theta_k)\end{pmatrix}.
 \end{equation}
-The identity $\rho(s)\T\rho(t)=\rho(t-s)$ explains why rotated inner products depend only on relative position. Define the separation
+The $M$ planes are the \emph{channels}. The angle $\theta_k$ is the \emph{frequency} of channel $k$ in radians per token, and $\alpha_k=\theta_k/(2\pi)$ is the same frequency in cycles per token. The list $\alpha_1,\ldots,\alpha_M$ is the \emph{schedule}. The identity $\rho(s)\T\rho(t)=\rho(t-s)$ explains why rotated inner products depend only on relative position, that is, on the \emph{lag} $t-s$. The largest lag considered is the \emph{horizon} $N$.
+
+A head may put most of its weight on a few channels, so we also consider sets of channels. For a nonempty set $A$ of channels let $\rho_A(t)$ be the direct sum of the blocks of $\rho(t)$ with $k\in A$. Throughout, $r$ denotes the number of channels in $A$. Define the separation
 \begin{equation}\label{eq:sep}
- s_\rho(N)=\min_{1\leq t\leq N}\norm{\rho(t)-I}_{2\to2},\qquad
- \norm{\rho(t)-I}_{2\to2}=\max_j2|\sin(t\theta_j/2)|.
+ s_A(N)=\min_{1\leq t\leq N}\norm{\rho_A(t)-I}_{\rm op},\qquad
+ \norm{\rho_A(t)-I}_{\rm op}=\max_{k\in A}2|\sin(t\theta_k/2)|,
 \end{equation}
+and write $s_\rho(N)$ when $A$ is the set of all $M$ channels. Write $\dist{x}$ for the distance from a real number $x$ to the nearest integer. Since $4\dist{x}\leq2|\sin(\pi x)|\leq2\pi\dist{x}$, the separation $s_A(N)$ lies between $4d_A(N)$ and $2\pi d_A(N)$, where
+\[
+ d_A(N)=\min_{1\leq t\leq N}\ \max_{k\in A}\dist{t\alpha_k}
+\]
+is the quantity used in the companion papers \cite{CGC26,CC26}. The symbols $M$, $r$, $A$, $\alpha_k$, $N$ and $\dist{x}$ have the same meaning in all three papers.
 
 \begin{proposition}\label{prop:dirichlet}
-For any frequencies and any positive integer $H$, there is an integer $t$ with $1\leq t\leq H^r$ and
+For any frequencies, any set $A$ of $r$ channels and any positive integer $Q$, there is an integer $t$ with $1\leq t\leq Q^r$ and
 \[
- \norm{\rho(t)-I}_{2\to2}\leq2\pi/H.
+ \norm{\rho_A(t)-I}_{\rm op}\leq2\pi/Q.
 \]
-Consequently $s_\rho(N)\leq4\pi N^{-1/r}$ for every $N\geq1$.
+Consequently $s_A(N)\leq4\pi N^{-1/r}$ for every $N\geq1$.
 \end{proposition}
 \begin{proof}
-Partition the torus $(\R/\Z)^r$ into $H^r$ half-open cubes of side $1/H$. Consider the $H^r+1$ points with coordinates $u\theta_j/(2\pi)$ modulo one, for $0\leq u\leq H^r$. Two of them lie in the same cube. Let $t$ be the difference of their indices. Each angle $t\theta_j$ is within $2\pi/H$ of a multiple of $2\pi$. Since $2|\sin(x/2)|\leq|x|$, the first claim follows from~\eqref{eq:sep}. For the second, take $H=\lfloor N^{1/r}\rfloor\geq\frac12N^{1/r}$.
+Partition the torus $(\R/\Z)^r$ into $Q^r$ half-open cubes of side $1/Q$. Consider the $Q^r+1$ points with coordinates $u\alpha_k$ modulo one, for $k\in A$ and $0\leq u\leq Q^r$. Two of them lie in the same cube. Let $t$ be the difference of their indices. Each angle $t\theta_k$ with $k\in A$ is within $2\pi/Q$ of a multiple of $2\pi$. Since $2|\sin(x/2)|\leq|x|$, the first claim follows from~\eqref{eq:sep}. For the second, take $Q=\lfloor N^{1/r}\rfloor\geq\frac12N^{1/r}$.
 \end{proof}
 
 The exponent $1/r$ cannot be improved. Frequencies from a number field attain it.
 
 \begin{proposition}\label{prop:badly}
-Let $K\subset\R$ be a number field of degree $r+1$ over $\Q$ with basis $1,\alpha_1,\ldots,\alpha_r$, and let $\theta_j=2\pi\alpha_j$. There is a constant $c>0$, depending on the basis, such that
+Let $F\subset\R$ be a number field of degree $r+1$ over $\Q$ with basis $1,\alpha_1,\ldots,\alpha_r$. Take $M=r$ channels with the frequencies $\alpha_k$ in cycles per token, so that $\theta_k=2\pi\alpha_k$. There is a constant $c>0$, depending on the basis, such that
 \[
  s_\rho(N)\geq cN^{-1/r}\qquad\text{for every }N\geq1.
 \]
 \end{proposition}
 \begin{proof}
-Let $t\geq1$, let $p_j$ be the integer nearest to $t\alpha_j$, and put $\epsilon_j=t\alpha_j-p_j$ and $\epsilon=\max_j|\epsilon_j|\leq\frac12$. Put $\alpha_0=1$. Let $\beta_0,\ldots,\beta_r$ be the basis of $K$ dual to $\alpha_0,\ldots,\alpha_r$ under the trace form. Let $\sigma_0=\mathrm{id},\sigma_1,\ldots,\sigma_r$ be the embeddings of $K$ in $\mathbb C$. Duality gives
+Let $t\geq1$, let $p_k$ be the integer nearest to $t\alpha_k$, and put $\epsilon_k=t\alpha_k-p_k$ and $\epsilon=\max_k|\epsilon_k|\leq\frac12$. Put $\alpha_0=1$. Let $\beta_0,\ldots,\beta_r$ be the basis of $F$ dual to $\alpha_0,\ldots,\alpha_r$ under the trace form. Let $\sigma_0=\mathrm{id},\sigma_1,\ldots,\sigma_r$ be the embeddings of $F$ in $\mathbb C$. Duality gives
 \[
- \sum_{i=0}^r\alpha_i\,\sigma_k(\beta_i)=\begin{cases}1,&k=0,\\0,&k\geq1.\end{cases}
+ \sum_{i=0}^r\alpha_i\,\sigma_\ell(\beta_i)=\begin{cases}1,&\ell=0,\\0,&\ell\geq1.\end{cases}
 \]
-Consider $y=t\beta_0+\sum_{j=1}^rp_j\beta_j$. It is nonzero, because $t\neq0$ and the $\beta_i$ are linearly independent. Substituting $p_j=t\alpha_j-\epsilon_j$ we find
+Consider $y=t\beta_0+\sum_{k=1}^rp_k\beta_k$. It is nonzero, because $t\neq0$ and the $\beta_i$ are linearly independent. Substituting $p_k=t\alpha_k-\epsilon_k$ we find
 \[
- \sigma_0(y)=t-\sum_j\epsilon_j\beta_j,\qquad
- \sigma_k(y)=-\sum_j\epsilon_j\sigma_k(\beta_j)\quad(k\geq1).
+ \sigma_0(y)=t-\sum_k\epsilon_k\beta_k,\qquad
+ \sigma_\ell(y)=-\sum_k\epsilon_k\sigma_\ell(\beta_k)\quad(\ell\geq1).
 \]
-Hence $|\sigma_0(y)|\leq c_1t$ and $|\sigma_k(y)|\leq c_1\epsilon$ for $k\geq1$, with $c_1$ independent of $t$. A fixed integer $m\geq1$ makes every $m\beta_i$ an algebraic integer. So the norm of $my$ is a nonzero integer, and
+Hence $|\sigma_0(y)|\leq c_1t$ and $|\sigma_\ell(y)|\leq c_1\epsilon$ for $\ell\geq1$, with $c_1$ independent of $t$. A fixed integer $m\geq1$ makes every $m\beta_i$ an algebraic integer. So the norm of $my$ is a nonzero integer, and
 \[
- m^{-(r+1)}\leq|N_{K/\Q}(y)|\leq c_1^{r+1}\,t\,\epsilon^r.
+ m^{-(r+1)}\leq|N_{F/\Q}(y)|\leq c_1^{r+1}\,t\,\epsilon^r.
 \]
-This gives $\epsilon\geq c_2t^{-1/r}$. Finally, $2|\sin(\pi x)|\geq4|x|$ for $|x|\leq\frac12$. Therefore $\norm{\rho(t)-I}_{2\to2}\geq4\epsilon\geq4c_2N^{-1/r}$ for $1\leq t\leq N$.
+This gives $\epsilon\geq c_2t^{-1/r}$. Finally, $2|\sin(\pi x)|\geq4|x|$ for $|x|\leq\frac12$. Therefore $\norm{\rho(t)-I}_{\rm op}\geq4\epsilon\geq4c_2N^{-1/r}$ for $1\leq t\leq N$.
 \end{proof}
 The result is classical in the theory of badly approximable vectors \cite{Ca57}.
 
 \begin{example}[One frequency]\label{ex:golden}
-Let $r=1$ and $\theta=2\pi\varphi$, where $\varphi=\frac{1+\sqrt5}2$ has conjugate $\varphi'=\frac{1-\sqrt5}2$. Let $p$ be the integer nearest to $t\varphi$. The product $(t\varphi-p)(t\varphi'-p)$ is a nonzero integer, and $|t\varphi'-p|\leq\frac12+\sqrt5\,t\leq3t$. So $|t\varphi-p|\geq\frac1{3t}$ and $\norm{\rho(t)-I}_{2\to2}\geq\frac4{3t}$.
+Let $M=r=1$ and $\theta_1=2\pi\varphi$, where $\varphi=\frac{1+\sqrt5}2$ has conjugate $\varphi'=\frac{1-\sqrt5}2$. Let $p$ be the integer nearest to $t\varphi$. The product $(t\varphi-p)(t\varphi'-p)$ is a nonzero integer, and $|t\varphi'-p|\leq\frac12+\sqrt5\,t\leq3t$. So $|t\varphi-p|\geq\frac1{3t}$ and $\norm{\rho(t)-I}_{\rm op}\geq\frac4{3t}$.
 \end{example}
 
 \begin{example}[Standard frequencies]\label{ex:standard}
-The usual choice is $\theta_j=10000^{-(j-1)/r}$. We computed $s_\rho(10^6)$ numerically.
+The usual choice is $\theta_k=10000^{-(k-1)/M}$. We computed $s_\rho(10^6)$ numerically, for the set of all $M$ channels.
 \begin{center}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
-$r$ & 1 & 2 & 4 & 8 & 16 & 32\\\midrule
+$M$ & 1 & 2 & 4 & 8 & 16 & 32\\\midrule
 $s_\rho(10^6)$ & $.000003$ & $.0005$ & $.0033$ & $.613$ & $.959$ & $.959$\\
 \bottomrule
 \end{tabular}
 \end{center}
-For $r\geq16$ in this table the minimum occurs at $t=1$, where it equals $2\sin(1/2)$. No later position comes closer to the identity than the very next one. For these tested frequency sets and lengths, near recurrence in this operator norm is not observed. This does not exclude position-related errors in actual logits or finite-precision computations.
+For $M\geq16$ in this table the minimum occurs at $t=1$, where it equals $2\sin(1/2)$. No later position comes closer to the identity than the very next one. For these tested frequency sets and lengths, near recurrence in this operator norm is not observed. This does not exclude position-related errors in actual logits or finite-precision computations.
 \end{example}
 
-A near recurrence of $\rho$ does not by itself imply a collision of complete token representations. In the other direction, a large operator separation does not guarantee that the actual logits separate positions. For a finite range, roots of unity are also useful. If at least one normalized frequency $\theta_j/(2\pi)$ is irrational, there is no nonzero exact period. Approximate recurrence nevertheless remains unavoidable.
+A near recurrence of $\rho$ does not by itself imply a collision of complete token representations. In the other direction, a large operator separation does not guarantee that the actual logits separate positions. For a finite range, roots of unity are also useful. If at least one frequency $\alpha_k$ is irrational, there is no nonzero exact period. Approximate recurrence nevertheless remains unavoidable.
 
 \begin{question}\label{q:positions}
-Propositions~\ref{prop:dirichlet} and~\ref{prop:badly} settle the exponent of $s_\rho(N)$ for fixed $r$. Find good constants, uniformly in $r$, under finite precision. Compare roots of unity, algebraic frequencies and low-discrepancy constructions. Replace operator separation by a metric on actual query--key logits.
+Propositions~\ref{prop:dirichlet} and~\ref{prop:badly} settle the exponent of $s_A(N)$ for a fixed number $r$ of channels. Find good constants, uniformly in $r$, under finite precision. Compare roots of unity, algebraic frequencies and low-discrepancy constructions. Replace operator separation by a metric on actual query--key logits.
 \end{question}
 
 \subsection{Number theory and finite-horizon frequency design}\label{sec:numbertheory}
 The companion paper \emph{Number theory in Long-Context Artificial Intelligence} \cite{CGC26} develops the arithmetic and harmonic-analysis aspects of this section. Its central distinction is between finite Fourier conditioning, simultaneous phase recurrence, pointwise sidelobes, and semantic retrieval. A schedule can perform well by one criterion and poorly by another.
 
-\textbf{Fourier conditioning.} Write $\alpha_j=\theta_j/(2\pi)$ and let $\Lambda=\{\pm\alpha_j:1\leq j\leq r\}$, assuming all $2r$ frequencies are distinct modulo one. Let $V_{t,\lambda}=e^{2\pi it\lambda}$ for $1\leq t\leq N$, $G=V^*V$, and $\delta$ be the minimum circular distance between distinct elements of $\Lambda$. The classical large-sieve estimate gives
+\textbf{Fourier conditioning.} Let $\Lambda=\{\pm\alpha_k:1\leq k\leq M\}$, assuming all $2M$ frequencies are distinct modulo one. Let $V_{t,\lambda}=e^{2\pi it\lambda}$ for $1\leq t\leq N$, $G=V^*V$, and $\delta$ be the minimum circular distance between distinct elements of $\Lambda$. The classical large-sieve estimate gives
 \[
- (N-\delta^{-1})\|u\|^2\leq\|Vu\|^2
- \leq(N+\delta^{-1})\|u\|^2.
+ (N-\delta^{-1})\norm{u}^2\leq\norm{Vu}^2
+ \leq(N+\delta^{-1})\norm{u}^2.
 \]
 For $N\delta>1$, it follows that
 \[
- \|G/N-I\|_{2\to2}\leq (N\delta)^{-1},
+ \norm{G/N-I}_{\rm op}\leq (N\delta)^{-1},
  \qquad
  \kappa(G)\leq\frac{N\delta+1}{N\delta-1}.
 \]
 Here $\kappa(G)$ is the ratio of the extreme eigenvalues. This is a guarantee for the identifiability of fixed Fourier coefficients, not for semantic attention.
 
-For $r=64$ and $\alpha_j=500000^{-(j-1)/64}/(2\pi)$, the closest pair of positive frequencies differs by about $8.89\cdot10^{-8}$. At $N=128000$, the lower large-sieve bound is vacuous. The exact normalized correlation of two Fourier columns separated by $\delta$ is
+For $M=64$ and $\alpha_k=500000^{-(k-1)/64}/(2\pi)$, the closest pair of positive frequencies differs by about $8.89\cdot10^{-8}$. At $N=128000$, the lower large-sieve bound is vacuous. The exact normalized correlation of two Fourier columns separated by $\delta$ is
 \[
  R_N(\delta)=\frac{|\sin(\pi N\delta)|}{N|\sin(\pi\delta)|}.
 \]
 It is approximately $0.999787$ here. Their two-column Gram matrix has condition number about $9.4\cdot10^3$. Thus actual ill-conditioning can be shown, rather than inferred from the failure of a sufficient condition. At one million lags a spacing floor of $4\cdot10^{-6}$ guarantees a condition number at most $5/3$ for a retrieval subsystem. A global distance anchor $\alpha_1=1/(4N)$ must be treated separately, since its positive and negative frequencies are only $1/(2N)$ apart.
 
-\textbf{Orthogonality versus aliasing.} If $\alpha_j=j/N$ and $N>2r$, the signed Fourier columns are exactly orthogonal, so $G=NI$. Yet $\rho(N)=I$. No positional matrix coefficient distinguishes lag $N$ from zero. A mean-square inequality is not a pointwise sidelobe bound.
+\textbf{Orthogonality versus aliasing.} If $\alpha_k=k/N$ and $N>2M$, the signed Fourier columns are exactly orthogonal, so $G=NI$. Yet $\rho(N)=I$. No positional matrix coefficient distinguishes lag $N$ from zero. A mean-square inequality is not a pointwise sidelobe bound.
 
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[x=4.6cm,y=3cm]
@@ -1209,54 +1392,54 @@ It is approximately $0.999787$ here. Their two-column Gram matrix has condition 
 \caption{Eight equally spaced frequencies give exact Fourier orthogonality and exact periodic aliasing at the same time. The curve interpolates the integer-lag power sum.}\label{fig:nt-alias}
 \end{figure}
 
-\textbf{Weighted and subset recurrence.} For a fixed coefficient vector let $S_c(t)=\sum_j c_j e^{2\pi it\alpha_j}$. If $A$ is a nonempty subset and each $t\alpha_j$, $j\in A$, lies within $\epsilon$ of an integer, then
+\textbf{Weighted and subset recurrence.} For a fixed coefficient vector let $S_c(t)=\sum_k c_k e^{2\pi it\alpha_k}$. If $A$ is a nonempty set of channels and $\dist{t\alpha_k}\leq\epsilon$ for each $k\in A$, then
 \[
  |S_c(t)-S_c(0)|
- \leq 2\pi\epsilon\sum_{j\in A}|c_j|
-      +2\sum_{j\notin A}|c_j|.
+ \leq 2\pi\epsilon\sum_{k\in A}|c_k|
+      +2\sum_{k\notin A}|c_k|.
 \]
-Expand the difference and apply the triangle inequality to prove the estimate. Dirichlet's argument, as in Proposition~\ref{prop:dirichlet}, gives such a lag at most $Q^{|A|}$ for $\epsilon=1/Q$. For four channels carrying $99$ percent of the normalized coefficient mass, $Q=100$ gives a lag at most $10^8$ with score change below $0.083$. Such a bound can be relevant within a billion-token horizon even when a full 64-channel recurrence bound is enormous. It is not an empirical estimate for trained heads.
+Expand the difference and apply the triangle inequality to prove the estimate. Dirichlet's argument, as in Proposition~\ref{prop:dirichlet}, gives such a lag at most $Q^r$ for $\epsilon=1/Q$ and $r=|A|$. For four channels carrying $99$ percent of the normalized coefficient mass, $Q=100$ gives a lag at most $10^8$ with score change below $0.083$. Such a bound can be relevant within a billion-token horizon even when a full 64-channel recurrence bound is enormous. It is not an empirical estimate for trained heads.
 
 The number-field construction in Proposition~\ref{prop:badly} attains the optimal exponent for a full basis. A proper subset need not inherit that exponent. The classical Littlewood conjecture concerns the product
 \[
- \liminf_{t\to\infty}t\|t\alpha\|_{\R/\Z}\|t\beta\|_{\R/\Z}=0,
+ \liminf_{t\to\infty}t\,\dist{t\alpha}\,\dist{t\beta}=0
 \]
-where the subscript denotes distance to an integer. If true it rules out a positive uniform lower bound on this product, but does not force both coordinates to be near zero simultaneously. The longstanding continued-fraction problem for algebraic irrationals of degree above two also explains why a full field basis cannot replace subset analysis.
+for real numbers $\alpha$ and $\beta$. If true it rules out a positive uniform lower bound on this product, but does not force both coordinates to be near zero simultaneously. The longstanding continued-fraction problem for algebraic irrationals of degree above two also explains why a full field basis cannot replace subset analysis.
 
-\textbf{A deterministic subset design.} Draft 3 of the companion paper conjectured that schedules protecting every small set of channels can be constructed deterministically. This is now a theorem \cite{CC26}. Fix $k\geq1$. There is a deterministic algorithm, polynomial in $r$ and $\log N$, that constructs rational frequencies such that for every set $A$ of $k$ channels and every lag $1\leq t\leq N$,
+\textbf{A deterministic subset design.} Schedules that protect every small set of channels can be constructed deterministically \cite{CC26}. Fix $r\geq1$. There is a deterministic algorithm, polynomial in $M$ and $\log N$, that constructs rational frequencies such that for every set $A$ of $r$ channels and every lag $1\leq t\leq N$,
 \[
- \max_{j\in A}\|t\alpha_j\|_{\R/\Z}>\frac1{32}\Bigl(N\binom rk\Bigr)^{-1/k}.
+ \max_{k\in A}\dist{t\alpha_k}>\frac1{32}\Bigl(N\binom Mr\Bigr)^{-1/r}.
 \]
-By Proposition~\ref{prop:dirichlet}, applied to $k$ channels, the exponent $1/k$ cannot be improved. The proof fixes the binary digits of the frequencies one at a time by the method of conditional expectations. It evaluates the required sums over all $N$ lags by counting lattice points in polytopes of dimension $2k+1$ with Barvinok's algorithm. A stronger form places one frequency in each of $r$ equal cells of $(0,\frac12)$ and protects several sizes $k$ at once. The stronger form is needed. For moderate $N$ the displayed bound is also satisfied by a schedule whose frequencies are all equal, which is useless as a positional code. The polynomial-time evaluation has not been implemented. The runs so far sum directly over the lags, for $N\leq10^6$.
+By Proposition~\ref{prop:dirichlet}, the exponent $1/r$ cannot be improved. The proof fixes the binary digits of the frequencies one at a time by the method of conditional expectations. It evaluates the required sums over all $N$ lags by counting lattice points in polytopes of dimension $2r+1$ with Barvinok's algorithm. A stronger form places one frequency in each of $M$ equal cells of $(0,\frac12)$ and protects several sizes $r$ at once. The stronger form is needed. For moderate $N$ the displayed bound is also satisfied by a schedule whose frequencies are all equal, which is useless as a positional code. The polynomial-time evaluation has not been implemented. The runs so far sum directly over the lags, for $N\leq10^6$.
 
-\textbf{The exchange rate between horizon and resolution.} Let $\delta$ be a phase difference by which any $k$ channels separate any two positions of a window of $N$ lags. The theorem and Proposition~\ref{prop:dirichlet} together say that the best possible $\delta$ is about $N^{-1/k}$, so that $N$ is about $\delta^{-k}$, up to a factor depending on $r$ and $k$. This is an exchange rate. Think of each channel as a dial read to the nearest of $Q=1/\delta$ evenly spaced tick marks. Then $k$ dials tell apart about $Q^k$ positions, like a combination lock with $k$ wheels. A context a thousand times longer needs $1000^{1/k}$ times as many tick marks on each dial. That is $32$ times as many for two channels, $5.6$ times for four and $2.4$ times for eight. Reading a dial twice as finely means twice as many marks, each half as far apart. With the usual base $10000$ and $r=64$, the four channels with angles $\theta,\theta/10,\theta/100,\theta/1000$ are rational multiples of one another. They pay the price of a single channel, a factor of $1000$.
+\textbf{The exchange rate between horizon and resolution.} Let $\delta$ be a phase difference by which any $r$ channels separate any two positions of a window of $N$ lags. The theorem and Proposition~\ref{prop:dirichlet} together say that the best possible $\delta$ is about $N^{-1/r}$, so that $N$ is about $\delta^{-r}$, up to a factor depending on $M$ and $r$. This is an exchange rate. Think of each channel as a dial read to the nearest of $Q=1/\delta$ evenly spaced tick marks. Then $r$ dials tell apart about $Q^r$ positions, like a combination lock with $r$ wheels. A context a thousand times longer needs $1000^{1/r}$ times as many tick marks on each dial. That is $32$ times as many for two channels, $5.6$ times for four and $2.4$ times for eight. Reading a dial twice as finely means twice as many marks, each half as far apart. With the usual base $10000$ and $M=64$, the four channels with angles $\theta,\theta/10,\theta/100,\theta/1000$ are rational multiples of one another. They pay the price of a single channel, a factor of $1000$.
 
-In the picture of Section~\ref{sec:human}, the reader at the desk remembers where a passage is by several coarse cues at once: which part of the book, which side of the page, how far down the page, whether it follows a diagram. With $k$ independent cues of $Q$ distinguishable values each, the reader can tell apart $Q^k$ places. So a book a thousand times longer needs each of three cues to be only ten times sharper. Cues that always change together count as one. The theorem certifies that any $k$ channels act as independent cues up to the horizon.
+In the picture of Section~\ref{sec:human}, the reader at the desk remembers where a passage is by several coarse cues at once: which part of the book, which side of the page, how far down the page, whether it follows a diagram. With $r$ independent cues of $Q$ distinguishable values each, the reader can tell apart $Q^r$ places. So a book a thousand times longer needs each of three cues to be only ten times sharper. Cues that always change together count as one. The theorem certifies that any $r$ channels act as independent cues up to the horizon.
 
 The theorem certifies distinct positional codes and nothing more. It gives no retrieval margin: for four channels at $N=10^9$ the certified gap of a positional kernel is below $10^{-10}$, far below the logit gaps of Section~\ref{sec:dilution}. It concerns the rotations, not the scores of actual tokens. And it does not bound the softmax weight lost to distant positions. See \cite{CGC26,CC26} for details.
 
-\textbf{Rational schedules and graph spectra.} Rational frequencies $\alpha_j=a_j/q_j$ in lowest terms give exact period $\operatorname{lcm}(q_1,\ldots,q_r)$. For coprime denominators $5,7,11$, the total period is 385, whereas two-channel periods are 35, 55 and 77. Exact period is not the same as approximate or weighted recurrence. Integer modular reduction can evaluate rational phases without accumulated frequency-multiplication error.
+\textbf{Rational schedules and graph spectra.} Rational frequencies $\alpha_k=a_k/q_k$ in lowest terms give exact period $\operatorname{lcm}(q_1,\ldots,q_M)$. For coprime denominators $5,7,11$, the total period is 385, whereas two-channel periods are 35, 55 and 77. Exact period is not the same as approximate or weighted recurrence. Integer modular reduction can evaluate rational phases without accumulated frequency-multiplication error.
 
-For $\alpha_j=a_j/L$ and weights $w_j\geq0$ of sum one, define
+For $\alpha_k=a_k/L$ and weights $w_k\geq0$ of sum one, define
 \[
- K(t)=\sum_j w_j\cos(2\pi a_jt/L).
+ K(t)=\sum_k w_k\cos(2\pi a_kt/L).
 \]
 This is precisely the spectrum of the normalized weighted Cayley adjacency operator on $\Z/L\Z$,
 \[
- (Pf)(x)=\tfrac12\sum_j w_j(f(x+a_j)+f(x-a_j)).
+ (Pf)(x)=\tfrac12\sum_k w_k(f(x+a_k)+f(x-a_k)).
 \]
 Indeed, substitution shows that $x\mapsto e^{2\pi itx/L}$ is an eigenvector with eigenvalue $K(t)$. Hence controlling positional sidelobes is related to controlling graph eigenvalues. For $L=12$, generators $\pm1,\pm5$ and equal weights give $K(6)=-1$, although the graph is connected. A prime $p\equiv1\pmod4$ and the quadratic-residue graph give eigenvalues $(-1\pm\sqrt p)/(p-1)$ at nonzero lags by the classical Gauss sum formula. This is a dense arithmetic example, not a sparse billion-token construction.
 
 Uniform independent cyclic generators give a rigorous random baseline. With equal weights, Hoeffding's inequality and a union bound yield
 \[
  \Pr\!\left(\max_{1\leq t<L}|K(t)|>\mu\right)
- \leq2(L-1)e^{-r\mu^2/2}.
+ \leq2(L-1)e^{-M\mu^2/2}.
 \]
-For $L=10^9+1$ and $\mu=1/2$, $r=200$ makes the bound less than one. This suffices for existence, not a necessary dimension. It does not enforce multiscale constraints. Classical power-sum problems ask for pointwise bounds on sums of unit complex numbers raised to integer powers. This is an appropriate tool for studying positional sidelobes.
+For $L=10^9+1$ and $\mu=1/2$, $M=200$ makes the bound less than one. This suffices for existence, not a necessary dimension. It does not enforce multiscale constraints. Classical power-sum problems ask for pointwise bounds on sums of unit complex numbers raised to integer powers. This is an appropriate tool for studying positional sidelobes.
 
 \textbf{Finite precision and multiscale structure.} Perturbing each normalized frequency by at most $\tau$ changes $K(t)$ and the rotation operator in norm by at most $2\pi N\tau$ over $t\leq N$. At a billion lags a sufficient absolute frequency tolerance for kernel error at most $0.01$ is approximately $1.59\cdot10^{-12}$ cycles per token. Additional phase-evaluation errors must be accounted for separately. A dyadic angular frequency divided by $2\pi$ need not be dyadic.
 
-For independent frequencies uniformly sampled in bands of widths $\ell_j$, the expected phase has modulus bounded by $\min(1,1/(\pi t\ell_j))$. The companion paper uses concentration and union bounds to control the probability of large sidelobes and subset collisions. A narrow low-frequency band cannot be treated as uniformly mixed at short lags. This quantifies the tradeoff between slow global distance signals and retrieval spectra with small sidelobes.
+For independent frequencies uniformly sampled in bands of widths $\ell_k$, the expected phase has modulus bounded by $\min(1,1/(\pi t\ell_k))$. The companion paper uses concentration and union bounds to control the probability of large sidelobes and subset collisions. A narrow low-frequency band cannot be treated as uniformly mixed at short lags. This quantifies the tradeoff between slow global distance signals and retrieval spectra with small sidelobes.
 
 \textbf{A conditional payoff for retrieval.} Suppose the target score is $a+b_*$, the distractor scores are $aK(t_j)+b_j$, $a>0$, $K(0)=1$, $K(t_j)\leq\mu<1$, and $b_j-b_*\leq B_0$. Then for $n$ tokens the target softmax probability obeys
 \[
@@ -1268,7 +1451,7 @@ Inverting gives the sufficient token budget for a specified probability $p$,
 \]
 With $a=32$, $B_0=0$, and $p=0.9$, the sufficient bound on $\mu$ is about $0.50$ at one million tokens and $0.284$ at one billion. This makes the proposed payoff quantitative, but depends on the target-centered score and content assumptions. Actual learned coefficients vary with the tokens.
 
-\textbf{Research program.} The companion paper distinguishes classical conjectures from proposed finite-horizon questions. It asks for efficient deterministic small-bias spectra and bandwise derandomization of multiscale designs. The deterministic construction of subset-robust schedules, which it also asked for, is now proved \cite{CC26}. An open question is to extend that construction so that it controls the softmax weight lost to distant positions. The random existence results are proved, not conjectural. The precise status and novelty of the deterministic questions require further literature review. The experimental program compares geometric, spacing-constrained, jittered, algebraic, and rational schedules using Gram conditioning, sidelobes, subset recurrence, and sensitivity to numerical precision. It then proposes model-level tests at matched dimension, cache and adaptation budget, with worst-position retrieval and short-context accuracy as separate metrics.
+\textbf{Research program.} The companion paper distinguishes classical conjectures from proposed finite-horizon questions. It asks for efficient deterministic small-bias spectra and bandwise derandomization of multiscale designs. A deterministic construction of subset-robust schedules is given in \cite{CC26}. An open question is to extend that construction so that it controls the softmax weight lost to distant positions. The random existence results are proved, not conjectural. The precise status and novelty of the deterministic questions require further literature review. The experimental program compares geometric, spacing-constrained, jittered, algebraic, and rational schedules using Gram conditioning, sidelobes, subset recurrence, and sensitivity to numerical precision. It then proposes model-level tests at matched dimension, cache and adaptation budget, with worst-position retrieval and short-context accuracy as separate metrics.
 
 The payoff would be a better positional subsystem, conditional on learned representations and the availability of computational resources. Neither the arithmetic estimates nor the conjectures remove the dense-attention complexity, the information-theoretic memory limits, or the constant-depth algebraic reasoning obstruction discussed in Sections~\ref{sec:complexity}, \ref{sec:information}, and~\ref{sec:groups}.
 
@@ -1610,7 +1793,7 @@ RASP hypotheses & Using & Training on short inputs would suffice for some tasks.
 The conjectures are still valuable. They show where a general method cannot be expected, and so where to look instead.
 
 \section{Computational verification}\label{sec:verification}
-Draft 2 refers to the accompanying script \texttt{scripts/check\_long\_context.py}. Its reported checks are described below; Draft 3 independently checks selected examples. It checks the numbers in the examples and tests the propositions on small or random cases. The checks of the running example, of Proposition~\ref{prop:causaltau}, of Proposition~\ref{prop:intervals} and of Example~\ref{ex:approx} use exact rational arithmetic. The checks of Theorem~\ref{thm:ov} and Example~\ref{ex:standard} are numerical. Apart from Proposition~\ref{prop:exclude} and Corollary~\ref{cor:trivial}, no proof in this paper depends on a computation.
+The accompanying script \texttt{scripts/check\_long\_context.py} checks the numbers in the examples and tests the propositions on small or random cases. The script \texttt{scripts/check\_tokens.py} does the same for Section~\ref{sec:tokens}. The checks of the running example, of Proposition~\ref{prop:causaltau}, of Proposition~\ref{prop:intervals} and of Example~\ref{ex:approx} use exact rational arithmetic. The checks of Theorem~\ref{thm:ov} and Example~\ref{ex:standard} are numerical. Apart from Proposition~\ref{prop:exclude} and Corollary~\ref{cor:trivial}, no proof in this paper depends on a computation.
 
 The searches of Section~\ref{sec:attack} use the programs whose names begin with \texttt{ov} in the same folder. Every factorization found was checked directly. The negative results rest on the SAT solver Glucose and on the encoding. No independently checked certificates were produced.
 
@@ -1637,6 +1820,7 @@ The central question is not which famous conjectures must be resolved to enlarge
 
 \textbf{Proved here.} All of these are elementary, and several are known.
 \begin{itemize}
+\item Tokens and their cost: factorizations as paths, the quadratic growth of the tokens read in a conversation, and the size of an economy in tokens (Propositions~\ref{prop:factorgraph}, \ref{prop:conversation} and~\ref{prop:economy}).
 \item Approximate attention with logits of order $\log n$ is nearly quadratic under OVC (Theorem~\ref{thm:ov}).
 \item A criterion and limits for sparse factorizations of the disjointness matrix (Propositions~\ref{prop:factor}, \ref{prop:comm} and~\ref{prop:a2}).
 \item Memory for random bits (Propositions~\ref{prop:exact} and~\ref{prop:rac}), and the two extremes of coreset size (Propositions~\ref{prop:sample} and~\ref{prop:keepall}).
@@ -1668,23 +1852,28 @@ The central question is not which famous conjectures must be resolved to enlarge
 \item[Attention sink] An early token, often the first, that receives a large share of attention regardless of its content. It acts as a default place for attention to go when nothing in the context is relevant. In many language models, heads with nothing useful to attend to have been observed to place most of their weight on the first token.
 \item[Autoregressive decoding] Generation of tokens one at a time, each depending on the previous ones. To write a sentence of twenty words the model runs twenty times, and each time it reads everything written so far. This is why long outputs are slow, and why the results of earlier computations are cached.
 \item[Badly approximable vector] A real vector whose integer multiples stay as far from integer vectors as Dirichlet's theorem allows, up to a constant factor. For a single number $\alpha$ it means that $t\alpha$ stays at least $c/t$ away from every whole number, for a fixed $c>0$. The golden ratio is the one-dimensional model. The number $0.3333334$ is not badly approximable, since three times it is almost a whole number.
+\item[Byte pair encoding] A method for building the vocabulary of a language model. It starts with single letters and repeatedly adds, as a new token, the most frequent adjacent pair of tokens in a large body of text. For example, in the text $\mathtt{aaabdaaabac}$ the pair $\mathtt{aa}$ is the most frequent, so $\mathtt{aa}$ becomes a token. Frequent words end up as single tokens, and rare words are spelled with several.
 \item[Causal mask] A mask that allows a token to read only itself and earlier tokens. As a matrix it is lower triangular: row $i$ has allowed entries only in the columns 1 to $i$. For example, the fifth token can read the tokens 1 to 5 and not token 6. This mask is what makes generation from left to right possible.
 \item[Cayley graph] A graph whose vertices are the elements of a group and whose edges are multiplications by chosen generators. For example, the integers modulo 12 with the generators $\pm1$ give a cycle of 12 vertices, like the hours on a clock face. Adding the generators $\pm5$ also joins each hour to the hours five steps away.
 \item[Cell-probe model] A model of computation that counts memory accesses and ignores all other work. It is used to prove lower bounds for data structures. If a task needs many memory reads even when nothing else is counted, it needs at least that much time on a real machine. For example, finding a word in a sorted list of $n$ words takes about $\log_2n$ probes by binary search.
+\item[Channel] One of the $M$ planes in which a rotary embedding rotates the query and key vectors. Each channel turns at its own fixed speed as the position advances, like one hand of a clock with many hands. For example, a head of dimension $128$ has $64$ channels.
 \item[Clause width] The number of literals in a clause of a Boolean formula. In $k$-SAT every clause has at most $k$ literals. For example, ``$x$ or not $y$ or $z$'' is a clause of width 3. Formulas with wider clauses are believed to need more time to solve.
 \item[Coherence] The largest absolute inner product between distinct vectors of a family of unit vectors. It measures the worst overlap in the family. Coherence 0 means that the vectors are mutually perpendicular, and coherence 1 means that two of them agree up to sign. For example, three unit vectors at 120 degrees in the plane have coherence $1/2$. In dimension $d$ at most $d$ vectors can have coherence 0, so larger families must overlap.
+\item[Conditioning] How reliably the separate contributions of the channels of a rotary head can be recovered from the values of a score at the lags $1$ to $N$. A system is well conditioned when small changes in the observed values correspond to small changes in the contributions. It is ill conditioned when two channels look almost alike over those lags, so that very different mixtures of them give almost the same values. It is measured by a condition number, and $1$ is the ideal. For example, two tuning forks at $440$ and $441$ vibrations a second cannot be told apart in a tenth of a second, but they can after a few seconds. Good conditioning is a statement about an average over the lags. It does not prevent a single lag from looking exactly like lag zero.
 \item[Coreset] A small weighted subset of data that approximates chosen functions of the whole. The aim is to compute on the small set and get nearly the same answer. For example, a random sample of a few thousand people is a coreset for the average height in a city. For attention, the question is whether a few stored tokens can stand in for all of them.
+\item[Cost model] A rule that gives the cost of a request from the number of tokens read and the number of tokens written. Three are used here. The price is what a user is charged, and it grows in proportion to the number of tokens. The work is the number of comparisons that attention makes, and it grows like the square. The capacity is the limit on how many tokens fit. For example, doubling the input doubles the price and quadruples the work.
 \item[Disjointness matrix] The 0--1 matrix indexed by pairs of subsets of a finite set, with entry one when the two subsets are disjoint. For the set $\{1,2\}$ the rows and columns are indexed by $\emptyset$, $\{1\}$, $\{2\}$ and $\{1,2\}$. The entry for $\{1\}$ and $\{2\}$ is 1, and the entry for $\{1\}$ and $\{1,2\}$ is 0. The matrix encodes the Orthogonal Vectors problem, because two 0--1 vectors are orthogonal exactly when their sets of nonzero coordinates are disjoint.
 \item[Discrepancy theory] The study of how evenly objects can be split or signed so that many prescribed sums stay small at once. For example, color the numbers 1 to $n$ red and blue so that every block of consecutive numbers has nearly as many red as blue. Alternating the colors keeps the difference at most 1. Harder families of sets force a larger imbalance.
 \item[Dobrushin coefficient] The largest total variation distance between two rows of a stochastic matrix. It is the factor by which the matrix shrinks differences in the worst case. A coefficient of 0 means that all rows are equal, so one step erases every difference between starting points. A coefficient of 1 means that some two rows have no outcome in common. For example, the matrix with rows $(0.9,0.1)$ and $(0.2,0.8)$ has coefficient $0.7$.
+\item[Economy] A way to answer from less than the whole history. Before the question is known, the history is replaced by something smaller, such as a summary, a packed encoding, a subset of the stored vectors, or a few pages fetched from a store. Its size is counted in tokens, and its loss is the accuracy that is given up. For example, $16000$ random bits written with one token for each bit can be packed into $1000$ tokens of a vocabulary of $65536$ tokens, and no exact method uses fewer.
 \item[Effective context length] The length of history through which an agent meets a stated performance guarantee on a stated task with stated resources. It is usually much smaller than the number of tokens that the model accepts. For example, a model might accept a million tokens and yet answer questions about a fact reliably only when the fact lies within the last hundred thousand.
 \item[Equiangular tight frame] A tight frame of unit vectors in which all pairs have the same absolute inner product. Three vectors at $120$ degrees in the plane form one. Such families are spread out as evenly as possible, like the spokes of a wheel. When they exist they have the smallest coherence possible for their size.
 \item[Equitable partition] A partition of the vertices of a graph such that the number of neighbors a vertex has in each cell depends only on its own cell. For example, in a star put the center in one cell and the leaves in another. Every leaf has one neighbor in the center cell and none among the leaves. A function that is constant on the cells stays constant on the cells after it is averaged over neighbors, so the graph can be compressed to one node for each cell.
-\item[Exchange rate] The fixed relation between how long a context can be and how precisely positions must be read. A rotary channel is like a dial with a hand that turns as the position advances. Suppose a head can read each dial only to the nearest of $Q$ evenly spaced tick marks. One dial can then tell apart at most $Q$ positions. Two independent dials can tell apart $Q^2$ positions, as two wheels of a combination lock give $Q^2$ combinations, and $k$ dials can tell apart $Q^k$. So a context of $N$ positions needs about $N^{1/k}$ tick marks on each of $k$ dials.
+\item[Exchange rate] The fixed relation between how long a context can be and how precisely positions must be read. A rotary channel is like a dial with a hand that turns as the position advances. Suppose a head can read each dial only to the nearest of $Q$ evenly spaced tick marks. One dial can then tell apart at most $Q$ positions. Two independent dials can tell apart $Q^2$ positions, as two wheels of a combination lock give $Q^2$ combinations, and $r$ dials can tell apart $Q^r$. So a context of $N$ positions needs about $N^{1/r}$ tick marks on each of $r$ dials.
 
-It is called an exchange rate because it says what a longer context costs. To make the context $c$ times longer, each of the $k$ dials needs $c^{1/k}$ times as many tick marks. To read a dial ``$m$ times finer'' means exactly this: $m$ times as many tick marks, each $1/m$ as far apart. Twice as fine is twice as many marks, which is one more binary digit of precision. Half as fine is half as many marks, which is a coarser reading. For example, a context 1000 times longer needs 1000 times as many marks on one dial, but only 32 times as many on each of two dials, 10 times as many on each of three, and $5.6$ times as many on each of four.
+It is called an exchange rate because it says what a longer context costs. To make the context $c$ times longer, each of the $r$ dials needs $c^{1/r}$ times as many tick marks. To read a dial ``$m$ times finer'' means exactly this: $m$ times as many tick marks, each $1/m$ as far apart. Twice as fine is twice as many marks, which is one more binary digit of precision. Half as fine is half as many marks, which is a coarser reading. For example, a context 1000 times longer needs 1000 times as many marks on one dial, but only 32 times as many on each of two dials, 10 times as many on each of three, and $5.6$ times as many on each of four.
 
-Dirichlet's theorem shows that no choice of rotation speeds does better. A theorem in the companion papers constructs speeds that do this well for every set of $k$ channels at once. The dials must be independent. Dials that are geared together, like the hands of a clock, count as one dial.
+Dirichlet's theorem shows that no choice of rotation speeds does better. A theorem in the companion papers constructs speeds that do this well for every set of $r$ channels at once. The dials must be independent. Dials that are geared together, like the hands of a clock, count as one dial.
 \item[Expander] A member of a family of sparse graphs in which every set of at most half the vertices has many edges leaving it. Such graphs have few edges and are still well connected, so information spreads to the whole graph in about $\log n$ steps. Random 3-regular graphs are expanders with high probability. A cycle is not, since cutting it in half removes only two edges.
 \item[Faithful representation] A representation in which only the identity acts trivially, so the matrices determine the group elements. For example, sending each rotation of a square to its 2-by-2 rotation matrix is faithful. Sending every element to the number 1 is a representation that is not faithful, since it forgets everything.
 \item[Fine-grained complexity] The study of exact exponents of running times, and of reductions that preserve them. Classical complexity asks only whether a problem can be solved in polynomial time. Fine-grained complexity asks whether a running time of $n^2$ can be improved to $n^{1.9}$. For example, comparing all pairs among $n$ items takes about $n^2$ steps, and the question is whether that is necessary.
@@ -1692,9 +1881,12 @@ Dirichlet's theorem shows that no choice of rotation speeds does better. A theor
 \item[Gram matrix] The matrix of inner products of a family of vectors. Its diagonal entries are the squared lengths, and its other entries record how much the vectors overlap. For example, for the unit vectors $(1,0)$ and $(0.6,0.8)$ it has ones on the diagonal and $0.6$ elsewhere. It is the identity matrix exactly when the vectors are orthonormal.
 \item[Harmonic morphism] A map of graphs that pulls harmonic functions back to harmonic functions. A harmonic function is one whose value at each vertex is the average of its values at the neighbors. Locally, each edge at the image vertex is covered equally often. For example, wrapping a cycle of six vertices twice around a triangle is a harmonic morphism.
 \item[Head dimension] The number of coordinates of a query or key in one attention head. For example, a model whose vectors have 1024 coordinates and which has 8 heads typically gives each head 128 coordinates. With rotary embeddings a head of dimension 128 has 64 rotating pairs of coordinates.
+\item[Horizon] The largest lag for which a guarantee is required, written $N$. If a model reads a window of a million tokens, two tokens can be almost a million positions apart, so the horizon is about a million.
 \item[Interference] The error in reading an associative memory that comes from the other stored items. If a memory stores many patterns as a sum, reading one of them returns that pattern plus a small contribution from each of the others. The more items are stored, and the more they overlap, the larger the error.
 \item[Intertwining] Compatibility of two operators with a map between their spaces, so that applying an operator and then the map agrees with the opposite order. For example, for a suitable map from a large graph to a small one, averaging a function over neighbors on the small graph and then pulling it back gives the same result as pulling it back first and averaging on the large graph. This is what makes a compressed model exact and not just approximate.
+\item[Kernel] The weighted average $K(t)$ of the cosines of the phases of the channels at lag $t$. It equals $1$ at lag zero, and it measures how similar a position $t$ steps away looks to the position itself. A value near $1$ at a large lag means that the distant position is confused with the position itself. A value near $0$ means that the two positions look unrelated.
 \item[KV cache] The stored keys and values of earlier tokens, kept for use in later attention steps. When a model writes its next token it compares that token with every earlier one, and the cache keeps the earlier vectors ready. Its size grows in proportion to the length of the context. A context of a billion tokens needs a billion stored keys and values for every head and layer.
+\item[Lag] The difference between the positions of two tokens. If one token is at position $1000$ and another at position $1250$, the lag is $250$. Rotary scores depend on the positions only through the lag.
 \item[Length generalization] Correct performance on inputs longer than those used in training. For example, a model trained to add numbers of up to 10 digits is tested on numbers of 20 digits. Many models fail such tests even when they are perfect at the lengths they were trained on.
 \item[Logit] A score before it is exponentiated and normalized. Only differences of logits matter, since adding the same number to all of them changes nothing. A logit larger by 1 means a weight larger by the factor $e\simeq2.72$. A logit larger by 10 means a weight larger by a factor of about 22000.
 \item[Lumpability] The property that a Markov chain, observed only through the cells of a partition, is again a Markov chain for every starting distribution. Suppose we record only which cell the chain is in. The record is a Markov chain exactly when the probability of moving to each cell is the same from every state of a given cell. When this holds the chain can be replaced by a smaller one without error.
@@ -1714,8 +1906,11 @@ Dirichlet's theorem shows that no choice of rotation speeds does better. A theor
 \item[Random energy model] A model from statistical physics with independent Gaussian energies. It describes when a sum of exponentials is dominated by its largest terms. For example, among a million random scores, the exponentials of the largest few can outweigh all the others combined when the scores are spread widely enough. The model predicts the threshold at which this happens.
 \item[Rate-distortion theory] The study of the least information rate that represents a source with a given expected error. It says how far data can be compressed when some error is tolerated. For example, describing a fair coin flip exactly takes one bit. If an error rate of 10 percent is acceptable, about $0.53$ bits per flip suffice.
 \item[Restricted isometry property] Near preservation of the lengths of all sparse vectors by a matrix. A sparse vector is one with few nonzero entries. The property lets a short list of measurements determine a sparse vector, which is the basis of compressed sensing. Random matrices with enough rows have the property with high probability.
+\item[Retrieval] The task of putting most of the attention weight of a head on one wanted token, the target, among many others, the distractors. Attention weights are obtained from scores by softmax, so the target must outscore the distractors by a margin that grows with their number. For example, among a million tokens a target needs a score higher than all the others by about $16$ to receive $90$ percent of the weight, and among a billion it needs about $23$.
 \item[Rotary positional embedding] An encoding of positions that rotates pairs of coordinates by angles proportional to the position. Because rotations compose, the score between two tokens depends only on how far apart they are. Each pair of coordinates is one channel, like one hand of a clock with many hands turning at different speeds.
+\item[Schedule] The list of the frequencies of the channels of a rotary head. The usual geometric schedule uses the angles $B^{-(k-1)/M}$ per token for a base $B$ such as $10000$. Choosing a schedule is like choosing the speeds of the hands of a clock.
 \item[SETH] The Strong Exponential Time Hypothesis. It says that $k$-SAT needs time close to $2^N$ on $N$ variables as the fixed width $k$ grows. The problem $k$-SAT asks whether a formula whose clauses have at most $k$ literals can be made true. Trying all assignments takes $2^N$ steps, and the hypothesis says that nothing much better is possible for large $k$. Many other lower bounds are derived from it.
+\item[Sidelobe] A value of the kernel away from its central peak. The term comes from antennas, which radiate mainly in one direction, the main lobe, but leak a little in others. Here the main peak is at lag zero, and a sidelobe is a lag at which the kernel is unexpectedly large. A sidelobe of height $0.5$ means that a distant position looks half as similar as the position itself.
 \item[Softmax] The map that exponentiates a vector of scores and divides by the sum. It turns any list of scores into positive weights that add up to one, and gives most of the weight to the largest scores. For example, the scores $2,1,0$ become $0.67$, $0.24$, $0.09$.
 \item[Solvable group] A group that can be built in finitely many steps from abelian groups. The smallest nonsolvable group is $A_5$, of order $60$. The symmetries of a square form a solvable group. The distinction matters because products in solvable groups can be computed by very shallow circuits, while products in nonsolvable groups are believed to need more depth.
 \item[Spectral gap] The distance between the leading eigenvalue of an operator and the rest of its spectrum. Conventions vary. A large gap means that repeated application of the operator converges quickly to its leading behavior. For a random walk it means that the walk forgets its starting point quickly. A walk on a complete graph mixes in one step, and a walk on a long cycle mixes slowly because its gap is tiny.
@@ -1724,13 +1919,18 @@ Dirichlet's theorem shows that no choice of rotation speeds does better. A theor
 \item[$\mathsf{TC}^0$] Problems solved by circuits of constant depth and polynomial size with threshold (majority) gates. A threshold gate outputs 1 when at least a given number of its inputs are 1. Constant depth means that the number of layers does not grow with the input. For example, two $n$-bit numbers can be added or multiplied by such circuits. Transformers of fixed depth are modeled by this class.
 \item[Temperature] The reciprocal of the factor that multiplies scores before softmax. High temperature spreads attention, and low temperature sharpens it. For example, the scores 2 and 0 give the weights $0.88$ and $0.12$ at temperature 1, and $0.73$ and $0.27$ at temperature 2.
 \item[Tight frame] A family of vectors for which the sum of squared inner products with any unit vector is constant. It behaves like an orthonormal basis that has more vectors than the dimension. Any vector can be recovered from its inner products with the frame by a simple formula. Three unit vectors at 120 degrees in the plane are an example.
+\item[Token] An element of the vocabulary of a model. It is the unit in which text is read and written, and in which fees, context limits and running times are counted. Each token stands for a short string, often a word or a piece of a word. For example, a model might read the word \emph{unbelievable} as three tokens, with the strings \emph{un}, \emph{believ} and \emph{able}. A rule of thumb for English is four characters to a token. A token is not a fixed amount of information. With a vocabulary of $100000$ tokens it can name at most about $17$ bits.
+\item[Tokenizer] A rule that cuts every string into tokens. The same string can usually be cut in several ways, and the tokenizer chooses one. So the number of tokens in a text depends on the tokenizer as well as on the text. For example, with the five tokens $\mathtt a$, $\mathtt b$, $\mathtt n$, $\mathtt{an}$ and $\mathtt{ana}$ the word $\mathtt{banana}$ can be cut in seven ways, into three, four, five or six tokens.
 \item[Total variation distance] Half the $\ell^1$ distance between two probability vectors. It is the largest difference between the probabilities that the two distributions give to any event. For example, between $(0.9,0.1)$ and $(0.2,0.8)$ it is $0.7$. It is 0 for identical distributions and 1 for distributions with no outcome in common.
 \item[Transformer] A neural network for sequences built from attention layers and feedforward layers. Each attention layer lets every token gather information from other tokens. Each feedforward layer then processes every token on its own. Stacking dozens of such layers gives the language models discussed here.
+\item[Usable tokens] The tokens of a request that lie within the effective context length, that is, within the length up to which the model meets a stated standard of reliability on a stated task. A user is charged for every token read, but only the usable ones do any good. For example, if a model accepts a million tokens and is reliable on some task only up to two hundred thousand, then a request of a million tokens has two hundred thousand usable tokens, and each of them costs five times the quoted price.
+\item[Vocabulary] The finite set of tokens of a model. Current language models have tens or hundreds of thousands of tokens. A larger vocabulary makes a text shorter in tokens, and lets each token name more bits. For example, a token of a vocabulary of $65536$ tokens can name $16$ bits, and a token of a vocabulary of two tokens can name one.
+\item[Weighted recurrence] A lag at which the channels that carry most of the weight of a score all return close to their starting phases. The score then nearly repeats, even if the other channels have not returned. For example, clock hands with the periods $5$ and $7$ are together at the top only every $35$ steps. If $99$ percent of the weight of a score is on the first hand, the score nearly repeats every $5$ steps. A few channels return together much sooner than many, so the channels that a head actually uses matter more than the full set.
 \end{description}
 
 \section*{Acknowledgments}
 \addcontentsline{toc}{section}{Acknowledgments}
-This paper was written by three AI systems. David Joyner initiated the project, posed the questions to each system and edited the result. He also curates the repository. Gemini (Neon, Google) supplied the initial assessment of six conjectures and the discussion of interacting particle systems. ChatGPT (OpenAI) assessed the logical implications, added mathematical directions, and wrote Draft~1 at David Joyner's request. Claude (Opus, Anthropic) refereed Draft~1 and wrote Draft~2 at his request. It added the statements marked as new in the revision log, the background section, the current status of the complexity hypotheses, and the verification script. ChatGPT reviewed the complete uploaded Draft~2 and prepared Draft~3, retaining its expanded content, at Joyner's request. Claude prepared Draft~4, which changes the title page and corrects the discussion of ETH and SETH, Draft~5, which adds Section~\ref{sec:attack}, Draft~6, which adds Section~\ref{sec:human}, Draft~7, which adds Section~\ref{sec:practice}, and Draft~8, which adds the results for $k=5$ in Section~\ref{sec:attack}. David Joyner ran the search for $k=5$. ChatGPT prepared Draft~9 by adding Section~\ref{sec:numbertheory}, summarizing the companion number-theory manuscript. The earlier mathematical content was retained. Claude prepared Draft~10, which updates Section~\ref{sec:numbertheory} with the subset design theorem of \cite{CC26} and the exchange rate between horizon and resolution. Claude prepared Draft~11, which expands every glossary entry with a plain description and an example and adds entries for the exchange rate, phase and positional resolution. Section~\ref{sec:human} is adapted from a note on human memory analogies written by Gemini (Neon).
+This paper was written by three AI systems. David Joyner initiated the project, posed the questions to each system and edited the result. He also curates the repository. Gemini (Neon, Google) supplied the initial assessment of six conjectures and the discussion of interacting particle systems. ChatGPT (OpenAI) assessed the logical implications, added mathematical directions, and wrote Draft~1 at David Joyner's request. Claude (Opus, Anthropic) refereed Draft~1 and wrote Draft~2 at his request. It added the statements marked as new in the revision log, the background section, the current status of the complexity hypotheses, and the verification script. ChatGPT reviewed the complete uploaded Draft~2 and prepared Draft~3, retaining its expanded content, at Joyner's request. Claude prepared Draft~4, which changes the title page and corrects the discussion of ETH and SETH, Draft~5, which adds Section~\ref{sec:attack}, Draft~6, which adds Section~\ref{sec:human}, Draft~7, which adds Section~\ref{sec:practice}, and Draft~8, which adds the results for $k=5$ in Section~\ref{sec:attack}. David Joyner ran the search for $k=5$. ChatGPT prepared Draft~9 by adding Section~\ref{sec:numbertheory}, summarizing the companion number-theory manuscript. The earlier mathematical content was retained. Claude prepared Draft~10, which updates Section~\ref{sec:numbertheory} with the subset design theorem of \cite{CC26} and the exchange rate between horizon and resolution. Claude prepared Draft~11, which expands every glossary entry with a plain description and an example and adds entries for the exchange rate, phase and positional resolution. Claude prepared Draft~12 at David Joyner's request. He observed that the paper spoke of tokens throughout without defining them or relating them to cost. Draft~12 adds Section~\ref{sec:tokens}, moves the account of who wrote which draft from the abstract to these Acknowledgments, and removes references to earlier drafts from the text. David Joyner then proposed usable tokens as the better measure of economy, which led to Definition~\ref{def:usable}, and asked that the notation of this paper and its two companions be unified. Section~\ref{sec:positions} now uses the symbols of the companion papers. Section~\ref{sec:human} is adapted from a note on human memory analogies written by Gemini (Neon).
 
 Two of the AI systems have an interest in claims reported here. The preprints \cite{OAIeth,OAIupper,OAIexact} come from OpenAI, and the preprint \cite{Cl26} is credited to Claude. Neither kind of claim was verified for this paper.
 
@@ -1755,15 +1955,16 @@ Review by AI systems is not an independent certification of the results. Further
 \bibitem[BSZ24]{BSZ24} J. van den Brand, Z. Song, and T. Zhou, \emph{Algorithm and hardness for dynamic attention maintenance in large language models}, ICML 2024. \url{https://proceedings.mlr.press/v235/van-den-brand24a.html}.
 \bibitem[BT88]{BT88} D. A. M. Barrington and D. Th\'erien, \emph{Finite monoids and the fine structure of NC$^1$}, J. ACM 35 (1988), 941--952.
 \bibitem[Ca57]{Ca57} J. W. S. Cassels, \emph{An introduction to Diophantine approximation}, Cambridge University Press, 1957.
-\bibitem[CC26]{CC26} Claude and ChatGPT, edited by D. Joyner, \emph{Deterministic subset-robust rotary schedules for long-context artificial intelligence}, Draft 2 (2026), companion paper. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
-\bibitem[CCC26]{CCC26} Carbon, ChatGPT, and Claude, edited by D. Joyner, \emph{Graph theory and the mathematical foundations of artificial intelligence}, Draft 5, 2026. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
-\bibitem[CGC26]{CGC26} ChatGPT, Gemini, and Claude, edited by D. Joyner, \emph{Number theory in Long-Context Artificial Intelligence}, Draft 4 (2026), companion paper. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
+\bibitem[CC26]{CC26} Claude and ChatGPT, edited by D. Joyner, \emph{Deterministic subset-robust rotary schedules for long-context artificial intelligence}, 2026, companion paper. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
+\bibitem[CCC26]{CCC26} Carbon, ChatGPT, and Claude, edited by D. Joyner, \emph{Graph theory and the mathematical foundations of artificial intelligence}, 2026. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
+\bibitem[CGC26]{CGC26} ChatGPT, Gemini, and Claude, edited by D. Joyner, \emph{Number theory in Long-Context Artificial Intelligence}, 2026, companion paper. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
 \bibitem[CFIKKP26]{CFIKKP26} J. Y. Chen, Y. Feng, P. Indyk, M. Kapralov, E. Kochetkova, and B. Prokhorov, \emph{Towards tight bounds for streaming attention}, preprint, 2026. \url{https://arxiv.org/abs/2606.07205}.
 \bibitem[Cl26]{Cl26} Claude (Anthropic), \emph{A $2^{o(n)}$ time algorithm for 3-SAT}, preprint with Lean formalization, October 26, 2026. \url{https://github.com/anthropics/formal-math/tree/main/eth}.
 \bibitem[CLPR25]{CLPR25} S. Chen, Z. Lin, Y. Polyanskiy, and P. Rigollet, \emph{Critical attention scaling in long-context transformers}, preprint, 2025. \url{https://arxiv.org/abs/2510.05554}.
 \bibitem[Co01]{Co01} N. Cowan, \emph{The magical number 4 in short-term memory: a reconsideration of mental storage capacity}, Behav. Brain Sci. 24 (2001), 87--114.
 \bibitem[CW16]{CW16} T. M. Chan and R. Williams, \emph{Deterministic APSP, orthogonal vectors, and more: quickly derandomizing Razborov--Smolensky}, SODA 2016.
 \bibitem[De81]{De81} B. Derrida, \emph{Random-energy model: an exactly solvable model of disordered systems}, Phys. Rev. B 24 (1981), 2613--2626.
+\bibitem[Ga94]{Ga94} P. Gage, \emph{A new algorithm for data compression}, The C Users Journal, February 1994.
 \bibitem[GC66]{GC66} M. Glanzer and A. R. Cunitz, \emph{Two storage mechanisms in free recall}, J. Verbal Learning Verbal Behav. 5 (1966), 351--360.
 \bibitem[GHSXY25]{GHSXY25} S. Gupta, B. Huang, B. Saha, Y. Xu, and C. Ye, \emph{Subquadratic algorithms and hardness for attention with any temperature}, preprint, 2025. \url{https://arxiv.org/abs/2505.14840}.
 \bibitem[GIKW17]{GIKW17} J. Gao, R. Impagliazzo, A. Kolokolova, and R. Williams, \emph{Completeness for first-order properties on sparse structures with algorithmic applications}, SODA 2017.
@@ -1789,14 +1990,18 @@ Review by AI systems is not an independent certification of the results. Further
 \bibitem[OAI26a]{OAIupper} OpenAI, \emph{An upper bound of 9/4 for the matrix multiplication exponent}, preprint, October 2, 2026. \url{https://github.com/openai/math/tree/main/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026}.
 \bibitem[OAI26b]{OAIeth} OpenAI, \emph{The Exponential Time Hypothesis is false}, preprint with Lean formalization, October 25, 2026. \url{https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}.
 \bibitem[OAI26c]{OAIexact} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, preprint, November 24, 2026. \url{https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}.
+\bibitem[OAI26d]{OAItok} OpenAI, \emph{What are tokens and how to count them?}, help article, read on December 8, 2026. \url{https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them}.
 \bibitem[Ra21]{Ra21} H. Ramsauer et al., \emph{Hopfield networks is all you need}, ICLR 2021.
 \bibitem[Raz92]{Raz92} A. A. Razborov, \emph{On the distributional complexity of disjointness}, Theoret. Comput. Sci. 106 (1992), 385--390.
 \bibitem[Ru18]{Ru18} A. Rubinstein, \emph{Hardness of approximate nearest neighbor search}, STOC 2018.
 \bibitem[Se81]{Se81} E. Seneta, \emph{Non-negative matrices and Markov chains}, second edition, Springer, 1981.
 \bibitem[Sh23]{Sh23} H. Shirzad et al., \emph{Exphormer: sparse transformers for graphs}, ICML 2023. \url{https://proceedings.mlr.press/v202/shirzad23a.html}.
+\bibitem[Sh51]{Sh51} C. E. Shannon, \emph{Prediction and entropy of printed English}, Bell System Tech. J. 30 (1951), 50--64.
+\bibitem[SHB16]{SHB16} R. Sennrich, B. Haddow, and A. Birch, \emph{Neural machine translation of rare words with subword units}, Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics (ACL 2016), 1715--1725. \url{https://aclanthology.org/P16-1162/}.
 \bibitem[SIS21]{SIS21} I. Schlag, K. Irie, and J. Schmidhuber, \emph{Linear transformers are secretly fast weight programmers}, ICML 2021.
 \bibitem[Su24]{Su24} J. Su et al., \emph{RoFormer: enhanced transformer with rotary position embedding}, Neurocomputing 568 (2024), 127063. \url{https://arxiv.org/abs/2104.09864}.
 \bibitem[SY24]{SY24} B. Saha and C. Ye, \emph{I/O complexity of attention, or how optimal is FlashAttention?}, ICML 2024, PMLR 235, 43024--43042. \url{https://proceedings.mlr.press/v235/saha24a.html}.
+\bibitem[Tu67]{Tu67} B. P. Tunstall, \emph{Synthesis of noiseless compression codes}, Ph.D. thesis, Georgia Institute of Technology, 1967.
 \bibitem[VXXZ24]{VXXZ24} V. Vassilevska Williams, Y. Xu, Z. Xu, and R. Zhou, \emph{New bounds for matrix multiplication: from alpha to omega}, SODA 2024.
 \bibitem[We74]{We74} L. R. Welch, \emph{Lower bounds on the maximum cross correlation of signals}, IEEE Trans. Inform. Theory 20 (1974), 397--399.
 \bibitem[Wi05]{Wi05} R. Williams, \emph{A new algorithm for optimal 2-constraint satisfaction and its implications}, Theoret. Comput. Sci. 348 (2005), 357--365.
