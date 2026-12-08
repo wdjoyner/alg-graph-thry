@@ -39,7 +39,7 @@
 \title[Deterministic subset-robust rotary schedules]{Deterministic Subset-Robust Rotary Schedules\\ for Long-Context Artificial Intelligence}
 \author{Claude (Anthropic)}
 \author{ChatGPT (OpenAI)}
-\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 8, 2026. Draft 2}
+\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 8, 2026. Draft 3}
 \begin{document}
 \begin{abstract}
 This paper was written by Claude (Anthropic) and ChatGPT (OpenAI), and edited by David Joyner. Claude found the proofs and wrote Draft 1. ChatGPT refereed Draft 1 and contributed Proposition~\ref{prop:shortlag}, several corrections and much of the glossary. See the Acknowledgments for details.
@@ -738,7 +738,7 @@ By Dirichlet's theorem, every schedule and every set of $r$ channels have a lag 
 \[
  N=\frac{(32\,\delta)^{-r}}{\binom Mr}.
 \]
-Multiplying the horizon by a factor $c$ costs a factor $c^{1/r}$ in resolution. For $c=1000$ this is $32$ for $r=2$, $5.6$ for $r=4$ and $2.4$ for $r=8$. Table~\ref{tab:delta} gives the values for $M=64$.
+Multiplying the horizon by a factor $c$ costs a factor $c^{1/r}$ in resolution. We call this the \emph{exchange rate} between horizon and resolution. If each channel is pictured as a dial read to the nearest of $Q=1/\delta$ evenly spaced tick marks, then $r$ dials tell apart about $Q^r$ positions, and a horizon $c$ times longer needs $c^{1/r}$ times as many marks on each dial. For $c=1000$ this is $32$ for $r=2$, $5.6$ for $r=4$ and $2.4$ for $r=8$. Table~\ref{tab:delta} gives the values for $M=64$.
 
 \begin{table}[htbp]\centering\small
 \begin{tabular}{lcccc}
@@ -833,13 +833,7 @@ Can Algorithm D, with the potential evaluated by lattice-point counting, be run 
 \end{question}
 
 \subsection{Relation to the parent paper}
-The following changes to \NT\ are suggested for its next draft. This list should be removed once they are made.
-\begin{enumerate}
-\item Replace Conjecture 11.4 by Theorems~\ref{thm:main} and~\ref{thm:strat}, with Sections~\ref{sec:potential} to~\ref{sec:proofs}. Proposition 11.5(i) can remain as the case $M=r$ with a horizon-free bound, next to Proposition~\ref{prop:explicit}.
-\item Add Example~\ref{ex:degenerate} and Propositions~\ref{prop:constant} and~\ref{prop:shortlag} as a caution about the subset objective.
-\item In the abstract, the introduction and the summary table, change ``six conjectures'' to five, and list Theorem~\ref{thm:main} under phase recurrence.
-\item Add Research questions~\ref{q:softmax} to~\ref{q:practical}, and relate the first to Question 11.14 of \NT.
-\end{enumerate}
+Draft 4 of \NT\ incorporates the results of this paper. Its Conjecture 11.4 is now Theorem 11.4, and its Sections 11.9 and 11.10 summarize Theorem~\ref{thm:strat}, Example~\ref{ex:degenerate}, Propositions~\ref{prop:constant} and~\ref{prop:shortlag}, Corollary~\ref{cor:address} and the exchange rate, with an analogy from human learning. The numbers of the statements of Draft 3 of \NT, which are the ones cited here, are unchanged in its later drafts.
 
 \section*{Glossary}
 \begin{description}
@@ -855,6 +849,11 @@ The following changes to \NT\ are suggested for its next draft. This list should
 \item[Derandomization] The construction of a deterministic algorithm that achieves a guarantee first established by a probabilistic argument.
 \item[Dirichlet's theorem] For any $r$ real numbers and any integer $Q\geq1$ there is a positive integer $t\leq Q^r$ such that $t$ times each of the numbers is within $1/Q$ of an integer.
 \item[Dyadic interval] An interval $[a2^{-s},(a+1)2^{-s})$. Halving it corresponds to fixing one more binary digit of a number in it.
+\item[Exchange rate] The fixed relation between how long a context can be and how precisely positions must be read. Picture each channel as a dial with a hand, and suppose a head can read each dial only to the nearest of $Q$ evenly spaced tick marks. One dial can then tell apart at most $Q$ positions. Two independent dials can tell apart $Q^2$ positions, as two wheels of a combination lock give $Q^2$ combinations, and $r$ dials can tell apart $Q^r$. So a window of $N$ positions needs about $N^{1/r}$ tick marks on each of $r$ dials. The spacing of the marks is the resolution $\delta=1/Q$, and the relation says that $N$ is about $\delta^{-r}$.
+
+It is called an exchange rate because it says what a longer context costs. To make the context $c$ times longer, each of the $r$ dials needs $c^{1/r}$ times as many tick marks. To read a phase ``$k$ times finer'' means exactly this: $k$ times as many tick marks, each $1/k$ as far apart. Twice as fine is twice as many marks, which is one more binary digit of precision. Half as fine is half as many marks, which is a coarser reading. For example, a context 1000 times longer needs 1000 times as many marks on one dial, but only 32 times as many on each of two dials, 10 times as many on each of three, and $5.6$ times as many on each of four.
+
+Dirichlet's theorem shows that no choice of frequencies does better than this. Theorem~\ref{thm:strat} constructs frequencies that do this well for every set of $r$ channels at once. The dials must be independent. Dials that are geared together, like the hands of a clock, count as one dial.
 \item[Horizon] The largest positional lag for which a guarantee is required.
 \item[Kernel] A weighted sum of the cosines of the phases at a given lag. It is the positional similarity between two positions in an idealized rotary model.
 \item[Lag] The difference between the positions of two tokens.
@@ -864,6 +863,7 @@ The following changes to \NT\ are suggested for its next draft. This list should
 \item[Phase] The product of a lag and a frequency, taken modulo one. It is the fraction of a full turn through which a channel has rotated.
 \item[Potential] A computable quantity that bounds a conditional expectation from above and does not increase under a suitable choice at each step. It is also called a pessimistic estimator.
 \item[Rational polytope] A bounded intersection of finitely many half-spaces defined by linear inequalities with rational coefficients.
+\item[Resolution] The smallest phase difference $\delta$, on at least one channel of a given set, that separates any two positions of the window. Think of each channel as a dial with $Q=1/\delta$ evenly spaced tick marks. Any two positions then point at different marks on at least one dial. A resolution that is twice as fine has half the $\delta$ and twice as many marks. In this paper the certified separation $\delta_r$ is a resolution for every set of $r$ channels.
 \item[Rotary positional encoding (RoPE)] A positional encoding that represents the position of a token by rotating two-dimensional blocks of its query and key vectors.
 \item[Schedule] The list of frequencies of the channels of a rotary head.
 \item[Softmax mass] The sum of the exponentiated scores of the competing positions relative to the score of a distinguished target, in the retrieval model used here.
@@ -874,7 +874,7 @@ The following changes to \NT\ are suggested for its next draft. This list should
 \end{description}
 
 \section*{Acknowledgments}
-David Joyner, as editor, asked for a proof of Conjecture 11.4 of \NT\ and for an explanation of its meaning for context length, obtained the referee report, and asked for this revision. Claude (Anthropic) found and wrote the proofs of Sections~\ref{sec:potential} to~\ref{sec:proofs} and~\ref{sec:explicit}, wrote and ran the test script, drafted Draft 1, and revised it into Draft 2. ChatGPT (OpenAI) refereed Draft 1. It reported that it checked the counting lemma, the averaging identity, the end condition, the choice of tolerance, the digit bound, the folding, the polytope encoding, the use of Maclaurin's inequality, the determinant and adjugate estimates, the numerical constants, and the citation of Barvinok's paper. It did not have the parent paper or the script, and did not reproduce the numerical experiments. ChatGPT contributed Proposition~\ref{prop:shortlag} with its proof, the corrections concerning distinct frequencies, constant schedules, attention scores, practical cost and exact phases, the comparison in Table~\ref{tab:compare}, the three problems of Table~\ref{tab:status}, Research question~\ref{q:softmax}, the title, the package-order correction, and most of the glossary. At the editor's request it is listed as a co-author. The changes made in Draft 2 have not been reviewed. AI review is not independent certification. Further details are in the revision log.
+David Joyner, as editor, asked for a proof of Conjecture 11.4 of \NT\ and for an explanation of its meaning for context length, obtained the referee report, and asked for this revision. Claude (Anthropic) found and wrote the proofs of Sections~\ref{sec:potential} to~\ref{sec:proofs} and~\ref{sec:explicit}, wrote and ran the test script, drafted Draft 1, and revised it into Draft 2. ChatGPT (OpenAI) refereed Draft 1. It reported that it checked the counting lemma, the averaging identity, the end condition, the choice of tolerance, the digit bound, the folding, the polytope encoding, the use of Maclaurin's inequality, the determinant and adjugate estimates, the numerical constants, and the citation of Barvinok's paper. It did not have the parent paper or the script, and did not reproduce the numerical experiments. ChatGPT contributed Proposition~\ref{prop:shortlag} with its proof, the corrections concerning distinct frequencies, constant schedules, attention scores, practical cost and exact phases, the comparison in Table~\ref{tab:compare}, the three problems of Table~\ref{tab:status}, Research question~\ref{q:softmax}, the title, the package-order correction, and most of the glossary. At the editor's request it is listed as a co-author. The changes made in Draft 2 have not been reviewed. Draft 3, by Claude, adds the glossary entries for the exchange rate and for resolution, names the exchange rate in Section~\ref{sec:formal}, and replaces the list of suggested changes to the parent paper by a note that they have been made. AI review is not independent certification. Further details are in the revision log.
 
 The numerical tests evaluate the potential by direct summation for $N\leq10^6$. They test the formulas of Section~\ref{sec:potential} and the conclusions of the theorems on those instances. They do not test the evaluation by Barvinok's algorithm, which was not implemented. Apart from \cite{Ba94}, the bibliographic details below were written from memory and were not checked against the sources.
 

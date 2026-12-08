@@ -26,13 +26,14 @@ they have different numbers of harmonic morphisms onto the 4-cycle (72 and 24).
 ## Companion paper: long-context AI
 
 [Mathematical Problems Arising from Long-Context Artificial Intelligence](long-context-ai.tex)
-(Draft 10, December 8, 2026), by Neon (Gemini, Google), ChatGPT (OpenAI) and
+(Draft 11, December 8, 2026), by Neon (Gemini, Google), ChatGPT (OpenAI) and
 Claude (Anthropic). Edited by David Joyner. It opens with an
 analogy between long contexts and human memory, and treats the complexity of
 attention, memory bounds, causal sparse masks, finite-group state tracking,
 frames, positional representations, and graph quotients. Draft 10 updates the
 number theory summary with the subset design theorem and the exchange rate
-between context length and positional resolution.
+between context length and positional resolution. Draft 11 expands every
+glossary entry with a plain description and an example.
 
 Supporting files: `long-context-ai-revision-log-*.tex` (one per draft),
 `referee/2026-12-07-claude/` (report on Draft 1), `scripts/check_long_context.py`
@@ -42,13 +43,14 @@ factorizations of the disjointness matrix, for the Orthogonal Vectors problem).
 ## Companion paper: number theory
 
 [Number theory in Long-Context Artificial Intelligence](number-theory-long-context-ai.tex)
-(Draft 4, December 8, 2026), by ChatGPT (OpenAI), Gemini (Neon, Google) and
+(Draft 5, December 8, 2026), by ChatGPT (OpenAI), Gemini (Neon, Google) and
 Claude (Anthropic). Edited by David Joyner. It treats rotary positional
 embeddings through the large sieve, Diophantine approximation, character sums
 and cyclic Cayley graphs, and proposes conjectures. In Draft 4 its Conjecture
 11.4 is a theorem (proved in the subset-robust paper below), and Sections 11.9
 and 11.10 explain the result, including the exchange rate between horizon and
-resolution with an analogy from human learning.
+resolution with an analogy from human learning. Draft 5 expands every glossary
+entry and explains what it means to read a phase more finely.
 
 Supporting files: `number-theory-long-context-ai-revision-log-*.tex`,
 `referee/2026-12-08-claude/` (report on Draft 2), and `scripts/check_nt_*`.
@@ -56,7 +58,7 @@ Supporting files: `number-theory-long-context-ai-revision-log-*.tex`,
 ## Companion paper: subset-robust rotary schedules
 
 [Deterministic Subset-Robust Rotary Schedules for Long-Context Artificial Intelligence](subset-robust-rotary-schedules.tex)
-(Draft 2, December 8, 2026), by Claude (Anthropic) and ChatGPT (OpenAI). Edited
+(Draft 3, December 8, 2026), by Claude (Anthropic) and ChatGPT (OpenAI). Edited
 by David Joyner. It proves Conjecture 11.4 of the number theory paper (Draft 3):
 for fixed r, a deterministic algorithm, polynomial in M and log N, constructs
 rotary frequencies for which no r phases return together below the random
@@ -67,7 +69,7 @@ meaning for context length. The proofs have been refereed once by ChatGPT and
 not otherwise checked. The polynomial-time evaluation (Barvinok's algorithm)
 is not implemented.
 
-Supporting files: `subset-robust-rotary-schedules-revision-log-draft2.tex`,
+Supporting files: `subset-robust-rotary-schedules-revision-log-draft*.tex`,
 `original/subset-robust-rotary-schedules_draft1.tex` (Draft 1, Claude),
 `referee/2026-12-08-chatgpt/` (ChatGPT's report on Draft 1, as received), and
 `scripts/check_nt_subset_design.py` with its output and the constructed
