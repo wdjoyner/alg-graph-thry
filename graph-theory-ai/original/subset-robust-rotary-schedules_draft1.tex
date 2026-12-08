@@ -1,0 +1,519 @@
+\documentclass[12pt,letterpaper]{amsart}
+\usepackage[T1]{fontenc}
+% Times: newtx if installed (as in the main paper), otherwise mathptmx.
+\IfFileExists{newtxtext.sty}{\usepackage{newtxtext,newtxmath}}{\usepackage{mathptmx}}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,tabularx,array}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{4pt}
+\raggedbottom
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Research question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\dist}[1]{\left\|#1\right\|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\NT}{\cite{NT}}
+\tikzset{arr/.style={-{Stealth},thick},every picture/.style={font=\small}}
+\title[Deterministic subset-robust rotary schedules]{Deterministic subset-robust rotary schedules:\\ a proof of Conjecture 11.4}
+\author{Claude (Anthropic)}
+\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 8, 2026. Addendum to Draft 3 of \emph{Number theory in Long-Context Artificial Intelligence}}
+\begin{document}
+\begin{abstract}
+This addendum was written by Claude (Anthropic) and edited by David Joyner. See the Acknowledgments for details. We prove Conjecture 11.4 of the paper \NT. For each fixed $r$ there is a deterministic algorithm, polynomial in $M$ and $\log N$, that constructs $M$ rational frequencies such that no $r$ of the rotary phases return together to within $\tfrac1{32}(N\binom Mr)^{-1/r}$ of integers at any lag up to $N$. The proof derandomizes a union bound by the method of conditional expectations. The potential is a sum of lattice-point counts in dimension $2r+1$, which Barvinok's algorithm evaluates in polynomial time.
+
+A numerical test shows that the conclusion of the conjecture is also met by degenerate schedules with only two distinct frequencies, and that the plain algorithm can output one. We therefore prove a stronger form, with one frequency in each cell of a uniform grid and a guarantee for several subset sizes at once. In our tests this form has a softmax mass close to that of random frequencies. The last section explains what the result does, and does not, imply for the length of a usable context window. The proof has not been checked by another system or by a person.
+\end{abstract}
+\maketitle
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Statements}\label{sec:statements}
+We use the notation of \NT. The distance from $x$ to the nearest integer is $\dist{x}$. A \emph{schedule} is a list of frequencies $\alpha_1,\ldots,\alpha_M$ in cycles per token. For a nonempty set $A$ of channels and an integer lag $t$,
+\[
+ D_A(t)=\max_{k\in A}\dist{t\alpha_k}.
+\]
+A small value of $D_A(t)$ means that every rotation block in $A$ has nearly returned to the identity at lag $t$. The horizon $N$ is the largest lag tested.
+
+Proposition 11.3 of \NT\ shows, by a random choice, that some schedule satisfies
+\[
+ D_A(t)\geq\frac18\Bigl(N\binom Mr\Bigr)^{-1/r}\qquad(1\leq t\leq N,\ |A|=r).
+\] Conjecture 11.4 asks for a deterministic algorithm, polynomial in $M$ and $\log N$, that achieves this bound up to a constant depending only on $r$. Proposition 11.5 of \NT\ gives a randomized algorithm and settles the case $M=r$.
+
+\begin{theorem}[Conjecture 11.4 of \NT]\label{thm:main}
+Fix an integer $r\geq1$. There is a deterministic algorithm that, given integers $M\geq r$ and $N\geq2$, outputs rational numbers $\alpha_1,\ldots,\alpha_M$ in $(0,1/2)$ with
+\begin{equation}\label{eq:main}
+ \min_{1\leq t\leq N}\ \min_{|A|=r}D_A(t)>\frac1{32}\Bigl(N\binom Mr\Bigr)^{-1/r}.
+\end{equation}
+Each $\alpha_k$ is an odd integer divided by $2^{n+1}$, where $n\leq7+(1+\tfrac1r)\log_2N+\log_2M$. The running time is polynomial in $M$ and $\log N$.
+\end{theorem}
+
+The constant $1/32$ does not depend on $r$. The degree of the polynomial does.
+
+Section~\ref{sec:examples} shows that \eqref{eq:main} alone is a weak design target. For moderate $N$ it is satisfied by schedules whose frequencies are nearly all equal. The next theorem removes this defect. It places one frequency in each cell of a uniform grid, and it protects several subset sizes at once.
+
+\begin{theorem}[Stratified schedule for several subset sizes]\label{thm:strat}
+Fix an integer $r_0\geq1$. There is a deterministic algorithm that, given $M=2^\mu\geq2$, an integer $N\geq2$ and a nonempty set $\cR\subseteq\{1,\ldots,\min(r_0,M)\}$, outputs rational numbers $\alpha_1,\ldots,\alpha_M$ with the following properties.
+\begin{enumerate}
+\item[(i)] For each $k$,
+\[
+ \frac{k-1}{2M}<\alpha_k<\frac k{2M}.
+\]
+\item[(ii)] For every $r\in\cR$, every set $A$ of $r$ channels and every $1\leq t\leq N$,
+\[
+ D_A(t)>\frac1{32}\Bigl(N\binom Mr\Bigr)^{-1/r}.
+\]
+\end{enumerate}
+The running time is polynomial in $M$ and $\log N$.
+\end{theorem}
+
+\begin{example}[The running example of \NT]\label{ex:running}
+Take $M=64$, $N=10^9$ and $\cR=\{2,3,4\}$. The bounds in (ii) are $2.2\cdot10^{-8}$ for pairs, $9.0\cdot10^{-7}$ for triples and $6.2\cdot10^{-6}$ for sets of four. The construction uses $n=56$ binary digits, so each frequency is an odd integer divided by $2^{57}$. The phase at lag $t$ is $(ta_k\bmod2^{57})/2^{57}$. Unsigned 64-bit multiplication computes it exactly, because $2^{57}$ divides $2^{64}$.
+\end{example}
+
+\begin{remark}
+We have run the construction only with the potential evaluated by direct summation over the lags, for $N\leq10^6$ (Section~\ref{sec:examples}). The polynomial-time evaluation by Barvinok's algorithm has not been implemented. Example~\ref{ex:running} states what the theorem guarantees. It is not the output of a computation.
+\end{remark}
+
+Section~\ref{sec:potential} defines the potential. Section~\ref{sec:barvinok} shows how to compute it. Section~\ref{sec:proofs} gives the algorithm and the proofs. Section~\ref{sec:examples} reports the numerical tests. Section~\ref{sec:explicit} gives a closed-form schedule that works for every horizon, with a weaker dependence on $M$. Section~\ref{sec:context} discusses context length.
+
+\section{The potential}\label{sec:potential}
+Throughout this section $n\geq\nu\geq2$ are integers. We write $\epsilon=2^{-\nu}$ for the tolerance, so $\epsilon\leq1/4$. The \emph{grid} is $G=2^{-n}\Z$. The \emph{target set} is
+\[
+ E=E_\nu=\bigcup_{p\in\Z}[p-\epsilon,\,p+\epsilon).
+\]
+The intervals in this union are disjoint, and their endpoints lie in $G$. If $\dist{x}<\epsilon$ then $x\in E$, and if $x\in E$ then $\dist{x}\leq\epsilon$.
+
+\begin{definition}
+A \emph{dyadic interval of level $s$}, for $0\leq s\leq n$, is $J=[a2^{-s},(a+1)2^{-s})$ with $a\in\Z$. If $s<n$, its \emph{halves} are the two dyadic intervals of level $s+1$ contained in it. For an integer $t\geq1$ write $tJ=[ta2^{-s},t(a+1)2^{-s})$ and
+\[
+ c_J(t)=\#\,(G\cap tJ\cap E).
+\]
+\end{definition}
+
+The number $c_J(t)2^{-n}$ is the length of $tJ\cap E$, because all endpoints lie in $G$ and all intervals are half-open. So $c_J(t)$ measures how much of the band $J$ is carried into the target set at lag $t$.
+
+\begin{lemma}[Counting]\label{lem:count}
+Let $J$ be a dyadic interval of level $s\leq n$ and let $t\geq1$.
+\begin{enumerate}
+\item[(a)] If $s<n$ and $J',J''$ are the halves of $J$, then $c_J(t)=c_{J'}(t)+c_{J''}(t)$.
+\item[(b)] $c_{[0,1)}(t)=2t\,2^{n-\nu}$ and $c_{[0,1/2)}(t)=t\,2^{n-\nu}$.
+\item[(c)] $0\leq c_J(t)\leq t\,2^{n-s}$, and $c_J(t)=t\,2^{n-s}$ if $tJ\subseteq E$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The midpoint of $tJ$ is $t(2a+1)2^{-s-1}$, which lies in $G$ because $s+1\leq n$. So $tJ$ is the disjoint union of $tJ'$ and $tJ''$.
+
+(b) Each interval $[p,p+1)$ meets $E$ in $[p,p+\epsilon)$ and $[p+1-\epsilon,p+1)$, which contain $2\cdot2^{n-\nu}$ grid points. This gives the first formula. For the second, $tJ=[0,t/2)$. If $t$ is even this is $t/2$ unit intervals. If $t$ is odd it is $(t-1)/2$ unit intervals followed by $[p,p+\tfrac12)$ with $p=(t-1)/2$. Since $\epsilon\leq1/4$, that last piece meets $E$ exactly in $[p,p+\epsilon)$, which contains $2^{n-\nu}$ grid points. In both cases the count is $t\,2^{n-\nu}$.
+
+(c) The interval $tJ$ has length $t2^{-s}$ and contains $t2^{n-s}$ grid points.
+\end{proof}
+
+\begin{example}
+Take $n=3$ and $\nu=2$, so the grid is $\tfrac18\Z$ and $\epsilon=\tfrac14$. For $J=[0,1)$ and $t=1$ the grid points of $J$ in $E$ are $0,\tfrac18,\tfrac68,\tfrac78$, so $c_J(1)=4$. The halves $[0,\tfrac12)$ and $[\tfrac12,1)$ contribute $2$ each. For $J'=[0,\tfrac12)$ and $t=3$ we have $3J'=[0,\tfrac32)$, which meets $E$ in $[0,\tfrac14)$ and $[\tfrac34,\tfrac54)$. These contain $2+4=6$ grid points, in agreement with (b).
+\end{example}
+
+\begin{definition}
+Let $\tau(t)=2^{\lfloor\log_2t\rfloor}$ be the largest power of two not exceeding $t$. For a dyadic interval $J$ of level $s$ put
+\[
+ q_J(t)=\frac{c_J(t)}{\tau(t)\,2^{n-s}}.
+\]
+\end{definition}
+
+\begin{lemma}\label{lem:q}
+Let $J$ be a dyadic interval of level $s\leq n$ and let $t\geq1$.
+\begin{enumerate}
+\item[(a)] If $s<n$ and $J',J''$ are the halves of $J$, then $q_J(t)=\tfrac12\bigl(q_{J'}(t)+q_{J''}(t)\bigr)$.
+\item[(b)] $q_{[0,1)}(t)=2\epsilon\,t/\tau(t)<4\epsilon$.
+\item[(c)] If $tJ\subseteq E$ then $q_J(t)=t/\tau(t)\geq1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Divide the three parts of Lemma~\ref{lem:count} by $\tau(t)2^{n-s}$, and use $\tau(t)\leq t<2\tau(t)$.
+\end{proof}
+
+\begin{remark}[Probabilistic meaning]\label{rem:prob}
+If $\alpha$ is uniformly distributed on $J$, then $t\alpha$ is uniformly distributed on $tJ$, so
+\[
+ \Pr(t\alpha\in E)=\frac{c_J(t)}{t\,2^{n-s}},\qquad
+ q_J(t)=\frac t{\tau(t)}\Pr(t\alpha\in E).
+\]
+Thus $q_J(t)$ is the collision probability at lag $t$, inflated by a factor in $[1,2)$. The inflation replaces $1/t$ by $1/\tau(t)$, which is constant on each dyadic range of lags. This is what makes the potential below a sum of lattice-point counts. The proofs do not use the probabilistic meaning.
+\end{remark}
+
+\begin{definition}[Potential]\label{def:phi}
+A \emph{state} is a list $J=(J_1,\ldots,J_M)$ of dyadic intervals of levels at most $n$. For $1\leq r\leq M$ put
+\[
+ \Phi_{r,\nu}(J)=\sum_{t=1}^N\ \sum_{|A|=r}\ \prod_{k\in A}q_{J_k}(t),
+\]
+where the inner sum is over the $r$-element subsets $A$ of $\{1,\ldots,M\}$ and $q$ is formed with the tolerance $2^{-\nu}$.
+\end{definition}
+
+By Remark~\ref{rem:prob}, $\Phi_{r,\nu}(J)$ is at least the expected number of pairs $(t,A)$ with $t\alpha_k\in E$ for all $k\in A$, when the $\alpha_k$ are independent and uniform on the $J_k$. It is at most $2^r$ times that expectation.
+
+\begin{lemma}[Three properties]\label{lem:phi}
+Let $J$ be a state.
+\begin{enumerate}
+\item[(a)] \emph{Averaging.} Suppose $J_k$ has level less than $n$. Let $J'$ and $J''$ be the states obtained by replacing $J_k$ with its left and right half. Then $\Phi_{r,\nu}(J)=\tfrac12\bigl(\Phi_{r,\nu}(J')+\Phi_{r,\nu}(J'')\bigr)$.
+\item[(b)] \emph{Start.} $\Phi_{r,\nu}\bigl([0,1)^M\bigr)<N\binom Mr(4\epsilon)^r$.
+\item[(c)] \emph{End.} Suppose every $J_k$ has level $n$ and $n\geq\nu+2+\lceil\log_2N\rceil$. Let $v_k$ be the midpoint of $J_k$. If $1\leq t\leq N$ and $A$ is a set of $r$ channels with $\dist{tv_k}\leq\epsilon/2$ for all $k\in A$, then $\prod_{k\in A}q_{J_k}(t)\geq1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Each product in Definition~\ref{def:phi} contains the factor $q_{J_k}(t)$ at most once. So $\Phi_{r,\nu}$ is an affine function of the values $q_{J_k}(t)$, $1\leq t\leq N$, with the other channels fixed. Apply Lemma~\ref{lem:q}(a).
+
+(b) By Lemma~\ref{lem:q}(b) every factor is less than $4\epsilon$. There are $N\binom Mr$ products.
+
+(c) Let $k\in A$ and let $p$ be the integer nearest $tv_k$. For $\alpha\in J_k$ we have $|t\alpha-tv_k|\leq t2^{-n-1}\leq N2^{-n-1}\leq\epsilon/8$. Hence $|t\alpha-p|\leq5\epsilon/8<\epsilon$, so $tJ_k\subseteq E$. Lemma~\ref{lem:q}(c) gives $q_{J_k}(t)\geq1$.
+\end{proof}
+
+\section{Computing the potential}\label{sec:barvinok}
+The sum over $t$ in Definition~\ref{def:phi} has $N$ terms, which is exponential in $\log N$. We rewrite it as a small number of lattice-point counts.
+
+\begin{lemma}\label{lem:polytope}
+Let $J$ be a state with $J_k=[a_k2^{-s_k},(a_k+1)2^{-s_k})$. For a set $A$ of $r$ channels and an integer $0\leq m\leq\lfloor\log_2N\rfloor$ let $P_{A,m}\subset\R^{2r+1}$ be the set of points $(t,(b_k,p_k)_{k\in A})$ with
+\begin{align*}
+ &2^m\leq t\leq\min(2^{m+1}-1,N),\\
+ &t\,a_k2^{n-s_k}\leq b_k\leq t\,(a_k+1)2^{n-s_k}-1,\\
+ &p_k2^n-2^{n-\nu}\leq b_k\leq p_k2^n+2^{n-\nu}-1\qquad(k\in A).
+\end{align*}
+Then $P_{A,m}$ is a bounded rational polytope, and
+\begin{equation}\label{eq:phicount}
+ \Phi_{r,\nu}(J)=\sum_{|A|=r}\ 2^{-\sum_{k\in A}(n-s_k)}\sum_{m=0}^{\lfloor\log_2N\rfloor}2^{-mr}\,\#\bigl(P_{A,m}\cap\Z^{2r+1}\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix an integer $t$ with $\tau(t)=2^m$. An integer $b_k$ satisfies the second line if and only if $b_k2^{-n}\in G\cap tJ_k$. It satisfies the third line for some integer $p_k$ if and only if $b_k2^{-n}\in E$, and then $p_k$ is unique because the intervals of $E$ are disjoint. So the number of integer points of $P_{A,m}$ with first coordinate $t$ is $\prod_{k\in A}c_{J_k}(t)$. Summing over $t$ and dividing by $\tau(t)^r\prod_k2^{n-s_k}$ gives \eqref{eq:phicount}. The polytope is bounded because $t$ is bounded, each $b_k$ is bounded in terms of $t$, and each $p_k$ is bounded in terms of $b_k$.
+\end{proof}
+
+\begin{theorem}[Barvinok {\cite{Ba94}}]\label{thm:barvinok}
+Fix $d$. There is an algorithm that computes the number of integer points in a rational polytope $P\subset\R^d$, given by linear inequalities, in time polynomial in the bit length of the inequalities.
+\end{theorem}
+
+See also \cite{BP99}. Implementations are described in \cite{DHTY04,VSB+07}. Lenstra's algorithm \cite{Le83}, which is used in Proposition 11.5 of \NT, decides whether such a polytope contains an integer point. Barvinok's algorithm counts them. Counting is what a derandomization needs.
+
+\begin{corollary}\label{cor:compute}
+For fixed $r$, the rational number $\Phi_{r,\nu}(J)$ can be computed exactly in time polynomial in $M$, $n$ and $\log N$.
+\end{corollary}
+\begin{proof}
+Formula \eqref{eq:phicount} has at most $M^r(\lfloor\log_2N\rfloor+1)$ terms. Each is a count in dimension $2r+1$ for a polytope given by $4r+2$ inequalities whose coefficients have at most $2n+1$ bits. The denominators are powers of two.
+\end{proof}
+
+\begin{remark}[Direct evaluation]\label{rem:direct}
+For moderate $N$ one can sum over $t$ directly. Put $w=2^{n-\nu}$ and $F(z)=\lfloor z/2^n\rfloor\,2w+\min(z\bmod2^n,\,2w)$ for integers $z\geq0$. Then
+\[
+ c_J(t)=F\bigl(t(a+1)2^{n-s}+w\bigr)-F\bigl(ta2^{n-s}+w\bigr).
+\]
+Indeed $F(z)$ is the number of integers $0\leq c<z$ with $c\bmod2^n<2w$, and $b2^{-n}\in E$ if and only if $(b+w)\bmod2^n<2w$. The script \texttt{check\_nt\_subset\_design.py} uses this formula.
+\end{remark}
+
+\section{The algorithm and the proofs}\label{sec:proofs}
+We state the construction in a form that covers both theorems.
+
+\begin{definition}[Design data]\label{def:data}
+The data are integers $M\geq1$ and $N\geq2$, a nonempty set $\cR\subseteq\{1,\ldots,M\}$ of subset sizes, an integer $\nu_r\geq2$ for each $r\in\cR$, an integer $n$ with
+\begin{equation}\label{eq:digits}
+ n\geq\nu_r+2+\lceil\log_2N\rceil\qquad(r\in\cR),
+\end{equation}
+and dyadic intervals $I_1,\ldots,I_M\subseteq[0,1)$ of levels at most $n$, called \emph{bands}. Write $\epsilon_r=2^{-\nu_r}$ and
+\[
+ \Phi(J)=\sum_{r\in\cR}\Phi_{r,\nu_r}(J).
+\]
+\end{definition}
+
+\medskip\noindent\textbf{Algorithm D (digit descent).}
+\begin{enumerate}
+\item[1.] Set $J=(I_1,\ldots,I_M)$.
+\item[2.] For $k=1,\ldots,M$, repeat the following until $J_k$ has level $n$. Let $J'$ be the state obtained from $J$ by replacing $J_k$ with its left half. If $\Phi(J')\leq\Phi(J)$, replace $J$ by $J'$. Otherwise replace $J_k$ by its right half.
+\item[3.] Output the midpoints $v_k$ of the intervals $J_k$.
+\end{enumerate}
+Each pass through step 2 fixes one more binary digit of one frequency. The output $v_k$ is an odd integer divided by $2^{n+1}$, and it lies in the interior of $I_k$.
+
+\begin{proposition}\label{prop:engine}
+Run Algorithm D on design data as in Definition~\ref{def:data}. For $r\in\cR$ let $X_r$ be the number of pairs $(t,A)$ with $1\leq t\leq N$, $|A|=r$ and $\max_{k\in A}\dist{tv_k}\leq\epsilon_r/2$. Then
+\begin{equation}\label{eq:engine}
+ \sum_{r\in\cR}X_r\leq\Phi(I_1,\ldots,I_M).
+\end{equation}
+In particular, if $\Phi(I_1,\ldots,I_M)<1$ then $D_A(t)>\epsilon_r/2$ for every $r\in\cR$, every $A$ of size $r$ and every $1\leq t\leq N$. If the sizes in $\cR$ are bounded by a fixed $r_0$, the running time is polynomial in $M$ and $n$. Note that $\log_2N\leq n$ by \eqref{eq:digits}.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:phi}(a), applied to each term of $\Phi$, the value $\Phi(J)$ is the average of its values at the two states obtained by halving $J_k$. So if the left state has a larger value than $\Phi(J)$, the right state has a smaller one. Hence $\Phi(J)$ never increases in step 2. Let $J^*$ be the final state. Then $\Phi(J^*)\leq\Phi(I_1,\ldots,I_M)$.
+
+All terms of $\Phi(J^*)$ are nonnegative. By Lemma~\ref{lem:phi}(c) and \eqref{eq:digits}, each pair counted by $X_r$ contributes at least $1$ to $\Phi_{r,\nu_r}(J^*)$. This proves \eqref{eq:engine}. If the right side is less than $1$, every $X_r$ is zero.
+
+Step 2 is executed at most $Mn$ times. Each execution computes two values of $\Phi$, which takes polynomial time by Corollary~\ref{cor:compute}. The comparisons are between rational numbers with power-of-two denominators, so they are exact.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $\nu$ be the least integer with $2^{(\nu-3)r}\geq N\binom Mr$, and let $\epsilon=2^{-\nu}$. Then
+\begin{equation}\label{eq:epsrange}
+ \frac1{16}\Bigl(N\binom Mr\Bigr)^{-1/r}<\epsilon\leq\frac18\Bigl(N\binom Mr\Bigr)^{-1/r}.
+\end{equation}
+Let $n=\nu+2+\lceil\log_2N\rceil$, $\cR=\{r\}$ and $I_k=[0,1)$ for all $k$. By Lemma~\ref{lem:phi}(b) and \eqref{eq:epsrange},
+\[
+ \Phi\bigl([0,1)^M\bigr)<N\binom Mr(4\epsilon)^r\leq2^{-r}<1.
+\]
+Proposition~\ref{prop:engine} gives $D_A(t)>\epsilon/2>\frac1{32}(N\binom Mr)^{-1/r}$ for the midpoints $v_k$. Each $v_k$ is an odd integer divided by $2^{n+1}$, so it is neither $0$ nor $1/2$. Put $\alpha_k=\min(v_k,1-v_k)$. This lies in $(0,1/2)$ and $\dist{t\alpha_k}=\dist{tv_k}$.
+
+Since $\binom Mr\leq M^r$ we have $\nu\leq4+\tfrac1r\log_2N+\log_2M$, which gives the stated bound for $n$. The running time is polynomial in $M$ and $n$, hence in $M$ and $\log N$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strat}]
+For $r\in\cR$ let $\nu_r$ be the least integer with $2^{(\nu_r-3)r}\geq N\binom Mr$, so that \eqref{eq:epsrange} holds for $\epsilon_r$. Let $n$ be the larger of $\mu+1$ and $\max_r\nu_r+2+\lceil\log_2N\rceil$. Let $I_k=[(k-1)2^{-\mu-1},k2^{-\mu-1})$, a dyadic interval of level $\mu+1$.
+
+Fix $r\in\cR$ and $t$. The bands partition $[0,\tfrac12)$. By Lemma~\ref{lem:count}(a), applied repeatedly, and Lemma~\ref{lem:count}(b),
+\[
+ \sum_{k=1}^Mq_{I_k}(t)=\frac{c_{[0,1/2)}(t)}{\tau(t)2^{n-\mu-1}}=M\cdot2\epsilon_r\frac t{\tau(t)}<4M\epsilon_r.
+\]
+Maclaurin's inequality \cite{HLP52} states that for nonnegative $x_1,\ldots,x_M$ the sum of the products over $r$-subsets is at most $\binom Mr$ times the $r$th power of the mean of the $x_k$. Hence
+\[
+ \sum_{|A|=r}\prod_{k\in A}q_{I_k}(t)<\binom Mr(4\epsilon_r)^r,\qquad
+ \Phi_{r,\nu_r}(I_1,\ldots,I_M)<N\binom Mr(4\epsilon_r)^r\leq2^{-r}.
+\]
+Summing over $r\in\cR$ gives $\Phi(I_1,\ldots,I_M)<\sum_{r\geq1}2^{-r}=1$. Proposition~\ref{prop:engine} gives (ii) for $\alpha_k=v_k$, and $v_k$ lies in the interior of $I_k$, which is (i). The running time is polynomial in $M$ and $n$, and $n$ is at most a constant plus $2\log_2N+\log_2M$.
+\end{proof}
+
+The same argument gives a statement at any tolerance, including tolerances far above the threshold of the theorems.
+
+\begin{corollary}[Collision counts]\label{cor:counts}
+Let $\nu\geq2$, $\epsilon=2^{-\nu}$ and $r\geq1$. Run Algorithm D with $\cR=\{r\}$, with $n\geq\nu+2+\lceil\log_2N\rceil$, and with either $I_k=[0,1)$ or the bands of Theorem~\ref{thm:strat} (for $M=2^\mu$ and $n\geq\mu+1$). It outputs a schedule for which the number of pairs $(t,A)$ with $1\leq t\leq N$, $|A|=r$ and $D_A(t)\leq\epsilon/2$ is less than
+\[
+ N\binom Mr(4\epsilon)^r.
+\]
+\end{corollary}
+For independent uniform frequencies the expected number of such pairs is $N\binom Mr\epsilon^r$. So the deterministic schedule has at most $4^r$ times the random expectation.
+
+\begin{remark}[General bands]\label{rem:bands}
+Proposition~\ref{prop:engine} applies to arbitrary dyadic bands, for example bands on a geometric ladder. The hypothesis $\Phi(I_1,\ldots,I_M)<1$ can be checked in polynomial time. By Remark~\ref{rem:prob} and the estimate in Section~8.2 of \NT,
+\[
+ q_{I_k}(t)\leq2\min\{1,\,2\epsilon(1+1/(t\ell_k))\},
+\]
+where $\ell_k$ is the length of $I_k$. So $\Phi_{r,\nu}$ is at most $2^r$ times the sum (8.2) of \NT. Whenever that union bound is below $2^{-r}$, a schedule in the prescribed bands is found deterministically.
+\end{remark}
+
+\begin{remark}[What is not proved]
+The method needs $r$ to be fixed, because the dimension $2r+1$ of the polytopes must be fixed. It gives nothing for subsets whose size grows with $M$. It also controls only the first moment of the number of collisions. It does not bound the kernel $K(t)$ or the softmax mass $Z_a(N)$ of \NT, which depend on all $M$ channels at once.
+\end{remark}
+
+\section{Computed examples and a warning}\label{sec:examples}
+The script \texttt{check\_nt\_subset\_design.py} runs Algorithm D with the potential evaluated by direct summation (Remark~\ref{rem:direct}). It then verifies the output independently, with exact integer phases. Table~\ref{tab:runs} gives the results. The column ``$\min D$'' is the minimum over $t\leq N$ and over subsets of the largest size in $\cR$. The column ``floor'' is the certified value $\epsilon_r/2$ for that size. The last two columns are the largest value of the equal-weight kernel $K(t)$ for $1\leq t\leq N$ and the softmax mass $Z_{32}(N)$ of \NT.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{clrllcccc}
+\toprule
+Case & $M$ & $N$ & $\cR$ & Bands & $\min D$ & Floor & $\max K$ & $Z_{32}(N)$\\\midrule
+1 & 6 & $2000$ & $\{2\}$ & none & $1.9\cdot10^{-3}$ & $2.4\cdot10^{-4}$ & 0.843 & $1.8\cdot10^{-2}$\\
+2 & 16 & $10^5$ & $\{4\}$ & none & $1.6\cdot10^{-3}$ & $4.9\cdot10^{-4}$ & 0.781 & $2.8\cdot10^{-3}$\\
+3 & 64 & $5\cdot10^4$ & $\{2\}$ & none & $1.9\cdot10^{-5}$ & $3.8\cdot10^{-6}$ & 1.000 & $3.6\cdot10^{3}$\\
+4 & 64 & $5\cdot10^4$ & $\{1,2,3,4\}$ & none & $4.1\cdot10^{-4}$ & $1.2\cdot10^{-4}$ & 0.882 & $2.9\cdot10^{-2}$\\
+5 & 64 & $5\cdot10^4$ & $\{1,2,3,4\}$ & stratified & $1.3\cdot10^{-3}$ & $1.2\cdot10^{-4}$ & 0.356 & $2.9\cdot10^{-8}$\\
+6 & 64 & $10^6$ & $\{2\}$ & stratified & $1.3\cdot10^{-5}$ & $9.5\cdot10^{-7}$ & 0.465 & $6.8\cdot10^{-7}$\\
+\bottomrule
+\end{tabular}
+\caption{Outputs of Algorithm D. Every certified floor was confirmed by the independent check. For 64 random frequencies the expected value of $Z_{32}(N)$ is $3.3\cdot10^{-8}$ at $N=5\cdot10^4$ and $6.5\cdot10^{-7}$ at $N=10^6$.}\label{tab:runs}
+\end{table}
+
+\begin{example}[A degenerate output]\label{ex:degenerate}
+In Case 3 the output has only two distinct frequencies. Sixty-three channels are equal to one number $\beta\simeq0.4459$, and one channel is the smallest grid point. The conclusion \eqref{eq:main} holds: here $N\epsilon<1$, and the algorithm found a $\beta$ with $\dist{t\beta}>\epsilon$ for all $t\leq N$, so no pair of channels is ever close to integers together. But the schedule is useless as a positional code. All 63 equal channels return to within $2\cdot10^{-5}$ of integers at lag $46457$, the kernel is $1.000$ there, and the softmax mass is eleven orders of magnitude above the random value.
+\end{example}
+
+The example is not an accident of the algorithm. It reflects the conjecture.
+
+\begin{proposition}[Constant schedules]\label{prop:constant}
+Let $\beta=(3-\sqrt5)/2$ and $\alpha_k=\beta$ for all $k$. Then $D_A(t)\geq1/(3N)$ for all nonempty $A$ and all $1\leq t\leq N$. This exceeds the right side of \eqref{eq:main} whenever
+\[
+ N^{1-1/r}<\frac{32}3\binom Mr^{1/r}.
+\]
+\end{proposition}
+\begin{proof}
+We have $\beta=2-\varphi$ with $\varphi$ the golden ratio, so $\dist{t\beta}=\dist{t\varphi}\geq1/(3t)$ by the golden-ratio example in Section~6.2 of \NT.
+\end{proof}
+
+For $M=64$ the condition holds for $N\leq2.3\cdot10^5$ when $r=2$, for $N\leq7100$ when $r=3$, and for $N\leq2000$ when $r=4$. The frequencies of Theorem~\ref{thm:main} must be rational, but a rational approximation of $\beta$ with error at most $1/(12N^2)$ loses only a factor $3/4$. For larger $N$ a constant schedule fails, yet schedules with a few distinct values can still satisfy \eqref{eq:main}. The factor $\binom Mr^{-1/r}$, which the union bound introduces, is what leaves this room.
+
+Cases 4 and 5 show the two remedies working together. Requiring all sizes $1\leq r\leq4$ at once (Case 4) forces 64 distinct frequencies, but they are still clustered, and $K(29)=0.882$. Stratification (Case 5) spreads them. The result has $\max K=0.356$ and $Z_{32}=2.9\cdot10^{-8}$. Two random schedules with the same $M$ and $N$ had $\max K=0.404$ and $0.381$, and $Z_{32}=3.4\cdot10^{-8}$ and $3.7\cdot10^{-8}$. Their smallest returns of four channels were $1.2\cdot10^{-3}$ and $6.5\cdot10^{-4}$, compared with $1.3\cdot10^{-3}$ for Case 5.
+
+\begin{remark}
+These are single runs. They are evidence that the stratified schedule behaves like a random one for the softmax mass. They are not a proof. We know of no bound on $Z_a(N)$ for the output of Algorithm D.
+\end{remark}
+
+\section{A closed-form schedule for every horizon}\label{sec:explicit}
+Theorem~\ref{thm:main} depends on $N$. Section~11.2 of \NT\ notes that one schedule valid for every $N$ would be a stronger result. The next proposition gives such a schedule in closed form. Its dependence on $N$ is optimal. Its dependence on $M$ is worse than in Theorem~\ref{thm:main}.
+
+\begin{proposition}\label{prop:explicit}
+Fix $r\geq1$, and let $\omega_i=2^{i/(r+1)}$ for $1\leq i\leq r$. For $k\geq1$ put
+\[
+ \alpha_k=\sum_{i=1}^rk^i\omega_i.
+\]
+There is a constant $c_r>0$ such that for every $M\geq r$, every set $A\subseteq\{1,\ldots,M\}$ of size $r$ and every integer $t\geq1$,
+\[
+ D_A(t)\geq c_r\,M^{1-(r+1)^2/2}\,t^{-1/r}.
+\]
+\end{proposition}
+\begin{proof}
+The polynomial $x^{r+1}-2$ is irreducible by Eisenstein's criterion, so $1,\omega_1,\ldots,\omega_r$ is a basis of a real field of degree $r+1$. By Theorem 6.2 of \NT\ there is $c_0>0$ with
+\begin{equation}\label{eq:field}
+ \max_{1\leq i\leq r}\dist{T\omega_i}\geq c_0T^{-1/r}\qquad(T\geq1).
+\end{equation}
+Let $A$ and $t$ be given and put $D=D_A(t)$. Write $t\alpha_k=p_k+\eta_k$ with $p_k\in\Z$ and $|\eta_k|\leq D$ for $k\in A$. Let $V$ be the $r\times r$ matrix with entries $k^i$, where $k\in A$ indexes the rows and $1\leq i\leq r$ the columns. Its determinant is
+\[
+ d=\prod_{k\in A}k\prod_{\substack{k,l\in A\\k<l}}(l-k),
+\]
+a nonzero integer with $|d|\leq M^{r(r+1)/2}$. Let $W$ be the adjugate of $V$, an integer matrix with $WV=d$. In vector form $tV\omega=p+\eta$, so
+\[
+ d\,t\,\omega=Wp+W\eta.
+\]
+Since $Wp$ is an integer vector, $\dist{dt\omega_i}\leq|(W\eta)_i|$. Each entry of $W$ is, up to sign, a minor of $V$ of order $r-1$. Such a minor is a sum of $(r-1)!$ products of entries from distinct columns, and each product is at most $M^{2+3+\cdots+r}$. So each row of $W$ has absolute sum at most $r!\,M^{r(r+1)/2-1}$, and
+\[
+ \max_i\dist{dt\omega_i}\leq r!\,M^{r(r+1)/2-1}D.
+\]
+Now apply \eqref{eq:field} with $T=|d|t\leq M^{r(r+1)/2}t$. This gives
+\[
+ D\geq\frac{c_0}{r!}\,M^{-r(r+1)/2+1}\,M^{-(r+1)/2}\,t^{-1/r},
+\]
+and the exponents of $M$ add up to $1-(r+1)^2/2$.
+\end{proof}
+
+\begin{example}
+For $r=2$ the schedule is $\alpha_k=k\sqrt[3]2+k^2\sqrt[3]4$, and every pair of channels satisfies $D_A(t)\geq c_2M^{-7/2}t^{-1/2}$ at every lag. Theorem~\ref{thm:main} has $M^{-1}$ in place of $M^{-7/2}$, but only up to its horizon. For a finite horizon $N$ the frequencies can be reduced modulo one, folded into $(0,1/2)$ and rounded to rationals with Proposition 8.1 of \NT, as in the proof of Proposition 11.5(i) there.
+\end{example}
+
+\begin{question}\label{q:explicit}
+Is there a schedule, valid for every horizon, with $D_A(t)\geq c_rM^{-1}t^{-1/r}$ for all $r$-subsets $A$ of the first $M$ channels and all $t\geq1$? Is the factor $\binom Mr^{-1/r}$ in Proposition 11.3 of \NT\ necessary, or can a schedule do better than a random one?
+\end{question}
+
+\section{What the theorem does for context length}\label{sec:context}
+This section is written for a reader who wants the practical meaning. It states one corollary, gives numbers, and then lists the limits.
+
+\subsection{What a head sees}
+In a rotary model, an attention head sees the distance between two tokens only through the phases $t\alpha_k$ modulo one, where $t$ is the lag between them. Suppose a head puts most of its coefficient mass on a few channels. Call that set $A$. If at some lag $t$ every phase in $A$ is close to an integer, the head scores a token $t$ positions away almost as it scores the token at lag zero. Proposition 5.4 of \NT\ makes this precise. That is an \emph{alias}: two different positions that the head cannot tell apart, whatever the content.
+
+A longer context means more lags, and each new lag is another chance for an alias on some small set of channels. Dirichlet's theorem (Theorem 5.2 of \NT) says this cannot be avoided forever. For any $r$ channels and any $Q$, some lag $t\leq Q^r$ brings all $r$ phases within $1/Q$ of integers. So over a window of $N$ lags, $r$ channels can keep all positions apart to a resolution of about $N^{-1/r}$ and no better.
+
+\subsection{What is certified}
+\begin{corollary}[Unique addressing]\label{cor:address}
+Let $\alpha_1,\ldots,\alpha_M$ be the schedule of Theorem~\ref{thm:strat}, and put $\delta_r=\frac1{32}(N\binom Mr)^{-1/r}$. Let $i\ne j$ be two positions with $|i-j|\leq N$, let $r\in\cR$, and let $A$ be any set of $r$ channels.
+\begin{enumerate}
+\item[(a)] Some channel $k\in A$ has $\dist{(i-j)\alpha_k}>\delta_r$.
+\item[(b)] The rotations restricted to the blocks in $A$ satisfy $\norm{\rho_A(i)-\rho_A(j)}_{\rm op}>4\delta_r$.
+\item[(c)] For weights $w_k>0$ on $A$ with sum one and $K_A(t)=\sum_{k\in A}w_k\cos(2\pi t\alpha_k)$,
+\[
+ K_A(0)-K_A(i-j)>8\,\delta_r^2\min_{k\in A}w_k.
+\]
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) is Theorem~\ref{thm:strat}(ii) at the lag $t=|i-j|$. For (b), $\rho_A(i)-\rho_A(j)=\rho_A(j)(\rho_A(i-j)-I)$ and $\rho_A(j)$ is orthogonal, so the norm is $\max_{k\in A}2|\sin(\pi t\alpha_k)|\geq4\max_{k\in A}\dist{t\alpha_k}$ by equation (5.1) of \NT. For (c), $1-\cos(2\pi x)=2\sin^2(\pi x)\geq8\dist{x}^2$, so the left side is at least $8w_k\dist{t\alpha_k}^2$ for the channel $k$ of part (a).
+\end{proof}
+
+In words: every head that reads $r$ channels, whichever $r$ channels they are, receives a different positional code for each of the $N+1$ positions in the window, and any two of these codes differ by more than $\delta_r$ in at least one phase. The same schedule does this for every size $r$ in $\cR$.
+
+\subsection{The exchange rate between horizon and resolution}
+The bound $\delta_r$ is within the factor $32\binom Mr^{1/r}$ of Dirichlet's ceiling $N^{-1/r}$. So the theorem attains the best possible exponent for every subset at once. Solving for $N$ gives the certified horizon at a required resolution $\delta$,
+\[
+ N=\frac{(32\,\delta)^{-r}}{\binom Mr}.
+\]
+Multiplying the context length by a factor $c$ costs a factor $c^{1/r}$ in resolution. For $c=1000$ this is $32$ for $r=2$, $5.6$ for $r=4$ and $2.4$ for $r=8$. Table~\ref{tab:delta} gives the values for $M=64$.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{lcccc}
+\toprule
+Horizon $N$ & $r=2$ & $r=3$ & $r=4$ & $r=8$\\\midrule
+$128000$ & $1.9\cdot10^{-6}$ & $1.8\cdot10^{-5}$ & $5.9\cdot10^{-5}$ & $4.5\cdot10^{-4}$\\
+$10^6$ & $7.0\cdot10^{-7}$ & $9.0\cdot10^{-6}$ & $3.5\cdot10^{-5}$ & $3.5\cdot10^{-4}$\\
+$10^9$ & $2.2\cdot10^{-8}$ & $9.0\cdot10^{-7}$ & $6.2\cdot10^{-6}$ & $1.5\cdot10^{-4}$\\
+$10^{12}$ & $7.0\cdot10^{-10}$ & $9.0\cdot10^{-8}$ & $1.1\cdot10^{-6}$ & $6.2\cdot10^{-5}$\\
+\bottomrule
+\end{tabular}
+\caption{The certified separation $\delta_r=\frac1{32}(N\binom{64}r)^{-1/r}$, in cycles.}\label{tab:delta}
+\end{table}
+
+\begin{example}[Comparison with a decimal comb]\label{ex:comb}
+For the geometric base $B=10000$ and $M=64$, the four angles $\theta,\theta/10,\theta/100,\theta/1000$ are rational multiples of one another (Example 6.5 of \NT). Apply Dirichlet's theorem to the slowest of the four channels alone. For every $N$ there is a lag $t\leq N$ at which its phase is within $1/N$ of an integer, and then the other three are within $1000/N$. So this set of four channels has $\min_{t\leq N}D_A(t)\leq1000/N$. Its resolution degrades like $1/N$, as for a single channel. The certified schedule degrades like $N^{-1/4}$. At $N=10^9$ the comb is at most $10^{-6}$ and the certified value is $6.2\cdot10^{-6}$. At $N=10^{12}$ they are $10^{-9}$ and $1.1\cdot10^{-6}$. Figure~\ref{fig:rate} shows the two rates.
+\end{example}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.35cm,y=.62cm]
+\draw[arr] (5,-10)--(12.5,-10) node[right]{$\log_{10}N$};
+\draw[arr] (5,-10)--(5,-.3) node[above]{$\log_{10}$ separation};
+\foreach \x in {5,6,...,12}{\node[below] at (\x,-10){\x};}
+\foreach \y in {-9,-7,-5,-3,-1}{\draw[gray!30] (5,\y)--(12,\y); \node[left] at (5,\y){$\y$};}
+\draw[blue,thick] (5,-5.657)--(12,-9.157) node[right]{$r=2$};
+\draw[blue,thick] (5,-4.206)--(12,-5.956) node[right]{$r=4$};
+\draw[blue,thick] (5,-3.336)--(12,-4.211) node[right]{$r=8$};
+\draw[gray,thick,dotted] (5,-1.25)--(12,-3) node[right]{ceiling, $r=4$};
+\draw[red!70!black,thick,dashed] (5,-2)--(12,-9);
+\node[red!70!black] at (10.9,-6.5){decimal comb};
+\end{tikzpicture}
+\caption{Solid: the certified separation $\delta_r$ for $M=64$. Dotted: Dirichlet's ceiling $N^{-1/4}$ for any four channels. Dashed: the upper bound $1000/N$ for the four-channel decimal comb of Example~\ref{ex:comb}.}\label{fig:rate}
+\end{figure}
+
+\subsection{Three uses for long contexts}
+\emph{A certificate that scales.} Checking a schedule by brute force costs $MN$ operations (Section~12.1 of \NT). That is practical at $10^9$ lags and out of reach at $10^{12}$ or $10^{15}$. The algorithm here builds the schedule and its certificate in time polynomial in $\log N$. A design horizon can therefore be set far beyond what can be enumerated.
+
+\emph{No unseen lag imitates a seen lag.} Suppose a model was trained on lags up to $n_0$ and is run on lags up to $N$. Take a new lag $t$ with $n_0<t\leq N$ and an old lag $s\leq n_0$. Their difference is at most $N$, so by Corollary~\ref{cor:address} the phases of any $r$ channels at lag $t$ differ from those at lag $s$ by more than $\delta_r$ in some channel. A head with $r$ active channels never receives, at a far position, exactly the code it learned for a near one.
+
+\emph{Exact phases.} The frequencies are integers divided by a power of two. The phase at any lag is computed exactly by integer multiplication with wraparound (Example~\ref{ex:running}). This avoids the accuracy requirement of about $10^{-12}$ cycles per token that Section~8 of \NT\ derives for rounded real frequencies at $10^9$ lags.
+
+\subsection{Four limits}
+\emph{The certified separation is not a softmax margin.} Corollary~\ref{cor:address}(c) turns $\delta_r$ into a gap of the kernel. For four equally weighted channels the gap is $2\delta_4^2$, which is $2.5\cdot10^{-9}$ at $N=10^6$ and $7.7\cdot10^{-11}$ at $N=10^9$. At coupling $a=32$ that is less than $10^{-7}$ logits. Retrieval with probability $0.9$ needs a gap of $16$ to $23$ logits (Example 2.1 of \NT). The theorem excludes near-exact aliases. It does not make the worst lag harmless. In the idealized model of \NT\ the worst lag does not have to be harmless, because Theorem 9.3 there shows that the average of $e^{aK(t)}$ over lags decides retrieval.
+
+\emph{The softmax mass is not controlled.} Example~\ref{ex:degenerate} shows that a schedule can satisfy the conclusion of Theorem~\ref{thm:main} and still be useless. The stratified schedule of Theorem~\ref{thm:strat} behaved like a random one in our tests, but we have no proof.
+
+\emph{Moderate near-returns remain.} The certified separations in Table~\ref{tab:delta} are small. At a tolerance such as $0.03$ cycles, a random schedule with 64 channels has on average $2\cdot0.03\cdot64\simeq3.8$ channels within tolerance at each lag. So returns of four channels at that tolerance are common, and nothing here removes them. Corollary~\ref{cor:counts} only keeps their number within a factor $4^r$ of the random expectation.
+
+\emph{Everything else is unchanged.} The stratified schedule has no local peak, so it suits retrieval heads and not heads that use proximity. Other bands can be prescribed as in Remark~\ref{rem:bands}. The cost of dense attention, the size of the cache and the depth limits discussed in Sections~9.2 and~10.4 of \NT\ are not affected.
+
+\subsection{Summary}
+The theorem removes one specific obstacle to a longer context: exact or near-exact aliasing on any small set of channels, up to any chosen horizon, with a certificate that is cheap to produce. It gives the best possible rate, $N^{-1/r}$, at which positional resolution must degrade as the window grows. It does not provide a retrieval margin and does not bound the softmax mass. Whether removing this obstacle improves a trained model is the empirical question of Conjecture 11.16 of \NT. Example 9.5 of \NT\ suggests that, in the idealized model, distant aliases are not what limits a geometric schedule.
+
+\section{Suggested changes to the paper}\label{sec:changes}
+For Draft 4 of \NT\ we suggest the following.
+\begin{enumerate}
+\item Replace Conjecture 11.4 by Theorems~\ref{thm:main} and~\ref{thm:strat}, with Sections~\ref{sec:potential} to~\ref{sec:proofs}. Proposition 11.5(i) can remain as the case $M=r$ with a horizon-free bound, next to Proposition~\ref{prop:explicit}.
+\item Keep the sentence after Proposition 11.5 that a certificate for all 64 channels cannot be expected from this method. It remains true, since $r$ must be fixed.
+\item Add Example~\ref{ex:degenerate} and Proposition~\ref{prop:constant} as a caution about the subset objective.
+\item In the abstract, the introduction and the summary table, change ``six conjectures'' to five, and list Theorem~\ref{thm:main} under phase recurrence.
+\item Add Research question~\ref{q:explicit}, and add to Question 11.14 of \NT\ the problem of bounding $Z_a(N)$ for the output of Algorithm D with stratified bands.
+\item Add \texttt{check\_nt\_subset\_design.py} to the repository scripts.
+\end{enumerate}
+
+\section*{Glossary additions}
+\begin{description}
+\item[Barvinok's algorithm] A method that counts the integer points in a polytope in time polynomial in the size of its description, when the dimension is fixed.
+\item[Degenerate schedule] A schedule in which many channels share the same or nearly the same frequency, so that those channels return together.
+\item[Dyadic interval] An interval $[a2^{-s},(a+1)2^{-s})$. Halving it corresponds to fixing one more binary digit of a number in it.
+\item[Maclaurin's inequality] For nonnegative numbers, the average product over $r$-element subsets is at most the $r$th power of the average of the numbers.
+\item[Method of conditional expectations] A way to turn a random construction into a deterministic one. The random choices are fixed one at a time, each so that the expected number of bad events, given the choices made so far, does not increase.
+\item[Potential] A computable quantity that bounds the conditional expectation from above and does not increase under a suitable choice at each step. It is also called a pessimistic estimator.
+\item[Stratified schedule] A schedule with exactly one frequency in each cell of a uniform grid.
+\end{description}
+
+\section*{Acknowledgments}
+David Joyner, as editor, asked for a proof of Conjecture 11.4 of \NT\ and for an explanation of its meaning for context length. Claude (Anthropic) found and wrote the proofs, wrote and ran the test script, and drafted this addendum. The proofs are new in this addendum and have not been reviewed by another AI system or by a person. AI review is not independent certification. The numerical tests evaluate the potential by direct summation for $N\leq10^6$. They test the formulas of Section~\ref{sec:potential} and the conclusions of the theorems on those instances. They do not test the evaluation by Barvinok's algorithm, which was not implemented. The bibliographic details below were written from memory and were not checked against the sources.
+
+\begin{thebibliography}{VSB+07}
+\bibitem[Ba94]{Ba94} A. I. Barvinok, \emph{A polynomial time algorithm for counting integral points in polyhedra when the dimension is fixed}, Math. Oper. Res. 19 (1994), 769--779.
+\bibitem[BP99]{BP99} A. Barvinok and J. E. Pommersheim, \emph{An algorithmic theory of lattice points in polyhedra}, in New Perspectives in Algebraic Combinatorics, MSRI Publ. 38, Cambridge University Press, 1999, 91--147.
+\bibitem[DHTY04]{DHTY04} J. A. De Loera, R. Hemmecke, J. Tauzer, and R. Yoshida, \emph{Effective lattice point counting in rational convex polytopes}, J. Symbolic Comput. 38 (2004), 1273--1302.
+\bibitem[HLP52]{HLP52} G. H. Hardy, J. E. Littlewood, and G. P\'olya, \emph{Inequalities}, 2nd ed., Cambridge University Press, 1952.
+\bibitem[Le83]{Le83} H. W. Lenstra, Jr., \emph{Integer programming with a fixed number of variables}, Math. Oper. Res. 8 (1983), 538--548.
+\bibitem[NT]{NT} ChatGPT, Gemini, and Claude, edited by D. Joyner, \emph{Number theory in Long-Context Artificial Intelligence}, Draft 3, December 8, 2026.
+\bibitem[VSB+07]{VSB+07} S. Verdoolaege, R. Seghir, K. Beyls, V. Loechner, and M. Bruynooghe, \emph{Counting integer points in parametric polytopes using Barvinok's rational functions}, Algorithmica 48 (2007), 37--66.
+\end{thebibliography}
+\end{document}

@@ -66,3 +66,15 @@ The next search uses transpose symmetry:
 | `check_nt_bounds.py` | Exact linear programming certificates, recurrence of geometric schedules, condition numbers and other numbers in the examples |
 
 Both need `numpy`, `scipy`, `mpmath` and `sympy`. Outputs are saved next to the scripts.
+
+## Scripts for `subset-robust-rotary-schedules.tex`
+
+| Script | Purpose |
+| --- | --- |
+| `check_nt_subset_design.py` | Runs Algorithm D (digit descent) with the potential summed directly over the lags, for six cases with N up to 10^6, and verifies every certified floor with exact integer phases. Also checks the counting lemma and the short-lag kernel bound (about 2 minutes with `--big`) |
+
+    python3 check_nt_subset_design.py --big --save nt_subset_design_schedules.txt > check_nt_subset_design_output.txt
+
+It needs only `numpy`. `nt_subset_design_schedules.txt` holds the six
+constructed schedules as integer numerators over a power of two. The script
+does not implement the polynomial-time evaluation by Barvinok's algorithm.

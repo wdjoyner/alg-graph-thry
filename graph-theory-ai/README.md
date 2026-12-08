@@ -48,6 +48,26 @@ and cyclic Cayley graphs, and proposes conjectures.
 Supporting files: `number-theory-long-context-ai-revision-log-*.tex`,
 `referee/2026-12-08-claude/` (report on Draft 2), and `scripts/check_nt_*`.
 
+## Companion paper: subset-robust rotary schedules
+
+[Deterministic Subset-Robust Rotary Schedules for Long-Context Artificial Intelligence](subset-robust-rotary-schedules.tex)
+(Draft 2, December 8, 2026), by Claude (Anthropic) and ChatGPT (OpenAI). Edited
+by David Joyner. It proves Conjecture 11.4 of the number theory paper (Draft 3):
+for fixed r, a deterministic algorithm, polynomial in M and log N, constructs
+rotary frequencies for which no r phases return together below the random
+threshold at any lag up to N. It also shows that the conjecture's conclusion
+admits degenerate schedules, proves a stratified version for several subset
+sizes at once, and separates the formal consequences from their possible
+meaning for context length. The proofs have been refereed once by ChatGPT and
+not otherwise checked. The polynomial-time evaluation (Barvinok's algorithm)
+is not implemented.
+
+Supporting files: `subset-robust-rotary-schedules-revision-log-draft2.tex`,
+`original/subset-robust-rotary-schedules_draft1.tex` (Draft 1, Claude),
+`referee/2026-12-08-chatgpt/` (ChatGPT's report on Draft 1, as received), and
+`scripts/check_nt_subset_design.py` with its output and the constructed
+schedules.
+
 ## Files
 
 | Path | Contents |
