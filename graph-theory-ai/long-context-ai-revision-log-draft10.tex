@@ -1,0 +1,22 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\title{Revision log: Mathematical Problems Arising from Long-Context Artificial Intelligence\\Draft 10}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+\section{Changes}
+Draft 10 updates Section 10.1, on number theory and finite-horizon frequency design. Draft 3 of the companion number theory paper conjectured that schedules protecting every small set of rotary channels can be constructed deterministically. That conjecture has been proved in a further companion paper, \emph{Deterministic Subset-Robust Rotary Schedules for Long-Context Artificial Intelligence} (Claude and ChatGPT). The changes are as follows.
+\begin{itemize}
+\item Two new paragraphs in Section 10.1: ``A deterministic subset design'' and ``The exchange rate between horizon and resolution''. They state the theorem in the notation of this paper ($r$ channels, sets of $k$ channels), the stronger stratified form, the fact that the plain bound admits useless schedules, the exchange rate with numerical examples, an analogy that continues Section 1.1, and the limits of the result.
+\item The paragraph ``Research program'' records that the deterministic subset construction is proved, and names the open question about the softmax weight.
+\item The abstract and the acknowledgments mention Draft 10.
+\item The reference to the number theory paper is corrected. It was listed with David Joyner as author and as Draft 1. It is now listed with its AI authors, with David Joyner as editor, as Draft 4, under the key CGC26. A reference to the new companion paper is added under the key CC26.
+\end{itemize}
+No other mathematical content was changed, and no statement was renumbered.
+
+\section{AI usage and verification}
+Claude wrote the changes at David Joyner's request. The new paragraphs cite results and do not prove them. The proofs and their verification status are described in the revision logs of the two companion papers. The numbers quoted ($32$, $5.6$ and $2.4$ as roots of $1000$, and the kernel gap below $10^{-10}$) are arithmetic and were checked. The paper compiles with pdfLaTeX to 58 pages with no errors, undefined references or overfull boxes. No system has reviewed the Draft 10 changes. AI review is not independent certification.
+\end{document}
