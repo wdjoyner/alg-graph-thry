@@ -1,0 +1,41 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\title{Revision log: Number theory in Long-Context Artificial Intelligence\\Draft 4}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+\section{AI usage}
+Conjecture 11.4 of Draft 3 was proved in the companion paper \emph{Deterministic Subset-Robust Rotary Schedules for Long-Context Artificial Intelligence} (Claude and ChatGPT, Draft 2, in this folder as \texttt{subset-robust-rotary-schedules.tex}). David Joyner asked Claude to update this paper with the new result and its consequences, and to explain the exchange rate between horizon and resolution clearly, with an analogy from human learning. Claude made the changes below. No system has reviewed them. AI review is not independent certification.
+
+\section{Changes}
+\begin{itemize}
+\item Conjecture 11.4 is now Theorem 11.4, with a sketch of the proof. The full proof is in the companion paper. The theorem holds for $r\geq1$ with the constant $1/32$.
+\item Proposition 11.5 is reworded. Its two parts are now presented as simpler constructions and no longer as partial cases of a conjecture. Its proof is unchanged.
+\item The paragraph after Proposition 11.5 now cites the closed-form schedule for every horizon and the treatment of prescribed bands in the companion paper.
+\item New Section 11.9: Example 11.17 (degenerate schedules satisfy the bound), Theorem 11.18 (stratified schedule for several subset sizes), Proposition 11.19 (short-lag kernel control, due to ChatGPT, with proof) and Example 11.20 (computed schedules).
+\item New Section 11.10: Corollary 11.21 (unique addressing), the definition of resolution, the exchange rate (11.1), Example 11.22 (the price of a thousandfold horizon), Example 11.23 and Figure 11.1 (a decimal comb), Remark 11.24 (an analogy with human learning), Remark 11.25 (limits) and Research question 11.26.
+\item The abstract, the introduction, the literature review, Section 12, the summary table and text, the glossary (six new entries), the acknowledgments and the references (four new entries) are updated. The paper now states five conjectures and six research questions.
+\item The preamble falls back to \texttt{mathptmx} when the \texttt{newtx} fonts are not installed. With \texttt{newtx} installed the preamble behaves as before.
+\end{itemize}
+The numbers of all statements of Draft 3 are unchanged, because the new material is placed at the end of Section 11. The companion paper cites this paper by its Draft 3 numbers, which remain valid.
+
+\section{Results new in this paper}
+\textbf{Cited from the companion paper, not reproved here:} Theorems 11.4 and 11.18, and the closed-form schedule mentioned after Proposition 11.5. Theorem 11.4 has a proof sketch only.
+
+\textbf{Proved here:} Proposition 11.19 (the proof is repeated from the companion paper) and Corollary 11.21. The statements in Example 11.17 about constant schedules follow from the golden-ratio example of Section 6.2 and from Theorem 5.2.
+
+\textbf{Computational:} the numbers in Examples 11.17 and 11.20 come from the script \texttt{check\_nt\_subset\_design.py} in the \texttt{scripts} folder, whose output is saved next to it. The table in Example 11.22 and Figure 11.1 are arithmetic. The case $N=10^9$ in Example 11.20 is a statement of what the theorem guarantees and was not computed.
+
+\textbf{Expository:} Remark 11.24 is an analogy and proves nothing. Its statement about absolute judgments is attributed to Miller (1956).
+
+\section{Sources}
+The references added in Draft 4 (Barvinok 1994, Raghavan 1988, Miller 1956 and the companion paper) were written from memory. ChatGPT reported, in its referee report on the companion paper, that it verified the details of Barvinok's paper. The others were not consulted.
+
+\section{Verification and compilation}
+The script was rerun for the companion paper and all certified floors pass. The evaluation of the potential by Barvinok's algorithm is not implemented, so the polynomial running time in Theorems 11.4 and 11.18 is proved and not tested. The paper compiles with pdfLaTeX to 36 pages with no errors, undefined references or overfull boxes. The \texttt{newtx} fonts are not installed in Claude's environment, so the checked-in PDF was built with the \texttt{mathptmx} fallback. The new pages were inspected as images.
+\end{document}
