@@ -114,6 +114,12 @@ opens it with the fewest coins wins. A careless wizard can win a single game
 by luck, so the paper proposes a tournament of ten rounds, ranked by chests
 opened and then by average coins (Example 2.3).
 
+### At a table
+
+The classic board can be played with a die, paper slips and a notebook.
+[`docs/rules-of-the-pebble-trouble-game.pdf`](docs/rules-of-the-pebble-trouble-game.pdf)
+is the rulebook for that, six pages to print.
+
 ### The Long Road
 
 The second board is a path of 20 steps, X0 → X1 → ... → X20. Every compute

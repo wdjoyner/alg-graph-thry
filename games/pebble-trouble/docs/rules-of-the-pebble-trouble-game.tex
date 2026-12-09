@@ -1,0 +1,323 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{booktabs,tabularx,array,enumitem,needspace}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{233C55}
+\definecolor{gold}{HTML}{996515}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=*}
+\newcommand{\heading}[1]{\par\Needspace{5\baselineskip}\medskip{\large\bfseries\color{ink}#1}\par\smallskip}
+\newcommand{\smallheading}[1]{\par\smallskip\textbf{#1}\par}
+% The name of a calculated slip, such as D.1.
+\newcommand{\slip}[1]{\texttt{#1}}
+% Pictures of the four memory slots. \occ{2}{B}: slot 2 holds B.
+% \newocc{3}{D.1}: slot 3 holds a slip that was just made. \emp{4}: slot 4 is empty.
+\newcommand{\slotframe}[1]{%
+  \draw[rounded corners=2pt,ink] ({(#1-1)*1.3},0) rectangle ++(1.15,.95);
+  \node[gray,font=\scriptsize] at ({(#1-1)*1.3+.575},-.24) {Slot #1};}
+\newcommand{\occ}[2]{\slotframe{#1}%
+  \node[draw=ink,fill=ink!6,rounded corners=2pt,minimum width=8.5mm,minimum height=6.5mm,font=\small\ttfamily]
+    at ({(#1-1)*1.3+.575},.475) {#2};}
+\newcommand{\newocc}[2]{\slotframe{#1}%
+  \node[draw=gold,fill=gold!12,rounded corners=2pt,minimum width=8.5mm,minimum height=6.5mm,font=\small\ttfamily]
+    at ({(#1-1)*1.3+.575},.475) {#2};}
+\newcommand{\emp}[1]{\slotframe{#1}\node[gray] at ({(#1-1)*1.3+.575},.475) {---};}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Rules of the Pebble Trouble Game}\par
+\smallskip
+{\large A tabletop game of forgetful wizards}\par
+{\small Rulebook for the classic board}
+\end{center}
+You are a wizard trying to open a treasure chest. Your magic sometimes makes mistakes, especially when your memory is crowded. The royal inspector can check your work, but charges coins. Your goal is to open the chest while spending as few coins as possible.
+
+\heading{1. The four things on the table}
+Learn these four words first. Every rule in this book uses them.
+
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Thing & \normalfont\textbf{What it is} & \normalfont\textbf{What it is for} \\
+\midrule
+Board & A drawing of six labeled circles and six arrows. & Shows which calculations need which others. \\
+Slip & A small piece of paper with a name on it, such as $A$ or \slip{D.1}. & Records a starting number or a calculated answer. \\
+Memory & Four boxes drawn on a sheet of paper. Each box is a \textbf{slot}. & Holds the slips the wizard is working with. \\
+Library & A separate sheet of paper, or an area of the table. It has no slots. & Keeps saved slips for as long as you like. It never fills up. \\
+\bottomrule
+\end{tabularx}
+
+A \textbf{slip} is a piece of paper. Its name is a letter, or a letter and a try number such as \slip{D.1}. The numbers of the three starting slips $A$, $B$ and $C$ are public. The number of a calculated slip is hidden.
+
+A \textbf{slot} is a space on the memory sheet where you can put one slip. Think of it as a parking space for a slip. There are exactly four slots throughout the game. A slot with a slip in it is \textbf{occupied}; the others are \textbf{empty}. The slots need not all be occupied, and it does not matter which slot a slip sits in.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small}, lib/.style={draw=ink,fill=ink!6,rounded corners=2pt,minimum width=8.5mm,minimum height=6.5mm,font=\small\ttfamily}]
+\draw[rounded corners,ink] (0,0) rectangle (7.4,1.55);
+\node[anchor=west,font=\small\bfseries] at (.15,1.27) {Library (no limit)};
+\foreach \n/\x in {A/.75,B/1.9,C/3.05,D.1/4.2} {\node[lib] at (\x,.5) {\n};}
+\node[gray] at (6.05,.5) {more room};
+\begin{scope}[xshift=9cm,yshift=.3cm]
+\node[anchor=west,font=\small\bfseries] at (-.05,1.25) {Memory (four slots)};
+\occ{1}{B}\occ{2}{C}\occ{3}{E.1}\emp{4}
+\end{scope}
+\end{tikzpicture}
+
+{\small The table in the middle of a round. Three memory slots are occupied and one is empty.}
+\end{center}
+
+\heading{2. What you need}
+\begin{itemize}
+\item Two or more people, ages 10 and up: one dungeon master (the referee) and at least one wizard (the player). The dungeon master also plays the royal inspector. Players take turns playing their own rounds.
+\item One six-sided die, a cup to roll it in, and a screen (an upright book or a piece of cardboard).
+\item Paper, scissors and pencils for making slips; a private notebook for the dungeon master and a public score sheet.
+\item A memory sheet with four boxes, an area marked \emph{Library}, and a copy of the board (Section~3).
+\item Optional: coins, buttons or counters to show coins spent. Counting on paper works too.
+\end{itemize}
+
+\heading{3. The board and the start of a round}
+A \textbf{round} is one wizard's complete attempt to open the chest. It starts with the setup below and ends when the wizard tries to open the chest or gives up. A \textbf{turn} is one choice of move during a round.
+
+The board is a map with six circles (called vertices), labeled only $A,B,C,D,E,F$, and six arrows. An arrow from $A$ to $D$ means the wizard needs a slip for $A$ to compute $D$. Every calculation needs two slips. This is not a tree: two paths lead from $B$ to $F$. Slips are moved between the library and memory, not along the arrows.
+\begin{center}
+\begin{minipage}[c]{0.52\linewidth}
+\centering
+\begin{tikzpicture}[>=Stealth, vertex/.style={circle,draw=ink,fill=ink!7,minimum size=8mm,inner sep=1pt}, chest/.style={vertex,draw=gold,fill=gold!10}]
+\node[vertex] (a) at (-2,0) {$A$};
+\node[vertex] (b) at (0,0) {$B$};
+\node[vertex] (c) at (2,0) {$C$};
+\node[vertex] (d) at (-1,-.95) {$D$};
+\node[vertex] (e) at (1,-.95) {$E$};
+\node[chest] (f) at (0,-1.9) {$F$};
+\foreach \u/\v in {a/d,b/d,b/e,c/e,d/f,e/f} {\draw[->,thick,ink] (\u) -- (\v);}
+\node[below=1mm of f,text=gold,font=\small] {Treasure chest};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.44\linewidth}
+\small
+\begin{tabular}{@{}ll@{}}
+\textbf{Starting values}&\textbf{Calculation rules}\\
+$A=2$ & $D=A+B$\\
+$B=3$ & $E=B\times C$\\
+$C=4$ & $F=D+E$
+\end{tabular}
+\end{minipage}
+\end{center}
+The board, the starting numbers and the calculation rules are public and fixed throughout the game. Only the numbers of calculated slips are secret. The board is a directed acyclic graph: following arrows never takes you back to your starting vertex.
+
+\smallheading{How a round begins}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
+\toprule
+Place & \normalfont\textbf{Contents} \\
+\midrule
+Board & Six labeled vertices and six arrows, as above. \\
+Library & Three starting slips: $A$, $B$ and $C$. Their numbers are 2, 3 and 4. They are trusted and public. \\
+Memory & Four empty slots. \\
+Score sheet & Zero coins spent. \\
+Notebook & A fresh, blank record for this round. \\
+\bottomrule
+\end{tabularx}
+
+\smallheading{Public score sheet (example)}
+\begin{tabularx}{\linewidth}{@{}l c c c X@{}}
+\toprule
+Wizard & Round & Chest opened? & Coins spent & Notes \\
+\midrule
+Sam & 1 & Yes & 18 & Checked each step \\
+\rule{0pt}{15pt} & & & & \\
+\bottomrule
+\end{tabularx}
+
+\heading{4. Slips, copies and the library}
+\textbf{Names.} Every slip has a public name written on it. A calculated answer gets a letter and a try number: \slip{D.1} is the first try at $D$, \slip{D.2} the second, and so on. The try number goes up by one every time the wizard computes that letter.
+
+\textbf{Secret numbers.} The dungeon master writes the number of each calculated slip, and the names of the exact slips used to make it, in the private notebook. Nothing secret is written on the slip, so no one can see a number by accident when a slip is moved. Alternatively, write the number inside a folded slip and let only the master look inside.
+
+\textbf{Copies.} Loading and storing make copies. To copy a slip, write the same name on a fresh piece of paper. After ``Load A'' there is an $A$ in the library and an $A$ in memory. After ``Store D'' the slip \slip{D.1} is in both places. All copies of \slip{D.1} are the same slip: they share one line in the notebook and one inspection mark.
+
+\textbf{Limits.} The library can hold as many slips as you like, including several tries at the same letter. Slips in the library do not occupy memory slots. Memory has four slots, and never holds two slips of the same letter.
+
+\Needspace{5\baselineskip}\smallheading{Why have a library?}
+Suppose you have computed $D$, and now you need room in memory to compute $E$. You have two choices.
+\begin{itemize}
+\item \textbf{Forget D.} Remove its slip from memory. If you have not stored it, you will have to compute $D$ again later, with a new roll of the die.
+\item \textbf{Store D, then forget D.} Pay one coin to put a copy in the library, then remove the memory copy for free. Later, pay one coin to load $D$ back into memory. You do not compute it again and the die is not rolled again.
+\end{itemize}
+The library is completely reliable: a number saved there never changes. But the library corrects nothing. If a slip was wrong when you stored it, it is still wrong when you load it.
+
+\heading{5. What you can do on a turn}
+Say the move and the letter (for example, ``Load A''). The dungeon master checks that the move is allowed, carries it out, and adds its cost to the score. You may choose any legal move, as often as you want. An illegal move costs nothing and changes nothing. There is no limit on spending.
+
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l c X@{}}
+\toprule
+Move & \normalfont\textbf{Coins} & \normalfont\textbf{Rule} \\
+\midrule
+Load & 1 & Copy a slip from the library into an empty memory slot. Its letter must not already be in memory. Name the try if you want an older one (``Load D.1''); otherwise you get the most recently stored one. \\
+Compute & 1 & Make a new slip for $D$, $E$ or $F$. Its two needed slips must be in memory, the answer's letter must not be in memory, and one slot must be empty for the answer. The dungeon master rolls the secret die (Section~6). \\
+Inspect & 2 & Ask the royal inspector about a calculated slip in memory. The exact slips used to make it must also be in memory (Section~7). \\
+Store & 1 & Copy a slip from memory into the library. Older tries stay in the library. A slip that is already in the library cannot be stored again. \\
+Forget & 0 & Remove a slip from memory. Any copy in the library stays there. \\
+Open & 0 & Try the chest with a slip for $F$ from the library. The master checks it and the round ends (Section~9). \\
+\bottomrule
+\end{tabularx}
+
+The \textbf{needed slips} of a calculation are the two slips at the tails of its arrows: $A$ and $B$ for $D$; $B$ and $C$ for $E$; $D$ and $E$ for $F$.
+
+\Needspace{6\baselineskip}\smallheading{Dungeon master's private notebook (example)}
+\begin{tabularx}{\linewidth}{@{}l l c c c X@{}}
+\toprule
+Slip & Made from & Occupied slots & Roll & Number & Inspection \\
+\midrule
+\slip{D.1} & $A$, $B$ & 3 & 1 & 6 & Rejected \\
+\slip{D.2} & $A$, $B$ & 3 & 5 & 5 & Certified \\
+\bottomrule
+\end{tabularx}
+
+\heading{6. How the secret die works}
+The dungeon master rolls the die only when the wizard chooses a legal Compute move. There is no roll for loading, storing, forgetting, inspecting or opening the chest. The wizard must not see the roll or the private notebook. For every legal Compute move the master follows these steps.
+\begin{enumerate}[label=\arabic*.]
+\item Count the \textbf{occupied} memory slots, \textbf{including} the slot that the new answer will take. For example, if only $A$ and $B$ are in memory, computing $D$ makes three occupied slots.
+\item Calculate the answer using the actual secret numbers of the needed slips, even if one of those numbers is wrong.
+\item Roll the die once in the cup, behind the screen. Do not announce the roll.
+\item Use the table below. If the roll is a mistake, add 1 to the answer. Otherwise keep the answer as calculated.
+\item Record the roll, the number, and the exact names of the slips used in the private notebook. Put a new named slip in an empty memory slot. Say only, for example, ``You made D.1.'' Do not give any hint about whether the answer is right.
+\end{enumerate}
+
+{\centering\smallskip
+\begin{tikzpicture}[x=.64cm,y=.65cm]
+\foreach \r/\threshold in {0/1,1/3} {
+  \foreach \n in {1,...,6} {
+    \pgfmathtruncatemacro{\bad}{\n<=\threshold?1:0}
+    \ifnum\bad=1\def\shade{red!12}\def\edge{red!65!black}\else\def\shade{green!10}\def\edge{green!40!black}\fi
+    \node[draw=\edge,fill=\shade,rounded corners=2pt,minimum size=5.5mm,inner sep=0pt,text=\edge] at (\n,-\r) {\n};
+  }
+}
+\node[anchor=east] at (.4,0) {3 occupied slots:};
+\node[anchor=east] at (.4,-1) {4 occupied slots:};
+\node[anchor=west] at (6.65,0) {Mistake on 1};
+\node[anchor=west] at (6.65,-1) {Mistake on 1, 2 or 3};
+\end{tikzpicture}\par\smallskip}
+
+\begin{tabularx}{\linewidth}{@{}c c >{\raggedright\arraybackslash}X c@{}}
+\toprule
+Occupied slots & Occupied slots counting & Rolls that cause a mistake & Chance of \\
+before computing & the new answer & & a mistake \\
+\midrule
+0 or 1 & --- & Cannot compute: two slips are needed & --- \\
+2 & 3 & 1 & 1 in 6 \\
+3 & 4 & 1, 2 or 3 & 1 in 2 \\
+4 & --- & Cannot compute: no empty slot & --- \\
+\bottomrule
+\end{tabularx}
+
+This table is for the classic board. With two or three occupied slots, a Compute move is legal only if the two needed slips are among them and the answer's letter is not.
+
+\Needspace{8\baselineskip}\smallskip
+\textbf{Example 1: computing $D$ with three occupied slots.} You have loaded $A$ and $B$ from the library.
+
+{\centering\smallskip
+\begin{tikzpicture}[>=Stealth]
+\node[anchor=west,font=\small\bfseries] at (-.05,1.25) {Before};
+\occ{1}{A}\occ{2}{B}\emp{3}\emp{4}
+\draw[->,thick,ink] (5.5,.475) -- node[above,font=\small] {Compute D} (7.9,.475);
+\begin{scope}[xshift=8.3cm]
+\node[anchor=west,font=\small\bfseries] at (-.05,1.25) {After};
+\occ{1}{A}\occ{2}{B}\newocc{3}{D.1}\emp{4}
+\end{scope}
+\end{tikzpicture}\par\smallskip}
+\textbf{Three occupied slots.} The secret roll causes a mistake only on a 1. The chance of a mistake is 1 in 6.
+
+\Needspace{8\baselineskip}\smallskip
+\textbf{Example 2: computing $D$ with four occupied slots.} You have loaded $A$, $B$ \emph{and} $C$ from the library. You do not need $C$ to compute $D$, but it occupies a slot.
+
+{\centering\smallskip
+\begin{tikzpicture}[>=Stealth]
+\node[anchor=west,font=\small\bfseries] at (-.05,1.25) {Before};
+\occ{1}{A}\occ{2}{B}\occ{3}{C}\emp{4}
+\draw[->,thick,ink] (5.5,.475) -- node[above,font=\small] {Compute D} (7.9,.475);
+\begin{scope}[xshift=8.3cm]
+\node[anchor=west,font=\small\bfseries] at (-.05,1.25) {After};
+\occ{1}{A}\occ{2}{B}\occ{3}{C}\newocc{4}{D.1}
+\end{scope}
+\end{tikzpicture}\par\smallskip}
+\textbf{Four occupied slots.} The secret roll causes a mistake on a 1, 2 or 3. The chance of a mistake is now 1 in 2. Simply keeping $C$ in memory has tripled the chance of a mistake.
+
+In both examples, if the roll is not a mistake the master records $2+3=5$ for \slip{D.1}. If it is a mistake, the master records 6. Either way, the wizard sees only the name \slip{D.1}.
+
+\Needspace{5\baselineskip}\smallheading{Why would anyone occupy all four slots?}
+Because forgetting a slip now can mean paying coins to bring it back later. That is the central choice of Pebble Trouble.
+\begin{itemize}
+\item Keeping extra slips in memory saves coins later.
+\item Keeping extra slips in memory raises the chance of a mistake.
+\item Inspecting a calculation removes the doubt, but costs coins.
+\end{itemize}
+For example, a wizard who keeps $D$ in memory while computing $E$ saves the two coins of storing $D$ and loading it back, but computes $E$ with four occupied slots. Among wizards who have every calculation inspected, the one who never occupies more than three slots spends 16.8 coins a round on average, and the one who keeps $D$ spends 17.2. The uncrowded memory wins, but only just.
+
+\heading{7. How the royal inspector works}
+When the wizard pays two coins to inspect a slip, the master checks its calculation against the exact slips that were used to make it. These must be in memory: still there, or loaded back. A different try at the same letter is not enough. If \slip{F.1} was made from \slip{D.1}, the inspector will not check it against \slip{D.2}.
+
+The master works out the calculation again from the secret numbers of those slips, with no new error, and compares the result with the secret number of the slip. There is no die roll for an inspection. The inspector says only ``Accepted'' or ``Rejected,'' never the hidden number. Mark the slip's status on the outside of every copy.
+
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
+\toprule
+Status & \normalfont\textbf{What it means} \\
+\midrule
+Trusted & $A$, $B$ and $C$ are always right. \\
+Unchecked & Nobody has checked this calculation yet. \\
+Rejected & This calculation was done incorrectly. Forget the slip and try again if you wish. \\
+Step accepted & This calculation was done correctly, but not all of its needed slips are certified. The number may still be wrong. \\
+Certified & This calculation was accepted, and every slip it was made from is trusted or certified. The number is right. \\
+\bottomrule
+\end{tabularx}
+
+If the needed slips of a ``step accepted'' slip are certified later, mark it certified too. A mark belongs to the exact slip, such as \slip{D.2}, not to the letter $D$.
+
+\newpage
+\heading{8. A whole round, with an example of a trap}
+Here is a pretend round. The wizard sees the moves and the coins spent. Only the dungeon master sees the last column until the round ends. The three die rolls in this example are 1, 2 and 3.
+
+\smallskip
+\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\linewidth}{@{}r l r l X@{}}
+\toprule
+ & Move & Total & Memory after move & Master's secret record \\
+\midrule
+1 & Load A & 1 & $A$ & \\
+2 & Load B & 2 & $A$, $B$ & \\
+3 & Compute D & 3 & $A$, $B$, \slip{D.1} & 3 occupied slots, roll 1: a mistake. $\slip{D.1}=6$ \\
+4 & Store D & 4 & $A$, $B$, \slip{D.1} & Copy \slip{D.1} to the library \\
+5 & Forget A & 4 & $B$, \slip{D.1} & \\
+6 & Forget D & 4 & $B$ & \\
+7 & Load C & 5 & $B$, $C$ & \\
+8 & Compute E & 6 & $B$, $C$, \slip{E.1} & 3 occupied slots, roll 2: no mistake. $\slip{E.1}=12$ \\
+9 & Forget B & 6 & $C$, \slip{E.1} & \\
+10 & Forget C & 6 & \slip{E.1} & \\
+11 & Load D & 7 & \slip{E.1}, \slip{D.1} & Still the same \slip{D.1} \\
+12 & Compute F & 8 & \slip{E.1}, \slip{D.1}, \slip{F.1} & 3 occupied slots, roll 3: no mistake. $\slip{F.1}=18$ \\
+13 & Inspect F & 10 & \slip{E.1}, \slip{D.1}, \slip{F.1} & Accepted: $6+12=18$ \\
+14 & Store F & 11 & \slip{E.1}, \slip{D.1}, \slip{F.1} & Copy \slip{F.1} to the library \\
+15 & Open & 11 & \slip{E.1}, \slip{D.1}, \slip{F.1} & $18$ is not $17$: the chest stays shut! \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+The inspector was right that $6+12=18$, but \slip{D.1} was wrong. The chest needs $(2+3)+(3\times4)=17$. After move 13 the slip \slip{F.1} was only ``step accepted,'' not certified, because \slip{D.1} and \slip{E.1} had never been checked. A careful wizard would have inspected \slip{D.1} at move 4, while $A$ and $B$ were in memory, then forgotten the wrong slip and computed a fresh $D$. The lesson is that a mistake can spread to later answers.
+
+\heading{9. Ending the round and winning}
+Once a slip for $F$ is in the library, the wizard may say ``Open.'' The wizard may name the try (``Open F.2''). If no try is named, the master takes the newest certified $F$ in the library, or the most recently stored $F$ if none is certified. The master compares the number of that slip with 17. If it is right, the wizard wins the round. Otherwise the chest stays shut. There is just one try at the chest per round. A wizard may also give up, which counts as a loss. Afterwards, reveal the secret rolls and numbers and talk about them.
+
+For a tournament, each wizard plays ten fresh rounds (or agree on fewer before starting). Reset the library, memory, notebook and coin count every round. The winner opens the most chests. Ties go to the wizard who spent the fewest coins in total, lost rounds included. A remaining tie is shared.
+
+The master rolls the die afresh for every computation. For a fairer tournament, the master can instead fix the rolls before each round (one for the first try at $D$, one for the second, and so on) and use the same rolls for every wizard. Then keep results and rolls secret from wizards who have not yet played that round.
+
+\heading{10. Why play?}
+The wizard is like an AI with a small working memory. The library is reliable and has no limit; memory is small, and crowding it causes mistakes. The game teaches when to remember, when to forget, and when to double-check: keep memory uncrowded, store important slips, and check early steps.
+
+{\footnotesize The Python game (version 2.1) plays these rules on a computer: run \texttt{python3 -m pebble\_trouble} in the \href{https://github.com/wdjoyner/alg-graph-thry/tree/main/games/pebble-trouble}{game folder}.}
+\end{document}
