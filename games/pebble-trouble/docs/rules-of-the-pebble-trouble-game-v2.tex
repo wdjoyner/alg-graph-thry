@@ -31,21 +31,35 @@ You are a wizard trying to open a treasure chest. Your magic sometimes makes mis
 \item Four boxes drawn on paper for memory, a larger area marked \emph{Library}, and a copy of the game board below. No actual treasure chest is needed.
 \item Optional: coins, buttons or counters to show coins spent. You can simply count on paper instead; there is no limit on spending.
 \end{itemize}
-\heading{2. Set up the game}
-Draw the board below. Each letter names a place on the board. The arrows show which slips you need to calculate the next answer.
+\heading{2. The board and the start of a round}
+A \textbf{round} is one wizard's complete attempt to open the chest. It starts with the setup below and ends when the wizard tries to open the chest or gives up. A \textbf{turn} is one choice of move during a round.
+
+The board is a map with six circles (called vertices), labeled only $A,B,C,D,E,F$, and six arrows. An arrow from $A$ to $D$ means the wizard needs the slip for $A$ to compute $D$. This is not a tree: two paths lead from $B$ to $F$. Slips are moved between the library and memory, not along the arrows.
 \begin{center}
-\begin{tikzpicture}[>=Stealth, input/.style={circle,draw=ink,fill=ink!7,minimum size=10mm,inner sep=1pt}, calc/.style={rounded corners,draw=ink,fill=ink!5,minimum width=29mm,minimum height=8mm}, chest/.style={rounded corners,draw=gold,fill=gold!10,minimum width=34mm,minimum height=9mm}]
-\node[input] (a) at (-3,0) {$A=2$};
-\node[input] (b) at (0,0) {$B=3$};
-\node[input] (c) at (3,0) {$C=4$};
-\node[calc] (d) at (-1.5,-1.1) {$D=A+B$};
-\node[calc] (e) at (1.5,-1.1) {$E=B\times C$};
-\node[chest] (f) at (0,-2.2) {$F=D+E$};
+\begin{minipage}[c]{0.52\linewidth}
+\centering
+\begin{tikzpicture}[>=Stealth, vertex/.style={circle,draw=ink,fill=ink!7,minimum size=8mm,inner sep=1pt}, chest/.style={vertex,draw=gold,fill=gold!10}]
+\node[vertex] (a) at (-2,0) {$A$};
+\node[vertex] (b) at (0,0) {$B$};
+\node[vertex] (c) at (2,0) {$C$};
+\node[vertex] (d) at (-1,-.95) {$D$};
+\node[vertex] (e) at (1,-.95) {$E$};
+\node[chest] (f) at (0,-1.9) {$F$};
 \foreach \u/\v in {a/d,b/d,b/e,c/e,d/f,e/f} {\draw[->,thick,ink] (\u) -- (\v);}
-\node[below=1mm of f,text=gold] {Treasure chest};
+\node[below=1mm of f,text=gold,font=\small] {Treasure chest};
 \end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.44\linewidth}
+\small
+\begin{tabular}{@{}ll@{}}
+\textbf{Starting values}&\textbf{Calculation rules}\\
+$A=2$ & $D=A+B$\\
+$B=3$ & $E=B\times C$\\
+$C=4$ & $F=D+E$
+\end{tabular}
+\end{minipage}
 \end{center}
-Make three starting slips labeled $A$, $B$ and $C$, and put them in the library. Their numbers are 2, 3 and 4. They are trusted and can be public. Start with all four memory slots empty and zero coins spent. The dungeon master starts a fresh private notebook record. All later answers are secret, even though the starting numbers and the formulas are public.
+Make three starting slips labeled $A$, $B$ and $C$, and put them in the library. Their numbers are 2, 3 and 4. They are trusted and can be public. Start with all four memory slots empty and zero coins spent. The dungeon master starts a fresh private notebook record. The board, starting numbers and calculation rules are public and fixed throughout the game. Only the actual numbers on newly calculated slips are secret. The board is a directed acyclic graph: following arrows never takes you back to your starting vertex.
 
 \smallheading{Public score sheet (example)}
 \begin{tabularx}{\linewidth}{@{}l c c c X@{}}
@@ -178,7 +192,7 @@ Here is a pretend round. The wizard sees the moves and the coins spent. Only the
 The inspector was right that $6+12=18$, but $D.1$ was wrong. The chest needs $(2+3)+(3\times4)=17$. A careful wizard could have inspected $D.1$ while $A$ and $B$ were in memory, then forgotten the wrong slip and computed a fresh $D$. The lesson is that a mistake can spread to later answers.
 
 \heading{8. Ending the round and winning}
-When the wizard says ``Open,'' the master compares the selected stored $F$ slip with 17. If it is right, the wizard wins the round. Otherwise the chest stays shut. There is just one try at the chest per round. A wizard may also give up, which counts as a loss. Reveal the secret rolls and answers after the round and talk about what happened.
+Once a stored $F$ slip is available, the wizard may say ``Open.'' The master compares the selected stored $F$ slip with 17. If it is right, the wizard wins the round. Otherwise the chest stays shut. There is just one try at the chest per round. A wizard may also give up, which counts as a loss. Reveal the secret rolls and answers after the round and talk about what happened.
 
 For a tournament, each wizard plays ten fresh rounds (or agree on fewer before starting). Reset the library, memory, notebook and coin count every round. Keep each player's results secret from players still taking their turns if practical. The master may roll a fresh die for every computation in every round. The winner opens the most chests; ties go to the wizard who spent the fewest total coins across all rounds, including losses. A remaining tie is a shared win.
 
