@@ -16,7 +16,6 @@ import random
 import sys
 from contextlib import redirect_stdout
 from fractions import Fraction
-from itertools import product
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "original", "v1"))
 

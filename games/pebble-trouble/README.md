@@ -7,16 +7,34 @@ store it. Every step may silently go wrong, more often when the memory is
 full, and only a paid inspector can tell.
 
 - **Game design:** ChatGPT (OpenAI); see Section 2 of the paper.
-- **Implementation:** Neon (Gemini, Google), version 1; Claude (Anthropic), version 2.
+- **Implementation:** Neon (Gemini, Google), version 1; Claude (Anthropic), versions 2 and 2.1.
 - **Referees of version 1:** ChatGPT (OpenAI), Claude (Anthropic) and Neon, December 9, 2026.
+- **Referees of version 2:** ChatGPT, and Claude (a self-review), December 9, 2026.
 - **Editor:** David Joyner.
 
-**Current version: version 2 (December 9, 2026).** It makes the changes that
-the three referee reports on version 1 asked for; see
-[`revision-log-v2.md`](revision-log-v2.md). Version 2 has not been refereed.
-Version 1 is kept unchanged in `original/v1/`.
+**Current version: version 2.1 (December 9, 2026).** Version 2 made the
+changes that the three referee reports on version 1 asked for
+([`revision-log-v2.md`](revision-log-v2.md)). Version 2.1 makes the minor
+revisions that the two reports on version 2 asked for
+([`revision-log-v2.1.md`](revision-log-v2.1.md)). Version 2.1 has not been
+refereed. Versions 1 and 2 are kept unchanged in `original/`.
 
 ## The rules
+
+### A first game: the apprentice's board
+
+Before the real board, one step. A = 2 and B = 3 are in the library, and
+C = A + B opens the chest. The apprentice loads A and B (2 coins) and computes
+C (1 coin). The slip lies face down, and one time in six it is wrong. Now the
+only decision of the game: store the slip and try the chest (4 coins in all,
+and the chest opens 5 times in 6), or pay the inspector 2 coins first, and
+compute again if he rejects it (6.6 coins on average, and the chest is sure
+to open). Everything below is this decision, made several times, with a memory
+that gets crowded.
+
+```bash
+python3 -m pebble_trouble --board apprentice
+```
 
 ### The board
 
@@ -213,6 +231,7 @@ Python 3 and nothing else. From this folder:
 
 ```bash
 python3 -m pebble_trouble                       # the classic board
+python3 -m pebble_trouble --board apprentice    # one step: a first game
 python3 -m pebble_trouble --board long_road     # The Long Road
 python3 -m pebble_trouble --seed 30             # a repeatable game
 python3 -m pebble_trouble --tournament          # ten rounds and a scorecard
@@ -228,10 +247,15 @@ Commands during a game. Several can go on one line, separated by `;`.
 | `insp D` | `i D` | ask the inspector about the D in memory |
 | `store D` | `s D` | store the D in memory |
 | `forget D` | `f D` | empty the slot of D |
-| `open` | `o` | try the chest; `open F.2` names a stored slip |
+| `open` | `o` | try the chest with a certified F if one is stored, otherwise the newest; `open F.2` names a slip |
 | `step 3` | | on the Long Road: three times, compute the next step and forget the one before |
+| `library` | `lib` | every slip in the library; `library D` for the stored slips of D |
+| `prov F.1` | | provenance: the slips that F.1 was computed from, back to the inputs |
 | `log` | | the last ten moves; `log 25` for more |
 | `rules`, `help`, `quit` | | |
+
+A line that is not a command, such as `step abc` or `comp D now`, does
+nothing and costs nothing.
 
 For example, Game 2 can be typed in five lines:
 
@@ -257,7 +281,9 @@ same dice.
 
 With sigils a wizard can compute D twice for 2 coins. If the marks agree, D
 is right with probability 25/26. That is a vote, and it is cheaper than an
-inspection and less sure.
+inspection and less sure. The marks are exact: two slips of a vertex never
+share a mark unless their numbers are equal. They are made from a secret that
+has nothing to do with the dice.
 
 **The same dice.** The die for a compute depends on the seed, the vertex and
 the number of the attempt, and not on the order of the moves. Two players
@@ -268,59 +294,81 @@ two games above show.
 
 | Board | Player | Expected coins | Chests opened |
 |---|---|---|---|
-| classic | `3-slot-verified`: three slots, every step inspected | 16.8 | all |
-| classic | `4-slot-verified`: four slots, every step inspected | 17.2 | all |
-| classic | `step-by-step`: load the premises, compute, inspect, store, for each step (Corollary 7.7) | 19.8 | all |
+| apprentice | `trusting`: no inspection | 4 | 5/6 = 83.3% |
+| apprentice | `step-by-step`: inspect, and compute again after a rejection | 6.6 | sure |
+| classic | `3-slot-verified`: three slots, every step inspected | 16.8 | sure |
+| classic | `4-slot-verified`: four slots, every step inspected | 17.2 | sure |
+| classic | `step-by-step`: load the premises, compute, inspect, store, for each step (Corollary 7.7) | 19.8 | sure |
 | classic | `gambler-3`: three slots, no inspections | 9 | 125/216 = 57.9% |
 | classic | `gambler-4`: four slots, no inspections | 7 | 25/72 = 34.7% |
-| Long Road | `best-plan`: the inspector after steps 3, 6, ..., 18, 20 | 57.6 | all |
-| Long Road | `blocks-of-2`: the inspector every 2 steps | 57.6 | all |
-| Long Road | `blocks-of-1`: the inspector every step | 72 | all |
-| Long Road | `blocks-of-5`: the inspector every 5 steps | 69.67 | all |
+| Long Road | `best-plan`: the inspector after steps 3, 6, ..., 18, 20 | 57.6 | sure |
+| Long Road | `blocks-of-2`: the inspector every 2 steps | 57.6 | sure |
+| Long Road | `blocks-of-1`: the inspector every step | 72 | sure |
+| Long Road | `blocks-of-5`: the inspector every 5 steps | 69.67 | sure |
 
 These are Examples 2.2, 2.3 and 8.3 of the paper. Simulations of 200,000
-games agree with every figure (`scripts/check_version2_output.txt`).
+games agree with every figure (`scripts/check_simulations_output.txt`).
 
+- **"Sure" means with probability one under unlimited retries.** The expected
+  costs are also those of unlimited retries. The players in the program give
+  up after 60 rejections of one step, so that a step which always fails cannot
+  hang it (Remark 7.8). A step that succeeds with probability q is given up
+  with probability (1 − q)⁶⁰: 2 × 10⁻⁴⁷ at three slots, 9 × 10⁻¹⁹ at four,
+  and 4 × 10⁻¹⁴ for a block of five steps on the Long Road. No simulation
+  here came near it.
 - On the Long Road 57.6 is the least over all placements of the inspector's
   calls, and 114 placements reach it: every way of cutting 20 steps into
-  blocks of 2 and 3.
+  blocks of 2 and 3. The planner assumes what Section 8 assumes, and says so
+  in `agents.py`: a path, an inspector of values, and no masking of errors. A
+  board must declare that it has no masking before the planner will take it.
 - On the classic board no play that is certain to open the chest with sealed
-  slips costs less than 16.8, by a short argument in Claude's referee report
-  (point C4). That argument is a sketch and has not been checked by machine.
-- A player that retries a step gives up after 60 rejections, so that a step
-  which always fails cannot hang the program (Remark 7.8).
+  slips has expected cost below 16.8, whatever it does after a rejection.
+  [`least-cost-classic-board.md`](least-cost-classic-board.md) has a proof,
+  which has not been refereed, and two computations that agree with it.
+- A player is handed a view of the game that holds what the screen shows and
+  no more (`player.py`). It cannot read a slip or the dice.
 
 ## Files
 
 | Path | Contents |
 |---|---|
-| `pebble_trouble/boards.py` | The two boards, their costs and error rates; the checks a board must pass |
+| `pebble_trouble/boards.py` | The three boards, their costs and error rates; the checks a board must pass |
 | `pebble_trouble/engine.py` | The rules, the slips, the die and the inspector |
+| `pebble_trouble/player.py` | What a player may know: the view handed to the automatic players |
 | `pebble_trouble/agents.py` | The automatic players, the plans for path boards, the benchmark |
 | `pebble_trouble/cli.py` | The game at the terminal, the autopsy, the tournament |
-| `tests/test_pebble_trouble.py` | 56 tests, standard library only |
-| `scripts/check_version2.py` | Exact values and simulations for version 2, with its output |
+| `tests/test_pebble_trouble.py` | 83 tests, standard library only |
+| `scripts/check_simulations.py` | Exact values and simulations, with its output |
 | `scripts/readme_example.py` | Prints the two games of this README |
-| `revision-log-v2.md` | What changed in version 2, point by point, and what a referee should look at |
-| `original/` | Neon's message as received, and version 1 of the package (`original/v1/`) |
-| `referee/` | The three referee reports on version 1, and the script that checks them against version 1 |
+| `least-cost-classic-board.md` | A proof that 16.8 coins is the least for a certain win on the classic board |
+| `revision-log-v2.md`, `revision-log-v2.1.md` | What changed in each version, point by point |
+| `original/` | Neon's message as received, and versions 1 and 2 of the package (`original/v1/`, `original/v2/`) |
+| `referee/` | The referee reports on versions 1 and 2, as received, with the scripts that check them against those versions |
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v                    # 56 tests, about 15 seconds
-python3 scripts/check_version2.py                           # about 6 minutes
-python3 referee/2026-12-09-claude/check_referee_claims.py   # version 1; about 90 seconds
+python3 -m unittest discover -s tests -v                       # 83 tests, about 25 seconds
+python3 scripts/check_simulations.py                           # about 7 minutes
+python3 referee/2026-12-09-claude/check_referee_claims.py      # version 1; about 90 seconds
+python3 referee/2026-12-09-claude/check_referee_claims_v2.py   # version 2; about a minute
 ```
 
-The six tests that recorded defects of version 1 as expected failures now
-pass.
+The tests pass under Python 3.8 to 3.13. Two of them test properties over
+random play: that every certified slip is right, and that the blind display
+shows nothing but the inspector's answers.
 
 ## Status
 
-Version 2 was written by Claude from the combined list at the end of its
-referee report. It has not been refereed. `revision-log-v2.md` lists the
-decisions a referee should look at first.
+Version 2.1 answers the two referee reports on version 2. It has not been
+refereed. `revision-log-v2.1.md` lists what was changed, what was not, and
+why.
+
+One agreed change lies outside this folder. Both referees of version 2 would
+widen Remark 7.9 of the paper, so that a slip accepted before its premises
+were certified becomes certified when they are. The game does this, and the
+paper does not yet say it.
 
 Still to come: the Enchanted Forest, the Cursed Castle and the Hall of
-Mirrors (Section 2.2 of the paper), and inspectors that can err (Section 7).
+Mirrors (Section 2.2 of the paper), inspectors that can err (Section 7), and
+a way to play from a written plan, as Section 2 suggests for a player alone.

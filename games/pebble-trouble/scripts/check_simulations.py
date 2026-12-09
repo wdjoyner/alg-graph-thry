@@ -1,10 +1,12 @@
-"""Exact values and simulations for version 2 of Pebble Trouble.
+"""Exact values and simulations for Pebble Trouble (version 2.1).
 
-Run from the folder games/pebble-trouble (about six minutes):
+Run from the folder games/pebble-trouble (about seven minutes):
 
-    python3 scripts/check_version2.py
+    python3 scripts/check_simulations.py
 
-Standard library only. The output is kept in check_version2_output.txt.
+Standard library only. The output is kept in check_simulations_output.txt.
+Expected costs are those of unlimited retries. The players give up after 60
+rejections of one step, which no game here came near.
 """
 from __future__ import annotations
 
@@ -147,12 +149,14 @@ import hashlib  # noqa: E402
 
 probe = GameEngine(classic, seed=123)
 check("the fast loop below computes the same roll as the engine",
-      all(probe._roll(n, k) == int.from_bytes(hashlib.sha256(f"123|classic|{n}|{k}".encode()).digest()[:7], "big") / 2**56
+      all(probe._roll(n, k) == (int.from_bytes(hashlib.sha256(f"123|classic|{n}|{k}".encode()).digest()[:7], "big") >> 3) / 2**53
           for n in "DEF" for k in (1, 2, 3)))
-sixth, half, low, mid, rolls = (2**56) // 6, 2**55, 0, 0, 0
+check("a roll below 1/6 as a float is the same as an integer at most (2^53 - 1) // 6",
+      ((2**53 - 1) // 6) / 2**53 < 1 / 6 <= ((2**53 - 1) // 6 + 1) / 2**53)
+sixth, half, low, mid, rolls = (2**53 - 1) // 6, 2**52, 0, 0, 0
 for seed in range(34_000_000):
     for node in ("D", "E", "F"):
-        v = int.from_bytes(hashlib.sha256(f"{seed}|classic|{node}|1".encode()).digest()[:7], "big")
+        v = int.from_bytes(hashlib.sha256(f"{seed}|classic|{node}|1".encode()).digest()[:7], "big") >> 3
         low += v <= sixth
         mid += v < half
     rolls += 3
@@ -160,6 +164,31 @@ z6 = (low / rolls - 1 / 6) / math.sqrt(5 / 36 / rolls)
 z2 = (mid / rolls - 1 / 2) / math.sqrt(1 / 4 / rolls)
 print(f"     below 1/6: {low / rolls:.6f} ({z6:+.2f} standard errors);  below 1/2: {mid / rolls:.6f} ({z2:+.2f})")
 check("both rates are within 3 standard errors of 1/6 and 1/2", abs(z6) < 3 and abs(z2) < 3)
+
+print("H. Version 2.1: the apprentice's board, paid forgets, and a small retry limit")
+apprentice = boards.apprentice_board()
+mean, se, wins, _ = simulate(apprentice, agents.TrustingAgent())
+check(f"apprentice, trusting: {mean:.4f} coins (exact 4), chest in {wins / GAMES:.4f} of games (exact 5/6 = {5 / 6:.4f})",
+      mean == 4 and abs(wins / GAMES - 5 / 6) <= 4 * math.sqrt(5 / 36 / GAMES))
+mean, se, wins, gave_up = simulate(apprentice, agents.VerifiedAgent())
+check(f"apprentice, step-by-step: {mean:.4f} coins (exact 6.6, standard error {se:.4f}), every chest opened",
+      abs(mean - 6.6) <= 4 * se and wins == GAMES and gave_up == 0)
+costly = boards.long_road_board(forget_cost=1)
+plan = agents.plan_road(costly)
+print(f"     Long Road with forgets at 1 coin: best plan {plan.blocks}, expected {plan.expected_coins:.4f}")
+for agent in agents.get_agents_for_board(costly):
+    forecast = agents.plan_cost(agent.blocks_for(costly), costly)
+    mean, se, wins, _ = simulate(costly, agent, 50_000)
+    print(f"     {agent.name:<16} coins {mean:8.4f} (expected {forecast:.4f}, standard error {se:.4f})")
+    check(f"{agent.name}: the forecast counts the forgets correctly", abs(mean - forecast) <= 4 * se and wins == 50_000)
+limited = agents.Classic3SlotAgent(max_attempts=2)
+gave_up = sum(limited.play(GameEngine(classic, seed=seed)).gave_up for seed in range(GAMES))
+exact = 1 - (35 / 36) ** 3
+check(f"3-slot-verified with a limit of 2 attempts gives up in {gave_up / GAMES:.4f} of games "
+      f"(exact 1 - (35/36)^3 = {exact:.4f})", abs(gave_up / GAMES - exact) <= 4 * math.sqrt(exact * (1 - exact) / GAMES))
+impossible = boards.long_road_board(p=1.0)
+check("a road on which every compute fails: every player gives up, and none raises an error",
+      all(agents.benchmark_agent(impossible, a, trials=5).gave_up_rate == 1.0 for a in agents.get_agents_for_board(impossible)))
 
 print()
 print("ALL CHECKS PASSED" if not FAILED else f"{len(FAILED)} CHECK(S) FAILED: {FAILED}")

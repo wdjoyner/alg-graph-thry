@@ -1,4 +1,4 @@
-"""Tests for Pebble Trouble, version 2 (standard library only).
+"""Tests for Pebble Trouble, version 2.1 (standard library only).
 
 Run from the folder games/pebble-trouble:
 
@@ -8,17 +8,26 @@ The six tests that were expected failures for version 1 pass here without the
 mark: the stale mark, the inspection against replaced premises, the block
 length without noise, the seed of a benchmark, the message for an unknown
 vertex, and the count of errors caught.
+
+The classes from SigilTests on were added in version 2.1. They cover the points
+of the two referee reports on version 2, and they include two tests of
+properties over random play: that every certified slip is right, and that the
+blind display shows nothing but the inspector's answers.
 """
 from __future__ import annotations
 
+import collections
 import contextlib
 import dataclasses
 import io
 import itertools
 import math
 import os
+import random
+import re
 import subprocess
 import sys
+import time
 import unittest
 from fractions import Fraction
 from unittest import mock
@@ -30,6 +39,7 @@ sys.path.insert(0, ROOT)
 from pebble_trouble import agents, boards, cli  # noqa: E402
 from pebble_trouble.boards import Board, BoardError, MoveCosts  # noqa: E402
 from pebble_trouble.engine import GameEngine, IllegalMoveError  # noqa: E402
+from pebble_trouble.player import PlayerView, SlipView  # noqa: E402
 
 TRAP_SEED = 30   # the die fails at D.1 and at no other first attempt; D.2 is right
 
@@ -600,6 +610,393 @@ class CliTests(unittest.TestCase):
         done = subprocess.run([sys.executable, "-m", "pebble_trouble", "--benchmark", "5"],
                               cwd=ROOT, capture_output=True, text=True, check=True)
         self.assertIn("gambler-3", done.stdout)
+
+
+# ----------------------------------------------------------------------------
+# Version 2.1
+
+
+def diamond_board(kind="local", p=0.3):
+    """Shared ancestors: B and C come from A, D from B and C, E from D and B."""
+    return Board(
+        name="diamond", description="", inputs={"A": 3, "Z": 10}, steps=("B", "C", "D", "E"),
+        preds={"B": ("A",), "C": ("A", "Z"), "D": ("B", "C"), "E": ("D", "B")},
+        ops={"B": lambda x: x[0] + 1, "C": lambda x: x[0] * x[1], "D": lambda x: x[0] + x[1], "E": lambda x: 5 * x[0] + x[1]},
+        output="E", capacity=4, costs=MoveCosts(), verifier_type=kind,
+        noise_fn=lambda occ: p if occ < 4 else min(1.0, 2 * p),
+    )
+
+
+def diamond_chain(n):
+    """n diamonds in a row: 2^n routes from the last slip back to the input."""
+    steps, preds, ops, prev = [], {}, {}, "S"
+    for i in range(n):
+        left, right, join = f"L{i}", f"R{i}", f"J{i}"
+        steps += [left, right, join]
+        preds.update({left: (prev,), right: (prev,), join: (left, right)})
+        ops.update({left: lambda x: x[0] + 1, right: lambda x: x[0] + 2, join: lambda x: x[0] + x[1]})
+        prev = join
+    return Board(name="chain", description="", inputs={"S": 1}, steps=tuple(steps), preds=preds, ops=ops,
+                 output=prev, capacity=3, costs=MoveCosts(), verifier_type="local", noise_fn=lambda _o: 0.0)
+
+
+class SigilTests(unittest.TestCase):
+    def test_chatgpt_collision_is_gone(self):
+        """Version 2, seed 47253: D.1 = 6 and D.2 = 5 both showed #bf43."""
+        engine = GameEngine(boards.classic_board(), seed=47253)
+        engine.load("A"); engine.load("B")
+        first = engine.compute("D"); engine.forget("D")
+        second = engine.compute("D")
+        self.assertEqual((first.value, second.value), (6, 5))
+        self.assertNotEqual(engine.format_value(first, "sigil"), engine.format_value(second, "sigil"))
+
+    def test_marks_are_exact_even_when_the_hash_collides(self):
+        class OneMarkPerCounter:
+            def __init__(self, data):
+                self.counter = int(data.decode().rsplit(":", 1)[1])
+
+            def hexdigest(self):
+                return f"{self.counter:04x}" + "0" * 60
+
+        engine = GameEngine(boards.long_road_board(length=30, p=0.5), seed=3)
+        engine.load("X0")
+        slips = []
+        for _ in range(40):
+            slips.append(engine.compute("X1"))
+            engine.forget("X1")
+        marks = {}
+        with mock.patch("pebble_trouble.engine.hashlib.sha256", OneMarkPerCounter):
+            for slip in slips:
+                mark = engine.format_value(slip, "sigil")
+                self.assertEqual(marks.setdefault(slip.value, mark), mark)
+        self.assertEqual(len(marks), 2)                    # the right value and the wrong one
+        self.assertEqual(len(set(marks.values())), 2)      # and two different marks
+
+    def test_marks_do_not_depend_on_the_seed(self):
+        one, two = GameEngine(boards.classic_board(), seed=5), GameEngine(boards.classic_board(), seed=5)
+        self.assertNotEqual(one._mark_salt, two._mark_salt)
+        self.assertNotIn("5", {one._mark_salt, two._mark_salt})
+        fixed = [GameEngine(boards.classic_board(), seed=s, mark_salt="salt") for s in (1, 2)]
+        self.assertEqual(*(e.format_value(e.library["A"][0], "sigil") for e in fixed))
+
+    def test_roll_is_below_one(self):
+        class AllOnes:
+            def __init__(self, _data):
+                pass
+
+            def digest(self):
+                return b"\xff" * 32
+
+        engine = quiet()
+        with mock.patch("pebble_trouble.engine.hashlib.sha256", AllOnes):
+            self.assertLess(engine._roll("D", 1), 1.0)
+
+
+class CertificationScaleTests(unittest.TestCase):
+    def test_long_chain_with_a_local_inspector(self):
+        """Version 2 ended in a RecursionError here."""
+        board = dataclasses.replace(boards.long_road_board(length=1500, p=0.0), verifier_type="local")
+        stats = agents.VerifiedAgent().play(GameEngine(board, seed=1))
+        self.assertTrue(stats.won)
+
+    def test_shared_ancestors_cost_no_more_than_the_number_of_slips(self):
+        """Thirty diamonds have 2^30 routes back to the input. Version 2 walked them all."""
+        board = diamond_chain(30)
+        engine = GameEngine(board, seed=1)
+        start = time.time()
+        stats = agents.VerifiedAgent().play(engine)
+        self.assertTrue(stats.won)
+        self.assertEqual(engine.status((board.output, 1)), "certified")
+        self.assertLess(time.time() - start, 10.0)
+
+    def test_a_negative_answer_is_not_remembered(self):
+        e = quiet()
+        e.load("A"); e.load("B"); e.compute("D"); e.store("D")
+        e.forget("A"); e.load("C"); e.compute("E"); e.store("E")
+        e.forget("B"); e.forget("C"); e.compute("F"); e.inspect("F")
+        self.assertFalse(e.is_certified(("F", 1)))
+        e.store("F"); e.forget("F"); e.forget("E"); e.load("A"); e.load("B"); e.inspect("D")
+        e.forget("A"); e.forget("D"); e.load("C"); e.load("E"); e.inspect("E")
+        self.assertTrue(e.is_certified(("F", 1)))
+
+
+class PlannerHypothesisTests(unittest.TestCase):
+    def masking_board(self):
+        return Board(name="mask", description="", inputs={"X0": 5}, steps=("X1", "X2"),
+                     preds={"X1": ("X0",), "X2": ("X1",)}, ops={"X1": lambda x: x[0] + 1, "X2": lambda x: 0},
+                     output="X2", capacity=3, costs=MoveCosts(load=0, store=0), verifier_type="e2e",
+                     noise_fn=lambda _o: 0.5)
+
+    def test_a_board_that_can_mask_errors_is_refused(self):
+        """ChatGPT's example: x1 = x0 + 1, x2 = 0. A block of two is right half the time, not a quarter."""
+        board = self.masking_board()
+        with self.assertRaises(ValueError) as caught:
+            agents.plan_road(board)
+        self.assertIn("no_masking", str(caught.exception))
+        with self.assertRaises(ValueError):
+            agents.plan_cost((2,), board)
+        self.assertEqual([a.name for a in agents.get_agents_for_board(board)], ["step-by-step", "trusting"])
+        self.assertTrue(boards.long_road_board().no_masking and boards.classic_board().no_masking)
+
+    def test_forget_costs_are_counted(self):
+        """Version 2 forecast 57.6 coins and the games cost 97."""
+        board = boards.long_road_board(forget_cost=1)
+        for agent in (agents.RoadAgent(None), agents.RoadAgent(4)):
+            forecast = agents.plan_cost(agent.blocks_for(board), board)
+            result = benchmark(board, agent, 6000)
+            self.assertAlmostEqual(result.average_coins, forecast, delta=1.2, msg=agent.name)
+        self.assertGreater(agents.plan_road(board).expected_coins, 90)
+
+    def test_a_road_that_cannot_be_finished_is_given_up(self):
+        board = boards.long_road_board(p=1.0)
+        with self.assertRaises(agents.NoPlan):
+            agents.plan_road(board)
+        for agent in agents.get_agents_for_board(board):
+            result = agents.benchmark_agent(board, agent, trials=3)
+            self.assertEqual((result.win_rate, result.gave_up_rate), (0.0, 1.0), agent.name)
+        self.assertEqual(agents.RoadAgent(None).play(GameEngine(board, seed=0)).coins, 0)
+
+    def test_block_lengths_are_exact(self):
+        from fractions import Fraction as F
+        self.assertEqual(agents.optimal_block_lengths(1, 2, 1e-8), [14141])           # version 2 gave three values
+        self.assertEqual(agents.optimal_block_lengths(1, 2, F(1, 10**8)), [14141])
+        self.assertEqual(agents.optimal_block_lengths(F(1), F(2), F(1, 6)), [2, 3])
+        start = time.time()
+        tiny = agents.optimal_block_lengths(1, 2, 1e-17)                               # version 2 did not return
+        self.assertLess(time.time() - start, 1.0)
+        self.assertEqual(len(tiny), 1)
+        self.assertAlmostEqual(tiny[0], math.sqrt(2e17), delta=2)
+        for g, c, p in ((1, 2, F(1, 6)), (1, 3, F(1, 10)), (2, 5, F(1, 50)), (1, 50, F(1, 1000))):
+            def cost(length):
+                return F(g * length + c) / (length * (1 - p) ** length)
+            least = min(cost(length) for length in range(1, 400))
+            self.assertEqual(agents.optimal_block_lengths(g, c, p),
+                             [length for length in range(1, 400) if cost(length) == least])
+
+
+class RetryLimitTests(unittest.TestCase):
+    def test_give_up_rate_with_a_small_limit(self):
+        """With a limit of 2 a step is given up with probability 1/36, and a game with 1 - (35/36)^3."""
+        trials = 20000
+        result = agents.benchmark_agent(boards.classic_board(), agents.Classic3SlotAgent(max_attempts=2), trials=trials)
+        expected = 1 - (35 / 36) ** 3
+        self.assertAlmostEqual(result.gave_up_rate, expected, delta=4 * math.sqrt(expected * (1 - expected) / trials))
+        self.assertAlmostEqual(result.win_rate + result.gave_up_rate, 1.0)
+
+    def test_descriptions_do_not_say_always(self):
+        for board in (boards.classic_board(), boards.long_road_board(), boards.apprentice_board()):
+            for agent in agents.get_agents_for_board(board):
+                self.assertNotIn("always opens", agent.description.lower(), agent.name)
+
+
+class MoreValidationTests(unittest.TestCase):
+    GOOD = dict(name="t", description="", inputs={"A": 1}, steps=("B",), preds={"B": ("A",)},
+                ops={"B": lambda xs: xs[0] + 1}, output="B", capacity=3, costs=MoveCosts(),
+                verifier_type="local", noise_fn=lambda _o: 0.1)
+
+    def test_more_invalid_boards(self):
+        Board(**self.GOOD)
+        bad = {
+            "names that differ in capitals": dict(inputs={"A": 1, "a": 2}),
+            "an operation that gives text": dict(ops={"B": lambda xs: "five"}),
+            "an operation that gives a fraction": dict(ops={"B": lambda xs: 0.5}),
+            "an error that changes nothing": dict(error_perturbation=lambda v: v),
+            "an input that is not an integer": dict(inputs={"A": 1.5}),
+            "an error rate that is not a number": dict(noise_fn=lambda _o: "often"),
+        }
+        for why, change in bad.items():
+            with self.assertRaises(BoardError, msg=why):
+                Board(**{**self.GOOD, **change})
+
+    def test_costs_must_be_finite_numbers(self):
+        for cost in (float("nan"), float("inf"), "2", None, True):
+            with self.assertRaises(BoardError, msg=repr(cost)):
+                MoveCosts(inspect=cost)
+        self.assertEqual(MoveCosts(inspect=0.5).inspect, 0.5)
+
+
+class PlayerViewTests(unittest.TestCase):
+    def test_an_agent_is_handed_a_view_and_not_the_engine(self):
+        seen = []
+
+        class Spy(agents.Agent):
+            name, description = "spy", ""
+
+            def run(self, view):
+                seen.append(view)
+                view.load("A"); view.load("B")
+                seen.append(view.compute("D"))
+
+        engine = GameEngine(boards.classic_board(), seed=TRAP_SEED)
+        Spy().play(engine)
+        view, slip = seen
+        self.assertIsInstance(view, PlayerView)
+        self.assertIsInstance(slip, SlipView)
+        self.assertEqual(slip.label, "D.1")
+        for hidden in ("value", "had_error"):
+            self.assertFalse(hasattr(slip, hidden), hidden)
+        for hidden in ("seed", "reveal", "slips", "_erred", "_roll", "_true_values", "engine", "stats", "history"):
+            self.assertFalse(hasattr(view, hidden), hidden)
+        self.assertEqual(view.face(slip), "")
+        self.assertEqual(view.status(slip), "unchecked")
+        self.assertEqual([s.label for s in view.premises(slip)], ["A", "B"])
+        self.assertEqual(sorted(view.memory), ["A", "B", "D"])
+        self.assertEqual(view.coins, 3)
+
+    def test_a_view_shows_what_its_display_shows(self):
+        engine = GameEngine(boards.classic_board(), seed=TRAP_SEED)
+        engine.load("A"); engine.load("B"); engine.compute("D")
+        slip = SlipView("D", 1)
+        self.assertEqual(PlayerView(engine, "plain").face(slip), "6")
+        self.assertRegex(PlayerView(engine, "sigil").face(slip), r"^#[0-9a-f]{4}$")
+        with self.assertRaises(ValueError):
+            PlayerView(engine, "x-ray")
+
+    def test_every_supplied_player_runs_through_a_view(self):
+        for board in (boards.classic_board(), boards.long_road_board(), boards.apprentice_board()):
+            for agent in agents.get_agents_for_board(board):
+                self.assertIs(type(agent).play, agents.Agent.play, agent.name)
+
+
+class ApprenticeTests(unittest.TestCase):
+    def test_the_apprentice_board(self):
+        board = boards.apprentice_board()
+        self.assertEqual(board.true_values(), {"A": 2, "B": 3, "C": 5})
+        trusting = benchmark(board, agents.TrustingAgent(), 12000)
+        self.assertEqual(trusting.average_coins, 4.0)
+        self.assertAlmostEqual(trusting.win_rate, 5 / 6, delta=0.014)
+        careful = benchmark(board, agents.VerifiedAgent(), 12000)
+        self.assertEqual(careful.win_rate, 1.0)
+        self.assertAlmostEqual(careful.average_coins, 3 + 3.6, delta=0.06)
+        out = run_cli(["--board", "apprentice", "--seed", "1"], ["l A; l B; c C; i C; s C; open"])
+        self.assertIn("The apprentice's board", out)
+
+
+class CommandTests(unittest.TestCase):
+    def test_lines_that_are_not_commands_cost_nothing(self):
+        lines = ["l X0", "step abc", "step -1", "step 0", "step 1 2", "c X1 now", "frobnicate X1", "load", "log x", "log", "q"]
+        out = run_cli(["--board", "long_road", "--seed", "1", "--show", "blind"], lines)
+        self.assertEqual(out.count("Not understood"), 8)
+        self.assertNotIn("Computed", out)
+        self.assertIn("   1. load     X0", out)
+        self.assertNotIn("   2.", out)
+
+    def test_open_prefers_a_certified_slip(self):
+        """Version 2 took the newest stored F and lost this game."""
+        pick = next(seed for seed in range(3000)
+                    if all(GameEngine(boards.classic_board(), seed=seed)._roll(n, 1) >= 1 / 6 for n in "DEF")
+                    and GameEngine(boards.classic_board(), seed=seed)._roll("F", 2) < 1 / 6)
+        lines = ["l A; l B; c D; i D; s D; f A; f D; l C; c E; i E; f B; f C; l D; c F; i F; s F", "f F; c F; s F"]
+        out = run_cli(["--seed", str(pick)], lines + ["open"])
+        self.assertIn("The chest is tried with F.1 (certified).", out)
+        self.assertIn("The chest opens!", out)
+        out = run_cli(["--seed", str(pick)], lines + ["open F.2"])
+        self.assertIn("The chest is tried with F.2 (unchecked).", out)
+        self.assertIn("The chest stays shut.", out)
+
+    def test_library_and_provenance(self):
+        lines = ["l A; l B; c D; s D; f A; l C; c E; s E; f B; f C; c F; i F; s F", "prov F", "library", "lib D",
+                 "prov D.7", "prov Q", "q"]
+        out = run_cli(["--seed", str(TRAP_SEED)], lines)
+        self.assertIn("  F.1 (step accepted)\n      from D.1 (unchecked)\n          from A (input)\n          from B (input)\n"
+                      "      from E.1 (unchecked)\n          from B (input)\n          from C (input)", out)
+        self.assertIn("  D: D.1 (unchecked)\n  E: E.1 (unchecked)\n  F: F.1 (step accepted)", out)
+        self.assertIn("No slip D.7 has been made.", out)
+        self.assertIn("Unknown node 'Q'", out)
+
+    def test_the_trace_of_a_long_error_is_short(self):
+        """A rejected value is carried 16 steps to the chest: one line for the run, and the right lesson."""
+        out = run_cli(["--board", "long_road", "--seed", "11"], ["l X0; step 4; i X4; s X4", "step 16; i X20; s X20", "open"])
+        trace = [line for line in out.splitlines() if line.startswith("  Move")]
+        self.assertLess(len(trace), 16)
+        self.assertTrue(any(line.startswith("  Moves ") and "were each computed without error" in line for line in trace))
+        self.assertIn("Lesson: the inspector had rejected X20.1.", out)
+
+    def test_one_round_is_one_round(self):
+        out = run_cli(["--tournament", "1", "--agents-only", "--seed", "5"])
+        self.assertIn("Scorecard: 1 round on classic, seed 5.", out)
+
+
+class PropertyTests(unittest.TestCase):
+    """Properties over random play, as both referees of version 2 asked."""
+
+    def random_games(self, board, games, moves, rng):
+        truth = board.true_values()
+        certified = 0
+        for _ in range(games):
+            e = GameEngine(board, seed=rng.randrange(10**9))
+            for _ in range(moves):
+                options = [(a, n) for a in ("load", "loadv", "compute", "inspect", "store", "forget") for n in board.all_nodes]
+                options.sort(key=lambda c: rng.random() - (0.5 if c[0] in ("inspect", "compute") else 0.0)
+                             + (0.3 if c[0] == "forget" else 0.0))
+                for action, node in options:
+                    before = (e.stats.coins, dict(e.memory), {k: list(v) for k, v in e.library.items()}, len(e.history))
+                    try:
+                        if action == "loadv":
+                            e.load(node, rng.randrange(1, 4))
+                        else:
+                            getattr(e, action)(node)
+                        break
+                    except IllegalMoveError:
+                        after = (e.stats.coins, dict(e.memory), {k: list(v) for k, v in e.library.items()}, len(e.history))
+                        self.assertEqual(before, after, "an illegal move changed the game")
+                self.assertLessEqual(len(e.memory), board.capacity)
+                self.assertEqual(e.stats.coins, sum(r.cost for r in e.history))
+                self.assertLessEqual(e.stats.errors_caught, e.stats.silent_errors)
+            for sid, slip in e.slips.items():
+                status = e.status(sid)
+                if status in ("certified", "input"):
+                    certified += status == "certified"
+                    self.assertEqual(slip.value, truth[sid[0]], f"{sid} is certified and wrong")
+                self.assertFalse(sid in e._accepted and sid in e._erred, "the inspector accepted a wrong step")
+                if status == "rejected" and board.verifier_type == "local":
+                    self.assertIn(sid, e._erred, "the inspector rejected a right step")
+                if status == "rejected" and board.verifier_type == "e2e":
+                    self.assertNotEqual(slip.value, truth[sid[0]], "the inspector rejected a right value")
+        return certified
+
+    def test_every_certified_slip_is_right(self):
+        rng = random.Random(46)
+        certified = 0
+        for board in (boards.classic_board(), diamond_board("local"), diamond_board("e2e"),
+                      boards.long_road_board(length=8, p=0.3)):
+            certified += self.random_games(board, 150, 120, rng)
+        self.assertGreater(certified, 500)
+
+    def test_the_blind_display_shows_only_the_inspectors_answers(self):
+        lines = ["l A; l B; c D; i D", "f D; c D; s D; i D", "f A; l C; c E; i E; s E", "f B; f C; c F; i F; log 30",
+                 "f D; l A; l B; c D; i D", "f A; f B; f D; l D.1; i F; s F; prov F; library", "open F.1"]
+        screens = collections.defaultdict(set)
+        for seed in range(60):
+            text = run_cli(["--seed", str(seed), "--show", "blind"], lines).split("--- Autopsy")[0]
+            text = re.sub(r"The dice are those of seed \d+\.", "", text)
+            public = (tuple(re.findall(r"inspector (ACCEPTS|REJECTS)", text)) + tuple(re.findall(r"Illegal move: [^\n]*", text))
+                      + tuple(re.findall(r"chest (opens|stays shut)", text)))
+            screens[public].add(text)
+        self.assertGreater(len(screens), 5)
+        self.assertEqual(max(len(v) for v in screens.values()), 1)
+
+
+class LeastCostTests(unittest.TestCase):
+    def test_the_inspectors_game(self):
+        """The four-state game in the proof of least-cost-classic-board.md."""
+        def solve(clean, crowded):
+            # states: 0 nothing accepted; 1 one accepted, clean; 2 one accepted, crowded; 3 both accepted, both clean
+            v = [0.0, 0.0, 0.0, 0.0]
+            for _ in range(2000):
+                v = [
+                    min(3 + clean * v[1] + (1 - clean) * v[0], 3 + crowded * v[2] + (1 - crowded) * v[0]),
+                    min(3 + clean * v[3] + (1 - clean) * v[1], 3 + (1 - crowded) * v[1],
+                        3 + crowded * v[2] + (1 - crowded) * v[1]),
+                    min(3 + (1 - clean) * v[2], 3 + (1 - crowded) * v[2]),
+                    min(2.0, 3 + (1 - crowded) * v[3]),
+                ]
+            return v
+
+        for found, expected in zip(solve(5 / 6, 1 / 2), (9.2, 5.6, 3.6, 2.0)):
+            self.assertAlmostEqual(found, expected, places=9)
+        self.assertAlmostEqual(3 + 1 + 3.6 + solve(5 / 6, 1 / 2)[0], 16.8, places=9)
+        self.assertAlmostEqual(3 + 1 + 3.6 + solve(5 / 6, 2 / 3)[0], 15.7, places=9)   # Example 2.2, two error faces
 
 
 if __name__ == "__main__":

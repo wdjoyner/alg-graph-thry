@@ -1,0 +1,59 @@
+A. Random play against the rules (Python 3.13.18)
+     classic board: 225,000 legal and 1,747,174 illegal moves; 3,152 certified, 2,904 rejected, 549 step accepted (535 of them wrong)
+  [ok] classic board: no rule or invariant broken
+     diamond, local inspector: 300,000 legal and 1,337,580 illegal moves; 2,153 certified, 2,878 rejected, 504 step accepted (502 of them wrong)
+  [ok] diamond, local inspector: no rule or invariant broken
+     diamond, end-to-end inspector: 300,000 legal and 1,139,279 illegal moves; 2,091 certified, 2,544 rejected, 0 step accepted (0 of them wrong)
+  [ok] diamond, end-to-end inspector: no rule or invariant broken
+     road of 8 steps, p = 0.3: 200,000 legal and 1,225,867 illegal moves; 1,646 certified, 1,334 rejected, 0 step accepted (0 of them wrong)
+  [ok] road of 8 steps, p = 0.3: no rule or invariant broken
+  [ok] in all, 9,042 certified slips, every one right; no illegal move ever cost a coin or changed the game
+B. The blind display shows nothing but the inspector's answers
+  [ok] classic, blind: 200 seeds, 13 different sets of answers, and the same answers always give the same screen
+     classic, sigil: the same answers give up to 61 different screens, as they should (the marks differ)
+  [ok] long_road, blind: 200 seeds, 9 different sets of answers, and the same answers always give the same screen
+     long_road, sigil: the same answers give up to 76 different screens, as they should (the marks differ)
+C. The least cost of a certain win on the classic board (a decision problem, solved exactly)
+  [ok] the game (1/6 at three slots, 1/2 at four): least expected cost 16.800000 over 7,050 states
+  [ok] the same with three slots only: least expected cost 16.800000 over 1,282 states
+  [ok] two error faces at four slots, as in Example 2.2: least expected cost 15.700000 over 7,050 states
+  [ok] the same error rate at four slots as at three: least expected cost 14.800000 over 7,050 states
+D. plan_road against exact rational arithmetic
+  [ok] 20 steps, C = 2, p = 1/6, transfers cost 0: cost 57.600000, 114 best plan(s)
+  [ok] 21 steps, C = 2, p = 1/6, transfers cost 0: cost 60.480000, 151 best plan(s)
+  [ok] 20 steps, C = 2, p = 1/6, transfers cost 1: cost 70.408000, 7 best plan(s)
+  [ok] 50 steps, C = 2, p = 1/100, transfers cost 0: cost 65.776202, 6 best plan(s)
+  [ok] 200 steps, C = 2, p = 1/1000000, transfers cost 0: cost 202.040404, 1 best plan(s)
+  [ok] 400 steps, C = 2, p = 1/100000000, transfers cost 0: cost 402.001608, 1 best plan(s)
+E. The README's two games
+  [ok] Game 1 (seed 30): F.1 is accepted as a step, is not certified, and the chest stays shut after 11 coins
+  [ok] Game 2 (seed 30): D.1 is rejected, D.2 accepted, F.1 certified, and the chest opens after 18 coins
+F. Defects reproduced (each [ok] confirms a point of the report)
+     V1. calls of is_certified for one status of the last slip of an n x n grid: n = 4: 89, n = 6: 1,175, n = 8: 16,301, n = 10: 233,375
+  [ok] V1. the work grows about fourfold when n grows by one (16-fold per two): it is exponential
+  [ok] V1. a path of 1,200 steps with a local inspector ends in a RecursionError
+     V2. optimal_block_lengths(1, 2, p): p = 1e-8 gives 3 values, 14140 to 14142; p = 1e-9 gives 10, 44718 to 44727
+  [ok] V2. for p = 1e-8 the minimizer is the single value [14141], and the function reports 3 'ties'
+  [ok] V2. optimal_block_lengths(1, 2, 1e-17) does not return (stopped here after 5 seconds); 1.0 - 1e-17 == 1.0
+  [ok] V3. sigil mode: the marks of A, B and C single out the seed among 2,000,000 candidates (all 10^9 seeds: about 8 minutes of plain Python)
+  [ok] V4. seed 7: a certified F.1 is in the library, an unchecked F.2 is stored after it, and 'open' takes F.2 and loses
+  [ok] V5. 'step 0' says the road ends; 'step abc' and 'step -2' each take one step without complaint: ['Computed nothing: the road ends here.', 'Computed X1.1.', 'Computed X2.1.']
+  [ok] V5. a tournament of one round prints '1 rounds'
+  [ok] V5. a rejected slip taken to the chest gets the lesson 'a slip that was never certified', and the trace has 24 lines
+  [ok] V5. words after a command are ignored without a message
+  [ok] V6. any code that holds the engine can read a face-down slip (D.1.value = 6) and the die (engine._erred = [('D', 1)])
+G. ChatGPT's report on version 2 (each [ok] confirms a point of that report)
+  [ok] M2. seed 47253: D.1 = 6 and D.2 = 5 show the same sigil #bf43
+  [ok] M2. the marks of D = 5 and D = 6 coincide for 7 of the seeds below 400,000 (about 1 in 65,536)
+  [ok] M4. x1 = x0 + 1, x2 = 0 with p = 1/2: a block of two is right in 0.497 of 20,000 games, and plan_road accepts the board and plans as if it were 0.25 (it chooses (1, 1))
+  [ok] M4. when a forget costs 1 coin the forecast is 57.6 and 3,000 games average 97.1
+  [ok] M5. one step at three slots: (1 - q)^60 = 2.05e-47
+  [ok] M5. one step at four slots: (1 - q)^60 = 8.67e-19
+  [ok] M5. a block of 2: (1 - q)^60 = 1.27e-31
+  [ok] M5. a block of 3: (1 - q)^60 = 2.99e-23
+  [ok] M5. a block of 5: (1 - q)^60 = 4.05e-14
+  [ok] S2. a benchmark of the roster on a road with p = 1 stops with a ValueError: Every compute fails on this board (p = 1), so no plan can finish.
+  [ok] S3. version 2 accepts: vertices A and a; a cost that is not a number (NaN); an infinite cost; an operation that returns text
+  [ok] S5. (2^56 - 1) / 2^56 is 1.0 in floating point, so a roll could in principle be 1
+
+ALL CHECKS PASSED
