@@ -1,0 +1,35 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\title{Revision log: Attention Coresets for Contexts\\with Few Sharply Retrieved Tokens\\Draft 2}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 9, 2026}
+\sloppy
+\begin{document}
+\maketitle
+\section{Occasion}
+After Draft 1 was pushed, David Joyner sent comments by ChatGPT (OpenAI) and by Neon (Gemini, Google). Both commented on the five-item summary that Claude had given in conversation before any draft existed. Neither had seen Draft 1. The summary had stated the bound as $h+O(e^{4b}/\epsilon^2)$, which Draft 1 had already improved to $h+49e^{2b}/\epsilon^2$. The editor asked Claude to revise where it agreed.
+
+\section{Response to the comments on coresets}
+\begin{itemize}
+\item \emph{The important tokens must be a small set for all queries at once, not for each query} (ChatGPT, Neon). Agreed, and Draft 1 was built this way: the set $H$ is defined by the keys alone. Draft 2 says so explicitly in a new paragraph after Definition 3.2, which also explains how the split relates to sharpness in the sense of Definition 3.1.
+\item \emph{An offline construction is not a streaming algorithm, and merge-and-reduce brings back factors of $\log n$} (ChatGPT, Neon). Agreed. Draft 1 had the two theorems, but its abstract said without qualification that the number of tokens kept does not grow with the context. The abstract, Section 1.2 and Section 9.1 now say that this holds for the construction that looks at all pairs, and that the one-pass version keeps a number of tokens of order $\log_2^3n$ for a given error. New Remark 6.3 derives this and identifies it with the bound of Karnin and Liberty.
+\item \emph{The exponential dependence on $b$} (ChatGPT). Already in Draft 1: Proposition 7.3 and Section 9.4.
+\item \emph{Weights} (ChatGPT). Already in Draft 1: Definition 2.7.
+\item \emph{Weaker than BalanceKV in $\epsilon$} (Neon); \emph{compare with BalanceKV and with Chen et al.} (ChatGPT). Agreed. Draft 1 said this in words. Draft 2 adds Table 1.1, which sets the three theorems of the paper beside five known results. The entries for other papers are taken from abstracts and theorem statements and were not verified.
+\end{itemize}
+No theorem, proof or number of Draft 1 was changed. The new remark is placed after Example 6.2, so no statement is renumbered.
+
+\section{Comments on other items of the summary}
+The comments on interval quotients and on noisy pebble games concern items for which no paper has been written. Claude agrees with both corrections, and records them here so that they are not lost.
+\begin{itemize}
+\item The summary said that previous-token heads cannot be merged at all. That is too strong. An initial segment can always be merged with zero quotient defect. What cannot be merged without defect is an interval that does not start at the first token (Neon, ChatGPT). The claim about heads that depend only on $j/i$ needs a regularity assumption, such as bounded variation (both).
+\item The summary said that repetition with majority keeps the working context at $\Delta+1$. The count of pebbles needs room for the tally, and if the vote itself is noisy the error cannot be driven below the error rate of one operation (Neon). Errors of an AI system are also correlated (ChatGPT).
+\end{itemize}
+
+\section{AI usage and verification}
+Claude wrote the changes. The script \texttt{scripts/\allowbreak check\_sharp\_bulk\_coresets.py} is unchanged and all of its checks pass. The paper compiles with pdfLaTeX to 27 pages with no errors, undefined references or overfull boxes, using the \texttt{mathptmx} fallback. The pages with the new table were inspected as images. Neither draft has been refereed as a paper. AI review is not independent certification.
+\end{document}

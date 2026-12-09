@@ -10,22 +10,58 @@ Part A.  The proof of Theorem 10.1, followed step by step
   1    20    1000     4.9950e-04          52   4.9963e-04    holds       hold
 
 ========================================================================
-Part B.  Search experiment (Table 10.1): N = 20000
+Part B.  Search experiment (Table 10.2): N = 20000
 ========================================================================
-  r    M   random    union     delta_r    eps*      search    search/random  search/eps*
-  2    16  2.69e-04  3.23e-04  2.02e-05  4.56e-04  1.74e-03        6.5           3.8
-  2    64  8.91e-05  7.87e-05  4.92e-06  2.23e-04  9.20e-04       10.3           4.1
-  2   128  3.37e-05  3.92e-05  2.45e-06  1.57e-04  5.63e-04       16.7           3.6
-  3    64  4.01e-04  5.31e-04  3.32e-05  4.91e-04  2.51e-03        6.3           5.1
-  4    64  1.44e-03  1.49e-03  9.31e-05  7.45e-04  4.57e-03        3.2           6.1
+  r    M   random    union     delta_r    eps*      eps^L     search    search/random
+  2    16  2.69e-04  3.23e-04  2.02e-05  4.56e-04  3.92e-04  1.74e-03        6.5
+  2    64  8.91e-05  7.87e-05  4.92e-06  2.23e-04  1.91e-04  9.20e-04       10.3
+  2   128  3.37e-05  3.92e-05  2.45e-06  1.57e-04  1.35e-04  5.63e-04       16.7
+  3    64  4.01e-04  5.31e-04  3.32e-05  4.91e-04  7.32e-04  2.51e-03        6.3
+  4    64  1.44e-03  1.49e-03  9.31e-05  7.45e-04  1.64e-03  4.57e-03        3.2
 
 ========================================================================
-Part C.  Proposition 10.4 (pigeonhole ceiling) and the examples
+Part C.  Proposition 10.9 (ceilings) and the examples
 ========================================================================
-Proposition 10.4: checked on 300 schedules (random, spread, sequential)
+Proposition 10.9(a): checked on 300 schedules (random, spread, sequential)
+Proposition 10.9(b): checked on 300 schedules
 Example 10.2: eps* = 9.960e-07, union value = 3.521e-07
-Example 10.5 (N = M = 64, r = 2): ceiling 1/floor(M/r) = 0.0312, eps* = 0.0039, union value = 0.0014
+Example 10.10 (N = M = 64, r = 2): ceiling 1/floor(M/r) = 0.0312, eps* = 0.0039, union value = 0.0014
 floor(M/r)^r for M=64: {2: 1024, 4: 65536}
+
+========================================================================
+Part D.  Union, sequential and local-lemma values (Table 10.1), M = 64
+========================================================================
+  r   seq/union  lemma/union   horizon factor: seq   lemma
+  1     64.00      23.54                     64.000   23.54
+  2      2.83       2.43                      8.000    5.89
+  3      0.92       1.38                      0.790    2.62
+  4      0.50       1.10                      0.062    1.47
+  5      0.33       0.99                      0.004    0.94
+  8      0.16       0.88                      0.000    0.37
+(e r)^(-1/r) for r = 1..8: [0.368, 0.429, 0.497, 0.551, 0.593, 0.628, 0.656, 0.68]  minimum 1/e, so eps^L >= (1/(2e)) (N C(M-1,r-1))^(-1/r)
+M = 64, N = 10^9:
+  r=2: delta_r (Thm 1.1) 2.20e-08, union 3.52e-07, eps* 9.96e-07, eps^L 8.54e-07, stratified (sizes 2,3,4) 2.02e-07, stratified (one size) 4.94e-07
+  r=3: delta_r (Thm 1.1) 9.01e-07, union 1.44e-05, eps* 1.33e-05, eps^L 1.99e-05, stratified (sizes 2,3,4) 8.60e-06, stratified (one size) 1.36e-05
+  r=4: delta_r (Thm 1.1) 6.22e-06, union 9.96e-05, eps* 4.98e-05, eps^L 1.10e-04, stratified (sizes 2,3,4) 6.21e-05, stratified (one size) 8.18e-05
+condition N >= 4M(1+ln N) at M=64, N=10^9: True
+
+========================================================================
+Part E.  The resampling algorithm of Proposition 10.5 (lags searched directly)
+========================================================================
+  r    M      N     tolerance     resamplings   bound M/r^2   min D_A(t)
+  2    64    5000    3.821e-04         3           16.0      4.122e-04
+  3    48    5000    1.415e-03         3            5.3      1.712e-03
+  4    32    3000    4.544e-03         1            2.0      5.886e-03
+  3    64   20000    7.321e-04         1            7.1      7.788e-04
+
+========================================================================
+Part F.  Stratified schedules (Theorem 10.7): search with alpha_k in cell k, N = 20000
+========================================================================
+  r    M   Thm 10.7   Thm 1.2 delta_r   search     max_t |K(t)|/(pi t/2M)
+  2    64  1.10e-04    4.92e-06       1.06e-03       0.350
+  3    64  5.03e-04    3.32e-05       2.72e-03       0.348
+  4    64  1.22e-03    9.31e-05       5.16e-03       0.360
+  2   128  7.81e-05    2.45e-06       7.30e-04       0.241
 
 Ratio of eps* to the union value, (1/r)(M/r)^(1/r):
   r=2: M=64: 2.83, M=1024: 11.31, M=1000000: 353.55

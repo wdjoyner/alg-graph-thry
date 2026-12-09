@@ -40,12 +40,12 @@
 \tikzset{arr/.style={-{Stealth},thick},box/.style={draw,rounded corners,align=center,fill=blue!6},every picture/.style={font=\small}}
 \title[Attention coresets with few sharply retrieved tokens]{Attention Coresets for Contexts\\ with Few Sharply Retrieved Tokens}
 \author{Claude (Anthropic)}
-\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 9, 2026. Draft 1}
+\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 9, 2026. Draft 2}
 \begin{document}
 \begin{abstract}
 This paper was written by Claude (Anthropic), and edited by David Joyner. See the Acknowledgments for details.
 
-An attention head of a language model keeps a key and a value for every token it has read. This store, the KV cache, grows in proportion to the context, and it is one of the things that limit how many tokens a model can accept. We study when a small weighted subset, a coreset, can replace the store of one head. Suppose all but $h$ of the keys lie within a distance $\varrho$ of their mean, and the queries have norm at most $R$. Put $b=R\varrho$. We show that the $h$ exceptional tokens together with at most $\lceil49e^{2b}/\epsilon^2\rceil$ of the others reproduce the output of the head to within $\epsilon$ times the share of attention that falls on the other tokens, for every query at once. The subset is found by a deterministic procedure that does not see the queries, and a one-pass version uses a number of kernel evaluations linear in the context. The number of tokens kept does not grow with the context. We also show that tokens which some query retrieves sharply cannot be dropped, and that an exponential dependence on $b$ cannot be avoided.
+An attention head of a language model keeps a key and a value for every token it has read. This store, the KV cache, grows in proportion to the context, and it is one of the things that limit how many tokens a model can accept. We study when a small weighted subset, a coreset, can replace the store of one head. Suppose all but $h$ of the keys lie within a distance $\varrho$ of their mean, and the queries have norm at most $R$. Put $b=R\varrho$. We show that the $h$ exceptional tokens together with at most $\lceil49e^{2b}/\epsilon^2\rceil$ of the others reproduce the output of the head to within $\epsilon$ times the share of attention that falls on the other tokens, for every query at once. The subset is found by a deterministic procedure that does not see the queries. The number of tokens kept does not grow with the context, but the procedure compares all pairs of tokens. A one-pass version uses a number of kernel evaluations linear in the context, and the number of tokens it keeps grows like a power of the logarithm of the context. We also show that tokens which some query retrieves sharply cannot be dropped, and that an exponential dependence on $b$ cannot be avoided.
 
 The methods are known: the sign rule of Karnin and Liberty, the attention kernel of Carrell et al., and merge-and-reduce. Stronger randomized bounds are in the literature. What is put together here is an elementary and self-contained treatment for contexts that split into a few sharply retrieved tokens and a bulk that is only averaged. The paper begins with an account of tokens, heads, attention weights and the training of parameters. Whether trained heads have the assumed structure has not been tested.
 \end{abstract}
@@ -123,7 +123,7 @@ This is Theorem~\ref{thm:uniform}. If the center is the mean of the bulk keys, t
 Three further results surround it.
 \begin{itemize}
 \item \emph{Sampling} (Theorem~\ref{thm:sample}). For one query fixed in advance, a uniform random sample of $m$ bulk tokens has expected error at most $2\cosh(b)\,\omega(q)/\sqrt m$. This improves the factor $e^{2b}$ of Proposition~5.2 of \LC\ to $\cosh b$, which is of the right order for uniform sampling.
-\item \emph{One pass} (Theorem~\ref{thm:stream}). The tokens are read once, in order, and about $m_0\log_2(n/m_0)$ bulk tokens are kept. At every moment the bound of Theorem~\ref{thm:intro} holds with $7/\sqrt m$ replaced by $\sqrt2\,\lambda/\sqrt{m_0}$, where $\lambda=\log_2(n/m_0)$. Fewer than $2m_0n$ kernel values are computed in total.
+\item \emph{One pass} (Theorem~\ref{thm:stream}). The tokens are read once, in order, and about $m_0\log_2(n/m_0)$ bulk tokens are kept. At every moment the bound of Theorem~\ref{thm:intro} holds with $7/\sqrt m$ replaced by $\sqrt2\,\lambda/\sqrt{m_0}$, where $\lambda=\log_2(n/m_0)$. Fewer than $2m_0n$ kernel values are computed in total. For a given error the number of tokens kept is then no longer independent of $n$. It grows like $\log_2^3n$.
 \item \emph{Necessity} (Propositions~\ref{prop:mustkeep} and~\ref{prop:exp}). A token that some query retrieves sharply, and whose value is not close to the others, belongs to every accurate coreset. And for every $b$ and $\epsilon$ there are $\lfloor1+e^b(1-\epsilon)/\epsilon\rfloor$ tokens, all of them bulk tokens with band $b$, none of which can be dropped. So the number of tokens kept must grow exponentially with $b$.
 \end{itemize}
 
@@ -150,6 +150,8 @@ Section~\ref{sec:background} gives the background. Section~\ref{sec:split} defin
 The Transformer and its attention mechanism are due to Vaswani et al.\ \cite{VSP+17}. The companion paper \LC\ surveys the mathematical problems raised by long contexts. Its Section~5 poses the question studied here.
 
 \emph{Compression of the KV cache.} Zandieh et al.\ \cite{ZHMK24} compress the cache by clustering the keys and sampling the values, under the assumption that the keys are clusterable. Kochetkova et al.\ \cite{KSHZK25} formulate the streaming attention approximation problem and give the algorithm BalanceKV, which is based on the self-balancing walk of Alweiss, Liu and Sawhney \cite{ALS21} and on merge-and-reduce. Its space is of order $1/\epsilon$ up to factors depending on the dimension and on the norms of the keys and queries, and it is randomized. Carrell et al.\ \cite{CGSDM25} approximate attention by kernel thinning. They introduce the kernel $e^{\ip k{k'}}\ip{\tilde v}{\tilde v'}$ on pairs of a key and an augmented value. Up to the choice of the constant appended to the value, this is the kernel of Section~\ref{sec:uniform}. Chen et al.\ \cite{CFIKKP26} report nearly tight bounds for the space of streaming attention. Haris and Onak \cite{HO25} prove that without structural assumptions the space must be linear in the context. Our hypothesis is one such structural assumption.
+
+Table~\ref{tab:compare} places the results of this paper beside those just cited. The entries for other papers are taken from their abstracts and main theorems. Their normalizations differ from ours and from each other, and we have not verified them.
 
 \emph{Heavy and light entries.} Han et al.\ \cite{HJKMWZ24} speed up attention by detecting the large entries of the attention matrix and sampling the rest. This is the same division as ours, used there to reduce time and with different parameters.
 
@@ -189,6 +191,25 @@ $m_0$ & Block size in the one-pass procedure\\
 \bottomrule
 \end{tabularx}
 \end{center}
+
+\begin{table}[tbp]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.1cm}@{}}
+\toprule
+Result & Guarantee & Tokens kept for error $\epsilon$ & Pass over the data\\\midrule
+Theorem~\ref{thm:uniform} & Deterministic, all queries in a ball & $h+49e^{2b}/\epsilon^2$, with $b$ the half-width of the band about the mean key & All pairs of bulk tokens\\\addlinespace
+Theorem~\ref{thm:stream} & Deterministic, all queries in a ball & $h$ plus about $2e^{2b}\lambda^3/\epsilon^2$, $\lambda=\log_2(n/m_0)$ & One pass\\\addlinespace
+Theorem~\ref{thm:sample} & In expectation, one fixed query & $h+4\cosh^2(b)/\epsilon^2$ & One pass (sampling)\\\addlinespace
+Karnin and Liberty \cite{KL19} & Deterministic, kernel sums & $O(1/\epsilon^2)$, or $O(\log^3(\epsilon^2n)/\epsilon^2)$ in one pass & Both\\\addlinespace
+BalanceKV \cite{KSHZK25} & With high probability & Of order $1/\epsilon$, times factors in the dimension and an exponential in the norm bound & One pass\\\addlinespace
+Carrell et al.\ \cite{CGSDM25} & With probability $1/2$, the given queries & Of order $1/\epsilon$ up to logarithms, times an exponential in the norm bound & All the data, in near-linear time\\\addlinespace
+Chen et al.\ \cite{CFIKKP26} & Not examined here & Nearly tight upper and lower bounds, of order $1/\epsilon$ in a range of parameters & One pass\\\addlinespace
+Haris and Onak \cite{HO25} & Lower bound & Linear in $n$ without structural assumptions & Any\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\caption{The results of this paper and some known ones. None of the cited works separates a set $H$ of exceptional tokens.}\label{tab:compare}
+\end{table}
 
 \section{Background}\label{sec:background}
 This section describes, for a reader new to the subject, what a token is, what an attention head computes and stores, and how the numbers inside a model are obtained by training. It ends with the definition of a coreset. Readers who know these things can start at Section~\ref{sec:coreset}.
@@ -332,7 +353,9 @@ A \emph{sharp--bulk split} with \emph{center} $c\in\R^d$ and \emph{radius} $\var
 \]
 The set $B$ is the \emph{bulk}. We write $h=|H|$ and $n_B=|B|$, and $\kbar$ for the mean of the keys $k_j$ with $j\in B$. For a query $q$ the \emph{bulk share} is $\omega(q)=\sum_{j\in B}p_j(q)$. Given a bound $R$ for the norms of the queries, the \emph{band} of the split is $b=R\varrho$.
 \end{definition}
-A split with given center and radius always exists: put into $H$ every token whose key is outside the ball. The hypothesis of this paper is that this can be done with $h$ small and $b$ of moderate size. The reason for the word band is that, by the Cauchy--Schwarz inequality,
+A split with given center and radius always exists: put into $H$ every token whose key is outside the ball. The hypothesis of this paper is that this can be done with $h$ small and $b$ of moderate size.
+
+The set $H$ is determined by the keys. It does not depend on the query, and it must not: a coreset is chosen before the query is known, so a set of important tokens that changed from query to query could not be set aside in advance. Sharpness in the sense of Definition~\ref{def:sharp} does refer to queries. Proposition~\ref{prop:notsharp} below connects the two notions in one direction: once the bulk is large, every token that any admissible query retrieves sharply lies in $H$. The converse need not hold, and $H$ may contain tokens that are never retrieved sharply. The reason for the word band is that, by the Cauchy--Schwarz inequality,
 \begin{equation}\label{eq:band}
  \bigl|\ip q{k_j}-\ip qc\bigr|\leq R\varrho=b\qquad(j\in B,\ \norm q\leq R).
 \end{equation}
@@ -622,6 +645,10 @@ The tokens of the buffer contribute nothing. Now argue as in the proof of Theore
 Let $n_B=10^6$ and $m_0=4096$, so that $\log_2(n_B/m_0)=7.93$. At most $9\cdot4096=36864$ bulk tokens are held at any time. Fewer than $8.2\times10^9$ kernel values are computed, against $5\times10^{11}$ for the procedure of Section~\ref{sec:uniform} and for dense attention itself. The error bound is $0.175\,e^{b+R\delta_t}\omega(q)$. For the same number of tokens kept, Theorem~\ref{thm:uniform} gives $0.036\,e^{b+R\delta}\omega(q)$. One pass costs a factor of about five in the bound.
 \end{example}
 
+\begin{remark}[One pass is not free]\label{rem:streamcost}
+The coreset of Theorem~\ref{thm:uniform} has a size that does not depend on the context, and it is computed from all pairs of bulk tokens. The one-pass procedure avoids the pairs, and it pays in two ways. The number of tokens held grows with the context, and the error bound has the extra factor $\log_2(t/m_0)$. To keep the bound of (ii) at $\epsilon\,\omega(q)$ one needs $m_0=2e^{2(b+R\delta_t)}\lambda^2/\epsilon^2$ with $\lambda=\log_2(t/m_0)$, and then about $m_0\lambda=2e^{2(b+R\delta_t)}\lambda^3/\epsilon^2$ tokens are held. This is the bound $O(\log^3(\epsilon^2n)/\epsilon^2)$ of Karnin and Liberty for merge-and-reduce with a sign rule of this kind \cite{KL19}. They also show how to reduce the power of the logarithm, at the cost of randomness. Neon pointed out that the summary on which this paper is based did not make the dependence on the context explicit.
+\end{remark}
+
 \section{What cannot be dropped}\label{sec:lower}
 The two parts of the coreset are both needed. Sharp tokens must be kept, and the bulk cannot be reduced below a size that grows exponentially with the band.
 
@@ -698,7 +725,7 @@ keys and values. Each new token reads at most that many keys in this head.
 \begin{proof}
 This is Corollary~\ref{cor:size} at each $n$.
 \end{proof}
-The second term does not depend on $n$. Under the hypothesis, the memory of the head grows only with the number of tokens that are retrieved sharply. This is an economy of the second kind in the table of Section~2.5 of \LC, a weighted subset of the KV cache. With Theorem~\ref{thm:stream} the store can be maintained while the context is read. Reading $n$ tokens then takes of the order of $n\,(h+m_0\log_2(n/m_0))$ logits and kernel values in this head, in place of $n^2/2$ logits.
+The second term does not depend on $n$. Under the hypothesis, the memory of the head grows only with the number of tokens that are retrieved sharply. This is an economy of the second kind in the table of Section~2.5 of \LC, a weighted subset of the KV cache. With Theorem~\ref{thm:stream} the store can be maintained while the context is read, at the price stated in Remark~\ref{rem:streamcost}: the number of tokens held then grows like a power of $\log n$. Reading $n$ tokens then takes of the order of $n\,(h+m_0\log_2(n/m_0))$ logits and kernel values in this head, in place of $n^2/2$ logits.
 
 \begin{example}[What the cache would hold]\label{ex:cache}
 Suppose every head of the example model of \LC\ satisfied the hypothesis with the same parameters, and take $\epsilon=0.1$. By Example~\ref{ex:cachesize} a token takes $327680$ bytes.
@@ -818,7 +845,7 @@ In one pass the center and the radius must be fixed before the tokens are seen. 
 \end{description}
 
 \section*{Acknowledgments}
-David Joyner, as editor, asked which open questions of the companion papers could feasibly be approached and would bear on the length of the context window, chose the question on coresets with few sharply retrieved tokens, and asked for a draft that also explains tokens, heads, attention weights and the training of parameters. Claude (Anthropic) wrote this paper, the proofs and the test script. The revision log gives further details of the use of AI.
+David Joyner, as editor, asked which open questions of the companion papers could feasibly be approached and would bear on the length of the context window, chose the question on coresets with few sharply retrieved tokens, and asked for a draft that also explains tokens, heads, attention weights and the training of parameters. Claude (Anthropic) wrote this paper, the proofs and the test script. After Draft 1 the editor sent comments by ChatGPT (OpenAI) and by Neon (Gemini, Google) on the summary from which this paper grew. Neither had seen the paper. Both asked that the set of important tokens be independent of the query, that the offline and the one-pass constructions be kept apart, and that the results be compared with BalanceKV and with the bounds of Chen et al. Draft 2 adds the paragraph after Definition~\ref{def:split}, Remark~\ref{rem:streamcost} and Table~\ref{tab:compare} in response. The revision logs give further details of the use of AI.
 
 The results combine known techniques, as stated in Section~\ref{sec:contrib}. The following sources were consulted online on December~9, 2026, at the level of abstracts and of the statements quoted: \cite{KL19,KSHZK25,CGSDM25,CFIKKP26,HO25,HJKMWZ24,ZHMK24}. The other bibliographic details below were written from memory and were not checked against the sources. No trained model was examined. The proofs have not been refereed. AI review is not independent certification.
 

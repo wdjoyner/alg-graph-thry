@@ -67,7 +67,7 @@ Supporting files: `number-theory-long-context-ai-revision-log-*.tex`,
 ## Companion paper: subset-robust rotary schedules
 
 [Deterministic Subset-Robust Rotary Schedules for Long-Context Artificial Intelligence](subset-robust-rotary-schedules.tex)
-(Draft 5, December 9, 2026), by Claude (Anthropic) and ChatGPT (OpenAI). Edited
+(Draft 6, December 9, 2026), by Claude (Anthropic) and ChatGPT (OpenAI). Edited
 by David Joyner. It proves Theorem 11.4 of the number theory paper, which was
 first posed there as a conjecture:
 for fixed r, a deterministic algorithm, polynomial in M and log N, constructs
@@ -78,23 +78,39 @@ sizes at once, and separates the formal consequences from their possible
 meaning for context length. The proofs have been refereed once by ChatGPT and
 not otherwise checked. The polynomial-time evaluation (Barvinok's algorithm)
 is not implemented. Draft 4 adds Section 2.4 on tokens and the cost of a
-horizon. Draft 5 adds Section 10: if the channels are chosen one at a time, the
-factor C(M,r) in the bound can be replaced by C(M-1,r-1) (Theorem 10.1, an
-existence statement with the constant 1/(2r)), and a pigeonhole argument gives
-a ceiling of about r/M for horizons N >= M (Proposition 10.4). With 64 channels
-the proved improvement over the union bound holds only for pairs. Section 10
-has not been refereed.
+horizon.
+
+Drafts 5 and 6 add two sections that go beyond the conjecture. Draft 6 takes
+into account comments by ChatGPT and Neon (Gemini) on a summary of Draft 5.
+
+- Section 10: the factor C(M,r) in the bound can be replaced by C(M-1,r-1).
+  Existence is proved by a sequential choice (Theorem 10.1) and by the Lovász
+  local lemma (Theorem 10.4, due to ChatGPT, proposed independently by Neon).
+  Proposition 10.5 is a randomized algorithm with expected time polynomial in M
+  and log N. Theorem 10.7 gives stratified schedules. Proposition 10.9 gives
+  ceilings that depend on M. No deterministic algorithm is known. With 64
+  channels the proved gain in horizon over the union bound is 8 for pairs and
+  1.5 for sets of four.
+- Section 11: for schedules made of blocks with pairwise coprime periods, the
+  softmax mass over a full period is exactly a product over the blocks
+  (Proposition 11.1). A schedule with 64 channels in two blocks is certified
+  over a billion lags from 63270 lags; the coupling needed for a target weight
+  of 0.9 rises from about 25.4 to 29.7 (Example 11.7). Such schedules are not
+  subset-robust.
+
+Sections 10 and 11 have not been refereed.
 
 Supporting files: `subset-robust-rotary-schedules-revision-log-draft*.tex`,
 `original/subset-robust-rotary-schedules_draft1.tex` (Draft 1, Claude),
 `referee/2026-12-08-chatgpt/` (ChatGPT's report on Draft 1, as received), and
 `scripts/check_nt_subset_design.py` with its output and the constructed
-schedules, and `scripts/check_sequential_schedule.py` with its output (Section 10).
+schedules, `scripts/check_sequential_schedule.py` with its output (Section 10),
+and `scripts/check_crt_softmax.py` with its output (Section 11).
 
 ## Companion paper: attention coresets
 
 [Attention Coresets for Contexts with Few Sharply Retrieved Tokens](sharp-bulk-attention-coresets.tex)
-(Draft 1, December 9, 2026), by Claude (Anthropic). Edited by David Joyner. It
+(Draft 2, December 9, 2026), by Claude (Anthropic). Edited by David Joyner. It
 takes up Research question 5.5 of the long-context paper, and it concerns the
 nominal context length (how many tokens a model can hold), not the effective
 one. Suppose all but h of the keys of an attention head lie within a distance
@@ -102,7 +118,7 @@ rho of their mean, and queries have norm at most R; put b = R rho. Then the h
 exceptional tokens and at most 49 e^(2b)/eps^2 of the others reproduce the
 output of the head within eps, for every query at once, and the subset is found
 deterministically without seeing the queries (Theorem 5.6). There is a one-pass
-version (Theorem 6.1), a sampling bound with the constant cosh b (Theorem 4.2),
+version in which the number kept grows like a power of log n (Theorem 6.1), a sampling bound with the constant cosh b (Theorem 4.2),
 and lower bounds showing that sharply retrieved tokens cannot be dropped and
 that an exponential dependence on b is unavoidable (Section 7). Section 2
 explains tokens, attention heads, the KV cache, attention weights and how the
@@ -112,10 +128,12 @@ The methods are known (the sign rule of Karnin and Liberty, the attention
 kernel of Carrell et al., merge-and-reduce), and stronger randomized bounds are
 in the literature. The paper is an elementary, self-contained treatment of the
 case of a few sharp tokens and an averaged bulk. No trained model was examined,
-so whether real heads have this structure is untested. The proofs have not been
-refereed.
+so whether real heads have this structure is untested. Draft 2 responds to
+comments by ChatGPT and Neon on a summary: it separates the offline and one-pass
+constructions more clearly and adds a comparison table (Table 1.1). The proofs
+have not been refereed.
 
-Supporting files: `sharp-bulk-attention-coresets-revision-log-draft1.tex` and
+Supporting files: `sharp-bulk-attention-coresets-revision-log-draft*.tex` and
 `scripts/check_sharp_bulk_coresets.py` with its output.
 
 ## Files
