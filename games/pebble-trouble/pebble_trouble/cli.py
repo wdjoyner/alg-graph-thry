@@ -1,197 +1,420 @@
+"""Pebble Trouble at the terminal.
+
+Version 2. The slips lie face down by default (``--show blind``), as the
+sealed slip rule of the paper requires. ``--show sigil`` shows a mark that
+tells whether two values of a vertex are equal, and ``--show plain`` shows the
+numbers.
+"""
 from __future__ import annotations
 
 import argparse
-from typing import Dict
+import random
+from typing import Dict, List, Optional, Sequence, Tuple
 
-from .agents import Agent, benchmark_agent, get_agents_for_board
+from .agents import Agent, RoadAgent, benchmark_agent, get_agents_for_board, plan_cost, plan_road
 from .boards import BOARDS, Board
-from .engine import GameEngine, IllegalMoveError
+from .engine import DISPLAY_MODES, GameEngine, IllegalMoveError, Slip, label_of
+
+RULES = """\
+The rules (Section 2 of the paper):
+  * The library holds slips of paper with numbers. It has no limit, and nothing
+    in it is ever overwritten. The inputs start there.
+  * Your memory has a few slots. One slot holds one slip.
+  * load     copy a slip from the library into a free slot.
+  * comp     work out a step whose premises are all in memory; the result takes
+             a free slot. The dungeon master rolls a die in secret. On an error
+             the result is one more than it should be, and nobody tells you.
+             The fuller the memory, the likelier the error.
+  * insp     pay the inspector, who always tells the truth.
+  * store    copy a slip from memory into the library.
+  * forget   empty a slot. Free.
+  * open     try the chest with the stored output. This ends the game.
+  * Slips lie face down. Only the inspector's word certifies a number.
+  * A slip is named by its vertex and the attempt that made it: D.2 is the
+    second compute of D. A slip is CERTIFIED if it is an input, or if its step
+    was accepted and every slip it was computed from is certified.
+"""
+
+HELP = """\
+Commands (several on one line, separated by ';'):
+  load <N>      (l)  copy the newest slip of N from the library; 'load D.1' names one
+  comp <N>      (c)  compute step N from its premises in memory
+  insp <N>      (i)  ask the inspector about the slip of N in memory
+  store <N>     (s)  copy the slip of N from memory into the library
+  forget <N>    (f)  empty the slot of N (free)
+  step <k>           path boards: k times, compute the next step and forget the one before
+  open               try the chest with the newest stored output; 'open F.2' names one
+  log [n]            the last n moves (10 if n is omitted)
+  rules              the rules of the game
+  help          (h)  this list
+  quit          (q)  abandon the game
+"""
 
 
-def render_state(engine: GameEngine, plain: bool) -> None:
+# ------------------------------------------------------------------- rendering
+def show_slip(engine: GameEngine, slip: Slip, mode: str, with_status: bool = True) -> str:
+    face = engine.format_value(slip, mode)
+    text = slip.label + (f"={face}" if face else "")
+    if with_status:
+        text += f" ({engine.status(slip.id)})"
+    return text
+
+
+def render_state(engine: GameEngine, mode: str) -> None:
     b = engine.board
-    mem_str = ", ".join(
-        f"{k}={engine.format_value(k, v, plain)}"
-        + (" [ok]" if k in engine.inspected_ok else "")
-        for k, v in engine.memory.items()
-    ) or "(empty)"
-
-    if b.name == "classic":
-        lib_str = ", ".join(
-            f"{k}={engine.format_value(k, v, plain)}" for k, v in engine.library.items()
-        )
-        print("\nBoard:  A, B -> D   |   B, C -> E   |   D, E -> F (chest)")
-        print(f"Library (blue): {lib_str}")
-    else:
-        stored_nodes = list(engine.library.keys())
-        tail = stored_nodes[-5:]
-        prefix = "... " if len(stored_nodes) > 5 else ""
-        lib_str = prefix + ", ".join(
-            f"{k}={engine.format_value(k, engine.library[k], plain)}" for k in tail
-        )
-        print(f"\nBoard:  X0 -> X1 -> ... -> {b.output} (chest)")
-        print(f"Library (blue, recent): {lib_str}")
-
+    shelf: List[str] = []
+    for node in b.all_nodes:
+        for slip in engine.library.get(node, []):
+            shelf.append(show_slip(engine, slip, mode, with_status=slip.version != 0))
+    if len(shelf) > 8:
+        shelf = shelf[: len(b.inputs)] + ["..."] + shelf[-5:]
+    mem = ", ".join(show_slip(engine, s, mode) for s in engine.memory.values()) or "(empty)"
     occ = len(engine.memory)
-    next_p = engine.next_compute_error_rate() if occ < b.capacity else float("nan")
-    p_info = f"{next_p * 100:.1f}%" if occ < b.capacity else "FULL"
-    print(f"Memory  (red) : [{occ}/{b.capacity}] {mem_str}")
-    print(
-        f"Coins: {engine.stats.coins}  |  "
-        f"Costs: load={b.costs.load}, comp={b.costs.compute}, "
-        f"store={b.costs.store}, insp={b.costs.inspect}  |  "
-        f"Next compute error rate: {p_info}"
-    )
+    if occ < b.capacity:
+        rate = f"next compute fails with probability {engine.next_compute_error_rate() * 100:.1f}%"
+    else:
+        rate = "memory FULL"
+    c = b.costs
+    print(f"\nBoard:   {b.diagram()}")
+    print(f"Library: {', '.join(shelf)}")
+    print(f"Memory [{occ}/{b.capacity}]: {mem}")
+    print(f"Coins: {engine.stats.coins}   |   load {c.load}, comp {c.compute}, store {c.store}, "
+          f"insp {c.inspect}, forget {c.forget}   |   {rate}")
 
 
-def print_help() -> None:
-    print(
-        "\nCommands:\n"
-        "  load <N>   (l)  Copy node N from library into memory\n"
-        "  comp <N>   (c)  Compute step N (requires premises in memory)\n"
-        "  insp <N>   (i)  Ask the inspector about node N\n"
-        "  store <N>  (s)  Copy node N from memory into library\n"
-        "  forget <N> (f)  Clear node N from memory (free)\n"
-        "  open       (o)  Try opening the chest with the stored output\n"
-        "  help       (h)  Show this command list\n"
-        "  quit       (q)  Abandon game\n"
-    )
+def print_log(engine: GameEngine, count: int = 10) -> None:
+    start = max(0, len(engine.history) - count)
+    if not engine.history:
+        print("No moves yet.")
+    for index in range(start, len(engine.history)):
+        rec = engine.history[index]
+        what = label_of(rec.slip) if rec.slip else ""
+        note = f"  {rec.note}" if rec.action in ("inspect", "open", "give up") and rec.note else ""
+        print(f"  {index + 1:>3}. {rec.action:<8} {what:<7} {rec.cost} coin(s), {rec.occupancy_after} slot(s) filled{note}")
 
 
-def print_autopsy(engine: GameEngine, plain: bool) -> None:
-    print("\n--- Post-Game Autopsy ---")
-    outcome = "WIN (Chest opened!)" if engine.stats.won else "BUST (Wrong combination!)"
-    print(f"Outcome: {outcome}")
-    print(
-        f"Coins: {engine.stats.coins}  |  Transfers: {engine.stats.transfers}  |  "
-        f"Computes: {engine.stats.computes}  |  Inspections: {engine.stats.inspections}"
-    )
-    print(
-        f"Silent errors rolled: {engine.stats.silent_errors}  |  "
-        f"Caught by inspector: {engine.stats.errors_caught}"
-    )
-    out = engine.board.output
-    stored = engine.library.get(out)
-    truth = engine._true_values[out]
-    print(f"Your stored {out}: {stored}   |   True {out}: {truth}")
+# --------------------------------------------------------------------- autopsy
+def autopsy_lines(engine: GameEngine) -> List[str]:
+    """The game with the slips turned over: where the die failed and how an error traveled."""
+    reveal = engine.reveal()
+    truth = reveal.true_values
+    slips = engine.slips
+    stats = engine.stats
 
-    error_moves = [
-        (idx + 1, rec)
-        for idx, rec in enumerate(engine.history)
-        if rec.had_error
-    ]
-    if error_moves:
-        print("Moves where the hidden die caused a silent error:")
-        for move_num, rec in error_moves:
-            print(f"  Move #{move_num}: compute {rec.node} ({rec.note}, occ={rec.occupancy_after})")
+    def wrong(slip_id) -> bool:
+        return slips[slip_id].value != truth[slip_id[0]]
+
+    lines = ["", f"--- Autopsy (seed {reveal.seed}) ---"]
+    if stats.gave_up:
+        outcome = "GAVE UP"
+    else:
+        outcome = "WIN (the chest opened)" if stats.won else "BUST (wrong combination)"
+    lines.append(f"Outcome: {outcome}")
+    lines.append(f"Coins: {stats.coins}  |  Transfers: {stats.transfers}  |  Computes: {stats.computes}  |  "
+                 f"Inspections: {stats.inspections} ({stats.rejections} rejected)")
+    move_of = {rec.slip: i + 1 for i, rec in enumerate(engine.history) if rec.action == "compute"}
+    if reveal.errors:
+        where = ", ".join(f"{label_of(s)} (move {move_of[s]})" for s in reveal.errors)
+        lines.append(f"The die failed {len(reveal.errors)} time(s): {where}. "
+                     f"The inspector exposed {stats.errors_caught} of them.")
+    else:
+        lines.append("The die never failed.")
+
+    final = next((rec.slip for rec in engine.history if rec.action == "open"), None)
+    if final is None:
+        return lines
+    out = final[0]
+    lines.append(f"Your {label_of(final)} reads {slips[final].value}. The chest needs {out} = {truth[out]}.")
+    if not wrong(final):
+        return lines
+
+    # Follow the wrong value back through the slips it was computed from.
+    ancestry, stack = set(), [final]
+    while stack:
+        sid = stack.pop()
+        if sid not in ancestry:
+            ancestry.add(sid)
+            stack.extend(slips[sid].premises)
+    lines.append("How the wrong value reached the chest:")
+    trap = False
+    for index, rec in enumerate(engine.history, 1):
+        sid = rec.slip
+        if sid is None or sid not in ancestry or not wrong(sid):
+            continue
+        slip, label, right = slips[sid], label_of(sid), truth[sid[0]]
+        bad = [label_of(p) for p in slip.premises if wrong(p)]
+        if rec.action == "compute":
+            if sid in reveal.errors:
+                extra = f" Its premise {', '.join(bad)} was wrong as well." if bad else ""
+                lines.append(f"  Move {index}: the die failed at {label} (error rate {reveal.error_rates[sid]:.3f}). "
+                             f"It reads {slip.value}, and {sid[0]} is {right}.{extra}")
+            else:
+                lines.append(f"  Move {index}: {label} was computed without error from a wrong {', '.join(bad)}. "
+                             f"It reads {slip.value}, and {sid[0]} is {right}.")
+        elif rec.action == "store":
+            lines.append(f"  Move {index}: {label} went into the library, {engine.status(sid)}.")
+        elif rec.action == "load":
+            lines.append(f"  Move {index}: {label} came back from the library.")
+        elif rec.action == "inspect" and rec.inspect_passed:
+            trap = True
+            lines.append(f"  Move {index}: the inspector accepted the step {label}. "
+                         f"Its premise {', '.join(bad)} was never certified.")
+        elif rec.action == "inspect":
+            lines.append(f"  Move {index}: the inspector rejected {label}, and it was used all the same.")
+        elif rec.action == "open":
+            lines.append(f"  Move {index}: the chest was tried with {label} = {slip.value}. It stayed shut.")
+    if trap:
+        lines.append("Lesson: the inspector checks a step, not its premises. Only certified slips are safe to build on.")
+    else:
+        lines.append("Lesson: a slip that was never certified went into the chest.")
+    return lines
 
 
-def compare_against_ai(board: Board, human: GameEngine, agents: list[Agent]) -> None:
-    print(f"\n--- Same-Seed Comparison (seed={human.seed}) & 1,000-Game Averages ---")
-    print(f"{'Player':<18} {'Same-Seed':<10} {'Coins':>6} {'Transf':>7} {'Insp':>6} | {'1k Win%':>8} {'1k Avg':>8}")
+def compare_against_ai(board: Board, human: GameEngine, agents: Sequence[Agent]) -> None:
+    print(f"\n--- The same dice (seed {human.seed}), and averages over 1,000 games ---")
+    print("Each player meets the same die at the same attempt of the same step.")
+    print(f"{'Player':<18} {'This game':<10} {'Coins':>6} {'Transf':>7} {'Insp':>6} | {'1k Win%':>8} {'1k Avg':>8}")
     print("-" * 74)
-    h_res = "WIN" if human.stats.won else "BUST"
-    print(
-        f"{'You':<18} {h_res:<10} {human.stats.coins:>6} "
-        f"{human.stats.transfers:>7} {human.stats.inspections:>6} | {'--':>8} {'--':>8}"
-    )
-
+    h_res = "GAVE UP" if human.stats.gave_up else ("WIN" if human.stats.won else "BUST")
+    print(f"{'You':<18} {h_res:<10} {human.stats.coins:>6} {human.stats.transfers:>7} "
+          f"{human.stats.inspections:>6} | {'--':>8} {'--':>8}")
     for agent in agents:
-        ai_eng = GameEngine(board, seed=human.seed)
-        st = agent.play(ai_eng)
-        a_res = "WIN" if st.won else "BUST"
-        win_rate, avg_coins = benchmark_agent(board, agent, trials=1000, base_seed=human.seed)
-        print(
-            f"{agent.name:<18} {a_res:<10} {st.coins:>6} "
-            f"{st.transfers:>7} {st.inspections:>6} | {win_rate * 100:>7.1f}% {avg_coins:>8.2f}"
-        )
+        st = agent.play(GameEngine(board, seed=human.seed))
+        a_res = "GAVE UP" if st.gave_up else ("WIN" if st.won else "BUST")
+        result = benchmark_agent(board, agent, trials=1000, base_seed=human.seed)
+        print(f"{agent.name:<18} {a_res:<10} {st.coins:>6} {st.transfers:>7} {st.inspections:>6} | "
+              f"{result.win_rate * 100:>7.1f}% {result.average_coins:>8.2f}")
 
 
-def resolve_node(raw: str, node_map: Dict[str, str]) -> str:
-    return node_map.get(raw.lower(), raw)
+# ------------------------------------------------------------------- commands
+MOVE_WORDS = ("l", "load", "c", "comp", "compute", "s", "store", "f", "forget", "i", "insp", "inspect")
 
 
-def play_interactive(board: Board, seed: int | None, plain: bool) -> None:
+def parse_slip_name(raw: str, node_map: Dict[str, str]) -> Tuple[str, Optional[int]]:
+    """'d.2' -> ('D', 2); 'd' -> ('D', None)."""
+    name, dot, version = raw.partition(".")
+    node = node_map.get(name.lower(), name)
+    if not dot:
+        return node, None
+    if not version.isdigit():
+        raise IllegalMoveError(f"'{raw}' is not a slip. Write a vertex, or a vertex and an attempt, as in D.2.")
+    return node, int(version)
+
+
+def do_step(engine: GameEngine, count: int, mode: str) -> None:
+    board = engine.board
+    if not board.is_path():
+        raise IllegalMoveError("'step' works on path boards only.")
+    nodes = (next(iter(board.inputs)),) + board.steps
+    held = [i for i, node in enumerate(nodes) if node in engine.memory]
+    if not held:
+        raise IllegalMoveError("Load a value first.")
+    pos = max(held)
+    done = []
+    for _ in range(count):
+        if pos + 1 >= len(nodes):
+            break
+        slip = engine.compute(nodes[pos + 1])
+        engine.forget(nodes[pos])
+        done.append(show_slip(engine, slip, mode, with_status=False))
+        pos += 1
+    print(f"Computed {', '.join(done) if done else 'nothing: the road ends here'}.")
+
+
+def run_command(engine: GameEngine, raw: str, node_map: Dict[str, str], mode: str) -> bool:
+    """Carry out one command. Returns False if the player quits."""
+    parts = raw.split()
+    cmd, arg = parts[0].lower(), (parts[1] if len(parts) > 1 else None)
+    if cmd in ("h", "help"):
+        print(HELP)
+    elif cmd == "rules":
+        print(RULES)
+    elif cmd in ("q", "quit"):
+        return False
+    elif cmd == "log":
+        print_log(engine, int(arg) if arg and arg.isdigit() else 10)
+    elif cmd in ("o", "open", "submit"):
+        node, version = parse_slip_name(arg, node_map) if arg else (engine.board.output, None)
+        if node != engine.board.output:
+            raise IllegalMoveError(f"The chest takes {engine.board.output}, not {node}.")
+        won = engine.open_chest(version)
+        print("The chest opens!" if won else "The chest stays shut.")
+    elif cmd == "step":
+        do_step(engine, int(arg) if arg and arg.isdigit() else 1, mode)
+    elif cmd not in MOVE_WORDS:
+        print("Unknown command. Type 'help' for the commands.")
+    elif arg is None:
+        print(f"'{cmd}' needs a vertex. Type 'help' for the commands.")
+    elif cmd in ("l", "load"):
+        node, version = parse_slip_name(arg, node_map)
+        slip = engine.load(node, version)
+        print(f"Loaded {show_slip(engine, slip, mode)}.")
+    else:
+        node, version = parse_slip_name(arg, node_map)
+        if version is not None:
+            raise IllegalMoveError(f"'{cmd}' takes a vertex, such as {node}. Memory holds one slip of each vertex.")
+        if cmd in ("c", "comp", "compute"):
+            slip = engine.compute(node)
+            face = engine.format_value(slip, mode)
+            print(f"Computed {slip.label}" + (f" = {face}." if face else ". The slip lies face down."))
+        elif cmd in ("s", "store"):
+            print(f"Stored {engine.store(node).label}.")
+        elif cmd in ("f", "forget"):
+            print(f"Forgot {engine.forget(node).label}.")
+        else:
+            ok = engine.inspect(node)
+            slip = engine.memory[node]
+            what = "the step" if engine.board.verifier_type == "local" else "the value"
+            if ok:
+                print(f"The inspector ACCEPTS {what} {slip.label}. Status: {engine.status(slip.id)}.")
+            else:
+                print(f"The inspector REJECTS {what} {slip.label}.")
+    return True
+
+
+def play_game(board: Board, seed: Optional[int], mode: str) -> Optional[GameEngine]:
+    """One interactive game. Returns the finished engine, or None if the player quit."""
     engine = GameEngine(board, seed=seed)
-    agents = get_agents_for_board(board.name)
     node_map = {n.lower(): n for n in board.all_nodes}
-
-    print(f"\n=== Pebble Trouble: {board.name} (seed={engine.seed}) ===")
-    print(board.description)
-    if not plain:
-        print("Arcane sigil mode ON (pass --plain to display raw numbers).")
-    print_help()
-
     while not engine.finished:
-        render_state(engine, plain)
+        render_state(engine, mode)
         try:
-            raw = input("\n> ").strip()
+            line = input("\n> ").strip()
         except (EOFError, KeyboardInterrupt):
             print("\nGame abandoned.")
-            return
-        if not raw:
-            continue
+            return None
+        for raw in (piece.strip() for piece in line.split(";")):
+            if not raw or engine.finished:
+                continue
+            try:
+                if not run_command(engine, raw, node_map, mode):
+                    print("Game abandoned.")
+                    return None
+            except IllegalMoveError as exc:
+                print(f"Illegal move: {exc}")
+                break  # the rest of the line is skipped
+    return engine
 
-        parts = raw.split()
-        cmd = parts[0].lower()
-        arg = resolve_node(parts[1], node_map) if len(parts) > 1 else None
 
-        try:
-            if cmd in ("h", "help"):
-                print_help()
-            elif cmd in ("q", "quit"):
-                print("Game abandoned.")
+def play_interactive(board: Board, seed: Optional[int], mode: str) -> None:
+    print(f"\n=== Pebble Trouble: {board.name} ===")
+    print(board.description)
+    print({"blind": "The slips lie face down (--show sigil or --show plain to change this).",
+           "sigil": "Sigils: two slips of one vertex carry the same mark exactly when their numbers are equal.",
+           "plain": "The slips lie face up. This is a table game with open slips, for practice."}[mode])
+    print("The seed of the dice is shown after the game." if seed is None else f"The dice are those of seed {seed}.")
+    print(HELP)
+    engine = play_game(board, seed, mode)
+    if engine is None:
+        return
+    print("\n".join(autopsy_lines(engine)))
+    compare_against_ai(board, engine, get_agents_for_board(board))
+
+
+# ------------------------------------------------------------------ tournament
+def tournament(board: Board, rounds: int, base_seed: int, mode: str, agents_only: bool) -> None:
+    """Rounds on the scorecard of Table 1: rank by chests opened, then by average coins."""
+    agents = get_agents_for_board(board)
+    card: Dict[str, List[Tuple[int, bool]]] = {agent.name: [] for agent in agents}
+    if not agents_only:
+        card = {"You": [], **card}
+        print(f"\n=== Pebble Trouble tournament: {rounds} rounds on {board.name} ===")
+        print(board.description)
+        print(HELP)
+    for r in range(rounds):
+        seed = base_seed + r
+        if not agents_only:
+            print(f"\n----- Round {r + 1} of {rounds} -----")
+            engine = play_game(board, seed, mode)
+            if engine is None:
+                print("Tournament abandoned.")
                 return
-            elif cmd in ("o", "open", "submit"):
-                engine.open_chest()
-            elif cmd in ("l", "load") and arg:
-                engine.load(arg)
-            elif cmd in ("c", "comp", "compute") and arg:
-                val = engine.compute(arg)
-                print(f"Computed {arg} = {engine.format_value(arg, val, plain)}")
-            elif cmd in ("s", "store") and arg:
-                engine.store(arg)
-            elif cmd in ("f", "forget") and arg:
-                engine.forget(arg)
-            elif cmd in ("i", "insp", "inspect") and arg:
-                ok = engine.inspect(arg)
-                print(f"Inspector says: {'ACCEPTED' if ok else 'REJECTED!'}")
-            else:
-                print("Unknown command or missing node. Type 'help' for commands.")
-        except IllegalMoveError as exc:
-            print(f"Illegal move: {exc}")
-
-    print_autopsy(engine, plain)
-    compare_against_ai(board, engine, agents)
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Play Pebble Trouble against AI agents.")
-    parser.add_argument(
-        "--board",
-        choices=list(BOARDS.keys()),
-        default="classic",
-        help="Board to play (default: classic).",
-    )
-    parser.add_argument("--seed", type=int, default=None, help="Random seed for reproducible rolls.")
-    parser.add_argument("--plain", action="store_true", help="Show raw integers instead of arcane sigils.")
-    parser.add_argument(
-        "--benchmark",
-        type=int,
-        default=0,
-        help="Skip interactive play and benchmark AI agents for N trials.",
-    )
-    args = parser.parse_args()
-    board = BOARDS[args.board]()
-
-    if args.benchmark > 0:
-        agents = get_agents_for_board(board.name)
-        print(f"Benchmarking {board.name} over {args.benchmark} trials:")
+            card["You"].append((engine.stats.coins, bool(engine.stats.won)))
+            print(f"Round {r + 1}: {'chest opened' if engine.stats.won else 'no chest'}, {engine.stats.coins} coins.")
         for agent in agents:
-            win_rate, avg_coins = benchmark_agent(board, agent, trials=args.benchmark)
-            print(f"  {agent.name:<18} win={win_rate * 100:5.1f}%  avg_coins={avg_coins:6.2f}  ({agent.description})")
+            st = agent.play(GameEngine(board, seed=seed))
+            card[agent.name].append((st.coins, bool(st.won)))
+
+    def key(name: str) -> Tuple[int, float]:
+        rows = card[name]
+        return (-sum(won for _, won in rows), sum(c for c, _ in rows) / rounds)
+
+    ranking = sorted(card, key=key)
+    print(f"\nScorecard: {rounds} rounds on {board.name}, seeds {base_seed} to {base_seed + rounds - 1}.")
+    print("Coins spent in each round; '+' means the chest opened, '-' that it did not.")
+    head = f"{'rank':<5}{'player':<18}" + "".join(f"{r + 1:>5}" for r in range(rounds)) + f" |{'chests':>7}{'avg coins':>11}"
+    print(head)
+    print("-" * len(head))
+    for rank, name in enumerate(ranking, 1):
+        rows = card[name]
+        cells = "".join(f"{f'{c}' + ('+' if won else '-'):>5}" for c, won in rows)
+        print(f"{rank:<5}{name:<18}{cells} |{sum(w for _, w in rows):>7}{sum(c for c, _ in rows) / rounds:>11.1f}")
+    print("Rank: by chests opened, then by average coins (Example 2.3 and Table 1 of the paper).")
+
+
+# ------------------------------------------------------------------------ main
+def positive_int(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return value
+
+
+def format_blocks(blocks: Sequence[int]) -> str:
+    """(3, 3, 3, 2) -> '3 of 3 steps, 1 of 2 steps'."""
+    runs: List[List[int]] = []
+    for b in blocks:
+        if runs and runs[-1][0] == b:
+            runs[-1][1] += 1
+        else:
+            runs.append([b, 1])
+    return ", ".join(f"{count} of {length} step{'s' if length > 1 else ''}" for length, count in runs)
+
+
+def describe_agent(board: Board, agent: Agent) -> str:
+    if isinstance(agent, RoadAgent):
+        blocks = agent.blocks_for(board)
+        text = f"{agent.description} Blocks: {format_blocks(blocks)}. Expected {plan_cost(blocks, board):.2f} coins."
+        if agent.name == "best-plan":
+            text += f" {plan_road(board).optimal_plans} placements are equally good."
+        return text
+    return agent.description
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="pebble_trouble", description="Play Pebble Trouble against automatic players.")
+    parser.add_argument("--board", choices=list(BOARDS.keys()), default="classic", help="Board to play (default: classic).")
+    parser.add_argument("--seed", type=int, default=None,
+                        help="Seed of the dice, for a repeatable game. In a benchmark or a tournament, the first seed.")
+    parser.add_argument("--show", choices=DISPLAY_MODES, default="blind",
+                        help="What a slip shows: nothing (blind, the default), a sigil, or the number (plain).")
+    parser.add_argument("--plain", action="store_true", help="Same as --show plain.")
+    parser.add_argument("--benchmark", type=positive_int, default=None, metavar="N",
+                        help="No game: let the automatic players play N games each.")
+    parser.add_argument("--tournament", type=positive_int, nargs="?", const=10, default=None, metavar="ROUNDS",
+                        help="Play ROUNDS rounds (10 if omitted) and print the scorecard.")
+    parser.add_argument("--agents-only", action="store_true", help="With --tournament: the automatic players only.")
+    return parser
+
+
+def main(argv: Optional[Sequence[str]] = None) -> None:
+    args = build_parser().parse_args(argv)
+    board = BOARDS[args.board]()
+    mode = "plain" if args.plain else args.show
+
+    if args.benchmark is not None:
+        base = args.seed if args.seed is not None else 0
+        print(f"Benchmark on {board.name}: {args.benchmark} games each, seeds {base} to {base + args.benchmark - 1}.")
+        for agent in get_agents_for_board(board):
+            res = benchmark_agent(board, agent, trials=args.benchmark, base_seed=base)
+            gave_up = f"  gave up={res.gave_up_rate * 100:.1f}%" if res.gave_up_rate else ""
+            print(f"  {agent.name:<16} win={res.win_rate * 100:5.1f}%  avg_coins={res.average_coins:6.2f}{gave_up}"
+                  f"  ({describe_agent(board, agent)})")
+    elif args.tournament is not None:
+        base = args.seed if args.seed is not None else random.SystemRandom().randrange(1, 10**9)
+        tournament(board, args.tournament, base, mode, args.agents_only)
     else:
-        play_interactive(board, seed=args.seed, plain=args.plain)
+        play_interactive(board, seed=args.seed, mode=mode)
 
 
 if __name__ == "__main__":

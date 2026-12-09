@@ -1,9 +1,19 @@
+"""Boards of Pebble Trouble: the graph, the costs and the error rates.
+
+Version 2. A board is checked when it is built (``Board.validate``), and its
+tables cannot be changed afterwards.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Literal, Tuple
+from types import MappingProxyType
+from typing import Callable, Dict, List, Literal, Mapping, Tuple
 
 VerifierType = Literal["local", "e2e"]
+
+
+class BoardError(ValueError):
+    """Raised when a board or its parameters make no sense."""
 
 
 @dataclass(frozen=True)
@@ -14,22 +24,86 @@ class MoveCosts:
     inspect: int = 2
     forget: int = 0
 
+    def __post_init__(self) -> None:
+        for name in ("load", "compute", "store", "inspect", "forget"):
+            if getattr(self, name) < 0:
+                raise BoardError(f"The cost of '{name}' must not be negative.")
+
+
+def _add_one(value: int) -> int:
+    """The rule of the game: on an error the dungeon master adds one."""
+    return value + 1
+
 
 @dataclass(frozen=True)
 class Board:
     name: str
     description: str
-    inputs: Dict[str, int]
+    inputs: Mapping[str, int]
     steps: Tuple[str, ...]  # in topological order
-    preds: Dict[str, Tuple[str, ...]]
-    ops: Dict[str, Callable[[List[int]], int]]
+    preds: Mapping[str, Tuple[str, ...]]
+    ops: Mapping[str, Callable[[List[int]], int]]
     output: str
     capacity: int
     costs: MoveCosts
     verifier_type: VerifierType
-    noise_fn: Callable[[int], float]  # occupancy (counting new pebble) -> p(s)
-    error_perturbation: Callable[[int], int] = lambda val: val + 1
+    noise_fn: Callable[[int], float]  # occupancy (counting the new pebble) -> p(s)
+    error_perturbation: Callable[[int], int] = _add_one
 
+    def __post_init__(self) -> None:
+        # Freeze the tables, so that a board cannot be altered during a game.
+        object.__setattr__(self, "inputs", MappingProxyType(dict(self.inputs)))
+        object.__setattr__(self, "steps", tuple(self.steps))
+        object.__setattr__(self, "preds", MappingProxyType({k: tuple(v) for k, v in self.preds.items()}))
+        object.__setattr__(self, "ops", MappingProxyType(dict(self.ops)))
+        self.validate()
+
+    # ------------------------------------------------------------------ checks
+    def validate(self) -> None:
+        """Raise ``BoardError`` unless the board can be played."""
+        if not self.inputs:
+            raise BoardError("A board needs at least one input.")
+        if not self.steps:
+            raise BoardError("A board needs at least one step.")
+        if len(set(self.steps)) != len(self.steps):
+            raise BoardError("A step is listed twice.")
+        clash = set(self.steps) & set(self.inputs)
+        if clash:
+            raise BoardError(f"These vertices are both inputs and steps: {sorted(clash)}.")
+        for node in self.all_nodes:
+            if not node or "." in node or ";" in node or any(ch.isspace() for ch in node):
+                raise BoardError(f"The name {node!r} cannot be typed as a command.")
+        seen = set(self.inputs)
+        for step in self.steps:
+            if step not in self.preds or not self.preds[step]:
+                raise BoardError(f"The step '{step}' has no premises.")
+            if step not in self.ops:
+                raise BoardError(f"The step '{step}' has no operation.")
+            for pred in self.preds[step]:
+                if pred not in seen:
+                    raise BoardError(
+                        f"The premise '{pred}' of '{step}' is unknown or comes later. "
+                        "List the steps with premises before conclusions."
+                    )
+            if len(set(self.preds[step])) != len(self.preds[step]):
+                raise BoardError(f"The step '{step}' lists a premise twice.")
+            seen.add(step)
+        extra = (set(self.preds) | set(self.ops)) - set(self.steps)
+        if extra:
+            raise BoardError(f"Premises or operations are given for unknown steps: {sorted(extra)}.")
+        if self.output not in self.steps:
+            raise BoardError(f"The output '{self.output}' is not a step.")
+        if self.verifier_type not in ("local", "e2e"):
+            raise BoardError("The inspector must be 'local' or 'e2e'.")
+        need = max(len(self.preds[s]) for s in self.steps) + 1
+        if self.capacity < need:
+            raise BoardError(f"The memory has {self.capacity} slots and the largest step needs {need}.")
+        for occ in range(1, self.capacity + 1):
+            p = self.noise_fn(occ)
+            if not 0.0 <= p <= 1.0:
+                raise BoardError(f"The error rate at {occ} slots is {p}, which is not a probability.")
+
+    # ----------------------------------------------------------------- queries
     @property
     def all_nodes(self) -> Tuple[str, ...]:
         return tuple(self.inputs.keys()) + self.steps
@@ -37,27 +111,48 @@ class Board:
     def true_values(self) -> Dict[str, int]:
         vals = dict(self.inputs)
         for v in self.steps:
-            pred_vals = [vals[u] for u in self.preds[v]]
-            vals[v] = self.ops[v](pred_vals)
+            vals[v] = self.ops[v]([vals[u] for u in self.preds[v]])
         return vals
+
+    def is_path(self) -> bool:
+        """True if the board is one chain: one input, and each step uses the vertex before it."""
+        if len(self.inputs) != 1:
+            return False
+        prev = next(iter(self.inputs))
+        for step in self.steps:
+            if self.preds[step] != (prev,):
+                return False
+            prev = step
+        return self.output == self.steps[-1]
+
+    def diagram(self) -> str:
+        """One line that shows the graph, made from the board's own tables."""
+        if self.is_path():
+            first = next(iter(self.inputs))
+            if len(self.steps) <= 3:
+                return " -> ".join((first,) + self.steps) + " (chest)"
+            return f"{first} -> {self.steps[0]} -> ... -> {self.steps[-1]} (chest)"
+        parts = []
+        for step in self.steps:
+            tag = " (chest)" if step == self.output else ""
+            parts.append(f"{', '.join(self.preds[step])} -> {step}{tag}")
+        return "   |   ".join(parts)
 
 
 def classic_board() -> Board:
-    """The 6-node board from Section 2 (Example 2.2) of the paper."""
+    """The 6-vertex board of Section 2 of the paper (Figure 1, Example 2.2)."""
     return Board(
         name="classic",
         description=(
-            "Classic 6-node board (A, B, C -> D, E -> F). Local inspector checks "
-            "one step against its premises in memory. Error rate jumps from 1/6 "
-            "(<=3 slots) to 1/2 (4 slots)."
+            "The board of the paper: A, B and C are in the library; D = A + B, "
+            "E = B x C, F = D + E opens the chest. The inspector checks one step "
+            "against its premises, which must be in memory. A compute goes wrong "
+            "with probability 1/6 when at most 3 slots are filled, counting the "
+            "new one, and 1/2 when 4 are."
         ),
         inputs={"A": 2, "B": 3, "C": 4},
         steps=("D", "E", "F"),
-        preds={
-            "D": ("A", "B"),
-            "E": ("B", "C"),
-            "F": ("D", "E"),
-        },
+        preds={"D": ("A", "B"), "E": ("B", "C"), "F": ("D", "E")},
         ops={
             "D": lambda xs: xs[0] + xs[1],
             "E": lambda xs: xs[0] * xs[1],
@@ -67,21 +162,36 @@ def classic_board() -> Board:
         capacity=4,
         costs=MoveCosts(load=1, compute=1, store=1, inspect=2, forget=0),
         verifier_type="local",
-        noise_fn=lambda occ: (1 / 6) if occ <= 3 else (3 / 6),
+        noise_fn=lambda occ: (1 / 6) if occ <= 3 else (1 / 2),
     )
 
 
-def long_road_board(length: int = 20, inspect_cost: int = 2, p: float = 1 / 6) -> Board:
-    """The 20-step path from Section 2.2 and Example 8.3 of the paper."""
+def long_road_board(length: int = 20, inspect_cost: int = 2, p: float = 1 / 6,
+                    transfer_cost: int = 0) -> Board:
+    """The Long Road of Section 2.2 and Example 8.3: a path of `length` steps.
+
+    The steps are x_i = 3 x_{i-1} + 7 + i in the integers. Version 1 reduced
+    them modulo 9973, and then the errors of a long block could cancel. Without
+    the modulus a block is correct exactly when no error occurred in it, which
+    is assumption (N) of Section 8.
+    """
+    if length < 1:
+        raise BoardError("The road needs at least one step.")
+    if not 0.0 <= p <= 1.0:
+        raise BoardError("The error rate p must lie between 0 and 1.")
+    if inspect_cost < 0 or transfer_cost < 0:
+        raise BoardError("Costs must not be negative.")
     steps = tuple(f"X{i}" for i in range(1, length + 1))
     preds = {f"X{i}": (f"X{i - 1}",) for i in range(1, length + 1)}
-    ops = {f"X{i}": (lambda xs, i=i: (xs[0] * 3 + 7 + i) % 9973) for i in range(1, length + 1)}
+    ops = {f"X{i}": (lambda xs, i=i: 3 * xs[0] + 7 + i) for i in range(1, length + 1)}
+    free = "Loads and stores are free." if transfer_cost == 0 else f"A load or a store costs {transfer_cost}."
     return Board(
         name="long_road",
         description=(
-            f"The Long Road ({length}-step path X0 -> X{length}). End-to-end inspector "
-            f"checks whether a node's value is truly correct (cost {inspect_cost}). "
-            f"Transfers are free so costs match Example 8.3 (g=1, C={inspect_cost}, p={p:.3f})."
+            f"The Long Road: a path of {length} steps from X0 to X{length}. The inspector "
+            f"says whether a value in memory is correct, and does not need the value "
+            f"before it. An inspection costs {inspect_cost}. {free} Every compute goes wrong "
+            f"with probability {p:.3f}."
         ),
         inputs={"X0": 1},
         steps=steps,
@@ -89,7 +199,7 @@ def long_road_board(length: int = 20, inspect_cost: int = 2, p: float = 1 / 6) -
         ops=ops,
         output=f"X{length}",
         capacity=3,
-        costs=MoveCosts(load=0, compute=1, store=0, inspect=inspect_cost, forget=0),
+        costs=MoveCosts(load=transfer_cost, compute=1, store=transfer_cost, inspect=inspect_cost, forget=0),
         verifier_type="e2e",
         noise_fn=lambda _occ: p,
     )

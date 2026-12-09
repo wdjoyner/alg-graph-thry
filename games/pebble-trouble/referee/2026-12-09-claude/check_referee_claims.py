@@ -4,7 +4,8 @@ Run from the folder games/pebble-trouble:
 
     python3 referee/2026-12-09-claude/check_referee_claims.py
 
-It imports Neon's package unmodified and uses only the standard library.
+It tests version 1 of the package, Neon's code as submitted, which is kept
+unchanged in original/v1. It uses only the standard library.
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ from contextlib import redirect_stdout
 from fractions import Fraction
 from itertools import product
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "original", "v1"))
 
 from pebble_trouble import agents, boards, cli, engine  # noqa: E402
 
