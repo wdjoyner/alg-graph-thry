@@ -42,5 +42,18 @@ F. Defects reproduced (each [ok] confirms a point of the report)
   [ok] V5. a rejected slip taken to the chest gets the lesson 'a slip that was never certified', and the trace has 24 lines
   [ok] V5. words after a command are ignored without a message
   [ok] V6. any code that holds the engine can read a face-down slip (D.1.value = 6) and the die (engine._erred = [('D', 1)])
+G. ChatGPT's report on version 2 (each [ok] confirms a point of that report)
+  [ok] M2. seed 47253: D.1 = 6 and D.2 = 5 show the same sigil #bf43
+  [ok] M2. the marks of D = 5 and D = 6 coincide for 7 of the seeds below 400,000 (about 1 in 65,536)
+  [ok] M4. x1 = x0 + 1, x2 = 0 with p = 1/2: a block of two is right in 0.497 of 20,000 games, and plan_road accepts the board and plans as if it were 0.25 (it chooses (1, 1))
+  [ok] M4. when a forget costs 1 coin the forecast is 57.6 and 3,000 games average 97.1
+  [ok] M5. one step at three slots: (1 - q)^60 = 2.05e-47
+  [ok] M5. one step at four slots: (1 - q)^60 = 8.67e-19
+  [ok] M5. a block of 2: (1 - q)^60 = 1.27e-31
+  [ok] M5. a block of 3: (1 - q)^60 = 2.99e-23
+  [ok] M5. a block of 5: (1 - q)^60 = 4.05e-14
+  [ok] S2. a benchmark of the roster on a road with p = 1 stops with a ValueError: Every compute fails on this board (p = 1), so no plan can finish.
+  [ok] S3. version 2 accepts: vertices A and a; a cost that is not a number (NaN); an infinite cost; an operation that returns text
+  [ok] S5. (2^56 - 1) / 2^56 is 1.0 in floating point, so a roll could in principle be 1
 
 ALL CHECKS PASSED

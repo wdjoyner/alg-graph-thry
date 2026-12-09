@@ -1,6 +1,6 @@
 """Pebble Trouble at the terminal.
 
-Version 2. The slips lie face down by default (``--show blind``), as the
+Version 2.1. The slips lie face down by default (``--show blind``), as the
 sealed slip rule of the paper requires. ``--show sigil`` shows a mark that
 tells whether two values of a vertex are equal, and ``--show plain`` shows the
 numbers.
@@ -43,7 +43,10 @@ Commands (several on one line, separated by ';'):
   store <N>     (s)  copy the slip of N from memory into the library
   forget <N>    (f)  empty the slot of N (free)
   step <k>           path boards: k times, compute the next step and forget the one before
-  open               try the chest with the newest stored output; 'open F.2' names one
+  open               try the chest with a stored output: a certified one if there is one,
+                     otherwise the newest; 'open F.2' names one
+  library [N]        every slip in the library, or every stored slip of N
+  prov <slip>        provenance: the slips that a slip was computed from, back to the inputs
   log [n]            the last n moves (10 if n is omitted)
   rules              the rules of the game
   help          (h)  this list
@@ -67,7 +70,7 @@ def render_state(engine: GameEngine, mode: str) -> None:
         for slip in engine.library.get(node, []):
             shelf.append(show_slip(engine, slip, mode, with_status=slip.version != 0))
     if len(shelf) > 8:
-        shelf = shelf[: len(b.inputs)] + ["..."] + shelf[-5:]
+        shelf = shelf[: len(b.inputs)] + ["..."] + shelf[-5:] + ["('library' shows all)"]
     mem = ", ".join(show_slip(engine, s, mode) for s in engine.memory.values()) or "(empty)"
     occ = len(engine.memory)
     if occ < b.capacity:
@@ -136,7 +139,9 @@ def autopsy_lines(engine: GameEngine) -> List[str]:
             ancestry.add(sid)
             stack.extend(slips[sid].premises)
     lines.append("How the wrong value reached the chest:")
+    events: List[Tuple[str, int, str]] = []   # (kind, move, text)
     trap = False
+    rejected_used = None
     for index, rec in enumerate(engine.history, 1):
         sid = rec.slip
         if sid is None or sid not in ancestry or not wrong(sid):
@@ -146,24 +151,44 @@ def autopsy_lines(engine: GameEngine) -> List[str]:
         if rec.action == "compute":
             if sid in reveal.errors:
                 extra = f" Its premise {', '.join(bad)} was wrong as well." if bad else ""
-                lines.append(f"  Move {index}: the die failed at {label} (error rate {reveal.error_rates[sid]:.3f}). "
-                             f"It reads {slip.value}, and {sid[0]} is {right}.{extra}")
+                events.append(("error", index, f"the die failed at {label} (error rate {reveal.error_rates[sid]:.3f}). "
+                               f"It reads {slip.value}, and {sid[0]} is {right}.{extra}"))
             else:
-                lines.append(f"  Move {index}: {label} was computed without error from a wrong {', '.join(bad)}. "
-                             f"It reads {slip.value}, and {sid[0]} is {right}.")
+                events.append(("inherit", index, f"{label} was computed without error from a wrong {', '.join(bad)}. "
+                               f"It reads {slip.value}, and {sid[0]} is {right}."))
         elif rec.action == "store":
-            lines.append(f"  Move {index}: {label} went into the library, {engine.status(sid)}.")
+            events.append(("store", index, f"{label} went into the library, {engine.status(sid)}."))
         elif rec.action == "load":
-            lines.append(f"  Move {index}: {label} came back from the library.")
+            events.append(("load", index, f"{label} came back from the library."))
         elif rec.action == "inspect" and rec.inspect_passed:
             trap = True
-            lines.append(f"  Move {index}: the inspector accepted the step {label}. "
-                         f"Its premise {', '.join(bad)} was never certified.")
+            events.append(("accept", index, f"the inspector accepted the step {label}. "
+                           f"Its premise {', '.join(bad)} was never certified."))
         elif rec.action == "inspect":
-            lines.append(f"  Move {index}: the inspector rejected {label}, and it was used all the same.")
+            rejected_used = label
+            events.append(("reject", index, f"the inspector rejected {label}, and it was used all the same."))
         elif rec.action == "open":
-            lines.append(f"  Move {index}: the chest was tried with {label} = {slip.value}. It stayed shut.")
-    if trap:
+            events.append(("open", index, f"the chest was tried with {label} = {slip.value}. It stayed shut."))
+    # A long run of slips that only inherited the error becomes one line.
+    i = 0
+    while i < len(events):
+        j = i
+        while j < len(events) and events[j][0] == "inherit":
+            j += 1
+        if j - i >= 3:
+            first = engine.history[events[i][1] - 1].slip
+            last = engine.history[events[j - 1][1] - 1].slip
+            lines.append(f"  Moves {events[i][1]} to {events[j - 1][1]}: {label_of(first)} to {label_of(last)} were each "
+                         f"computed without error from the wrong slip before it. {label_of(last)} reads "
+                         f"{slips[last].value}, and {last[0]} is {truth[last[0]]}.")
+            i = j
+        else:
+            lines.append(f"  Move {events[i][1]}: {events[i][2]}")
+            i += 1
+    if rejected_used:
+        lines.append(f"Lesson: the inspector had rejected {rejected_used}. A rejected slip is known to be wrong, "
+                     "and so is everything computed from it.")
+    elif trap:
         lines.append("Lesson: the inspector checks a step, not its premises. Only certified slips are safe to build on.")
     else:
         lines.append("Lesson: a slip that was never certified went into the chest.")
@@ -187,9 +212,6 @@ def compare_against_ai(board: Board, human: GameEngine, agents: Sequence[Agent])
 
 
 # ------------------------------------------------------------------- commands
-MOVE_WORDS = ("l", "load", "c", "comp", "compute", "s", "store", "f", "forget", "i", "insp", "inspect")
-
-
 def parse_slip_name(raw: str, node_map: Dict[str, str]) -> Tuple[str, Optional[int]]:
     """'d.2' -> ('D', 2); 'd' -> ('D', None)."""
     name, dot, version = raw.partition(".")
@@ -201,6 +223,18 @@ def parse_slip_name(raw: str, node_map: Dict[str, str]) -> Tuple[str, Optional[i
     return node, int(version)
 
 
+class CommandError(ValueError):
+    """A line that is not a command. Nothing happens and nothing is charged."""
+
+
+def positive_number(cmd: str, arg: Optional[str], default: int) -> int:
+    if arg is None:
+        return default
+    if not arg.isdigit() or int(arg) < 1:
+        raise CommandError(f"'{cmd}' takes a positive number, as in '{cmd} 3', not '{arg}'.")
+    return int(arg)
+
+
 def do_step(engine: GameEngine, count: int, mode: str) -> None:
     board = engine.board
     if not board.is_path():
@@ -210,21 +244,75 @@ def do_step(engine: GameEngine, count: int, mode: str) -> None:
     if not held:
         raise IllegalMoveError("Load a value first.")
     pos = max(held)
+    if pos + 1 >= len(nodes):
+        raise IllegalMoveError("The road ends here.")
     done = []
-    for _ in range(count):
-        if pos + 1 >= len(nodes):
-            break
-        slip = engine.compute(nodes[pos + 1])
-        engine.forget(nodes[pos])
-        done.append(show_slip(engine, slip, mode, with_status=False))
-        pos += 1
-    print(f"Computed {', '.join(done) if done else 'nothing: the road ends here'}.")
+    try:
+        for _ in range(count):
+            if pos + 1 >= len(nodes):
+                break
+            slip = engine.compute(nodes[pos + 1])
+            engine.forget(nodes[pos])
+            done.append(show_slip(engine, slip, mode, with_status=False))
+            pos += 1
+    finally:
+        if done:
+            print(f"Computed {', '.join(done)}.")
+
+
+def print_library(engine: GameEngine, node: Optional[str], mode: str) -> None:
+    nodes = [node] if node else list(engine.board.all_nodes)
+    shown = False
+    for n in nodes:
+        slips = engine.library.get(n, [])
+        if slips:
+            shown = True
+            print(f"  {n}: " + ", ".join(show_slip(engine, slip, mode) for slip in slips))
+    if not shown:
+        print(f"  The library has no slip of {node}." if node else "  The library is empty.")
+
+
+def print_provenance(engine: GameEngine, slip: Slip, mode: str) -> None:
+    """The slips that `slip` was computed from, back to the inputs. Each slip is expanded once."""
+    seen = set()
+    stack = [(slip.id, 0)]
+    while stack:
+        sid, depth = stack.pop()
+        here = engine.slips[sid]
+        again = sid in seen and here.premises
+        print("  " + "    " * depth + ("from " if depth else "") + show_slip(engine, here, mode)
+              + (" (see above)" if again else ""))
+        if not again:
+            seen.add(sid)
+            stack.extend((p, depth + 1) for p in reversed(here.premises))
+
+
+ARITY = {  # command -> (least, most) number of words after it
+    "h": (0, 0), "help": (0, 0), "rules": (0, 0), "q": (0, 0), "quit": (0, 0),
+    "log": (0, 1), "step": (0, 1), "library": (0, 1), "lib": (0, 1),
+    "o": (0, 1), "open": (0, 1), "submit": (0, 1),
+    "prov": (1, 1), "provenance": (1, 1),
+    "l": (1, 1), "load": (1, 1), "c": (1, 1), "comp": (1, 1), "compute": (1, 1),
+    "s": (1, 1), "store": (1, 1), "f": (1, 1), "forget": (1, 1), "i": (1, 1), "insp": (1, 1), "inspect": (1, 1),
+}
 
 
 def run_command(engine: GameEngine, raw: str, node_map: Dict[str, str], mode: str) -> bool:
-    """Carry out one command. Returns False if the player quits."""
+    """Carry out one command. Returns False if the player quits.
+
+    A line that is not a command raises CommandError before anything happens.
+    """
     parts = raw.split()
-    cmd, arg = parts[0].lower(), (parts[1] if len(parts) > 1 else None)
+    cmd, args = parts[0].lower(), parts[1:]
+    if cmd not in ARITY:
+        raise CommandError(f"'{parts[0]}' is not a command. Type 'help' for the commands.")
+    least, most = ARITY[cmd]
+    if len(args) < least:
+        raise CommandError(f"'{cmd}' needs a vertex or a slip, as in '{cmd} D'.")
+    if len(args) > most:
+        raise CommandError(f"'{raw}' has too many words. '{cmd}' takes "
+                           + ("nothing after it." if most == 0 else "one word after it."))
+    arg = args[0] if args else None
     if cmd in ("h", "help"):
         print(HELP)
     elif cmd == "rules":
@@ -232,19 +320,35 @@ def run_command(engine: GameEngine, raw: str, node_map: Dict[str, str], mode: st
     elif cmd in ("q", "quit"):
         return False
     elif cmd == "log":
-        print_log(engine, int(arg) if arg and arg.isdigit() else 10)
+        print_log(engine, positive_number(cmd, arg, 10))
+    elif cmd in ("library", "lib"):
+        node = parse_slip_name(arg, node_map)[0] if arg else None
+        if node is not None:
+            engine._validate_node(node)
+        print_library(engine, node, mode)
+    elif cmd in ("prov", "provenance"):
+        node, version = parse_slip_name(arg, node_map)
+        engine._validate_node(node)
+        if version is None:
+            held = engine.memory.get(node) or (engine.library.get(node) or [None])[-1]
+            if held is None:
+                raise IllegalMoveError(f"There is no slip of '{node}' in memory or in the library.")
+            slip = held
+        elif (node, version) in engine.slips:
+            slip = engine.slips[(node, version)]
+        else:
+            raise IllegalMoveError(f"No slip {label_of((node, version))} has been made.")
+        print_provenance(engine, slip, mode)
     elif cmd in ("o", "open", "submit"):
         node, version = parse_slip_name(arg, node_map) if arg else (engine.board.output, None)
         if node != engine.board.output:
             raise IllegalMoveError(f"The chest takes {engine.board.output}, not {node}.")
-        won = engine.open_chest(version)
+        slip = engine.chest_candidate(version)
+        print(f"The chest is tried with {slip.label} ({engine.status(slip.id)}).")
+        won = engine.open_chest(slip.version)
         print("The chest opens!" if won else "The chest stays shut.")
     elif cmd == "step":
-        do_step(engine, int(arg) if arg and arg.isdigit() else 1, mode)
-    elif cmd not in MOVE_WORDS:
-        print("Unknown command. Type 'help' for the commands.")
-    elif arg is None:
-        print(f"'{cmd}' needs a vertex. Type 'help' for the commands.")
+        do_step(engine, positive_number(cmd, arg, 1), mode)
     elif cmd in ("l", "load"):
         node, version = parse_slip_name(arg, node_map)
         slip = engine.load(node, version)
@@ -290,6 +394,9 @@ def play_game(board: Board, seed: Optional[int], mode: str) -> Optional[GameEngi
                 if not run_command(engine, raw, node_map, mode):
                     print("Game abandoned.")
                     return None
+            except CommandError as exc:
+                print(f"Not understood: {exc}")
+                break  # the rest of the line is skipped
             except IllegalMoveError as exc:
                 print(f"Illegal move: {exc}")
                 break  # the rest of the line is skipped
@@ -318,7 +425,7 @@ def tournament(board: Board, rounds: int, base_seed: int, mode: str, agents_only
     card: Dict[str, List[Tuple[int, bool]]] = {agent.name: [] for agent in agents}
     if not agents_only:
         card = {"You": [], **card}
-        print(f"\n=== Pebble Trouble tournament: {rounds} rounds on {board.name} ===")
+        print(f"\n=== Pebble Trouble tournament: {rounds} round{'s' if rounds > 1 else ''} on {board.name} ===")
         print(board.description)
         print(HELP)
     for r in range(rounds):
@@ -340,7 +447,8 @@ def tournament(board: Board, rounds: int, base_seed: int, mode: str, agents_only
         return (-sum(won for _, won in rows), sum(c for c, _ in rows) / rounds)
 
     ranking = sorted(card, key=key)
-    print(f"\nScorecard: {rounds} rounds on {board.name}, seeds {base_seed} to {base_seed + rounds - 1}.")
+    which = f"seed {base_seed}" if rounds == 1 else f"seeds {base_seed} to {base_seed + rounds - 1}"
+    print(f"\nScorecard: {rounds} round{'s' if rounds > 1 else ''} on {board.name}, {which}.")
     print("Coins spent in each round; '+' means the chest opened, '-' that it did not.")
     head = f"{'rank':<5}{'player':<18}" + "".join(f"{r + 1:>5}" for r in range(rounds)) + f" |{'chests':>7}{'avg coins':>11}"
     print(head)

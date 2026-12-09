@@ -1,12 +1,13 @@
 """Checks behind Claude's referee report on version 2 of Pebble Trouble.
 
-Run from the folder games/pebble-trouble (about two minutes):
+Run from the folder games/pebble-trouble (about a minute):
 
     python3 referee/2026-12-09-claude/check_referee_claims_v2.py
 
-Standard library only. It tests the package in pebble_trouble/ as it stood at
-commit 1f7a669 (version 2). Sections A to E look for faults and find none.
-Section F reproduces the defects that the report lists.
+Standard library only. It tests version 2 of the package (commit 1f7a669),
+which is kept unchanged in original/v2. Sections A to E look for faults and
+find none. Section F reproduces the defects that Claude's report lists, and
+section G the points of ChatGPT's report on version 2.
 """
 from __future__ import annotations
 
@@ -25,7 +26,7 @@ from collections import deque
 from fractions import Fraction
 from unittest import mock
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "original", "v2"))
 
 from pebble_trouble import agents, boards, cli  # noqa: E402
 from pebble_trouble.boards import Board, MoveCosts  # noqa: E402
@@ -486,6 +487,71 @@ leak.load("A"); leak.load("B")
 slip = leak.compute("D")
 check(f"V6. any code that holds the engine can read a face-down slip ({slip.label}.value = {slip.value}) and the die "
       f"(engine._erred = {sorted(leak._erred)})", slip.value == 6 and leak._erred == {("D", 1)})
+
+# ---------------------------------------------------------------------------
+print("G. ChatGPT's report on version 2 (each [ok] confirms a point of that report)")
+engine = GameEngine(boards.classic_board(), seed=47253)
+engine.load("A"); engine.load("B")
+first = engine.compute("D")
+engine.forget("D")
+second = engine.compute("D")
+check(f"M2. seed 47253: D.1 = {first.value} and D.2 = {second.value} show the same sigil "
+      f"{engine.format_value(first, 'sigil')}", first.value != second.value
+      and engine.format_value(first, "sigil") == engine.format_value(second, "sigil") == "#bf43")
+same = sum(hashlib.sha256(f"{s}:classic:D:5".encode()).hexdigest()[:4] == hashlib.sha256(f"{s}:classic:D:6".encode()).hexdigest()[:4]
+           for s in range(400_000))
+check(f"M2. the marks of D = 5 and D = 6 coincide for {same} of the seeds below 400,000 (about 1 in 65,536)", 2 <= same <= 14)
+
+mask = Board(name="mask", description="", inputs={"X0": 5}, steps=("X1", "X2"), preds={"X1": ("X0",), "X2": ("X1",)},
+             ops={"X1": lambda x: x[0] + 1, "X2": lambda x: 0}, output="X2", capacity=3,
+             costs=MoveCosts(load=0, store=0), verifier_type="e2e", noise_fn=lambda _o: 0.5)
+right = 0
+for seed in range(20_000):
+    game = GameEngine(mask, seed=seed)
+    game.load("X0"); game.compute("X1"); game.forget("X0"); game.compute("X2")
+    right += game.inspect("X2")
+plan = agents.plan_road(mask)
+check(f"M4. x1 = x0 + 1, x2 = 0 with p = 1/2: a block of two is right in {right / 20_000:.3f} of 20,000 games, and "
+      f"plan_road accepts the board and plans as if it were 0.25 (it chooses {plan.blocks})",
+      abs(right / 20_000 - 0.5) < 0.02 and plan.blocks == (1, 1))
+costly = dataclasses.replace(boards.long_road_board(), costs=MoveCosts(load=0, compute=1, store=0, inspect=2, forget=1))
+forecast = agents.plan_road(costly).expected_coins
+played = agents.benchmark_agent(costly, agents.RoadAgent(None), trials=3000).average_coins
+check(f"M4. when a forget costs 1 coin the forecast is {forecast:.1f} and 3,000 games average {played:.1f}",
+      abs(forecast - 57.6) < 1e-9 and played > 90)
+
+for label, q, expected in (("one step at three slots", 5 / 6, 2.05e-47), ("one step at four slots", 1 / 2, 8.67e-19),
+                           ("a block of 2", (5 / 6) ** 2, 1.27e-31), ("a block of 3", (5 / 6) ** 3, 2.99e-23),
+                           ("a block of 5", (5 / 6) ** 5, 4.05e-14)):
+    check(f"M5. {label}: (1 - q)^60 = {(1 - q) ** 60:.3g}", abs((1 - q) ** 60 / expected - 1) < 0.01)
+
+try:
+    for agent in agents.get_agents_for_board(boards.long_road_board(p=1.0)):
+        agents.benchmark_agent(boards.long_road_board(p=1.0), agent, trials=2)
+    stopped = None
+except ValueError as exc:
+    stopped = str(exc)
+check(f"S2. a benchmark of the roster on a road with p = 1 stops with a ValueError: {stopped}", stopped is not None)
+
+accepted = []
+for why, make in (
+    ("vertices A and a", lambda: Board(name="t", description="", inputs={"A": 1, "a": 2}, steps=("B",),
+                                       preds={"B": ("A", "a")}, ops={"B": lambda x: x[0] + x[1]}, output="B", capacity=3,
+                                       costs=MoveCosts(), verifier_type="local", noise_fn=lambda _o: 0.1)),
+    ("a cost that is not a number (NaN)", lambda: MoveCosts(load=float("nan"))),
+    ("an infinite cost", lambda: MoveCosts(load=float("inf"))),
+    ("an operation that returns text", lambda: Board(name="t", description="", inputs={"A": 1}, steps=("B",),
+                                                     preds={"B": ("A",)}, ops={"B": lambda x: "text"}, output="B",
+                                                     capacity=3, costs=MoveCosts(), verifier_type="local",
+                                                     noise_fn=lambda _o: 0.1)),
+):
+    try:
+        make()
+        accepted.append(why)
+    except Exception:  # noqa: BLE001
+        pass
+check(f"S3. version 2 accepts: {'; '.join(accepted)}", len(accepted) == 4)
+check("S5. (2^56 - 1) / 2^56 is 1.0 in floating point, so a roll could in principle be 1", (2**56 - 1) / 2**56 == 1.0)
 
 print()
 print("ALL CHECKS PASSED" if not FAILED else f"{len(FAILED)} CHECK(S) FAILED: {FAILED}")

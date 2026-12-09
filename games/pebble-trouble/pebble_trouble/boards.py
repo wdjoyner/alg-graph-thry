@@ -1,10 +1,15 @@
 """Boards of Pebble Trouble: the graph, the costs and the error rates.
 
-Version 2. A board is checked when it is built (``Board.validate``), and its
+Version 2.1. A board is checked when it is built (``Board.validate``), and its
 tables cannot be changed afterwards.
+
+The operations and the error rates of a board must be plain functions: the
+same arguments always give the same result, and calling them changes nothing.
+All the randomness of a game is in the engine's die.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Callable, Dict, List, Literal, Mapping, Tuple
@@ -26,7 +31,10 @@ class MoveCosts:
 
     def __post_init__(self) -> None:
         for name in ("load", "compute", "store", "inspect", "forget"):
-            if getattr(self, name) < 0:
+            cost = getattr(self, name)
+            if isinstance(cost, bool) or not isinstance(cost, (int, float)) or not math.isfinite(cost):
+                raise BoardError(f"The cost of '{name}' must be a finite number.")
+            if cost < 0:
                 raise BoardError(f"The cost of '{name}' must not be negative.")
 
 
@@ -49,6 +57,12 @@ class Board:
     verifier_type: VerifierType
     noise_fn: Callable[[int], float]  # occupancy (counting the new pebble) -> p(s)
     error_perturbation: Callable[[int], int] = _add_one
+    # Assumption (N) of Section 8, declared by the author of the board: a value
+    # computed from correct values is correct only if no error occurred on the
+    # way. It fails when a later step can hide an earlier error, as x -> 0
+    # does, or when two errors can cancel. The planner of path boards needs it.
+    # Nothing checks the declaration.
+    no_masking: bool = False
 
     def __post_init__(self) -> None:
         # Freeze the tables, so that a board cannot be altered during a game.
@@ -73,6 +87,11 @@ class Board:
         for node in self.all_nodes:
             if not node or "." in node or ";" in node or any(ch.isspace() for ch in node):
                 raise BoardError(f"The name {node!r} cannot be typed as a command.")
+        lowered: Dict[str, str] = {}
+        for node in self.all_nodes:
+            other = lowered.setdefault(node.lower(), node)
+            if other != node:
+                raise BoardError(f"The names {other!r} and {node!r} differ only in capitals, and commands ignore capitals.")
         seen = set(self.inputs)
         for step in self.steps:
             if step not in self.preds or not self.preds[step]:
@@ -100,8 +119,20 @@ class Board:
             raise BoardError(f"The memory has {self.capacity} slots and the largest step needs {need}.")
         for occ in range(1, self.capacity + 1):
             p = self.noise_fn(occ)
-            if not 0.0 <= p <= 1.0:
-                raise BoardError(f"The error rate at {occ} slots is {p}, which is not a probability.")
+            if isinstance(p, bool) or not isinstance(p, (int, float)) or not 0.0 <= p <= 1.0:
+                raise BoardError(f"The error rate at {occ} slots is {p!r}, which is not a probability.")
+        values = dict(self.inputs)
+        for node, value in values.items():
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise BoardError(f"The input '{node}' must be an integer, not {value!r}.")
+        for step in self.steps:
+            value = self.ops[step]([values[u] for u in self.preds[step]])
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise BoardError(f"The operation of '{step}' must give an integer, not {value!r}.")
+            wrong = self.error_perturbation(value)
+            if isinstance(wrong, bool) or not isinstance(wrong, int) or wrong == value:
+                raise BoardError(f"An error at '{step}' must give a different integer, not {wrong!r} for {value!r}.")
+            values[step] = value
 
     # ----------------------------------------------------------------- queries
     @property
@@ -139,6 +170,28 @@ class Board:
         return "   |   ".join(parts)
 
 
+def apprentice_board() -> Board:
+    """Level 0: one step. Trust the slip, or pay the inspector?"""
+    return Board(
+        name="apprentice",
+        description=(
+            "The apprentice's board: A and B are in the library, and C = A + B opens "
+            "the chest. One compute, which goes wrong with probability 1/6. Trust the "
+            "slip, or pay the inspector?"
+        ),
+        inputs={"A": 2, "B": 3},
+        steps=("C",),
+        preds={"C": ("A", "B")},
+        ops={"C": lambda xs: xs[0] + xs[1]},
+        output="C",
+        capacity=3,
+        costs=MoveCosts(load=1, compute=1, store=1, inspect=2, forget=0),
+        verifier_type="local",
+        noise_fn=lambda _occ: 1 / 6,
+        no_masking=True,
+    )
+
+
 def classic_board() -> Board:
     """The 6-vertex board of Section 2 of the paper (Figure 1, Example 2.2)."""
     return Board(
@@ -163,11 +216,12 @@ def classic_board() -> Board:
         costs=MoveCosts(load=1, compute=1, store=1, inspect=2, forget=0),
         verifier_type="local",
         noise_fn=lambda occ: (1 / 6) if occ <= 3 else (1 / 2),
+        no_masking=True,   # every error adds one and nothing subtracts
     )
 
 
 def long_road_board(length: int = 20, inspect_cost: int = 2, p: float = 1 / 6,
-                    transfer_cost: int = 0) -> Board:
+                    transfer_cost: int = 0, forget_cost: int = 0) -> Board:
     """The Long Road of Section 2.2 and Example 8.3: a path of `length` steps.
 
     The steps are x_i = 3 x_{i-1} + 7 + i in the integers. Version 1 reduced
@@ -179,7 +233,7 @@ def long_road_board(length: int = 20, inspect_cost: int = 2, p: float = 1 / 6,
         raise BoardError("The road needs at least one step.")
     if not 0.0 <= p <= 1.0:
         raise BoardError("The error rate p must lie between 0 and 1.")
-    if inspect_cost < 0 or transfer_cost < 0:
+    if inspect_cost < 0 or transfer_cost < 0 or forget_cost < 0:
         raise BoardError("Costs must not be negative.")
     steps = tuple(f"X{i}" for i in range(1, length + 1))
     preds = {f"X{i}": (f"X{i - 1}",) for i in range(1, length + 1)}
@@ -199,13 +253,15 @@ def long_road_board(length: int = 20, inspect_cost: int = 2, p: float = 1 / 6,
         ops=ops,
         output=f"X{length}",
         capacity=3,
-        costs=MoveCosts(load=transfer_cost, compute=1, store=transfer_cost, inspect=inspect_cost, forget=0),
+        costs=MoveCosts(load=transfer_cost, compute=1, store=transfer_cost, inspect=inspect_cost, forget=forget_cost),
         verifier_type="e2e",
         noise_fn=lambda _occ: p,
+        no_masking=True,   # x -> 3x + 7 + i is strictly increasing, and an error adds one
     )
 
 
 BOARDS = {
+    "apprentice": apprentice_board,
     "classic": classic_board,
     "long_road": long_road_board,
 }

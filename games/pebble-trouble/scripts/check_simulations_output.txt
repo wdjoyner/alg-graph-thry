@@ -43,11 +43,26 @@ D. The same seed gives the same dice (20,000 seeds)
 E. No masking on the Long Road
   [ok] 16 steps, all 65,535 patterns of errors: 0 leave the last value right (version 1: 4)
 F. What the sigils give away (100,000 seeds)
-     two computes of D agree in 72,137 games; D is then right in 0.9621 (exact 25/26 = 0.9615)
+     two computes of D agree in 72,136 games; D is then right in 0.9621 (exact 25/26 = 0.9615)
   [ok] equal sigils after two computes: right with probability 25/26, for 2 coins and no inspection
 G. The die is fair (first attempts at D, E and F for seeds 0 to 33,999,999: 102 million rolls)
   [ok] the fast loop below computes the same roll as the engine
+  [ok] a roll below 1/6 as a float is the same as an integer at most (2^53 - 1) // 6
      below 1/6: 0.166705 (+1.05 standard errors);  below 1/2: 0.500074 (+1.50)
   [ok] both rates are within 3 standard errors of 1/6 and 1/2
+H. Version 2.1: the apprentice's board, paid forgets, and a small retry limit
+  [ok] apprentice, trusting: 4.0000 coins (exact 4), chest in 0.8328 of games (exact 5/6 = 0.8333)
+  [ok] apprentice, step-by-step: 6.6037 coins (exact 6.6, standard error 0.0033), every chest opened
+     Long Road with forgets at 1 coin: best plan (2, 2, 2, 2, 2, 2, 2, 2, 2, 2), expected 90.8000
+     best-plan        coins  90.7215 (expected 90.8000, standard error 0.0785)
+  [ok] best-plan: the forecast counts the forgets correctly
+     blocks-of-2      coins  90.7215 (expected 90.8000, standard error 0.0785)
+  [ok] blocks-of-2: the forecast counts the forgets correctly
+     blocks-of-1      coins  99.9738 (expected 100.0000, standard error 0.0489)
+  [ok] blocks-of-1: the forecast counts the forgets correctly
+     blocks-of-5      coins 125.3308 (expected 125.3926, standard error 0.2239)
+  [ok] blocks-of-5: the forecast counts the forgets correctly
+  [ok] 3-slot-verified with a limit of 2 attempts gives up in 0.0811 of games (exact 1 - (35/36)^3 = 0.0810)
+  [ok] a road on which every compute fails: every player gives up, and none raises an error
 
 ALL CHECKS PASSED

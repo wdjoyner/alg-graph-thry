@@ -6,6 +6,8 @@ Referee: Claude (Anthropic), December 9, 2026. For David Joyner.
 
 **What I read and ran.** The four modules of `pebble_trouble/` (1,391 lines), the tests, the README and `revision-log-v2.md`. Everything below marked Level 1 is in `check_referee_claims_v2.py` in this folder (31 checks, about a minute; output in `check_referee_claims_v2_output.txt`), except the runs under other Python versions and the line coverage, which I ran by hand.
 
+**Addendum.** ChatGPT's report on version 2 arrived after this one. Part 2, at the end, assesses it. The defects of both reports are repaired in version 2.1 (`revision-log-v2.1.md`). The checks of both reports are in `check_referee_claims_v2.py`, which now has 44 and runs against version 2 as kept in `original/v2/`.
+
 **Verification levels.** 1: I computed or ran it. 2: I checked it by reading the code or the paper. 3: judgment.
 
 ## Verdict
@@ -77,3 +79,62 @@ None of this stands in the way of the Enchanted Forest. A tree has no shared anc
 - Play by hand at a real terminal, or on Windows and macOS. All play here was scripted under Linux.
 - Boards other than the two shipped, a diamond, a grid and paths of other lengths.
 - The paper. I compared the code with Sections 2 and 8 and Remarks 7.8 and 7.9 in the first round, and not again.
+
+## Part 2. ChatGPT's report on version 2
+
+Added December 9, 2026. ChatGPT's report is in `referee/2026-12-09-chatgpt/`. Section G of `check_referee_claims_v2.py` tests its claims against version 2.
+
+### Verdict
+
+**Accurate, and better than my own on the points that matter most.** Every concrete claim in it reproduces (Level 1), although ChatGPT could not run the code and says so. It found three real defects that I missed (M2, M4, S2), and one of them, the collision of sigils, I had dismissed in the first round as too unlikely to matter. It reached the same recommendation as I did, accept with minor revisions, and it found three of my six defects independently (V1, V5 and V6). I agree with nearly all of it, and version 2.1 makes the changes.
+
+### What I confirmed (Level 1)
+
+| ChatGPT's claim | Result |
+|---|---|
+| M2: seed 47253 gives D.1 = 6 and D.2 = 5 the same sigil, #bf43 | Confirmed. The marks of 5 and 6 at D coincide for 7 of the seeds below 400,000, about 1 in 65,536 as expected |
+| M3: T(2) = T(3) = 72/25, 57.6 coins, 114 placements, a_n = a_{n−2} + a_{n−3} | Confirmed, as in the first round |
+| M4: on x₁ = x₀ + 1, x₂ = 0 with p = 1/2 a block of two is right half the time, and the planner assumes a quarter | Confirmed: 0.497 of 20,000 games. The planner took the board without complaint |
+| M4: forget costs are not in the formula | Confirmed, and worse than the report suggests: with forgets at 1 coin the forecast was 57.6 and the games cost 97.1 |
+| M5: the five probabilities of exhausting 60 attempts | Confirmed, all five |
+| S1: the test for "certified" repeats work and can overflow the stack | Confirmed (my V1) |
+| S2: a road with p = 1 stops a benchmark of the roster with a ValueError | Confirmed |
+| S3: boards with vertices A and a, costs that are NaN or infinite, operations that return text | Confirmed: version 2 accepts all four |
+| S4: players can read hidden values | Confirmed (my V6) |
+| S5: a roll can round to 1.0 | Confirmed: (2⁵⁶ − 1)/2⁵⁶ is 1.0 in floating point. Four of the 2⁵⁶ values do this |
+| S6: `step nonsense` and `step -1` take a step; extra words are ignored | Confirmed (my V5) |
+
+### What ChatGPT found and I did not
+
+1. **M2, the collision.** ChatGPT had already said in the first round that four hexadecimal digits allow collisions (its S2). I did not act on it: version 2 kept four digits, and its README claimed that equal marks mean equal numbers. ChatGPT has now produced a game in which that is false. The repair ChatGPT prefers, a table of marks, is the right one, because equality is part of the voting model and should be exact.
+2. **M4, the hypotheses of the planner.** The masking example is simple and decisive, and the cost of a forget was simply missing.
+3. **S2, the exception at p = 1.** My version 2 capped the retries of every player and then let the planner raise an error before the player could give up.
+
+### What I found and ChatGPT did not
+
+V2 (false ties and a hang in `optimal_block_lengths`), V3 (the marks give the seed away) and V4 (`open` takes the newest F). ChatGPT did not run the code, and V2 and V4 are found by running it.
+
+### M6 and Section 11: the optimality of 16.8
+
+ChatGPT asks for a rigorous proof or an exhaustive optimization, and proposes an exact solver as research. It notes the difficulty correctly: with sealed slips the state is a belief, and recomputation makes arbitrarily many slips.
+
+My self-review had the exhaustive optimization for the classic board, with one slip of each vertex kept alive. ChatGPT's request made me look for a proof without that restriction, and there is one: `least-cost-classic-board.md`. It avoids the infinite state space by bounding the unavoidable moves directly and reducing the rest to a game with four states and no memory. It is my proof and no one has checked it.
+
+A general solver for small boards remains worth building. The proof suggests it need not carry every slip in its state.
+
+### Where I differ
+
+**E1. S1 and the Enchanted Forest.** The report says that caching certification "will become particularly important for the Enchanted Forest". A tree has no shared ancestors, and on a tree the old test was already linear. It matters for diamonds and grids.
+
+**E2. The Hall of Mirrors.** The report makes it the level of unreliable inspectors. In the paper it is the diamond on which an error cancels modulo 2. I raised this in the first round (C6). The inspector that errs is a good mechanic, and the three inspectors at three prices are a good way to play Section 7, but they need a name of their own.
+
+**E3. "Regression test coverage: Good."** The tests of version 2 covered 94% of the lines and no properties, and none of M2, M4 and S2 was caught by a test. One test even expected the exception of S2. I would have said "adequate for the two boards".
+
+**E4. The order of the new boards.** The report would build the Cursed Castle before imperfect inspectors, and lists the Enchanted Forest before both. I agree with that order. I still think the Castle needs its rules fixed in the paper first: what a second wizard costs, and how its errors depend on the first wizard's.
+
+**E5. The tutorial.** I agree that a three-vertex first level helps, and version 2.1 has it as a board. The interactive mock-ups in the report are for a graphical interface, which the report itself puts last.
+
+### Not taken up in version 2.1
+
+The amendment of Remark 7.9 (agreed by both of us; it belongs to the paper), the commands `legal` and `hint`, a voting player, the new boards, the three inspectors, and a graphical interface. `revision-log-v2.1.md` gives the reasons.
+

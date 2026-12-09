@@ -1,7 +1,7 @@
 """The dungeon master of Pebble Trouble: the rules, the die and the inspector.
 
-Version 2. What changed from version 1, and why, is in revision-log-v2.md.
-The main points:
+Version 2.1. What changed from version 1 is in revision-log-v2.md, and what
+changed from version 2 in revision-log-v2.1.md. The main points:
 
 * Every value is a *slip* with an identity, such as ``D.2`` for the second
   compute of D. A slip remembers which slips it was computed from. This is the
@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import random
+import secrets
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -105,10 +106,15 @@ class Reveal:
 
 
 class GameEngine:
-    def __init__(self, board: Board, seed: Optional[int] = None) -> None:
+    def __init__(self, board: Board, seed: Optional[int] = None, mark_salt: Optional[str] = None) -> None:
         self.board = board
         self.seed = seed if seed is not None else random.SystemRandom().randrange(1, 10**9)
         self._true_values = board.true_values()
+        # The marks of the sigil display. Their salt is independent of the seed of
+        # the dice, so that the marks tell nothing about the dice.
+        self._mark_salt = mark_salt if mark_salt is not None else secrets.token_hex(16)
+        self._marks: Dict[Tuple[str, int], str] = {}
+        self._marks_used: Dict[str, Set[str]] = {}
 
         # Every slip ever made, by identity.
         self.slips: Dict[SlipId, Slip] = {}
@@ -127,6 +133,7 @@ class GameEngine:
         self._rejected: Set[SlipId] = set()
         self._erred: Set[SlipId] = set()        # hidden until the game is over
         self._caught: Set[SlipId] = set()
+        self._certified: Set[SlipId] = set()    # a slip, once certified, stays certified
         self._rates: Dict[SlipId, float] = {}
         self._rolls: Dict[SlipId, float] = {}
 
@@ -136,23 +143,41 @@ class GameEngine:
 
     # ---------------------------------------------------------------- the die
     def _roll(self, node: str, attempt: int) -> float:
-        """A number in [0, 1) fixed by the seed, the board, the vertex and the attempt."""
+        """A number in [0, 1) fixed by the seed, the board, the vertex and the attempt.
+
+        The first 53 bits of a SHA-256 hash, so that the quotient is an exact
+        float below 1. That the rolls behave like independent uniform numbers
+        is a modeling assumption about the hash, tested in scripts/.
+        """
         key = f"{self.seed}|{self.board.name}|{node}|{attempt}".encode()
-        return int.from_bytes(hashlib.sha256(key).digest()[:7], "big") / 2**56
+        return (int.from_bytes(hashlib.sha256(key).digest()[:7], "big") >> 3) / 2**53
 
     # ---------------------------------------------------------------- display
     def format_value(self, slip: Slip, mode: str = "blind") -> str:
         """The face of a slip: nothing, a sigil, or the number.
 
-        A sigil depends on the vertex and the value. Two slips of the same
-        vertex have the same sigil exactly when their values are equal, and
-        sigils of different vertices tell nothing about each other.
+        Two slips of the same vertex have the same sigil exactly when their
+        values are equal. This is exact: the engine keeps a table of the marks
+        it has given out at each vertex and never gives one mark to two
+        values. Sigils of different vertices tell nothing about each other,
+        and no sigil tells anything about the dice.
         """
         if mode == "plain":
             return str(slip.value)
         if mode == "sigil":
-            text = f"{self.seed}:{self.board.name}:{slip.node}:{slip.value}"
-            return "#" + hashlib.sha256(text.encode()).hexdigest()[:4]
+            key = (slip.node, slip.value)
+            if key not in self._marks:
+                used = self._marks_used.setdefault(slip.node, set())
+                counter = 0
+                while True:
+                    text = f"{self._mark_salt}:{slip.node}:{slip.value}:{counter}"
+                    mark = "#" + hashlib.sha256(text.encode()).hexdigest()[:4]
+                    if mark not in used:
+                        break
+                    counter += 1
+                used.add(mark)
+                self._marks[key] = mark
+            return self._marks[key]
         if mode == "blind":
             return ""
         raise ValueError(f"Unknown display mode {mode!r}.")
@@ -162,12 +187,44 @@ class GameEngine:
 
     # ----------------------------------------------------------------- status
     def is_certified(self, slip_id: SlipId) -> bool:
-        """Remark 7.9: an input, or an accepted step all of whose premises are certified."""
-        if slip_id[1] == 0 or slip_id in self._verified:
+        """An input, or an accepted step all of whose premises are certified.
+
+        Remark 7.9 of the paper asks that the premises be certified when the
+        check is made. Here the order does not matter: an accepted step is
+        certified as soon as its premises are. With an inspector that never
+        errs this is sound, because a right step from right premises is right.
+
+        A certified slip stays certified, so positive answers are kept. A
+        negative answer may change later and is remembered only within one
+        call. The search is a loop, not a recursion, and visits each slip once.
+        """
+        if slip_id in self._certified:
             return True
-        if slip_id not in self._accepted:
-            return False
-        return all(self.is_certified(p) for p in self.slips[slip_id].premises)
+        not_now: Set[SlipId] = set()
+        stack = [slip_id]
+        while stack:
+            sid = stack[-1]
+            if sid in self._certified or sid in not_now:
+                stack.pop()
+            elif sid[1] == 0 or sid in self._verified:
+                self._certified.add(sid)
+                stack.pop()
+            elif sid not in self._accepted:
+                not_now.add(sid)
+                stack.pop()
+            else:
+                premises = self.slips[sid].premises
+                if any(p in not_now for p in premises):
+                    not_now.add(sid)
+                    stack.pop()
+                else:
+                    pending = [p for p in premises if p not in self._certified]
+                    if pending:
+                        stack.extend(pending)
+                    else:
+                        self._certified.add(sid)
+                        stack.pop()
+        return slip_id in self._certified
 
     def status(self, slip_id: SlipId) -> str:
         """One of: input, certified, step accepted, rejected, unchecked."""
@@ -351,15 +408,28 @@ class GameEngine:
         return found
 
     # --------------------------------------------------------------- the end
-    def open_chest(self, version: Optional[int] = None) -> bool:
-        """Try the chest with a stored output: the newest, or the one named."""
-        self._check_active()
+    def chest_candidate(self, version: Optional[int] = None) -> Slip:
+        """The stored output that `open_chest` would try.
+
+        The one named, if a version is given. Otherwise the newest certified
+        one, and if none is certified, the newest.
+        """
         out = self.board.output
         records = [s for s in self.library.get(out, []) if version is None or s.version == version]
         if not records:
             what = out if version is None else label_of((out, version))
             raise IllegalMoveError(f"Store '{what}' in the library before opening the chest.")
-        slip = records[-1]
+        if version is None:
+            certified = [s for s in records if self.is_certified(s.id)]
+            if certified:
+                return certified[-1]
+        return records[-1]
+
+    def open_chest(self, version: Optional[int] = None) -> bool:
+        """Try the chest with a stored output (see `chest_candidate`). This ends the game."""
+        self._check_active()
+        out = self.board.output
+        slip = self.chest_candidate(version)
         won = slip.value == self._true_values[out]
         self.finished = True
         self.stats.won = won
