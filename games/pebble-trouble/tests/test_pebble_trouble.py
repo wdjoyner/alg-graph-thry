@@ -156,6 +156,25 @@ class RuleTests(unittest.TestCase):
             self.engine.load("A")
 
 
+class KnownEngineDefects(unittest.TestCase):
+    """Defects reported by Neon in its own referee report."""
+
+    @unittest.expectedFailure
+    def test_unknown_node_is_reported_as_unknown(self):
+        engine = GameEngine(boards.classic_board(), seed=0)
+        for move in (engine.compute, engine.inspect):
+            with self.assertRaises(IllegalMoveError) as caught:
+                move("Z")
+            self.assertIn("Unknown node", str(caught.exception))
+
+    @unittest.expectedFailure
+    def test_one_error_is_caught_once(self):
+        engine = GameEngine(with_noise(boards.classic_board(), 1.0), seed=0)
+        engine.load("A"); engine.load("B"); engine.compute("D")
+        engine.inspect("D"); engine.inspect("D")
+        self.assertLessEqual(engine.stats.errors_caught, engine.stats.silent_errors)
+
+
 class NoiseTests(unittest.TestCase):
     def test_zero_noise_gives_correct_values(self):
         for seed in range(50):

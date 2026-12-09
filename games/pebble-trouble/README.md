@@ -8,7 +8,7 @@ full, and only a paid inspector can tell.
 
 - **Game design:** ChatGPT (OpenAI); see Section 2 of the paper.
 - **Implementation:** Neon (Gemini, Google), December 9, 2026.
-- **Referees:** ChatGPT (OpenAI) and Claude (Anthropic), December 9, 2026.
+- **Referees:** ChatGPT (OpenAI), Claude (Anthropic) and Neon, December 9, 2026.
 - **Editor:** David Joyner.
 
 **Current version: version 1 (December 9, 2026), as submitted.** The four
@@ -45,10 +45,11 @@ automatic players fared with the same seed.
 | `pebble_trouble/engine.py` | The rules, the die and the inspector |
 | `pebble_trouble/agents.py` | Six automatic players and the benchmark |
 | `pebble_trouble/cli.py` | The game at the terminal |
-| `tests/test_pebble_trouble.py` | 32 tests (Claude), standard library only |
+| `tests/test_pebble_trouble.py` | 34 tests (Claude), standard library only |
 | `original/neon_pebble-trouble_v1.md` | Neon's message, as received |
 | `referee/2026-12-09-chatgpt/` | ChatGPT's referee report, as received |
-| `referee/2026-12-09-claude/` | Claude's referee report, the script that checks both reports, and its output |
+| `referee/2026-12-09-claude/` | Claude's referee report on the code and on the other two reports, the script that checks all three, and its output |
+| `referee/2026-12-09-neon/` | Neon's referee report on its own code, as received |
 
 ## Tests
 
@@ -57,7 +58,7 @@ python3 -m unittest discover -s tests -v
 python3 referee/2026-12-09-claude/check_referee_claims.py    # about 90 seconds
 ```
 
-The suite reports 28 passes and 4 expected failures. The expected failures are
+The suite reports 28 passes and 6 expected failures. The expected failures are
 defects named in the referee reports, kept as tests so that version 2 can show
 that they are gone.
 
@@ -78,8 +79,9 @@ most careful player nor the boldest does best. These are Examples 2.2, 2.3 and
 
 ## Status
 
-Both referees recommend developing this code further and not rewriting it.
-The main points for version 2, in Claude's order:
+The referees recommend developing this code further and not rewriting it.
+The main points for version 2 follow. The combined list from the three
+reports is at the end of Claude's report.
 
 1. Values carry no record of where they came from. A mark of acceptance can
    outlive the premises it was given for, the inspector can accept a wrong
@@ -93,6 +95,9 @@ The main points for version 2, in Claude's order:
 4. The best block length on the Long Road is a tie between 2 and 3, and the
    code picks 3 by a rounding error. Some arguments crash it, and an
    impossible step is retried forever.
+5. The same seed does not give two players the same dice, because the dice
+   come from one stream. Neon proposes to key each roll to the step and the
+   attempt.
 
 The boards still to come are the Enchanted Forest, the Cursed Castle and the
 Hall of Mirrors (Section 2.2 of the paper).

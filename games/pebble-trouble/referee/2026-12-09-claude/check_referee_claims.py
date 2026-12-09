@@ -308,5 +308,74 @@ for seed in range(2000):
     diff += ha != hb
 check(f"same seed, different error events: the 3-slot and 4-slot agents differ in {diff} of 2000 seeds", diff > 0)
 
+# ---------------------------------------------------------------------------
+print("G. Neon's report on its own code (added after the first round)")
+import dataclasses  # noqa: E402
+
+from pebble_trouble.engine import IllegalMoveError  # noqa: E402
+
+e = engine.GameEngine(classic, seed=0)
+msgs = {}
+for name in ("compute", "inspect", "forget", "load", "store"):
+    try:
+        getattr(e, name)("Z")
+    except IllegalMoveError as ex:
+        msgs[name] = str(ex)
+check(f"compute Z says: {msgs['compute']}", msgs["compute"] == "'Z' is an input, not a step.")
+check(f"inspect Z says: {msgs['inspect']}", msgs["inspect"] == "'Z' is an input (already trusted).")
+check("load Z and store Z say: Unknown node 'Z'.", msgs["load"] == msgs["store"] == "Unknown node 'Z'.")
+
+
+def raises(fn):
+    try:
+        fn()
+    except Exception as ex:  # noqa: BLE001
+        return type(ex).__name__
+    return None
+
+
+free_compute = dataclasses.replace(road, costs=dataclasses.replace(road.costs, compute=0))
+check("optimal_road_block_length divides by zero when the inspection is free (C = 0)",
+      raises(lambda: agents.optimal_road_block_length(boards.long_road_board(inspect_cost=0))) == "ZeroDivisionError")
+check("... and when a compute is free (g = 0)", raises(lambda: agents.optimal_road_block_length(free_compute)) == "ZeroDivisionError")
+check("benchmark_agent with trials=0 divides by zero",
+      raises(lambda: agents.benchmark_agent(classic, agents.ClassicGamblerAgent(), trials=0)) == "ZeroDivisionError")
+paid = dataclasses.replace(road, costs=dataclasses.replace(road.costs, load=1, store=1))
+check("optimal_road_block_length ignores the costs of loads and stores (same answer when both cost 1)",
+      agents.optimal_road_block_length(paid) == agents.optimal_road_block_length(road))
+e = engine.GameEngine(dataclasses.replace(classic, noise_fn=lambda _o: 1.0), seed=0)
+e.load("A"); e.load("B"); e.compute("D"); e.inspect("D"); e.inspect("D")
+check(f"one wrong pebble inspected twice: errors rolled {e.stats.silent_errors}, errors caught {e.stats.errors_caught}",
+      (e.stats.silent_errors, e.stats.errors_caught) == (1, 2))
+e = engine.GameEngine(dataclasses.replace(classic, noise_fn=lambda _o: 0.0), seed=0)
+e.load("A"); e.load("B"); e.compute("D"); e.inspect("D"); e.store("D"); e.forget("D"); e.load("D")
+check("an accepted D loses its [ok] mark after store, forget, load", "D" not in e.inspected_ok)
+true, tv, vals, first9973 = 1, [], {1}, None
+for i in range(1, 21):
+    true = (3 * true + 7 + i) % P
+    tv.append(true)
+    nxt = set()
+    for v in vals:
+        base = (3 * v + 7 + i) % P
+        nxt.update((base, base + 1))
+        if base == P - 1 and first9973 is None:
+            first9973 = i
+    vals = nxt
+check("no correct value on the Long Road is 9972, so 9973 never follows a first error", 9972 not in tv)
+check(f"the value 9973 can appear, but only after earlier errors, from step {first9973} on", first9973 == 14)
+n21 = 21
+V21 = [Fraction(0)] * (n21 + 1)
+for i in range(n21 - 1, -1, -1):
+    V21[i] = min(phi(b) + V21[i + b] for b in range(1, n21 - i + 1))
+c3, c2 = 7 * phi(3), 10 * phi(2) + phi(1)
+check(f"21 steps: blocks of 3 cost {float(c3)}, blocks of 2 and a last block of 1 cost {float(c2)}", (float(c3), float(c2)) == (60.48, 61.2))
+check(f"21 steps: the optimum over all placements is {float(V21[0])}, also reached by nine blocks of 2 and one of 3",
+      V21[0] == c3 == 9 * phi(2) + phi(3))
+src_engine = open(os.path.join(os.path.dirname(engine.__file__), "engine.py")).read()
+src_agents = open(os.path.join(os.path.dirname(engine.__file__), "agents.py")).read()
+check("engine.py imports `field` and agents.py imports `Dict` without using them",
+      src_engine.count("field") == 1 and src_agents.count("Dict") == 1)
+check("render_state in cli.py branches on the board's name", 'if b.name == "classic":' in open(cli.__file__).read())
+
 print()
 print("ALL CHECKS PASSED" if not FAILED else f"{len(FAILED)} CHECK(S) FAILED: {FAILED}")

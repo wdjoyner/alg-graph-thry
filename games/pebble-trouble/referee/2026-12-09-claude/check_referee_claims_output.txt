@@ -77,5 +77,21 @@ F. Software points (ChatGPT's S1-S5)
   [ok] with p=1 the retry agent never stops (cut off here after 5,000 computes)
   [ok] --seed is ignored with --benchmark (same output for --seed 5 and --seed 99)
   [ok] same seed, different error events: the 3-slot and 4-slot agents differ in 794 of 2000 seeds
+G. Neon's report on its own code (added after the first round)
+  [ok] compute Z says: 'Z' is an input, not a step.
+  [ok] inspect Z says: 'Z' is an input (already trusted).
+  [ok] load Z and store Z say: Unknown node 'Z'.
+  [ok] optimal_road_block_length divides by zero when the inspection is free (C = 0)
+  [ok] ... and when a compute is free (g = 0)
+  [ok] benchmark_agent with trials=0 divides by zero
+  [ok] optimal_road_block_length ignores the costs of loads and stores (same answer when both cost 1)
+  [ok] one wrong pebble inspected twice: errors rolled 1, errors caught 2
+  [ok] an accepted D loses its [ok] mark after store, forget, load
+  [ok] no correct value on the Long Road is 9972, so 9973 never follows a first error
+  [ok] the value 9973 can appear, but only after earlier errors, from step 14 on
+  [ok] 21 steps: blocks of 3 cost 60.48, blocks of 2 and a last block of 1 cost 61.2
+  [ok] 21 steps: the optimum over all placements is 60.48, also reached by nine blocks of 2 and one of 3
+  [ok] engine.py imports `field` and agents.py imports `Dict` without using them
+  [ok] render_state in cli.py branches on the board's name
 
 ALL CHECKS PASSED
