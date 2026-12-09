@@ -1,7 +1,8 @@
 """Boards of Pebble Trouble: the graph, the costs and the error rates.
 
-Version 2.1. A board is checked when it is built (``Board.validate``), and its
-tables cannot be changed afterwards.
+Version 2.2. A board is checked when it is built (``Board.validate``), and its
+tables cannot be changed afterwards. The tree boards (the Enchanted Forest and
+the spine tree of Example 8.7) are Neon's.
 
 The operations and the error rates of a board must be plain functions: the
 same arguments always give the same result, and calling them changes nothing.
@@ -12,9 +13,11 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Callable, Dict, List, Literal, Mapping, Tuple
+from typing import Callable, Dict, List, Literal, Mapping, Optional, Tuple
 
 VerifierType = Literal["local", "e2e"]
+
+_LEVEL_LETTERS = "ABCDEFGHJKLMNOPQSTUVWXYZ"  # omits I (inputs) and R (root)
 
 
 class BoardError(ValueError):
@@ -43,6 +46,11 @@ def _add_one(value: int) -> int:
     return value + 1
 
 
+def _flip_bit(value: int) -> int:
+    """Error rule for binary exclusive-or boards (Example 5.7)."""
+    return value ^ 1
+
+
 @dataclass(frozen=True)
 class Board:
     name: str
@@ -60,7 +68,7 @@ class Board:
     # Assumption (N) of Section 8, declared by the author of the board: a value
     # computed from correct values is correct only if no error occurred on the
     # way. It fails when a later step can hide an earlier error, as x -> 0
-    # does, or when two errors can cancel. The planner of path boards needs it.
+    # does, or when two errors can cancel. The path and tree planners need it.
     # Nothing checks the declaration.
     no_masking: bool = False
 
@@ -156,13 +164,66 @@ class Board:
             prev = step
         return self.output == self.steps[-1]
 
+    def is_tree(self) -> bool:
+        """True if the steps form a rooted in-tree with ``output`` at the root (Section 8.2)."""
+        step_set = set(self.steps)
+        out_degree = {s: 0 for s in self.steps}
+        for step in self.steps:
+            for pred in self.preds[step]:
+                if pred in step_set:
+                    out_degree[pred] += 1
+        return out_degree[self.output] == 0 and all(
+            out_degree[s] == 1 for s in self.steps if s != self.output
+        )
+
+    def step_children(self) -> Dict[str, Tuple[str, ...]]:
+        """For each step, those of its predecessors that are steps (Section 8.2)."""
+        step_set = set(self.steps)
+        return {step: tuple(p for p in self.preds[step] if p in step_set) for step in self.steps}
+
+    def tree_pebble_need(self) -> int:
+        """Minimum red pebbles to evaluate the whole tree in memory without temporary stores.
+
+        On a complete binary tree of height h this is h + 2 (Example 3.2).
+        """
+        if not self.is_tree():
+            raise BoardError("tree_pebble_need applies to tree boards only.")
+        need: Dict[str, int] = {inp: 1 for inp in self.inputs}
+        for step in self.steps:
+            pred_needs = sorted((need[p] for p in self.preds[step]), reverse=True)
+            need[step] = max(len(pred_needs) + 1, max(i + r for i, r in enumerate(pred_needs)))
+        return need[self.output]
+
     def diagram(self) -> str:
-        """One line that shows the graph, made from the board's own tables."""
+        """A text diagram of the graph, built from the board's own tables."""
         if self.is_path():
             first = next(iter(self.inputs))
             if len(self.steps) <= 3:
                 return " -> ".join((first,) + self.steps) + " (chest)"
             return f"{first} -> {self.steps[0]} -> ... -> {self.steps[-1]} (chest)"
+        if self.is_tree() and len(self.steps) > 3:
+            children = self.step_children()
+            levels: Dict[str, int] = {}
+            by_level: Dict[int, List[str]] = {}
+            for step in self.steps:
+                lvl = 1 + max((levels[c] for c in children[step]), default=0)
+                levels[step] = lvl
+                by_level.setdefault(lvl, []).append(step)
+            lines: List[str] = []
+            for lvl in sorted(by_level):
+                nodes = by_level[lvl]
+                if len(nodes) <= 4:
+                    row = "   |   ".join(
+                        f"{', '.join(self.preds[s])} -> {s}" + (" (chest)" if s == self.output else "")
+                        for s in nodes
+                    )
+                else:
+                    row = (
+                        f"Level {lvl} ({len(nodes)} steps): {nodes[0]}..{nodes[-1]} "
+                        f"(e.g. {', '.join(self.preds[nodes[0]])} -> {nodes[0]})"
+                    )
+                lines.append("  " + row)
+            return "\n".join(lines)
         parts = []
         for step in self.steps:
             tag = " (chest)" if step == self.output else ""
@@ -260,8 +321,180 @@ def long_road_board(length: int = 20, inspect_cost: int = 2, p: float = 1 / 6,
     )
 
 
+def _forest_level_prefix(level: int, height: int) -> str:
+    if level == height:
+        return "R"
+    if level - 1 < len(_LEVEL_LETTERS):
+        return _LEVEL_LETTERS[level - 1]
+    return f"L{level}_"
+
+
+def enchanted_forest_board(
+    height: int = 3,
+    inspect_cost: int = 2,
+    p: float = 1 / 6,
+    transfer_cost: int = 0,
+    forget_cost: int = 0,
+    capacity: Optional[int] = None,
+    xor: bool = False,
+) -> Board:
+    """The Enchanted Forest: a complete binary tree of `height` levels (2^height - 1 steps).
+
+    With ``xor=False`` (the default), each step is ``2 * left + 3 * right + 1``
+    and errors add one, so assumption (N) of Section 8 holds and the tree
+    planner of Proposition 8.5(c) finds the exact cheapest cut.
+
+    With ``xor=True``, each step is the exclusive-or of its two premises and
+    errors flip the bit (Example 5.7). Two errors in the same block cancel, so
+    assumption (N) fails and checking only the root beats intermediate cuts.
+    """
+    if height < 1:
+        raise BoardError("The forest needs height at least 1.")
+    if not 0.0 <= p <= 1.0:
+        raise BoardError("The error rate p must lie between 0 and 1.")
+    if inspect_cost < 0 or transfer_cost < 0 or forget_cost < 0:
+        raise BoardError("Costs must not be negative.")
+
+    num_inputs = 1 << height
+    if xor:
+        inputs = {f"I{i}": i % 2 for i in range(1, num_inputs + 1)}
+    else:
+        inputs = {f"I{i}": i for i in range(1, num_inputs + 1)}
+
+    prev_layer = [f"I{i}" for i in range(1, num_inputs + 1)]
+    steps: List[str] = []
+    preds: Dict[str, Tuple[str, ...]] = {}
+    ops: Dict[str, Callable[[List[int]], int]] = {}
+
+    for level in range(1, height + 1):
+        prefix = _forest_level_prefix(level, height)
+        width = len(prev_layer) // 2
+        curr_layer: List[str] = []
+        for idx in range(width):
+            name = "R" if level == height else f"{prefix}{idx + 1}"
+            left, right = prev_layer[2 * idx], prev_layer[2 * idx + 1]
+            curr_layer.append(name)
+            steps.append(name)
+            preds[name] = (left, right)
+            if xor:
+                ops[name] = lambda xs: xs[0] ^ xs[1]
+            else:
+                ops[name] = lambda xs: 2 * xs[0] + 3 * xs[1] + 1
+        prev_layer = curr_layer
+
+    slots = capacity if capacity is not None else height + 2
+    free = "Loads and stores are free." if transfer_cost == 0 else f"A load or a store costs {transfer_cost}."
+    if xor:
+        rule_text = (
+            "Each step is the exclusive-or of its two premises, and an error flips the bit "
+            "(Example 5.7): two errors in a branch cancel."
+        )
+    else:
+        rule_text = (
+            "Each step combines its two premises without cancellation, so an error in any "
+            "branch reaches the root R (Section 8.2)."
+        )
+    return Board(
+        name="forest_xor" if xor else "forest",
+        description=(
+            f"The Enchanted Forest ({'XOR, ' if xor else ''}height {height}, {len(steps)} steps, "
+            f"{num_inputs} inputs). {rule_text} The end-to-end inspector checks whether a value in "
+            f"memory is right (cost {inspect_cost}). {free} Every compute fails with probability {p:.3f}."
+        ),
+        inputs=inputs,
+        steps=tuple(steps),
+        preds=preds,
+        ops=ops,
+        output="R",
+        capacity=slots,
+        costs=MoveCosts(load=transfer_cost, compute=1, store=transfer_cost, inspect=inspect_cost, forget=forget_cost),
+        verifier_type="e2e",
+        noise_fn=lambda _occ: p,
+        error_perturbation=_flip_bit if xor else _add_one,
+        no_masking=not xor,
+    )
+
+
+def enchanted_forest_xor_board(
+    height: int = 3,
+    inspect_cost: int = 2,
+    p: float = 1 / 6,
+    transfer_cost: int = 0,
+    forget_cost: int = 0,
+    capacity: Optional[int] = None,
+) -> Board:
+    """Example 5.7: The Enchanted Forest with exclusive-or steps where pairs of errors cancel."""
+    return enchanted_forest_board(
+        height=height,
+        inspect_cost=inspect_cost,
+        p=p,
+        transfer_cost=transfer_cost,
+        forget_cost=forget_cost,
+        capacity=capacity,
+        xor=True,
+    )
+
+
+def spine_tree_board(
+    spine: int = 4,
+    fan_in: int = 4,
+    branch: int = 10,
+    inspect_cost: int = 50,
+    p: float = 0.001,
+    transfer_cost: int = 0,
+    forget_cost: int = 0,
+) -> Board:
+    """Example 8.7: a spine of `spine` steps, each with `fan_in` hanging paths of `branch` steps."""
+    if spine < 1 or fan_in < 1 or branch < 1:
+        raise BoardError("spine, fan_in and branch must all be at least 1.")
+    inputs: Dict[str, int] = {}
+    steps: List[str] = []
+    preds: Dict[str, Tuple[str, ...]] = {}
+    ops: Dict[str, Callable[[List[int]], int]] = {}
+
+    for i in range(1, spine + 1):
+        branch_tops: List[str] = []
+        for j in range(1, fan_in + 1):
+            inp = f"I{i}_{j}"
+            inputs[inp] = i + j
+            prev = inp
+            for k in range(1, branch + 1):
+                node = f"P{i}_{j}_{k}"
+                steps.append(node)
+                preds[node] = (prev,)
+                ops[node] = lambda xs: 2 * xs[0] + 1
+                prev = node
+            branch_tops.append(prev)
+        s_node = f"S{i}"
+        s_preds = tuple(([f"S{i - 1}"] if i > 1 else []) + branch_tops)
+        steps.append(s_node)
+        preds[s_node] = s_preds
+        ops[s_node] = lambda xs: sum(xs) + 1
+
+    max_preds = fan_in + (1 if spine > 1 else 0)
+    return Board(
+        name="spine_tree",
+        description=(
+            f"Spine tree of Example 8.7: {spine} spine steps, each with {fan_in} hanging "
+            f"paths of {branch} steps ({len(steps)} steps total)."
+        ),
+        inputs=inputs,
+        steps=tuple(steps),
+        preds=preds,
+        ops=ops,
+        output=f"S{spine}",
+        capacity=max_preds + 2,
+        costs=MoveCosts(load=transfer_cost, compute=1, store=transfer_cost, inspect=inspect_cost, forget=forget_cost),
+        verifier_type="e2e",
+        noise_fn=lambda _occ: p,
+        no_masking=True,
+    )
+
+
 BOARDS = {
     "apprentice": apprentice_board,
     "classic": classic_board,
     "long_road": long_road_board,
+    "forest": enchanted_forest_board,
+    "forest_xor": enchanted_forest_xor_board,
 }

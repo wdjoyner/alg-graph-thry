@@ -7,17 +7,19 @@ store it. Every step may silently go wrong, more often when the memory is
 full, and only a paid inspector can tell.
 
 - **Game design:** ChatGPT (OpenAI); see Section 2 of the paper.
-- **Implementation:** Neon (Gemini, Google), version 1; Claude (Anthropic), versions 2 and 2.1.
+- **Implementation:** Neon (Gemini, Google), version 1 and the Enchanted Forest of version 2.2; Claude (Anthropic), versions 2 and 2.1 and the integration of 2.2.
 - **Referees of version 1:** ChatGPT (OpenAI), Claude (Anthropic) and Neon, December 9, 2026.
 - **Referees of version 2:** ChatGPT, and Claude (a self-review), December 9, 2026.
 - **Editor:** David Joyner.
 
-**Current version: version 2.1 (December 9, 2026).** Version 2 made the
+**Current version: version 2.2 (December 9, 2026).** Version 2 made the
 changes that the three referee reports on version 1 asked for
-([`revision-log-v2.md`](revision-log-v2.md)). Version 2.1 makes the minor
+([`revision-log-v2.md`](revision-log-v2.md)). Version 2.1 made the minor
 revisions that the two reports on version 2 asked for
-([`revision-log-v2.1.md`](revision-log-v2.1.md)). Version 2.1 has not been
-refereed. Versions 1 and 2 are kept unchanged in `original/`.
+([`revision-log-v2.1.md`](revision-log-v2.1.md)). Version 2.2 adds Neon's
+Enchanted Forest ([`revision-log-v2.2.md`](revision-log-v2.2.md)). Versions
+2.1 and 2.2 have not been refereed. Versions 1 and 2 are kept unchanged in
+`original/`.
 
 ## The rules
 
@@ -129,6 +131,37 @@ needs nothing else in memory. When it rejects, the wizard goes back to the
 last value the inspector accepted. The question is how often to call the
 inspector.
 
+### The Enchanted Forest
+
+The third board is a binary tree. Eight inputs I1 to I8 are in the library.
+A1 to A4 are each worked out from two inputs, B1 and B2 from two of the A's,
+and the root R from B1 and B2. That is seven steps.
+
+```
+  I1, I2 -> A1   |   I3, I4 -> A2   |   I5, I6 -> A3   |   I7, I8 -> A4
+  A1, A2 -> B1   |   A3, A4 -> B2
+  B1, B2 -> R (chest)
+```
+
+Every compute fails with probability 1/6, loads and stores are free, and the
+memory has five slots, enough to work out the whole tree without the library.
+The inspector is the one of the Long Road: for 2 coins it says whether a value
+is right. On the road the question was how often to call the inspector. Here
+it is where: which of the seven values to have inspected. A rejected value
+costs the wizard the whole block below it, down to the values already
+certified.
+
+There are two forests.
+
+- **`forest`.** An error anywhere reaches the root. The best play has the
+  inspector look at B1, B2 and R: three blocks of 3, 3 and 1 steps, 20.88 coins
+  on average. Checking every step costs 25.2, and checking only the root 32.25.
+- **`forest_xor`.** Every number is 0 or 1, a step is the exclusive-or of its
+  premises, and an error flips the bit. Two errors cancel. This is Example 5.7
+  of the paper: the root is wrong 47.1% of the time, though some error occurs
+  72.1% of the time. Now checking only the root is the cheapest sure play, at
+  17.0 coins, because a block that is right by accident is still right.
+
 ## A game, move by move
 
 Two wizards play the classic board with the same dice (seed 30). Every
@@ -239,6 +272,9 @@ Python 3 and nothing else. From this folder:
 python3 -m pebble_trouble                       # the classic board
 python3 -m pebble_trouble --board apprentice    # one step: a first game
 python3 -m pebble_trouble --board long_road     # The Long Road
+python3 -m pebble_trouble --board forest        # The Enchanted Forest
+python3 -m pebble_trouble --board forest_xor    # the forest where errors cancel
+python3 -m pebble_trouble --board forest --height 4   # a taller forest: 15 steps
 python3 -m pebble_trouble --seed 30             # a repeatable game
 python3 -m pebble_trouble --tournament          # ten rounds and a scorecard
 python3 -m pebble_trouble --benchmark 10000     # the automatic players only
@@ -255,6 +291,7 @@ Commands during a game. Several can go on one line, separated by `;`.
 | `forget D` | `f D` | empty the slot of D |
 | `open` | `o` | try the chest with a certified F if one is stored, otherwise the newest; `open F.2` names a slip |
 | `step 3` | | on the Long Road: three times, compute the next step and forget the one before |
+| `block B1` | `b B1` | in the forest: with an empty memory, work out B1 from the certified values below it, and leave it in memory |
 | `library` | `lib` | every slip in the library; `library D` for the stored slips of D |
 | `prov F.1` | | provenance: the slips that F.1 was computed from, back to the inputs |
 | `log` | | the last ten moves; `log 25` for more |
@@ -272,6 +309,16 @@ s D; f A; f D; l C; c E; i E
 f B; f C; l D; c F; i F
 s F; open
 ```
+
+The best play in the forest, if the inspector accepts everything:
+
+```
+b B1; i B1; s B1; f B1
+b B2; i B2; s B2; f B2
+b R; i R; s R; open
+```
+
+After a rejection, forget the value and type the same `block` again.
 
 After a game the program turns the slips over: where the die failed, how a
 wrong value reached the chest, and how the automatic players fared with the
@@ -311,9 +358,19 @@ two games above show.
 | Long Road | `blocks-of-2`: the inspector every 2 steps | 57.6 | sure |
 | Long Road | `blocks-of-1`: the inspector every step | 72 | sure |
 | Long Road | `blocks-of-5`: the inspector every 5 steps | 69.67 | sure |
+| forest | `best-cut`: the inspector at B1, B2 and R | 20.88 | sure |
+| forest | `every-step`: the inspector at every step | 25.2 | sure |
+| forest | `root-only`: the inspector at the root | 32.25 | sure |
+| forest | `trusting`: no inspection | 7 | (5/6)⁷ = 27.9% |
+| XOR forest | `root-only` | 17.00 | sure |
+| XOR forest | `subtrees-L3`: the inspector at B1, B2 and R | 19.03 | sure |
+| XOR forest | `every-step` | 25.2 | sure |
+| XOR forest | `trusting` | 7 | 52.9% |
 
-These are Examples 2.2, 2.3 and 8.3 of the paper. Simulations of 200,000
-games agree with every figure (`scripts/check_simulations_output.txt`).
+These are Examples 2.2, 2.3, 5.7 and 8.3 of the paper, and for the forest
+Proposition 8.5. Simulations agree with every figure, 200,000 games a player
+on the first three boards and 50,000 on the forests
+(`scripts/check_simulations_output.txt`).
 
 - **"Sure" means with probability one under unlimited retries.** The expected
   costs are also those of unlimited retries. The players in the program give
@@ -321,12 +378,21 @@ games agree with every figure (`scripts/check_simulations_output.txt`).
   hang it (Remark 7.8). A step that succeeds with probability q is given up
   with probability (1 − q)⁶⁰: 2 × 10⁻⁴⁷ at three slots, 9 × 10⁻¹⁹ at four,
   and 4 × 10⁻¹⁴ for a block of five steps on the Long Road. No simulation
-  here came near it.
+  of the boards above came near it. It does matter for long blocks: on a
+  forest of height 4 the player that checks only the root has blocks of 15
+  steps, and gives up in 1.8% of games.
 - On the Long Road 57.6 is the least over all placements of the inspector's
   calls, and 114 placements reach it: every way of cutting 20 steps into
   blocks of 2 and 3. The planner assumes what Section 8 assumes, and says so
   in `agents.py`: a path, an inspector of values, and no masking of errors. A
   board must declare that it has no masking before the planner will take it.
+- In the forest 20.88 is the least over all 64 ways of choosing the values to
+  inspect, and five of them reach it. The planner is the dynamic program of
+  Proposition 8.5(c). It agrees with a search of all cuts on 65 random trees
+  (in the tests), and it reproduces the five rows of the table of Example 8.7
+  of the paper. In the XOR forest the planner does not apply, because errors mask one
+  another, and the costs come from the exact chance that a block has an even
+  number of errors.
 - On the classic board no play that is certain to open the chest with sealed
   slips has expected cost below 16.8, whatever it does after a rejection.
   [`least-cost-classic-board.md`](least-cost-classic-board.md) has a proof,
@@ -338,43 +404,44 @@ games agree with every figure (`scripts/check_simulations_output.txt`).
 
 | Path | Contents |
 |---|---|
-| `pebble_trouble/boards.py` | The three boards, their costs and error rates; the checks a board must pass |
+| `pebble_trouble/boards.py` | The boards, their costs and error rates; the checks a board must pass |
 | `pebble_trouble/engine.py` | The rules, the slips, the die and the inspector |
 | `pebble_trouble/player.py` | What a player may know: the view handed to the automatic players |
-| `pebble_trouble/agents.py` | The automatic players, the plans for path boards, the benchmark |
+| `pebble_trouble/agents.py` | The automatic players, the planners for paths and trees, the benchmark |
 | `pebble_trouble/cli.py` | The game at the terminal, the autopsy, the tournament |
-| `tests/test_pebble_trouble.py` | 83 tests, standard library only |
+| `tests/test_pebble_trouble.py`, `tests/test_forest.py` | 103 tests, standard library only |
 | `scripts/check_simulations.py` | Exact values and simulations, with its output |
 | `scripts/readme_example.py` | Prints the two games of this README |
 | `least-cost-classic-board.md` | A proof that 16.8 coins is the least for a certain win on the classic board |
-| `revision-log-v2.md`, `revision-log-v2.1.md` | What changed in each version, point by point |
-| `original/` | Neon's message as received, and versions 1 and 2 of the package (`original/v1/`, `original/v2/`) |
+| `revision-log-v2.md`, `revision-log-v2.1.md`, `revision-log-v2.2.md` | What changed in each version, point by point |
+| `original/` | Neon's two messages as received, and versions 1 and 2 of the package (`original/v1/`, `original/v2/`) |
 | `referee/` | The referee reports on versions 1 and 2, as received, with the scripts that check them against those versions |
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v                       # 83 tests, about 25 seconds
-python3 scripts/check_simulations.py                           # about 7 minutes
+python3 -m unittest discover -s tests -v                       # 103 tests, about 35 seconds
+python3 scripts/check_simulations.py                           # about 9 minutes
 python3 referee/2026-12-09-claude/check_referee_claims.py      # version 1; about 90 seconds
 python3 referee/2026-12-09-claude/check_referee_claims_v2.py   # version 2; about a minute
 ```
 
-The tests pass under Python 3.8 to 3.13. Two of them test properties over
-random play: that every certified slip is right, and that the blind display
-shows nothing but the inspector's answers.
+The tests pass under Python 3.8 to 3.13. Some of them test properties over
+random play, on every board: that every certified slip is right, and that the
+blind display shows nothing but the inspector's answers.
 
 ## Status
 
-Version 2.1 answers the two referee reports on version 2. It has not been
-refereed. `revision-log-v2.1.md` lists what was changed, what was not, and
-why.
+Version 2.1 answers the two referee reports on version 2. Version 2.2 adds
+the Enchanted Forest, written by Neon and integrated by Claude, who checked it
+and changed it in the ways listed in `revision-log-v2.2.md`. Neither version
+has been refereed.
 
 One agreed change lies outside this folder. Both referees of version 2 would
 widen Remark 7.9 of the paper, so that a slip accepted before its premises
 were certified becomes certified when they are. The game does this, and the
 paper does not yet say it.
 
-Still to come: the Enchanted Forest, the Cursed Castle and the Hall of
-Mirrors (Section 2.2 of the paper), inspectors that can err (Section 7), and
+Still to come: the Cursed Castle and the Hall of Mirrors (Section 2.2 of the
+paper), inspectors that can err (Section 7), and
 a way to play from a written plan, as Section 2 suggests for a player alone.

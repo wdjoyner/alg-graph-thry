@@ -1,16 +1,22 @@
 """Automatic players of Pebble Trouble, and the plans they follow.
 
-Version 2.1. A player is handed a ``PlayerView``: the moves, and what the
+Version 2.2. A player is handed a ``PlayerView``: the moves, and what the
 screen shows. It cannot read a number on a slip, the seed or the die.
+
+The planner and the players for tree boards (the Enchanted Forest) are Neon's:
+``plan_tree`` is the dynamic program of Proposition 8.5(c), ``greedy_tree_cut``
+the rule of Proposition 8.5(b), and ``TreeAgent`` plays a cut block by block.
 
 Every player that retries a step stops after ``max_attempts`` rejections of
 that step and gives up, as Remark 7.8 of the paper recommends, so that a step
 which always fails cannot hang the program. The expected costs quoted below
 are those of unlimited retries. With the default limit of 60 the difference
-is far below anything a simulation can see: a step that succeeds with
-probability q is given up with probability (1 - q)^60, which is 2 x 10^-47
-at three slots, 9 x 10^-19 at four, and 4 x 10^-14 for a block of five steps
-on the Long Road.
+is far below anything a simulation can see on the small boards: a step that
+succeeds with probability q is given up with probability (1 - q)^60, which is
+2 x 10^-47 at three slots, 9 x 10^-19 at four, and 4 x 10^-14 for a block of
+five steps on the Long Road. It is not negligible for very long blocks: a
+block of 15 steps with p = 1/6 succeeds with probability 0.065, and is given
+up in 1.8% of games.
 """
 from __future__ import annotations
 
@@ -18,14 +24,14 @@ import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import List, NamedTuple, Optional, Tuple, Union
+from typing import Dict, Iterable, List, NamedTuple, Optional, Set, Tuple, Union
 
 from .boards import Board
 from .engine import GameEngine, GameStats
-from .player import PlayerView
+from .player import PlayerView, SlipView
 
 DEFAULT_MAX_ATTEMPTS = 60
-_TIE = 1e-12  # relative tolerance for "equally good" in plan_road
+_TIE = 1e-12  # relative tolerance for "equally good" in the path and tree planners
 
 Number = Union[int, float, Fraction]
 
@@ -416,6 +422,430 @@ class RoadAgent(Agent):
         view.open_chest(view.certified_record(board.output).version)
 
 
+# ------------------------------------------------------------------ tree boards
+@dataclass(frozen=True)
+class TreePlan:
+    cut: Tuple[str, ...]                     # checked steps in topological order (always ends with output)
+    blocks: Dict[str, Tuple[str, ...]]       # cut step -> steps in its block (topological order)
+    expected_coins: float                    # exact expected cost under unlimited retries
+    optimal_plans: int                       # how many cuts achieve this minimum
+
+
+def tree_blocks(board: Board, cut: Iterable[str]) -> Dict[str, Tuple[str, ...]]:
+    """Partition the steps of a tree board into blocks B(u) for u in `cut` (Section 8.2)."""
+    if not board.is_tree():
+        raise ValueError("tree_blocks needs a tree board.")
+    cut_set = set(cut)
+    unknown = cut_set - set(board.steps)
+    if unknown:
+        raise ValueError(f"Cut contains unknown steps: {sorted(unknown)}.")
+    if board.output not in cut_set:
+        raise ValueError(f"A cut must contain the output '{board.output}'.")
+
+    children = board.step_children()
+    step_index = {s: i for i, s in enumerate(board.steps)}
+    result: Dict[str, Tuple[str, ...]] = {}
+    for root in (s for s in board.steps if s in cut_set):
+        members: List[str] = []
+        stack = [root]
+        while stack:
+            node = stack.pop()
+            members.append(node)
+            for child in children[node]:
+                if child not in cut_set:
+                    stack.append(child)
+        members.sort(key=lambda s: step_index[s])
+        result[root] = tuple(members)
+    return result
+
+
+def check_tree_plannable(board: Board) -> None:
+    """Raise ValueError unless Proposition 8.5(c)'s block-size cost model applies to `board`."""
+    if not board.is_tree() or board.verifier_type != "e2e":
+        raise ValueError("The tree planner needs a tree board with an end-to-end inspector.")
+    if not board.no_masking:
+        raise ValueError(
+            "The tree planner assumes no masking (assumption (N) of Section 8). "
+            "This board does not declare no_masking."
+        )
+    p0 = board.noise_fn(2)
+    for occ in range(2, board.capacity + 1):
+        if not math.isclose(board.noise_fn(occ), p0, rel_tol=0.0, abs_tol=1e-15):
+            raise ValueError("The tree planner requires an error rate that does not vary with occupancy.")
+    costs = board.costs
+    if costs.load > 0 or costs.forget > 0:
+        degrees = {len(board.preds[s]) for s in board.steps}
+        if len(degrees) != 1:
+            raise ValueError("With nonzero load or forget costs, all steps must have the same number of premises.")
+        if board.capacity < board.tree_pebble_need():
+            raise ValueError("With nonzero load or forget costs, memory must hold a block without spilling.")
+    elif costs.store > 0 and board.capacity < board.tree_pebble_need():
+        raise ValueError("With nonzero store costs, memory must hold a block without spilling.")
+
+
+def expected_tree_block_cost(size: int, board: Board) -> float:
+    """Expected coins to finish one tree block of `size` steps, as TreeAgent plays it.
+
+    The hypotheses, which ``check_tree_plannable`` tests:
+
+    * the board is a tree with an end-to-end inspector and no masking (N);
+    * the error rate p does not depend on the number of slots filled;
+    * one attempt starts from an empty memory, loads the boundary of the block,
+      computes its `size` steps, and has the top inspected;
+    * after every attempt the top is forgotten, and after the accepted one it
+      is stored first;
+    * if loads or forgets cost anything, every step has the same number d of
+      premises and the block fits in memory. Then an attempt makes
+      (d - 1) size + 1 loads and d size forgets, and one more forget of the top;
+    * if stores cost anything, the block fits in memory, so that the only
+      store is that of the top;
+    * retries are unlimited.
+
+    With success probability q = (1 - p)^size the cost is
+
+        (loads x load + size x g + forgets x f + C + f) / q  +  store.
+
+    With free transfers and free forgets this is phi(b) = (gb + C) / q of
+    Section 8, whatever the shape of the block.
+    """
+    p = board.noise_fn(2)
+    success = (1.0 - p) ** size
+    if success <= 0.0:
+        return math.inf
+    costs = board.costs
+    if costs.load == 0 and costs.forget == 0:
+        attempt = size * costs.compute + costs.inspect
+        return attempt / success + costs.store
+    deg = len(board.preds[board.steps[0]])
+    loads = (deg - 1) * size + 1
+    forgets = deg * size
+    attempt = loads * costs.load + size * costs.compute + forgets * costs.forget + costs.inspect
+    return (attempt + costs.forget) / success + costs.store
+
+
+def tree_plannable(board: Board) -> bool:
+    """Whether the tree planner's cost formula applies to `board`."""
+    try:
+        check_tree_plannable(board)
+    except ValueError:
+        return False
+    return True
+
+
+def tree_plan_cost(cut: Iterable[str], board: Board) -> float:
+    check_tree_plannable(board)
+    blocks = tree_blocks(board, cut)
+    return sum(expected_tree_block_cost(len(members), board) for members in blocks.values())
+
+
+def greedy_tree_cut(board: Board, threshold: int) -> Tuple[str, ...]:
+    """Bottom-up cutting rule of Proposition 8.5(b) with threshold `L = threshold`."""
+    if not board.is_tree():
+        raise ValueError("greedy_tree_cut needs a tree board.")
+    if threshold < 1:
+        raise ValueError("Threshold L must be at least 1.")
+    children = board.step_children()
+    cut: Set[str] = set()
+    rho: Dict[str, int] = {}
+    for step in board.steps:
+        size = 1 + sum(rho[c] for c in children[step] if c not in cut)
+        rho[step] = size
+        if size >= threshold:
+            cut.add(step)
+    cut.add(board.output)
+    return tuple(s for s in board.steps if s in cut)
+
+
+def _strictly_better(cand: float, best: float) -> bool:
+    if math.isinf(best):
+        return not math.isinf(cand)
+    return cand < best and not math.isclose(cand, best, rel_tol=_TIE, abs_tol=1e-12)
+
+
+def _tied(cand: float, best: float) -> bool:
+    return not math.isinf(best) and math.isclose(cand, best, rel_tol=_TIE, abs_tol=1e-12)
+
+
+def plan_tree(board: Board) -> TreePlan:
+    """The cheapest cut of a tree board, by the O(n^2) DP of Proposition 8.5(c)."""
+    check_tree_plannable(board)
+    n = len(board.steps)
+    phi = [0.0] + [expected_tree_block_cost(b, board) for b in range(1, n + 1)]
+    children = board.step_children()
+
+    dp: Dict[str, List[float]] = {}
+    dp_ways: Dict[str, List[int]] = {}
+    best_cut_cost: Dict[str, float] = {}
+    best_cut_b: Dict[str, int] = {}
+    best_cut_ways: Dict[str, int] = {}
+    # choices[v][child_idx][new_b] = (prev_b, cut_child, child_b)
+    choices: Dict[str, List[List[Optional[Tuple[int, bool, int]]]]] = {}
+
+    for v in board.steps:
+        cur = [math.inf, 0.0]
+        cur_ways = [0, 1]
+        v_choices: List[List[Optional[Tuple[int, bool, int]]]] = []
+
+        for u in children[v]:
+            u_dp = dp[u]
+            u_ways = dp_ways[u]
+            u_cut_c = best_cut_cost[u]
+            u_cut_b = best_cut_b[u]
+            u_cut_w = best_cut_ways[u]
+            old_max = len(cur) - 1
+            u_max = len(u_dp) - 1
+            new_max = old_max + u_max
+
+            nxt = [math.inf] * (new_max + 1)
+            nxt_ways = [0] * (new_max + 1)
+            ch: List[Optional[Tuple[int, bool, int]]] = [None] * (new_max + 1)
+
+            for b in range(1, old_max + 1):
+                cb = cur[b]
+                if math.isinf(cb):
+                    continue
+                wb = cur_ways[b]
+
+                # Option 1: cut child u
+                cand = cb + u_cut_c
+                if _strictly_better(cand, nxt[b]):
+                    nxt[b] = cand
+                    nxt_ways[b] = wb * u_cut_w
+                    ch[b] = (b, True, u_cut_b)
+                elif _tied(cand, nxt[b]):
+                    nxt_ways[b] += wb * u_cut_w
+                    if cand < nxt[b]:
+                        nxt[b] = cand
+
+                # Option 2: merge child u into v's block
+                for bu in range(1, u_max + 1):
+                    cu = u_dp[bu]
+                    if math.isinf(cu):
+                        continue
+                    nb = b + bu
+                    cand_m = cb + cu
+                    w_m = wb * u_ways[bu]
+                    if _strictly_better(cand_m, nxt[nb]):
+                        nxt[nb] = cand_m
+                        nxt_ways[nb] = w_m
+                        ch[nb] = (b, False, bu)
+                    elif _tied(cand_m, nxt[nb]):
+                        nxt_ways[nb] += w_m
+                        if cand_m < nxt[nb]:
+                            nxt[nb] = cand_m
+
+            cur, cur_ways = nxt, nxt_ways
+            v_choices.append(ch)
+
+        dp[v] = cur
+        dp_ways[v] = cur_ways
+        choices[v] = v_choices
+
+        # Best cost if we place a cut at v (prefer smaller root block on ties -> symmetric cuts).
+        best_c = math.inf
+        best_b = 1
+        total_w = 0
+        for b in range(1, len(cur)):
+            if math.isinf(cur[b]):
+                continue
+            cand = cur[b] + phi[b]
+            if _strictly_better(cand, best_c):
+                best_c = cand
+                best_b = b
+                total_w = cur_ways[b]
+            elif _tied(cand, best_c):
+                total_w += cur_ways[b]
+                if cand < best_c:
+                    best_c = cand
+        if math.isinf(best_c):
+            raise NoPlan("Every compute fails on this board (p = 1), so no cut can finish.")
+        best_cut_cost[v] = best_c
+        best_cut_b[v] = best_b
+        best_cut_ways[v] = total_w
+
+    # Backtrack from the output to recover the optimal cut.
+    root = board.output
+    cut_set: Set[str] = {root}
+    stack: List[Tuple[str, int]] = [(root, best_cut_b[root])]
+    while stack:
+        v, b_v = stack.pop()
+        v_children = children[v]
+        for idx in range(len(v_children) - 1, -1, -1):
+            u = v_children[idx]
+            decision = choices[v][idx][b_v]
+            assert decision is not None
+            prev_b, cut_u, child_b = decision
+            if cut_u:
+                cut_set.add(u)
+            stack.append((u, child_b))
+            b_v = prev_b
+
+    cut = tuple(s for s in board.steps if s in cut_set)
+    return TreePlan(
+        cut=cut,
+        blocks=tree_blocks(board, cut),
+        expected_coins=best_cut_cost[root],
+        optimal_plans=best_cut_ways[root],
+    )
+
+
+def evaluate_block(view: PlayerView, root: str, block_nodes: Set[str]) -> SlipView:
+    """Evaluate a tree block ending at `root` from certified boundary slips in the library.
+
+    Expects `view.memory` to be empty on entry and leaves only `root` in memory.
+    The premises of a step are evaluated in the order of Sethi and Ullman, the
+    one that needs the most slots first, so that the block stays in memory
+    whenever it fits in `board.capacity` (Example 3.2: h + 2 slots for a
+    complete binary tree of height h). Where it does not fit, the premises of a
+    step are finished one at a time, stored, forgotten and loaded again by
+    version. These slips in the library are not certified, and they are not
+    used again after the block.
+
+    The work is done with a list of pending actions and not by recursion, so
+    that a block may be as deep as the tree.
+    """
+    board = view.board
+    if view.memory:
+        raise ValueError("Memory must be empty before evaluating a block.")
+    if root not in block_nodes:
+        raise ValueError(f"Block root '{root}' must belong to block_nodes.")
+
+    # The number of slots each step of the block needs, as in Board.tree_pebble_need.
+    need: Dict[str, int] = {}
+    for step in board.steps:
+        if step not in block_nodes:
+            continue
+        pred_needs = sorted((need.get(p, 1) for p in board.preds[step]), reverse=True)
+        need[step] = max(len(pred_needs) + 1, max(i + r for i, r in enumerate(pred_needs)))
+
+    def load_certified(node: str) -> None:
+        rec = view.certified_record(node)
+        if rec is None:
+            raise ValueError(f"Boundary vertex '{node}' has no certified slip in the library.")
+        view.load(node, rec.version)
+
+    saved: Dict[str, int] = {}          # step stored during this block -> version of its slip
+    pending: List[Tuple[str, str]] = [("visit", root)]
+    while pending:
+        action, node = pending.pop()
+        if action == "visit":
+            if node not in block_nodes:
+                load_certified(node)
+            elif need[node] <= board.capacity:
+                # In memory: the premises, hungriest first, then the step itself.
+                order = sorted(board.preds[node], key=lambda p: need.get(p, 1), reverse=True)
+                pending.append(("compute", node))
+                pending.extend(("visit", p) for p in reversed(order))
+            else:
+                # Too big for memory: finish each premise of the block, put it away, and fetch them all.
+                pending.append(("fetch and compute", node))
+                for p in reversed(board.preds[node]):
+                    if p in block_nodes:
+                        pending.append(("put away", p))
+                        pending.append(("visit", p))
+        elif action == "compute":
+            view.compute(node)
+            for p in board.preds[node]:
+                view.forget(p)
+        elif action == "put away":
+            saved[node] = view.store(node).version
+            view.forget(node)
+        else:
+            for p in board.preds[node]:
+                if p in saved:
+                    view.load(p, saved[p])
+                else:
+                    load_certified(p)
+            view.compute(node)
+            for p in board.preds[node]:
+                view.forget(p)
+    return view.memory[root]
+
+
+class TreeAgent(Agent):
+    """Evaluate a tree board block by block according to a cut (Section 8.2)."""
+
+    def __init__(
+        self,
+        cut: Optional[Iterable[str]] = None,
+        threshold: Optional[int] = None,
+        name: Optional[str] = None,
+        description: Optional[str] = None,
+        max_attempts: int = DEFAULT_MAX_ATTEMPTS,
+    ) -> None:
+        if cut is not None and threshold is not None:
+            raise ValueError("Give either a fixed cut or a greedy threshold, not both.")
+        if threshold is not None and threshold < 1:
+            raise ValueError("Threshold must be at least 1.")
+        self._fixed_cut = tuple(cut) if cut is not None else None
+        self._threshold = threshold
+        self.max_attempts = max_attempts
+        if name:
+            self.name = name
+        elif self._fixed_cut is not None:
+            self.name = "fixed-cut"
+        elif self._threshold is not None:
+            self.name = f"greedy-L{self._threshold}"
+        else:
+            self.name = "best-cut"
+        if description:
+            self.description = description
+        elif self._fixed_cut is not None:
+            self.description = "Checks a fixed cut of the tree."
+        elif self._threshold is not None:
+            self.description = f"Greedy cut of Proposition 8.5(b) with threshold L = {self._threshold}."
+        else:
+            self.description = "The cheapest cut of the tree (Proposition 8.5(c))."
+        self.description += " Gives up if one block is rejected 60 times."
+
+    def cut_for(self, board: Board) -> Tuple[str, ...]:
+        if self._fixed_cut is not None:
+            cut_set = set(self._fixed_cut)
+            return tuple(s for s in board.steps if s in cut_set)
+        if self._threshold is not None:
+            return greedy_tree_cut(board, self._threshold)
+        return plan_tree(board).cut
+
+    def run(self, view: PlayerView) -> None:
+        board = view.board
+        if not board.is_tree():
+            raise ValueError(f"{self.name} plays tree boards only.")
+        try:
+            cut = self.cut_for(board)
+        except NoPlan as exc:
+            view.give_up(str(exc))
+            return
+        blocks = tree_blocks(board, cut)
+        for root in cut:
+            block_nodes = set(blocks[root])
+            for _ in range(self.max_attempts):
+                for held in list(view.memory):
+                    view.forget(held)
+                evaluate_block(view, root, block_nodes)
+                if view.inspect(root):
+                    view.store(root)
+                    view.forget(root)
+                    break
+                view.forget(root)
+            else:
+                view.give_up(f"the block ending at {root} was rejected {self.max_attempts} times")
+                return
+        view.open_chest(view.certified_record(board.output).version)
+
+
+def _greedy_threshold_hint(board: Board) -> int:
+    """Remark 8.6 heuristic L ~ sqrt(C / (g * lambda * Delta))."""
+    p = board.noise_fn(2)
+    g = max(board.costs.compute, 1e-9)
+    c = board.costs.inspect
+    children = board.step_children()
+    delta = max((len(ch) for ch in children.values()), default=1)
+    if not 0.0 < p < 1.0 or c <= 0:
+        return 1
+    lam = -math.log(1.0 - p)
+    return max(1, round(math.sqrt(c / (g * lam * max(delta, 1)))))
+
+
 # ------------------------------------------------------------------ the roster
 def get_agents_for_board(board: Board) -> List[Agent]:
     """The automatic players that can play `board`."""
@@ -428,6 +858,33 @@ def get_agents_for_board(board: Board) -> List[Agent]:
             if length <= len(board.steps):
                 roster.append(RoadAgent(length))
         return roster
+    if board.is_tree() and board.verifier_type == "e2e":
+        if tree_plannable(board):
+            l_hint = _greedy_threshold_hint(board)
+            return [
+                TreeAgent(name="best-cut"),
+                TreeAgent(threshold=l_hint, name=f"greedy-L{l_hint}"),
+                TreeAgent(threshold=1, name="every-step", description="Checks every step of the tree."),
+                TreeAgent(cut=(board.output,), name="root-only", description="Computes the whole tree and checks only the root."),
+                TrustingAgent(),
+            ]
+        # Trees the planner does not take: with masking, as the XOR forest of
+        # Example 5.7, where cancellation favors checking only the root, or with
+        # costs or error rates outside the planner's hypotheses. These players
+        # follow fixed cuts and need no forecast.
+        why = "Computes the whole tree and checks only the root."
+        if not board.no_masking:
+            why += " Where errors can cancel, as in Example 5.7, this is the cheapest way to be sure."
+        xor_roster: List[Agent] = [TreeAgent(cut=(board.output,), name="root-only", description=why)]
+        if len(board.steps) > 3:
+            xor_roster.append(
+                TreeAgent(threshold=3, name="subtrees-L3", description="Cuts at subtrees of size >= 3.")
+            )
+        xor_roster.extend([
+            TreeAgent(threshold=1, name="every-step", description="Checks every step of the tree."),
+            TrustingAgent(),
+        ])
+        return xor_roster
     return [VerifiedAgent(), TrustingAgent()]
 
 

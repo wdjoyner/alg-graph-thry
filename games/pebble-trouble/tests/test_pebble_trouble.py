@@ -735,7 +735,10 @@ class PlannerHypothesisTests(unittest.TestCase):
         self.assertIn("no_masking", str(caught.exception))
         with self.assertRaises(ValueError):
             agents.plan_cost((2,), board)
-        self.assertEqual([a.name for a in agents.get_agents_for_board(board)], ["step-by-step", "trusting"])
+        roster = [a.name for a in agents.get_agents_for_board(board)]      # players that need no forecast
+        self.assertEqual(roster, ["root-only", "every-step", "trusting"])
+        for agent in agents.get_agents_for_board(board):
+            self.assertIsNotNone(agent.play(GameEngine(board, seed=1)).won, agent.name)
         self.assertTrue(boards.long_road_board().no_masking and boards.classic_board().no_masking)
 
     def test_forget_costs_are_counted(self):
