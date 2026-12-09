@@ -91,3 +91,16 @@ third, and then the whole question, was settled by splitting into cases:
 To confirm the result with a second solver (it keeps a separate log):
 
     caffeinate -i ~/ovenv/bin/python ov_split.py 5 10 cadical195
+
+## Script for `verified-noisy-pebble-games.tex`
+
+| Script | Purpose |
+| --- | --- |
+| `check_noisy_pebble_games.py` | Recomputes every number of the paper (Draft 2): a small engine for the red-blue game that refuses illegal moves, exact sums, and simulations with fixed seeds and 95 percent intervals. 75 checks, about half a minute |
+
+    python3 check_noisy_pebble_games.py > check_noisy_pebble_games_output.txt
+
+It needs Python 3.9 or later and only the standard library. The checks carried
+over from Draft 1 use the global generator with seed 20261209, and each check
+added in Draft 2 uses its own generator, so the older simulated values are
+unchanged. A simulation supports a formula and does not prove it.

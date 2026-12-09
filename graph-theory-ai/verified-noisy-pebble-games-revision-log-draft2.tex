@@ -1,0 +1,153 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+\title{Revision log: Verified Noisy Pebble Games:\\Reliable Reasoning with a Bounded Context\\Draft 2}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 9, 2026}
+\sloppy
+\begin{document}
+\maketitle
+\section{Occasion}
+Draft 1 was merged into the main branch with pull request 41. David Joyner then obtained two referee reports on it, a short one from Neon (Gemini, Google) and a long one from ChatGPT (OpenAI), and asked Claude to assess every point, to revise where it agreed, to say why where it did not, and to check every formula or number that a referee proposed before using it. Both reports are stored as received in \texttt{referee/2026-12-09-neon/} and \texttt{referee/2026-12-09-chatgpt/}. ChatGPT recommended a major revision and continued development. Claude read Draft 1, its revision log and the script before the reports, as asked.
+
+Claude agrees with nearly all of both reports. The few disagreements are collected in Section~\ref{sec:disagree}. Three points raised by ChatGPT as claims to be weakened were instead settled by proofs (Sections~\ref{sec:newmath} and~\ref{sec:chatgpt}).
+
+\section{Summary of changes}
+\begin{itemize}
+\item The paper has 52 pages (Draft 1: 29), 62 references (28), a glossary of 103 entries (29), 8 figures (3) and 9 tables (5).
+\item Corrected statements: the abstract; Propositions 4.4, 4.7 and 9.2(b); Corollaries 6.2, 7.4 and 7.7; Theorem 7.6(a); the claim that voting works only for independent errors; the claim that the limit in Proposition 6.7 is a floor for every vote; Example 4.6 (an error becomes more likely than not at 69 steps, not 68); Example 10.1 (a new check \emph{may} be cheaper).
+\item New mathematics: Proposition 6.7(b),(c); Proposition 6.12 (ChatGPT's); Proposition 7.13; Proposition 8.9; Proposition 9.5 in a stronger form with a self-contained proof; Theorem 9.10; Definition 5.9; Remark 5.11; Example 13.10. Theorem 5.2 now holds over every finite field.
+\item New figures, all in TikZ: 1.1 (the parts of the system), 5.2 (the Sierpi\'nski pattern on exclusive-or grids), 6.1 (more votes can make things worse), 8.1 (a cut of a tree), 9.2 (the cost of working with more context). New tables: 2.1 (scorecard), 6.1, 8.2, 12.2.
+\item The literature review is rewritten in eight thematic paragraphs, each ending with how this paper differs. Section 1.3 now discusses Cumulative Reasoning and Graph of Verification and states that graph-based verification is not what the paper adds.
+\item The game of Section 2 has a sealed slip rule, a fourth board and a tournament.
+\item The script has 75 checks (Draft 1: 39), and its output was regenerated. No line of the Draft 1 output changed.
+\end{itemize}
+
+\section{Numbering}
+No statement, figure, table or equation of Draft 1 was renumbered. This was checked by comparing the labels of the two \texttt{.aux} files. New items were placed after the existing ones of their section:
+
+\smallskip
+\noindent Example 1.1, Figure 1.1; Example 2.3, Table 2.1; Figure 5.2, Definition 5.9, Example 5.10, Remark 5.11; Figure 6.1, Example 6.11, Proposition 6.12, Example 6.13, Table 6.1; Remark 7.12, Proposition 7.13, Example 7.14; Figure 8.1, Proposition 8.9, Example 8.10, Table 8.2; Figure 9.2, Theorem 9.10, Example 9.11, Remark 9.12; Table 12.2; Research question 13.9, Example 13.10.
+
+\smallskip
+\noindent Items whose content changed under the same number: Definition 4.5 (the name, see below); Definition 5.1 and Theorem 5.2 (finite fields, ``affine''); Proposition 6.7 (parts (b), (c) added; the old statement is part (a)); Definition 7.1 (assumption (A5) moved out of it, a condition on the premises added, ``complete'' defined); Proposition 9.2(b) (a hypothesis added); Proposition 9.5 (the old statement is part (b); parts (a) and (c) are new); Remarks 5.8, 6.9, 8.6, 8.8, 9.9; Research questions 13.1, 13.2 and 13.7, which are partly answered and were rewritten. Definition 9.1 has the same content, arranged in three parts, with the assumption on the verifier stated before it.
+
+\smallskip
+\noindent New subsections, each at the end of its section: 5.3, 6.4, 7.4, 9.4. Three subsection titles changed (2.2, 3.3, 5.1).
+
+\smallskip
+\noindent Terms renamed, with the notation unchanged: $H_p(\delta)$ is now the \emph{error-free horizon}, and ``reliable horizon'' is the general notion; the ``minimal strategy'' is the \emph{load--compute--store strategy}; a ``linear'' computation graph is \emph{affine}. New symbols: $\mathbb F_q$, $H^{\rm out}_{p,q}(\delta)$, $\mathrm{es}_a$, $F_k$, $f_k$, $A$, $B$, $a_j$, $b_j$, $a_s$, $s^*$, $s^\sharp$, $\zeta$. The letters $M$, $r$ and $N$ are still not used. ChatGPT's formulas for the first repeated value used $M$, $r$ and $T$; they are written with $a$, $\mathrm{es}_a$ and $\nu$.
+
+\section{New mathematics, and how it was checked}\label{sec:newmath}
+None of the following has been refereed.
+\begin{itemize}
+\item \emph{Proposition 6.7(b),(c)} (Claude). An exact formula for the change of the failure probability of a vote when two votes are added, and the bound $F_k\geq\mathbb E[\Theta;\Theta\geq\frac12]$ valid for every $k$. Proved. The formula was checked for six values of $k$ and five of $\theta$, the bound on 2000 random mixtures.
+\item \emph{Proposition 6.12} (ChatGPT). First repeated value. Claude checked the derivation, recomputed both formulas in exact fractions, confirmed that the probabilities add to $1$, compared with a simulation of $200{,}000$ runs ($8.085$ attempts against $8.096$; error $.2732$ against $.2733\pm.0020$), and checked the uniform case against the birthday problem.
+\item \emph{Proposition 7.13} (Claude, on ChatGPT's proposal to study correlated verifier errors). Checks with shared blind spots: exact error of an accepted value, a floor valid for every number of checks, and the limit. Proved. Checked by simulation ($.0143\pm.0004$ against $.0146$).
+\item \emph{Proposition 8.9} (Claude, in answer to ChatGPT's point 2.9). (a) Under $g\lambda\Delta\leq C$ and $4\lambda\Delta C\leq g$, the cutting rule is within $\frac{3e-2}2\sqrt\Delta$ of the lower bound in the overhead, up to one block. (b) On the spider with $d$ legs every cut has overhead at least $\min(C/(2s),g\lambda ds/4)$. Proved. Part (a) was checked on 38 random trees of 1500 steps (largest observed ratio $0.65\sqrt\Delta$ against the proved $3.08\sqrt\Delta$), part (b) against the optimum of the dynamic program on four spiders.
+\item \emph{Proposition 9.5} (Claude). Part (a) is new: if $a_s$ steps of the grid are computed at least once at occupancy at most $s$, then $Q\geq a_s/(4s)-s$. The proof is the argument of the partition lemma of Hong and Kung, written out and applied only to the compute moves made at low occupancy. Part (b) is the statement of Draft 1 and now follows from (a). \textbf{This removes the dependence of Draft 1 on a form of the lemma quoted from secondary sources.} Part (c) is the resulting lower bound for the cost. The script checks, on 38 strategies on the grid of side 24 (8 tile strategies and 30 random legal strategies whose pebble limit changes at random) and for every threshold $s\leq44$, that in each phase the steps computed at low occupancy lie in at most $2s$ rows and $2s$ columns, that $Q\geq a_s/(4s)-s$, and that the cost bound (c) holds. These runs are far from tight (the bound is at most $4$ percent of $Q$ on them), so they test the argument and not its sharpness.
+\item \emph{Theorem 9.10} (Claude, in answer to ChatGPT's point 2.10 and to Research question 13.2 of Draft 1). On the grid the tile strategy with $b=s^\sharp-2$ is within a factor $100/3$ of every strategy in the overhead over $n^2w(3)$, for every nondecreasing noise law, where $s^*$ is the least $s\geq3$ with $w(s+1)-w(3)\geq\tau/(4s)$. Proved from Propositions 9.4 and 9.5. Checked in Example 9.11 and for six noise laws. In Example 9.11 the lower bound is $2.0925$ per step and the best tiles cost $2.431$.
+\item \emph{Theorem 5.2 over finite fields} (ChatGPT's suggestion). The proof is unchanged. Checked by simulation over the fields with $4$ and $9$ elements, and exactly for three cases with $p>(q-1)/q$, where the coefficient $a$ is negative.
+\item \emph{Remark 5.11} (ChatGPT). Path weights are a row of $(I-A)^{-1}$. Checked on the diamond and on a random graph modulo $5$.
+\item \emph{Example 13.10} (Claude). Products in $S_3$ on the diamond, by enumeration of the $6^4$ error patterns for each of the six true values.
+\end{itemize}
+
+\section{Response to Neon's report}
+\begin{itemize}
+\item \emph{1. Proposition on oblivious strategies: an output could be an input.} Agreed. Section 3.1 now defines outputs as steps, the proof says where this is used, and a sentence after the proof says that the hypothesis is needed. (Neon calls it Proposition 4.5; it is 4.7.)
+\item \emph{1. Signed measures when $p>(q-1)/q$.} Agreed. The proof of Theorem 5.2 now says so, and the script checks three such cases exactly.
+\item \emph{1. Proposition on the floor: interchange of limit and expectation.} Agreed. The proof cites bounded convergence. (Neon calls it 6.7, correctly.)
+\item \emph{1. Proposition 7.3(c): Wald's identity.} Agreed. Wald's identity is now the third of four facts in Section 3.3 and is cited in the proofs of Propositions 7.3(c) and 7.10.
+\item \emph{2. Combine Sections 10 and 11.} Not followed. It would renumber Sections 11 to 13 and everything in them, against the editor's rule, and ChatGPT asks for Section 10 to be expanded. Section 10 is longer now, and Section 11 opens with a sentence that links the two.
+\item \emph{2. $W$ in pebbles in the table and in tokens in Section 3.2.} Agreed. $W$ is counted in pebbles everywhere, and a window of $W\ell+u$ tokens has capacity $W$.
+\item \emph{3. Seven missing glossary terms.} All added: capacity, limit, true value, effective and nominal context length, self-conditioning, invalidated, uniform errors, self-consistency (as an entry of its own).
+\item \emph{4. References.} Lightman et al., Snell et al., Brown et al., Pippenger--Stamoulis--Tsitsiklis and Evans--Schulman (1999) are cited. For incremental computation the paper cites the bibliography of Ramalingam and Reps (1993), which fits the sentence better than their 1996 paper, Acar, Blelloch and Harper (2006), and Doyle's truth maintenance system (1979), which is the closest classical match to ``invalidated''.
+\item \emph{4. Verify the 2025--2026 citations quoted from memory.} A correction: those six were found and confirmed by search for Draft 1. The fifteen quoted from memory were the classical ones. See Section~\ref{sec:sources} for what was verified this time.
+\end{itemize}
+
+\section{Response to ChatGPT's report}\label{sec:chatgpt}
+The numbers are those of its report.
+\begin{itemize}
+\item \emph{2.1 The abstract overstates the impossibility result.} Agreed. The abstract, Section 1.2 and the text after Proposition 4.7 carry the hypotheses: an oblivious strategy, $p\leq\frac12$, an output that is a step. A sentence gives the general bound $\min(p,1-p)$ and points to the theory of noisy circuits.
+\item \emph{2.2 Two horizons; 69 steps, not 68.} Agreed on both. Checked: $.99^{68}=.5049$ and $.99^{69}=.4998$. Definition 4.5 is the error-free horizon. Definition 5.9 is the output horizon for the computations of Section 5, where it has a formula, with Example 5.10. A definition for general graphs would have no content, so none is given.
+\item \emph{2.3 Error propagation: figure, finite fields, ``affine'', signed measures.} All adopted. Figure 5.2 follows ChatGPT's diagram; its counts $9$, $27$, $81$ were recomputed.
+\item \emph{2.4 ``Only for independent errors'' is false.} Agreed. The heading is ChatGPT's wording, and Section 6.3 opens with its example of dependent attempts for which voting works.
+\item \emph{2.5 The limit is not a lower bound.} Agreed. The counterexample was recomputed ($.3$, $.324$, $.341$, $.377$, $.413$, $.463$, $.490$ for $k=1,3,5,11,21,51,101$) and is Example 6.11 with Figure 6.1. The limit is called the asymptotic error floor. Claude added what the report did not ask for: a bound that does hold for every $k$ (Proposition 6.7(c)) and the exact reason why more votes can hurt (part (b)).
+\item \emph{2.6 Verifier assumptions in terms of the history; versions of premises.} Agreed. (A5) is stated in that form, outside the definition. A verify move is allowed only while the premises used are still in the context. Remark 7.9 gives the provenance record.
+\item \emph{2.7 ``Without any error''; occupancy.} Agreed. Corollary 7.7 says that every stored value is correct. Theorem 7.6(a) says what the occupancy is during retries, and (c) that the run ends with probability $1$. The four points of the report are stated after the corollary.
+\item \emph{2.8 Two-tier result; soundness and completeness.} Agreed. ``Complete'' is defined in Definition 7.1 and Remark 7.12 says where each property is used.
+\item \emph{2.9 The $\sqrt\Delta$ claim is heuristic.} Agreed that it was. ChatGPT offered two ways out, a theorem or a conjecture, and thought the second acceptable. Claude took the first: Proposition 8.9. Remark 8.6 is now labeled a heuristic and lists the three things it ignores, as the report does. The table of Example 8.7 is described as numerical evidence.
+\item \emph{2.10 The grid results do not establish a globally optimal working context.} Agreed that they did not. Claude did more than restrict the claims: Proposition 9.5(c) and Theorem 9.10 give a lower bound for every strategy that matches the tiles up to a constant. What is still open is stated after the theorem and in Research question 13.2: the constant, the exact optimum, other graphs. The remark that an interior optimum need not exist is Remark 9.12. The conditions for using $b^\circ$ are stated after Proposition 9.6.
+\item \emph{2.11 Smaller corrections.} All eleven adopted: (A1) (stored values do not change by themselves, the store only grows); Proposition 4.4 ($m$ fixed in advance); Corollary 6.2 (at most $nk$); Definition 7.2 ($j\geq1$); Corollary 7.4 ($\alpha=0$ treated separately, $p<1$); Remark 6.9 (the rule for combining two models, and $\Theta=\frac12$); Definition 8.1 (a paragraph on what kind of check this is); Proposition 8.2 (integer lengths, a last shorter block; the Long Road costs $57.6$ for $L=2$ and for $L=3$ and no placement is cheaper); Proposition 8.5 (the formula at the root, which is what the script computes); Proposition 9.2(b) (hypothesis added); Section 10 (``may be cheaper''). The minimal strategy is renamed as suggested.
+\item \emph{3 Glossary.} Expanded from 29 to 103 entries, each of two or three sentences with an example where one fits. All fourteen corrections of existing entries in 3.5 were made. Of the terms proposed in 3.1 to 3.4, most have entries under the proposed name. Some are entered under another name: correlated errors as \emph{shared errors}, error floor as \emph{asymptotic error floor}, context capacity as \emph{capacity}, memory limit as \emph{limit}, pebbling strategy as \emph{strategy}, rooted tree as \emph{tree}, tiling as \emph{tile strategy}, prompt caching as \emph{caching}, large language model as \emph{language model}. Some are folded into another entry: indegree into \emph{fan-in}, binary digit into \emph{Kummer's theorem}, rollback into \emph{checkpoint}, verification into the entries on verifiers. Two are left out because the paper does not use them: fault tolerance and recomputing. Added beyond the list: birthday problem, blind spot, elementary symmetric function, output horizon, signed measure, transfer matrix, Wald's identity. ChatGPT counted 28 entries in Draft 1; there were 29.
+\item \emph{3 Table of contents.} Nothing to do. In \texttt{amsart} unnumbered sections are listed, and Draft 1 already listed the Glossary, Acknowledgments and References.
+\item \emph{4.1 Graph-based verification.} All three items were found and are cited and discussed in Sections 1.3 and 1.4. The preprint of December 7 exists (arXiv:2612.10817). The search also turned up a second preprint of the same week, Chen et al.\ (arXiv:2612.10782), on how long a block a model can verify reliably, which bears on Sections 7.4 and 8, and it is cited too.
+\item \emph{4.2--4.5 Classical and long-context literature.} All adopted. The comparison with Aupy, Benoit, Casanova and Robert (2016) that the report asks for before any claim of novelty for the dynamic program on trees is in Remark 8.8: their failures stop the machine, and their problem is NP-complete when many tasks feed one, while ours is easy because a failed check costs one block. The claim for Proposition 8.5(c) is reduced accordingly. Chain-of-thought, Tree of Thoughts, Graph of Thoughts and deductive verification get one sentence each.
+\item \emph{4.4 Network coding.} The identity $d=(I-A)^{-1}e$ was checked and is Remark 5.11.
+\item \emph{4.6 MAKER, PENCIL, LEAD.} Each is described more fully, from its abstract. The remedy of LEAD is used as the report suggests: Remark 9.9 says that $p(s)$ need not be monotone and what survives without monotonicity.
+\item \emph{4.7 Organization.} The eight paragraphs proposed, in a slightly different order.
+\item \emph{5.1 A diagram of the model.} Figure 1.1. The image of the report did not survive the paste, so the figure was drawn from the caption.
+\item \emph{5.2 Notation table.} All listed symbols added. Of the collisions, $d_v$ for fan-in is gone (it is $|\mathrm{pred}(v)|$). The other two are documented and not removed; see Section~\ref{sec:disagree}.
+\item \emph{5.3 Definitions, assumptions, remarks.} Done for Definitions 5.1, 7.1 and 9.1, within the same numbers.
+\item \emph{5.4 Three illustrations.} Figures 5.2, 8.1 and 9.2. The values of the report's chart were recomputed. Figure 9.2 also shows the lower bound of Theorem 9.10.
+\item \emph{6 The game.} The sealed slip rule answers the first objection: slips lie face down and only the inspector certifies. A solo mode is described. The tournament and scorecard are Example 2.3 and Table 2.1. The Hall of Mirrors is the fourth board; it uses Figure 5.1 and has no figure of its own.
+\item \emph{7 Protocol.} Table 12.2 lists the eight variables. The law is written $p(s,d,e,\zeta)$, with $\zeta$ for position in place of $r$. Example 12.1 is extended. The script prints its seeds, the Python version and 95 percent intervals, and Section 12.1 says where it is and what it needs. The report notes that the script was not attached to it; it is in the repository.
+\item \emph{8 Research directions.} The ranking is reported in Section 13. The fourth direction is Research question 13.9 and has a first result, Proposition 7.13.
+\item \emph{9 First repeated value.} Adopted as Proposition 6.12 with credit, checked as described in Section~\ref{sec:newmath}. As the report asks, it is not presented as new. Example 6.13 adds a comparison that the report did not make: for the distribution of Example 6.6 the rule needs $8.1$ attempts against $43.1$ for agreeing pairs and is wrong almost twice as often ($.273$ against $.138$).
+\item \emph{10 Acknowledgments.} Rewritten.
+\item \emph{11 Checklist.} All thirteen items are covered by the points above.
+\end{itemize}
+
+\section{Disagreements and things not done}\label{sec:disagree}
+\begin{itemize}
+\item \emph{Merging Sections 10 and 11} (Neon). Not done, to keep the numbering.
+\item \emph{Notation collisions} (ChatGPT 5.2). The editor's rule is that notation stays as in Draft 1. So $n$ is still the side of the grid in Example 5.5 and Section 9, and $U$ is still both the uniform distribution and a cut. Section 1.5 now says so. If the editor prefers, the side of the grid could become another letter throughout Section 9 in a later draft.
+\item \emph{Glossary of 65 to 75 entries} (ChatGPT). There are 103. Two proposed terms were left out, as listed above.
+\item \emph{Co-authorship.} ChatGPT remains a co-author; its report adds a proposition, a counterexample and several corrections of substance. Neon's report is correct on every point and was adopted except for the merge, but its additions are corrections and references, so Neon is thanked and not listed. The editor may decide otherwise.
+\item \emph{Not attempted.} A measurement on a language model. A treatment of masking in Section 8. A lower bound of the kind of Theorem 9.10 for trees or general graphs. Closed forms for ``the first value to occur three times'' (Table 6.1 gives a simulation). The game has still not been play-tested.
+\end{itemize}
+
+\section{Sources}\label{sec:sources}
+\subsection*{Verified on December 9, 2026 for this draft}
+By web search or by the Crossref record, as bibliographic data, and for the items marked (A) also by reading the abstract. None was read in full.
+
+\smallskip
+\noindent\emph{New references:} Aupy, Benoit, Casanova and Robert 2016 (A); Aumann, Bar-Ilan and Feige 2000 (A); Aupy et al.\ 2013; Benoit et al.\ 2019 (A); Benoit, Raina and Robert 2017 (A); Chen et al.\ 2026, arXiv:2612.10782 (A); Doyle 1979; Evans and Pippenger 1998; Evans and Schulman 1999 (A) and 2003 (A); Fang et al.\ 2026, with volume and pages from the AAAI site (A); Koetter and M\'edard 2003; McConnell et al.\ 2011 (A); Necula 1997; Nordstr\"om 2013 (A); Nunnikhoven 1992; Pippenger, Stamoulis and Tsitsiklis 1991 (A); Wu et al.\ 2026, arXiv:2612.10817 (A); Yeung and Cai 2006 (A); Zhang et al.\ 2025 (A).
+
+\smallskip
+\noindent\emph{References of Draft 1 that had been quoted from memory:} Blum and Kannan 1995; Daly 2006; Feige, Raghavan, Peleg and Upfal 1994; Pippenger 1985; Young 1974; and the volume and pages of Benoit, Cavelan, Robert and Sun 2018, which Draft 1 lacked. All agreed with what Draft 1 had.
+
+\smallskip
+\noindent\emph{Abstracts read again} for the fuller descriptions asked for by ChatGPT: Meyerson et al.\ 2025, Pushkin and Abbe 2026, Yang et al.\ 2025.
+
+\subsection*{Quoted from memory and not checked}
+\emph{New:} Acar, Blelloch and Harper 2006; Besta et al.\ 2024; Brown et al.\ 2024; Dziri et al.\ 2023; Hsieh et al.\ 2024; Huang et al.\ 2024; Ling et al.\ 2023; Lightman et al.\ 2024; Liu et al.\ 2024; Ramalingam and Reps 1993; Snell et al.\ 2025; Wald 1944; Wei et al.\ 2022; Yao et al.\ 2023. \emph{From Draft 1, still unchecked:} Aldous 1985; Demaine and Liu 2018; Hoeffding 1963; Kundu and Misra 1977; Kummer 1852; Lukes 1974; Savage 1998; Toueg and Babao\u{g}lu 1984; von Neumann 1956; Wang et al.\ 2023. The Crossref service, which gave the records above, stopped answering for this session before these could be looked up. The descriptions of what these papers show are also from memory. In particular the sentence that in Brown et al.\ a vote stops helping after a few hundred samples while a verifier continues to help should be checked against the paper.
+
+\subsection*{Statements that rest on a search excerpt or an abstract only}
+That Meyerson et al.\ vote until one answer leads by a fixed margin and report a cost of order $n\ln n$ (from summaries, as in Draft 1; the abstract says only that there is an efficient vote at each step). That in the experiments of Wu et al.\ a compiled graph listed about two thirds of the true dependencies (a search excerpt giving $68.4$ percent). That Chen et al.\ find more misses in longer blocks and correlated repeated verdicts (abstract and excerpts). That the problem of Aupy, Benoit, Casanova and Robert is NP-complete for join graphs (abstract).
+
+\subsection*{Not consulted, not found}
+The original paper of Hong and Kung was still not consulted. Proposition 9.5 no longer depends on it. A reference that had been considered for the birthday problem with unequal probabilities (Joag-Dev and Proschan, 1992) could not be confirmed and was replaced by Nunnikhoven 1992, which was. Whether that paper contains the formula of Proposition 6.12(a) was not checked, and the text does not say that it does. ``When Does Reasoning Age?'' (EMNLP 2026) was not searched for again.
+
+\section{Known gaps}
+\begin{itemize}
+\item No measurement on a language model. The noise law is an illustration.
+\item The new results of Section~\ref{sec:newmath} have not been read by anyone but their author. The most consequential are Proposition 9.5(a) and Theorem 9.10. A referee should check the induction in the proof of 9.5(a), and the step in Theorem 9.10(b) that uses the minimality of $s^*$.
+\item The constants are weak: $34$ in Theorem 9.10 (observed: $9$ for the best tiles in Example 9.11), and $\frac1{18}$ against $3.1$ in Proposition 8.9.
+\item Theorem 9.10 needs $s^\sharp\geq4$ and $s^\sharp-2$ dividing $n$.
+\item Proposition 7.13 draws the blind spot anew for each candidate. A blind spot tied to the step is Research question 13.9.
+\item Section 8 still assumes (N). Its end-to-end check is assumed perfect at every block length, which the paper now says is not true of a model used as checker.
+\item The comparison with the literature on workflows rests on abstracts.
+\end{itemize}
+
+\section{AI usage and verification}
+Claude (model Claude Fable 5.2) wrote every change, the new proofs, the figures and the additions to the script. ChatGPT and Neon contributed through their reports, relayed by the editor, as credited in the Acknowledgments of the paper and above. Neither has seen Draft 2.
+
+Verification done by Claude: every formula and number proposed by a referee was recomputed before use, and none was found wrong. Every number in the paper is produced by \texttt{scripts/check\_noisy\_pebble\_games.py}; the run of December 9, 2026 passes all 75 checks in about half a minute and its output is saved beside it. The checks carried over from Draft 1 use the same random stream as before, and their output is unchanged line for line. The paper compiles with pdfLaTeX to 52 pages with no errors, no undefined references and no overfull boxes, using the \texttt{mathptmx} fallback, since \texttt{newtx} is not installed here. The pages with figures and with the new theorems were inspected as images, and two figures were corrected after inspection (overlapping labels). A script confirmed that all 62 references are cited and all citations resolve, and that the glossary is in alphabetical order.
+
+Verification not done: no independent reader, human or AI, has checked the new proofs. No proof was machine-checked. Simulations support formulas and do not prove them. AI review is not independent certification.
+\end{document}
