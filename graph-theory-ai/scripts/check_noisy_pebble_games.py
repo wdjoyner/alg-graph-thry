@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
 """Checks for "Verified Noisy Pebble Games: Reliable Reasoning with a Bounded Context".
 
-Every numerical statement of the paper is recomputed here, exactly where possible
-and by simulation otherwise.  Run:  python3 check_noisy_pebble_games.py
-The output is saved in check_noisy_pebble_games_output.txt.  Seeds are fixed.
+Every numerical statement of the paper (Draft 2) is recomputed here, exactly where
+possible and by simulation otherwise.
+
+    python3 check_noisy_pebble_games.py > check_noisy_pebble_games_output.txt
+
+Requirements: Python 3.9 or later, standard library only.  The run takes about a
+minute.  Seeds are fixed: the checks carried over from Draft 1 use the global
+generator seeded with 20261209, and each check added in Draft 2 uses its own
+generator (random.Random) with the seed shown in the code, so that the older
+simulated values are unchanged.  For simulated proportions the output gives a
+95 percent normal-approximation interval.
 """
 import itertools, math, random, sys
 from collections import Counter, defaultdict
@@ -11,7 +19,11 @@ from fractions import Fraction as Fr
 from math import comb, log, exp, sqrt, floor, ceil
 
 random.seed(20261209)
+print(f"Python {sys.version.split()[0]}; global seed 20261209; script for Draft 2 (December 9, 2026)")
 OK = True
+def ci(phat, trials):
+    """Half-width of a 95 percent normal-approximation interval for a proportion."""
+    return 1.96 * sqrt(max(phat*(1-phat), 1e-12) / trials)
 def check(name, cond):
     global OK
     OK = OK and bool(cond)
@@ -24,17 +36,18 @@ class Game:
         self.preds, self.red, self.blue = preds, set(), set(inputs)
         self.loads = self.stores = self.computes = 0
         self.occ = Counter(); self.maxred = 0; self.done = set()
+        self.log = []          # ('T', v) for a transfer, ('C', v, occupancy) for a compute
     def load(self, v):
         assert v in self.blue and v not in self.red, ("load", v)
-        self.red.add(v); self.loads += 1; self.maxred = max(self.maxred, len(self.red))
+        self.red.add(v); self.loads += 1; self.maxred = max(self.maxred, len(self.red)); self.log.append(("T", v))
     def store(self, v):
-        assert v in self.red, ("store", v); self.blue.add(v); self.stores += 1
+        assert v in self.red, ("store", v); self.blue.add(v); self.stores += 1; self.log.append(("T", v))
     def delete(self, v):
         assert v in self.red; self.red.discard(v)
     def compute(self, v):
         assert all(u in self.red for u in self.preds[v]) and v not in self.red, ("compute", v)
         self.red.add(v); self.computes += 1; self.done.add(v)
-        self.occ[len(self.red)] += 1; self.maxred = max(self.maxred, len(self.red))
+        self.occ[len(self.red)] += 1; self.maxred = max(self.maxred, len(self.red)); self.log.append(("C", v, len(self.red)))
     @property
     def transfers(self): return self.loads + self.stores
 
@@ -45,6 +58,10 @@ for p, d in [(0.01, 0.05), (0.01, 0.5), (0.001, 0.05), (0.001, 0.5), (0.0001, 0.
     H = horizon(p, d)
     check(f"p={p}, delta={d}: H={H}", (1-p)**H >= 1-d > (1-p)**(H+1))
 print(f"   .99^3 = {.99**3:.6f}")
+
+check("p=0.01: no error is still more likely than not at 68 steps, and less likely at 69", .99**68 > .5 > .99**69)
+print(f"   .99^68 = {.99**68:.4f}, .99^69 = {.99**69:.4f}")
+print(f"   Example 1.1: (1-.01)^10000 = {.99**10000:.2e}; expected attempts with a sound verifier 10^4/.99 = {1e4/.99:.0f}")
 
 # ---------------------------------------------------------------- B. the game
 print("B. Pebble Trouble board (Section 2)")
@@ -83,6 +100,15 @@ s3, s4 = simulate_game(three, 3), simulate_game(four, 3)
 print(f"   simulation: three {s3:.3f}, four {s4:.3f}")
 check("simulation agrees", abs(s3-16.8) < .05 and abs(s4-17.2) < .05)
 print("   without verification, P(F correct) <= (5/6)^3 =", round((5/6)**3, 4), "(three pebbles)")
+
+# tournament of Example 2.3: plays without the inspector
+G3u = Game(preds, "ABC"); three(G3u); G4u = Game(preds, "ABC"); four(G4u)
+cost3u, cost4u = G3u.transfers + G3u.computes, G4u.transfers + G4u.computes
+ok3 = math.prod((Fr(5, 6) if s <= 3 else Fr(1, 2))**k for s, k in G3u.occ.items())
+ok4 = math.prod((Fr(5, 6) if s <= 3 else Fr(1, 2))**k for s, k in G4u.occ.items())
+print(f"   without the inspector: three slots {cost3u} coins, right with probability {float(ok3):.3f}; four slots {cost4u} coins, right with probability {float(ok4):.3f}")
+check("unchecked plays: 9 coins at 125/216 and 7 coins at 25/72", (cost3u, ok3, cost4u, ok4) == (9, Fr(125, 216), 7, Fr(25, 72)))
+print(f"   ten rounds: expected right chests {10*float(ok3):.1f} (three slots, unchecked), {10*float(ok4):.1f} (four slots, unchecked), 10 (inspected)")
 
 # ---------------------------------------------------------------- C. propagation
 print("C. Error propagation (Section 5)")
@@ -145,6 +171,104 @@ sim = sum(tree_run(3, 0.05) for _ in range(200000)) / 200000
 print(f"   S_3 products on a binary tree, 7 steps, p=0.05: simulated {sim:.4f}, formula {lin_formula(.05,6,7):.4f}")
 check("group tree", abs(sim - lin_formula(.05, 6, 7)) < 0.004)
 
+# --- Draft 2: finite fields that are not prime fields
+def make_field(pp, kk):
+    """GF(pp^kk) for (pp,kk) in {(2,2),(3,2)}: elements 0..q-1, addition and multiplication tables."""
+    mod = {(2, 2): (1, 1), (3, 2): (1, 0)}[(pp, kk)]        # x^2 = -(c1 x + c0): x^2+x+1 over GF(2), x^2+1 over GF(3)
+    q = pp**kk; el = [(a, b) for b in range(pp) for a in range(pp)]; idx = {e: i for i, e in enumerate(el)}
+    add = [[idx[((a+c) % pp, (b+d) % pp)] for (c, d) in el] for (a, b) in el]
+    def mulp(x, y):
+        (a, b), (c, d) = x, y; c0, c1 = mod       # (a+bx)(c+dx) = ac + (ad+bc)x + bd x^2,  x^2 = -c0 - c1 x
+        return ((a*c - b*d*c0) % pp, (a*d + b*c - b*d*c1) % pp)
+    mul = [[idx[mulp(x, y)] for y in el] for x in el]
+    return q, add, mul
+for pp, kk in ((2, 2), (3, 2)):
+    q, fadd, fmul = make_field(pp, kk)
+    assert all(sorted(fmul[a]) == list(range(q)) for a in range(1, q))          # nonzero elements act as permutations
+    rngF = random.Random(4000 + q); nv = 14; order = list(range(nv)); pr = {}
+    for v in order:
+        cand = list(range(v)); rngF.shuffle(cand)
+        pr[v] = tuple(cand[:rngF.randint(1, min(3, v))]) if v else ()
+    coef = {(u, v): rngF.randrange(1, q) for v in order for u in pr[v]}
+    w = [0]*nv; w[nv-1] = 1
+    for v in reversed(order):
+        for u in pr[v]: w[u] = fadd[w[u]][fmul[w[v]][coef[(u, v)]]]
+    mstar = sum(1 for v in order if w[v]); bad = 0; T = 200000
+    for _ in range(T):
+        d = [0]*nv
+        for v in order:
+            acc = rngF.randrange(1, q) if rngF.random() < 0.07 else 0
+            for u in pr[v]: acc = fadd[acc][fmul[coef[(u, v)]][d[u]]]
+            d[v] = acc
+        bad += d[nv-1] != 0
+    f = lin_formula(0.07, q, mstar)
+    print(f"   random DAG over the field with {q} elements: m*={mstar}, simulated {bad/T:.4f} +- {ci(bad/T, T):.4f}, formula {f:.4f}")
+    check(f"random DAG over GF({q})", abs(bad/T - f) < 0.006)
+# --- Draft 2: signed coefficients when p > (q-1)/q
+for q, p, m in ((2, .8, 3), (3, .9, 4), (5, .95, 2)):
+    # exact distribution of a sum of m independent uniform-error terms in Z/q
+    dist = [1.0] + [0.0]*(q-1)
+    for _ in range(m):
+        new = [0.0]*q
+        for a in range(q):
+            new[a] += dist[a]*(1-p)
+            for e in range(1, q): new[(a+e) % q] += dist[a]*p/(q-1)
+        dist = new
+    check(f"formula (5.1) with a<0: q={q}, p={p}, m*={m}: exact {1-dist[0]:.6f}", abs(1-dist[0] - lin_formula(p, q, m)) < 1e-12)
+# --- Draft 2: path weights are a row of (I-A)^{-1} (Remark 5.11), on the diamond and on a random DAG mod 5
+def transfer_row(pr, order, out, q, coef):
+    nv = len(order); pos = {v: i for i, v in enumerate(order)}
+    A = [[0]*nv for _ in range(nv)]
+    for v in order:
+        for u in pr.get(v, ()):
+            if u in pos: A[pos[v]][pos[u]] = coef[(u, v)] % q
+    row = [1 if i == pos[out] else 0 for i in range(nv)]; tot = row[:]          # row of I + A + A^2 + ...
+    for _ in range(nv):
+        row = [sum(row[k]*A[k][j] for k in range(nv)) % q for j in range(nv)]
+        tot = [(a+b) % q for a, b in zip(tot, row)]
+    return {v: tot[pos[v]] for v in order}
+dia_coef = {(u, v): 1 for v in dia for u in dia[v]}
+tr = transfer_row(dia, ["w", "a", "b", "o"], "o", 2, dia_coef); wd = weights(dia, ["w", "a", "b", "o"], "o", 2, dia_coef)
+rngT = random.Random(5005); nv = 12; order = list(range(nv)); pr = {}
+for v in order:
+    cand = list(range(v)); rngT.shuffle(cand); pr[v] = tuple(cand[:rngT.randint(1, min(3, v))]) if v else ()
+coef = {(u, v): rngT.randrange(1, 5) for v in order for u in pr[v]}
+tr5 = transfer_row(pr, order, nv-1, 5, coef); w5 = weights(pr, order, nv-1, 5, coef)
+check("path weights equal the output row of (I-A)^(-1): diamond mod 2 and a random DAG mod 5",
+      all(tr[v] == wd[v] % 2 for v in tr) and all(tr5[v] == w5[v] % 5 for v in order))
+# --- Draft 2: Kummer's theorem, small cases quoted in Example 5.5
+check("C(3,1)=3 odd (a=1,b=2), C(2,1)=2 even (a=b=1), C(4,1)=4 has two carries", comb(3, 1) % 2 == 1 and comb(2, 1) % 2 == 0 and comb(4, 1) % 4 == 0 and comb(4, 1) % 8 != 0)
+check("binomial(a+b,a) is odd exactly when a AND b = 0, for a,b < 64", all((comb(a+b, a) % 2 == 1) == (a & b == 0) for a in range(64) for b in range(64)))
+for side in (4, 8, 16):
+    cells = [(a, b) for a in range(side) for b in range(side) if a & b == 0]
+    print(f"   Figure 5.2, side {side}: {len(cells)} of {side*side} steps have odd path weight")
+# --- Draft 2: the two horizons (Definition 5.9, Example 5.10)
+def out_horizon_xor_path(p, d):
+    return float("inf") if d >= .5 else floor(log(1-2*d) / log(1-2*p))
+for d in (.05, .2, .4):
+    m = out_horizon_xor_path(.01, d)
+    check(f"exclusive-or path, p=0.01, delta={d}: output horizon {m}, error-free horizon {horizon(.01, d)}", lin_formula(.01, 2, m) <= d < lin_formula(.01, 2, m+1))
+check("exclusive-or path, p=0.01: the output is wrong with probability below 1/2 at every length", all(lin_formula(.01, 2, m) < .5 for m in (10, 100, 1000)))
+for k in (5, 6):
+    print(f"   exclusive-or grid of side {2**k}, p=0.001: {4**k} steps, m*={3**k}, P(wrong)={lin_formula(.001, 2, 3**k):.4f}, P(some error)={1-.999**(4**k):.4f}")
+print(f"   exclusive-or grids, p=0.001, delta=0.2: error-free horizon {horizon(.001, .2)} steps; largest side 2^k with P(wrong)<=0.2: "
+      f"{max(2**k for k in range(1, 12) if lin_formula(.001, 2, 3**k) <= .2)}")
+# --- Draft 2: products in S_3 on the diamond (Example 13.10): exact enumeration, the answer depends on the true value
+def s3_diamond(x, p):
+    tot = 0.0
+    for ew, ea, eb, eo in itertools.product(S3, repeat=4):
+        pr_ = math.prod((1-p) if e == ident else p/5 for e in (ew, ea, eb, eo))
+        yw = mul(x, ew); ya = mul(yw, ea); yb = mul(yw, eb); yo = mul(mul(ya, yb), eo)
+        if yo != mul(x, x): tot += pr_
+    return tot
+vals3 = {x: s3_diamond(x, 0.1) for x in S3}
+byorder = {}
+for x, v in vals3.items():
+    o = 1 if x == ident else (2 if mul(x, x) == ident else 3); byorder.setdefault(o, set()).add(round(v, 10))
+print("   S_3 diamond, p=0.1: P(wrong) by the order of the true value x:", {o: sorted(s)[0] for o, s in sorted(byorder.items())},
+      f"; formula with n=4: {lin_formula(.1, 6, 4):.6f}, with n=3: {lin_formula(.1, 6, 3):.6f}")
+check("on the diamond with products in S_3 the error probability depends on the true value", len({round(v, 10) for v in vals3.values()}) > 1 and all(len(s) == 1 for s in byorder.values()))
+
 # ---------------------------------------------------------------- D. voting
 print("D. Repetition and voting (Section 6)")
 def maj_fail(k, p): return sum(comb(k, i)*p**i*(1-p)**(k-i) for i in range((k+1)//2, k+1))
@@ -154,6 +278,8 @@ n, d, p = 10**4, 0.01, 0.1
 kh = ceil(log(n/d) / (2*(.5-p)**2)); kh += 1 - kh % 2
 ke = next(k for k in range(1, 99, 2) if n*maj_fail(k, p) <= d)
 print(f"   n=10^4, delta=0.01, p=0.1: bound gives k={kh}; exact binomial needs k={ke}")
+check("Example 1.1 and Example 6.3: for n=10^4, delta=0.01, p=0.01 the exact binomial tail needs k=7", 1e4*maj_fail(7, .01) <= .01 < 1e4*maj_fail(5, .01))
+print(f"   n*P(vote of 7 fails) = {1e4*maj_fail(7, .01):.4f}, n*P(vote of 5 fails) = {1e4*maj_fail(5, .01):.4f}")
 q0, qw = 0.2, [0.008]*100
 agree = sum(x*x for x in qw) / (q0*q0 + sum(x*x for x in qw))
 vals = [0] + list(range(1, 101)); wts = [q0] + qw; bad = tot = pairs = 0
@@ -168,6 +294,62 @@ check("bound q_max(1-q0)/q0^2", agree <= 0.008*0.8/0.04)
 kap, p = 0.10, 0.16
 for k in (5, 25, 101): print(f"   shared misconception {kap}, p={p}, k={k}: independent {maj_fail(k,p):.5f}, with misconception {kap+(1-kap)*maj_fail(k,p):.5f}")
 check("ChatGPT's figures 3.176% and 12.858%", abs(maj_fail(5, p)-.0317587) < 1e-6 and abs(kap+(1-kap)*maj_fail(5, p)-.1285829) < 1e-6)
+
+# --- Draft 2: Proposition 6.7(b),(c) and Example 6.11 (more votes can make things worse)
+okinc = True
+for k in (1, 3, 5, 7, 9, 21):
+    for th in (.05, .3, .5, .6, .9):
+        okinc &= abs((maj_fail(k+2, th) - maj_fail(k, th)) - comb(k, (k-1)//2)*(th*(1-th))**((k+1)//2)*(2*th-1)) < 1e-12
+check("f_{k+2}(t)-f_k(t) = C(k,(k-1)/2) (t(1-t))^((k+1)/2) (2t-1)", okinc)
+row = {k: .5*maj_fail(k, .6) for k in (1, 3, 5, 11, 21, 51, 101, 1001)}
+print("   Theta = 0 or 0.6 with equal chances: failure of a vote of k:", ", ".join(f"k={k}: {v:.4f}" for k, v in row.items()), "; limit 0.5")
+check("ChatGPT's counterexample: 0.3 for one attempt, increasing with k toward 0.5", abs(row[1]-.3) < 1e-12 and all(row[a] < row[b] for a, b in zip(list(row), list(row)[1:])) and row[1001] < .5)
+rngV = random.Random(6007); okfloor = True
+for _ in range(2000):
+    kk = rngV.randint(1, 4); ths = [rngV.random() for _ in range(kk)]; ws = [rngV.random() for _ in range(kk)]; tw = sum(ws); ws = [x/tw for x in ws]
+    lower = sum(wi*t for wi, t in zip(ws, ths) if t >= .5)
+    for k in (1, 3, 7, 15): okfloor &= sum(wi*maj_fail(k, t) for wi, t in zip(ws, ths)) >= lower - 1e-12
+check("for every odd k the vote fails with probability at least E[Theta; Theta>=1/2] (2000 random mixtures)", okfloor)
+check("Example 6.8: E[Theta; Theta>=1/2] = 0.1 is a floor for every k", all(.1 + .9*maj_fail(k, .16) >= .1 for k in (1, 5, 101)))
+# --- Draft 2: the first repeated value (Proposition 6.12, due to ChatGPT), exact with fractions
+def esym(ps):
+    e = [Fr(1)]
+    for x in ps:
+        ne = [Fr(0)]*(len(e)+1)
+        for i, c in enumerate(e): ne[i] += c; ne[i+1] += x*c
+        e = ne
+    return e
+def first_repeat(ps):
+    e = esym(ps); mean = sum(math.factorial(a)*e[a] for a in range(len(e))); win = []
+    for i, x in enumerate(ps):
+        ei = esym(ps[:i] + ps[i+1:]); win.append(x*x*sum(math.factorial(a+1)*ei[a] for a in range(len(ei))))
+    return mean, win
+mean, win = first_repeat([Fr(1, 2), Fr(3, 10), Fr(1, 5)])
+check(f"three outcomes (1/2, 3/10, 1/5): mean number of attempts {float(mean):.2f}, chances {[float(x) for x in win]} add to 1", sum(win) == 1 and mean == Fr(14, 5))
+check("uniform outcomes: the classical birthday problem, P(no repeat among 23 of 365) = 0.4927", abs(float(math.factorial(23)*esym([Fr(1, 365)]*365)[23]) - 0.492703) < 1e-6)
+psF = [Fr(1, 5)] + [Fr(1, 125)]*100
+e = esym(psF); mean = sum(math.factorial(a)*e[a] for a in range(len(e)))
+e0 = esym(psF[1:]); w0 = psF[0]**2 * sum(math.factorial(a+1)*e0[a] for a in range(len(e0)))
+rngR = random.Random(6012); vals_ = list(range(101)); wts_ = [.2] + [.008]*100; T = 200000; tot = bad = 0
+for _ in range(T):
+    seen = set(); t = 0
+    while True:
+        a = rngR.choices(vals_, wts_)[0]; t += 1
+        if a in seen: break
+        seen.add(a)
+    tot += t; bad += a != 0
+print(f"   first repeated value, distribution of Example 6.6: {float(mean):.3f} attempts on average (simulated {tot/T:.3f}), wrong with probability {float(1-w0):.4f} (simulated {bad/T:.4f} +- {ci(bad/T, T):.4f})")
+print(f"   agreeing pairs for the same distribution: {2/(q0*q0+sum(x*x for x in qw)):.1f} attempts on average, wrong with probability {agree:.4f}")
+check("first-repeat formulas agree with simulation", abs(tot/T - float(mean)) < 0.05 and abs(bad/T - float(1-w0)) < 0.005)
+# a value must occur three times: simulated only
+rng3 = random.Random(6013); tot = bad = 0; T3 = 100000
+for _ in range(T3):
+    cnt = Counter(); t = 0
+    while True:
+        a = rng3.choices(vals_, wts_)[0]; t += 1; cnt[a] += 1
+        if cnt[a] == 3: break
+    tot += t; bad += a != 0
+print(f"   first value to occur three times (simulation only): {tot/T3:.2f} attempts, wrong with probability {bad/T3:.4f} +- {ci(bad/T3, T3):.4f}")
 
 # ---------------------------------------------------------------- E. verification
 print("E. Verification (Section 7)")
@@ -202,6 +384,27 @@ for _ in range(200000):
     d1 = (gg+CC)/(1-pp); d2 = (gg+cc+CC*((1-pp)*(1-be)+pp*al))/((1-pp)*(1-be))
     if abs(lhs-rhs) > 1e-9 and ((d2 < d1) != (lhs < rhs)): mism += 1
 check("two-tier criterion on 200000 random parameter sets", mism == 0)
+
+# --- Draft 2: Corollary 7.4 with alpha = 0, and blind spots (Proposition 7.13, Example 7.14)
+check("alpha=0: one check gives posterior error 0", post(.3, 0, .2, 1) == 0)
+pa1, a_, p_, b_ = .05, .1, .2, .05      # P(A=1), alpha otherwise, p, beta
+def eps_blind(j):
+    num = p_*(pa1 + (1-pa1)*a_**j); return num / ((1-p_)*(1-b_)**j + num)
+floor_blind = p_*pa1 / (1 - p_ + p_*pa1)
+print("   blind spot with probability 0.05 (alpha=0.1 otherwise, p=0.2, beta=0.05): error of the accepted value after j checks:",
+      ", ".join(f"j={j}: {eps_blind(j):.4f}" for j in (1, 2, 3, 4, 6, 10, 20, 50)), f"; floor {floor_blind:.4f}; without the blind spot at j=3: {post(p_, a_, b_, 3):.5f}")
+jbest = min(range(1, 60), key=eps_blind)
+check(f"blind spots: least error {eps_blind(jbest):.4f} at j={jbest}; every j stays above the floor; the error rises again and tends to 1",
+      jbest == 3 and all(eps_blind(j) >= floor_blind for j in range(1, 200)) and eps_blind(50) > eps_blind(10) > eps_blind(3) and eps_blind(400) > .99)
+rngB = random.Random(7013); wrong = 0; T = 300000; jj_ = 3
+for _ in range(T):
+    while True:
+        isbad = rngB.random() < p_
+        acc = (1.0 if rngB.random() < pa1 else a_) if isbad else 1-b_
+        if all(rngB.random() < acc for _ in range(jj_)): break
+    wrong += isbad
+print(f"   simulation at j=3: {wrong/T:.4f} +- {ci(wrong/T, T):.4f}")
+check("blind-spot formula agrees with simulation", abs(wrong/T - eps_blind(3)) < 0.001)
 
 # ---------------------------------------------------------------- F. checkpoints
 print("F. End-to-end checks and where to place them (Section 8)")
@@ -293,6 +496,52 @@ for d, s in [(1, 200), (4, 100), (16, 50), (64, 25), (256, 12)]:
     ch, root = comb_tree(4, d, s); n = len(ch); opt = tree_opt(ch, root, g, C, p)
     print(f"     d={d:3d}, s={s:3d}, n={n}: optimum per step {opt/n:.4f}; min T = {Tmin:.4f}; overhead ratio {(opt/n-1)/(Tmin-1):.2f}")
 
+# --- Draft 2: a path of n steps with integer blocks and a last incomplete block (Proposition 8.2)
+def path_cost(n, L, g, C, p): return (n // L)*phi(L, g, C, p) + (phi(n % L, g, C, p) if n % L else 0)
+road = {L: path_cost(20, L, 1, 2, 1/6) for L in range(1, 7)}
+print("   the Long Road (20 steps, g=1, C=2, p=1/6), blocks of L steps and a last shorter block:", ", ".join(f"L={L}: {v:.1f}" for L, v in road.items()))
+road_path = {i: ([i+1] if i < 19 else []) for i in range(20)}
+check("the Long Road: 57.6 coins for L=2 and for L=3, 72 for L=1, and 57.6 is the optimum over all placements of checks",
+      abs(road[2]-57.6) < 1e-9 and abs(road[3]-57.6) < 1e-9 and abs(road[1]-72) < 1e-9 and abs(tree_opt(road_path, 0, 1, 2, 1/6) - 57.6) < 1e-9)
+okint = True
+for g_, C_, p_ in [(1, 50, 1e-3), (1, 5, 1e-2), (1, 2, 1/6), (1, 200, 1e-4), (2, 7, .03)]:
+    Ls = Lstar(g_, C_, p_); Lb = min(range(1, int(20*Ls) + 50), key=lambda L: Tper(L, g_, C_, p_)); okint &= Lb in (floor(Ls), ceil(Ls))
+check("the best integer block length is the integer below or above L*", okint)
+# --- Draft 2: Proposition 8.9(a), the cut of Proposition 8.5(b) with L = ceil(sqrt(C/(g lambda Delta)))
+E_ = math.e; rngP = random.Random(8009); ok89 = True; worst = 0; ntrees = 0
+for trial in range(40):
+    Dl = rngP.choice([1, 2, 3, 4]); g_ = 1; C_ = rngP.choice([5, 20, 50, 200]); lam = rngP.choice([1e-3, 3e-4, 1e-4]); p_ = 1 - exp(-lam)
+    if not (g_*lam*Dl <= C_ and 4*lam*Dl*C_ <= g_): continue
+    children = {0: []}
+    for v in range(1, 1500):
+        u = rngP.choice([x for x in children if len(children[x]) < Dl]); children[u].append(v); children[v] = []
+    L = ceil(sqrt(C_/(g_*lam*Dl))); sizes = greedy_cut(children, 0, L); n_ = 1500; ntrees += 1
+    cost = sum(phi(b, g_, C_, p_) for b in sizes); Tm = min(Tper(b, g_, C_, p_) for b in range(1, 20000))
+    bound1 = (3*E_-2)*sqrt(g_*lam*C_*Dl) + phi(L, g_, C_, p_)/n_
+    ok89 &= cost/n_ - g_ <= bound1 + 1e-12 and Tm - g_ >= 2*sqrt(g_*lam*C_) - 1e-12 and (3*E_-2)*sqrt(g_*lam*C_*Dl) <= (3*E_-2)/2*sqrt(Dl)*(Tm-g_) + 1e-12
+    worst = max(worst, (cost/n_ - g_ - phi(L, g_, C_, p_)/n_) / (sqrt(Dl)*(Tm-g_)))
+check(f"Proposition 8.9(a) on {ntrees} random trees of 1500 steps (largest observed ratio of overheads / sqrt(Delta): {worst:.2f}; proved bound {(3*E_-2)/2:.2f})", ok89 and worst > 0)
+# --- Draft 2: Proposition 8.9(b), the spider with d legs of s steps
+def spider(d, s):
+    children = {0: []}; nid = 1
+    for _ in range(d):
+        prev = 0
+        for _ in range(s):
+            children[prev].append(nid); children[nid] = []; prev = nid; nid += 1
+    return children
+g_, C_, p_ = 1, 50, 1e-3; lam = -log(1-p_); Tm = min(Tper(b, g_, C_, p_) for b in range(1, 5000)); ok89b = True
+print("   spider with d legs of s steps (g=1, C=50, p=0.001): overhead per step of the best cut, the lower bound of Proposition 8.9(b), and their ratios to T_min - g")
+for d in (4, 16, 64, 256):
+    s = max(1, round(sqrt(2*C_/(g_*lam*d)))); ch = spider(d, s); n_ = len(ch); opt = tree_opt(ch, 0, g_, C_, p_)
+    lb = min(C_/(2*s), g_*lam*d*s/4); ok89b &= opt/n_ - g_ >= lb - 1e-9
+    print(f"     d={d:3d}, s={s:3d}, n={n_}: best cut {opt/n_-g_:.4f} ({(opt/n_-g_)/(Tm-g_):.2f}), bound {lb:.4f} ({lb/(Tm-g_):.2f}), sqrt(g lambda C d/8) = {sqrt(g_*lam*C_*d/8):.4f}, sqrt(d)/18 = {sqrt(d)/18:.2f}")
+    ok89b &= lb/(Tm-g_) >= sqrt(d)/18 * 0.9     # s is rounded to an integer
+check("Proposition 8.9(b): every cut of the spider has overhead at least min(C/(2s), g lambda d s/4)", ok89b)
+check("small-noise bound: T_min - g <= (3e-2) sqrt(g lambda C)", Tm - g_ <= (3*E_-2)*sqrt(g_*lam*C_) and g_*lam <= C_ and 4*lam*C_ <= g_)
+# Figure 8.1: the cutting rule with L = 3 on a small tree
+fig_children = {0: [1, 2], 1: [3, 4], 2: [5, 6], 3: [7, 8], 4: [9], 5: [10, 11], 6: [], 7: [], 8: [], 9: [12], 10: [], 11: [], 12: []}
+print("   Figure 8.1: block sizes of the cutting rule with L=3 on the tree of the figure:", sorted(greedy_cut(fig_children, 0, 3), reverse=True))
+
 # ---------------------------------------------------------------- G. grid
 print("G. Context-dependent noise on the grid (Section 9)")
 def grid(n):
@@ -342,6 +591,87 @@ print(f"   continuous minimizer of the bound: {xs:.1f}")
 for gam2, kap2 in [(1, .001), (2, .0001), (.5, .02)]:
     w2 = lambda s: gc/(1-(p0+kap2*s**gam2)) if p0+kap2*s**gam2 < 1 else float('inf'); x2 = min((1 + i/100 for i in range(20000)), key=lambda x: tau*(4*x-1)/x**2 + w2(x+2))
     print(f"   gamma={gam2}, kappa={kap2}: minimizer {x2:.1f}, approximation {(4*tau/(gc*kap2*gam2))**(1/(1+gam2)):.1f}")
+
+# --- Draft 2: Proposition 9.5 in its threshold form, and Theorem 9.10
+def threshold_check(G, s):
+    """Phases of s transfers.  Returns (number of steps computed at least once at occupancy <= s,
+    transfers, True if in every phase those steps lie in at most 2s rows and 2s columns)."""
+    cheap = set(); rows, cols, cnt = set(), set(), set(); tr = 0; ok = True
+    def close():
+        nonlocal ok
+        ok = ok and len(rows) <= 2*s and len(cols) <= 2*s and len(cnt) <= 4*s*s
+        rows.clear(); cols.clear(); cnt.clear()
+    for mv in G.log:
+        if mv[0] == "T":
+            tr += 1
+            if tr % s == 0: close()
+        elif mv[2] <= s:
+            cheap.add(mv[1]); cnt.add(mv[1]); rows.add(mv[1][0]); cols.add(mv[1][1])
+    close()
+    return len(cheap), tr, ok
+def random_grid_run(n, capmax, rng, local=0.5):
+    """A random legal strategy on the grid: random order of steps, random evictions, a limit on red pebbles that changes at random."""
+    pr, inp = grid(n); G = Game(pr, inp); done = set(); avail = {(1, 1)}; cap = capmax; last = None
+    def needed(v): return any(u not in done for u in ((v[0]+1, v[1]), (v[0], v[1]+1)) if u[0] <= n and u[1] <= n)
+    def room(k, keep):
+        while len(G.red) + k > cap:
+            vic = rng.choice([x for x in G.red if x not in keep])
+            if vic not in G.blue and (needed(vic) or vic == (n, n)): G.store(vic)
+            G.delete(vic)
+    while avail:
+        if rng.random() < 0.02: cap = rng.randint(3, capmax)
+        v = None
+        if last is not None and rng.random() < local:
+            for u in ((last[0], last[1]+1), (last[0]+1, last[1])):
+                if u in avail: v = u; break
+        if v is None: v = rng.choice(sorted(avail))
+        avail.discard(v); ps = pr[v]; miss = [u for u in ps if u not in G.red]
+        room(len(miss), set(ps))
+        for u in miss: G.load(u)
+        room(1, set(ps)); G.compute(v); done.add(v); last = v
+        for u in ((v[0]+1, v[1]), (v[0], v[1]+1)):
+            if u[0] <= n and u[1] <= n and all(x in done or x[0] == 0 or x[1] == 0 for x in pr[u]): avail.add(u)
+    if (n, n) not in G.blue: G.store((n, n))
+    assert len(done) == n*n and (n, n) in G.blue
+    return G
+runs = [("tiles b=%d" % b, tiles(24, b)) for b in (1, 2, 3, 4, 6, 8, 12, 24)]
+rngG = random.Random(9005)
+runs += [("random, cap %d, local %.1f" % (c, lc), random_grid_run(24, c, rngG, lc)) for c in (4, 6, 10, 20, 40) for lc in (0.0, 0.5, 0.95) for _ in range(2)]
+okth = True; tight = 0
+for name, G in runs:
+    for s in range(1, 45):
+        a, Q, okp = threshold_check(G, s); okth &= okp and Q >= a/(4*s) - s
+        if a: tight = max(tight, (a/(4*s) - s)/Q)
+check(f"Proposition 9.5(a) on {len(runs)} strategies and thresholds s=1..44: per phase at most 2s rows and 2s columns, and Q >= a_s/(4s) - s (largest bound/Q: {tight:.3f})", okth)
+def lower95(n, tau_, w, s): return n*n*min(w(3) + tau_/(4*s), w(s+1)) - tau_*s
+okc = True
+for name, G in runs:
+    J = tau*G.transfers + sum(k*wS(s) for s, k in G.occ.items())
+    okc &= all(J >= lower95(24, tau, wS, s) - 1e-9 for s in range(1, 150))
+G120 = {b: tiles(120, b) for b in (4, 20)}
+for b, G in G120.items():
+    J = tau*G.transfers + sum(k*wS(s) for s, k in G.occ.items()); okc &= all(J >= lower95(120, tau, wS, s) - 1e-9 for s in range(1, 190))
+check("Proposition 9.5(c): J >= n^2 min(w(3)+tau/(4s), w(s+1)) - tau s for every s, on all these strategies", okc)
+def sstar(tau_, w, smax=10**6):
+    return next((s for s in range(3, smax) if w(s+1) - w(3) >= tau_/(4*s)), None)
+n = 120; s0 = sstar(tau, wS); lb = max(lower95(n, tau, wS, s) for s in range(1, 190)) / n**2
+lb0 = (n*n*(wS(3) + tau/(4*s0)) - tau*s0) / n**2; ub0 = wS(3) + (100/3)*tau/(4*s0)
+Jb = {b: (tau*G.transfers + sum(k*wS(s) for s, k in G.occ.items())) / n**2 for b, G in G120.items()}
+print(f"   Example 9.11 (n=120, tau=1, g+c=2, p(s)=0.01+0.005 s): w(3)={wS(3):.4f}, s*={s0}; every strategy costs at least {lb0:.4f} per step (best over s: {lb:.4f});")
+print(f"     tiles with b=s*-2={s0-2}: {Jb[s0-2]:.4f} per step (bound of Theorem 9.10: {ub0:.4f}); best tiles (b=20): {Jb[20]:.4f} per step, {100*(Jb[20]/lb-1):.1f} percent above the lower bound")
+check("Theorem 9.10 in Example 9.11: s*=6, lower bound <= cost of tiles with b=4 <= upper bound; best tiles within 17 percent of the lower bound",
+      s0 == 6 and lb0 <= Jb[4] <= ub0 and Jb[20]/lb < 1.17)
+print(f"     overheads over w(3): lower bound {lb-wS(3):.4f}, best tiles {Jb[20]-wS(3):.4f}, tiles with b=4 {Jb[4]-wS(3):.4f}, proved factor at most {100/3:.1f} (and 34 for s*>=4)")
+ok910 = True
+for gam2, kap2, p02 in [(1, .005, .01), (1, .001, .01), (2, .0001, .01), (.5, .02, .01), (1, .02, .0), (3, 1e-6, .05)]:
+    w2 = lambda s: gc/(1-(p02+kap2*s**gam2)) if p02+kap2*s**gam2 < 1 else float("inf")
+    s2 = sstar(tau, w2); b2 = s2 - 2
+    up = tau*(4*b2-1)/b2**2 + w2(b2+2); lo = w2(3) + tau/(4*s2)
+    ok910 &= s2 >= 4 and w2(s2+1) >= lo and up - w2(3) <= (100/3)*tau/(4*s2) + 1e-12
+    print(f"     noise p0={p02}, kappa={kap2}, gamma={gam2}: s*={s2}; per step, lower bound {lo:.4f} (as n grows), tiles with b=s*-2: at most {up:.4f}; ratio of overheads {(up-w2(3))/(lo-w2(3)):.1f}")
+check("Theorem 9.10: for six noise laws the overhead of the tiles with b=s*-2 is at most 100/3 times tau/(4 s*)", ok910)
+check("constant noise: there is no s*, and the bound of Proposition 9.4 decreases with b", sstar(1, lambda s: 2.2, 5000) is None and all(tau*(4*b-1)/b**2 > tau*(4*b+3)/(b+1)**2 for b in range(1, 200)))
+print("   Figure 9.2, per step: " + "; ".join(f"b={b}: transfers {tau*(4*b-1)/b**2:.3f}, steps {wS(b+2):.3f}, total {tau*(4*b-1)/b**2+wS(b+2):.3f}" for b in (1, 2, 4, 8, 12, 20, 30, 60, 120)))
 
 # ---------------------------------------------------------------- H. tree
 print("H. The binary tree with part of the work kept in the context (Section 9)")

@@ -1,3 +1,4 @@
+Python 3.13.18; global seed 20261209; script for Draft 2 (December 9, 2026)
 A. Reliable horizon (Section 4)
    [ok] p=0.01, delta=0.05: H=5
    [ok] p=0.01, delta=0.5: H=68
@@ -5,6 +6,9 @@ A. Reliable horizon (Section 4)
    [ok] p=0.001, delta=0.5: H=692
    [ok] p=0.0001, delta=0.05: H=512
    .99^3 = 0.970299
+   [ok] p=0.01: no error is still more likely than not at 68 steps, and less likely at 69
+   .99^68 = 0.5049, .99^69 = 0.4998
+   Example 1.1: (1-.01)^10000 = 2.25e-44; expected attempts with a sound verifier 10^4/.99 = 10101
 B. Pebble Trouble board (Section 2)
    three pebbles: loads 4, stores 2, max red 3, occupancies {3: 3}, expected cost 16.80
    four pebbles : loads 3, stores 1, max red 4, occupancies {3: 2, 4: 1}, expected cost 17.20
@@ -15,6 +19,9 @@ B. Pebble Trouble board (Section 2)
    simulation: three 16.799, four 17.213
    [ok] simulation agrees
    without verification, P(F correct) <= (5/6)^3 = 0.5787 (three pebbles)
+   without the inspector: three slots 9 coins, right with probability 0.579; four slots 7 coins, right with probability 0.347
+   [ok] unchecked plays: 9 coins at 125/216 and 7 coins at 25/72
+   ten rounds: expected right chests 5.8 (three slots, unchecked), 3.5 (four slots, unchecked), 10 (inspected)
 C. Error propagation (Section 5)
    diamond, XOR, p=0.1: m*=3, exact 0.244000, formula 0.244000, four-vertex path formula 0.295200
    [ok] diamond
@@ -35,11 +42,35 @@ C. Error propagation (Section 5)
    Enchanted Forest (XOR tree, 7 steps, p=1/6): 0.4707
    S_3 products on a binary tree, 7 steps, p=0.05: simulated 0.2924, formula 0.2929
    [ok] group tree
+   random DAG over the field with 4 elements: m*=3, simulated 0.1908 +- 0.0017, formula 0.1910
+   [ok] random DAG over GF(4)
+   random DAG over the field with 9 elements: m*=8, simulated 0.4286 +- 0.0022, formula 0.4277
+   [ok] random DAG over GF(9)
+   [ok] formula (5.1) with a<0: q=2, p=0.8, m*=3: exact 0.608000
+   [ok] formula (5.1) with a<0: q=3, p=0.9, m*=4: exact 0.656662
+   [ok] formula (5.1) with a<0: q=5, p=0.95, m*=2: exact 0.771875
+   [ok] path weights equal the output row of (I-A)^(-1): diamond mod 2 and a random DAG mod 5
+   [ok] C(3,1)=3 odd (a=1,b=2), C(2,1)=2 even (a=b=1), C(4,1)=4 has two carries
+   [ok] binomial(a+b,a) is odd exactly when a AND b = 0, for a,b < 64
+   Figure 5.2, side 4: 9 of 16 steps have odd path weight
+   Figure 5.2, side 8: 27 of 64 steps have odd path weight
+   Figure 5.2, side 16: 81 of 256 steps have odd path weight
+   [ok] exclusive-or path, p=0.01, delta=0.05: output horizon 5, error-free horizon 5
+   [ok] exclusive-or path, p=0.01, delta=0.2: output horizon 25, error-free horizon 22
+   [ok] exclusive-or path, p=0.01, delta=0.4: output horizon 79, error-free horizon 50
+   [ok] exclusive-or path, p=0.01: the output is wrong with probability below 1/2 at every length
+   exclusive-or grid of side 32, p=0.001: 1024 steps, m*=243, P(wrong)=0.1926, P(some error)=0.6410
+   exclusive-or grid of side 64, p=0.001: 4096 steps, m*=729, P(wrong)=0.3838, P(some error)=0.9834
+   exclusive-or grids, p=0.001, delta=0.2: error-free horizon 223 steps; largest side 2^k with P(wrong)<=0.2: 32
+   S_3 diamond, p=0.1: P(wrong) by the order of the true value x: {1: 0.29269888, 2: 0.29269888, 3: 0.3335872} ; formula with n=4: 0.333587, with n=3: 0.265440
+   [ok] on the diamond with products in S_3 the error probability depends on the true value
 D. Repetition and voting (Section 6)
    [ok] k=5, p=0.16: exact 3.176e-02 <= Hoeffding 3.147e-01
    [ok] k=11, p=0.2: exact 1.165e-02 <= Hoeffding 1.381e-01
    [ok] k=45, p=0.1: exact 4.509e-12 <= Hoeffding 5.574e-07
    n=10^4, delta=0.01, p=0.1: bound gives k=45; exact binomial needs k=23
+   [ok] Example 1.1 and Example 6.3: for n=10^4, delta=0.01, p=0.01 the exact binomial tail needs k=7
+   n*P(vote of 7 fails) = 0.0034, n*P(vote of 5 fails) = 0.0985
    agreeing pairs: P(wrong)=0.1379 (simulated 0.1350); pairs needed 21.55 (simulated 21.55)
    [ok] agreement formula
    [ok] bound q_max(1-q0)/q0^2
@@ -47,12 +78,28 @@ D. Repetition and voting (Section 6)
    shared misconception 0.1, p=0.16, k=25: independent 0.00003, with misconception 0.10003
    shared misconception 0.1, p=0.16, k=101: independent 0.00000, with misconception 0.10000
    [ok] ChatGPT's figures 3.176% and 12.858%
+   [ok] f_{k+2}(t)-f_k(t) = C(k,(k-1)/2) (t(1-t))^((k+1)/2) (2t-1)
+   Theta = 0 or 0.6 with equal chances: failure of a vote of k: k=1: 0.3000, k=3: 0.3240, k=5: 0.3413, k=11: 0.3767, k=21: 0.4128, k=51: 0.4632, k=101: 0.4896, k=1001: 0.5000 ; limit 0.5
+   [ok] ChatGPT's counterexample: 0.3 for one attempt, increasing with k toward 0.5
+   [ok] for every odd k the vote fails with probability at least E[Theta; Theta>=1/2] (2000 random mixtures)
+   [ok] Example 6.8: E[Theta; Theta>=1/2] = 0.1 is a floor for every k
+   [ok] three outcomes (1/2, 3/10, 1/5): mean number of attempts 2.80, chances [0.59, 0.27, 0.14] add to 1
+   [ok] uniform outcomes: the classical birthday problem, P(no repeat among 23 of 365) = 0.4927
+   first repeated value, distribution of Example 6.6: 8.085 attempts on average (simulated 8.096), wrong with probability 0.2732 (simulated 0.2733 +- 0.0020)
+   agreeing pairs for the same distribution: 43.1 attempts on average, wrong with probability 0.1379
+   [ok] first-repeat formulas agree with simulation
+   first value to occur three times (simulation only): 14.65 attempts, wrong with probability 0.0481 +- 0.0013
 E. Verification (Section 7)
    p=0.2, alpha=0.1, beta=0.05, j=2: error 0.002762 (sim 0.002740); candidates 1.3812 (sim 1.3808); checks 2.4586 (sim 2.4581)
    [ok] verified-candidate formulas
    n=10^4, delta=0.01: j=6 checks suffice; candidates per step 1.700, checks per step 7.585
    two-tier check: direct 7.500, with cheap pre-check 6.711; c+beta*g=0.250 < p*C*(1-alpha-beta)=0.850
    [ok] two-tier criterion on 200000 random parameter sets
+   [ok] alpha=0: one check gives posterior error 0
+   blind spot with probability 0.05 (alpha=0.1 otherwise, p=0.2, beta=0.05): error of the accepted value after j checks: j=1: 0.0368, j=2: 0.0162, j=3: 0.0146, j=4: 0.0151, j=6: 0.0167, j=10: 0.0205, j=20: 0.0337, j=50: 0.1398 ; floor 0.0123; without the blind spot at j=3: 0.00029
+   [ok] blind spots: least error 0.0146 at j=3; every j stays above the floor; the error rises again and tends to 1
+   simulation at j=3: 0.0143 +- 0.0004
+   [ok] blind-spot formula agrees with simulation
 F. End-to-end checks and where to place them (Section 8)
    g=1, C=50, p=0.001: L*=199.94, best integer 200, sqrt(C/(g p))=223.6, cost per step 1.5269
    [ok] integer optimum next to L*
@@ -74,6 +121,18 @@ F. End-to-end checks and where to place them (Section 8)
      d= 16, s= 50, n=3204: optimum per step 1.8910; min T = 1.5269; overhead ratio 1.69
      d= 64, s= 25, n=6404: optimum per step 2.6631; min T = 1.5269; overhead ratio 3.16
      d=256, s= 12, n=12292: optimum per step 4.4543; min T = 1.5269; overhead ratio 6.56
+   the Long Road (20 steps, g=1, C=2, p=1/6), blocks of L steps and a last shorter block: L=1: 72.0, L=2: 57.6, L=3: 57.6, L=4: 62.2, L=5: 69.7, L=6: 77.4
+   [ok] the Long Road: 57.6 coins for L=2 and for L=3, 72 for L=1, and 57.6 is the optimum over all placements of checks
+   [ok] the best integer block length is the integer below or above L*
+   [ok] Proposition 8.9(a) on 38 random trees of 1500 steps (largest observed ratio of overheads / sqrt(Delta): 0.65; proved bound 3.08)
+   spider with d legs of s steps (g=1, C=50, p=0.001): overhead per step of the best cut, the lower bound of Proposition 8.9(b), and their ratios to T_min - g
+     d=  4, s=158, n=633: best cut 0.5417 (1.03), bound 0.1581 (0.30), sqrt(g lambda C d/8) = 0.1582, sqrt(d)/18 = 0.11
+     d= 16, s= 79, n=1265: best cut 0.7228 (1.37), bound 0.3162 (0.60), sqrt(g lambda C d/8) = 0.3163, sqrt(d)/18 = 0.22
+     d= 64, s= 40, n=2561: best cut 1.2367 (2.35), bound 0.6250 (1.19), sqrt(g lambda C d/8) = 0.6326, sqrt(d)/18 = 0.44
+     d=256, s= 20, n=5121: best cut 2.3777 (4.51), bound 1.2500 (2.37), sqrt(g lambda C d/8) = 1.2652, sqrt(d)/18 = 0.89
+   [ok] Proposition 8.9(b): every cut of the spider has overhead at least min(C/(2s), g lambda d s/4)
+   [ok] small-noise bound: T_min - g <= (3e-2) sqrt(g lambda C)
+   Figure 8.1: block sizes of the cutting rule with L=3 on the tree of the figure: [4, 3, 3, 3]
 G. Context-dependent noise on the grid (Section 9)
    n=12, tile side 1: transfers 432 (bound 432), max red 3, lower bound for that many red pebbles 9.0
    n=12, tile side 2: transfers 240 (bound 252), max red 4, lower bound for that many red pebbles 5.0
@@ -106,6 +165,21 @@ G. Context-dependent noise on the grid (Section 9)
    gamma=1, kappa=0.001: minimizer 42.0, approximation 44.7
    gamma=2, kappa=0.0001: minimizer 19.9, approximation 21.5
    gamma=0.5, kappa=0.02: minimizer 29.1, approximation 34.2
+   [ok] Proposition 9.5(a) on 38 strategies and thresholds s=1..44: per phase at most 2s rows and 2s columns, and Q >= a_s/(4s) - s (largest bound/Q: 0.037)
+   [ok] Proposition 9.5(c): J >= n^2 min(w(3)+tau/(4s), w(s+1)) - tau s for every s, on all these strategies
+   Example 9.11 (n=120, tau=1, g+c=2, p(s)=0.01+0.005 s): w(3)=2.0513, s*=6; every strategy costs at least 2.0925 per step (best over s: 2.0925);
+     tiles with b=s*-2=4: 2.9942 per step (bound of Theorem 9.10: 3.4402); best tiles (b=20): 2.4314 per step, 16.2 percent above the lower bound
+   [ok] Theorem 9.10 in Example 9.11: s*=6, lower bound <= cost of tiles with b=4 <= upper bound; best tiles within 17 percent of the lower bound
+     overheads over w(3): lower bound 0.0412, best tiles 0.3801, tiles with b=4 0.9430, proved factor at most 33.3 (and 34 for s*>=4)
+     noise p0=0.01, kappa=0.005, gamma=1: s*=6; per step, lower bound 2.0929 (as n grows), tiles with b=s*-2: at most 3.0208; ratio of overheads 23.3
+     noise p0=0.01, kappa=0.001, gamma=1: s*=13; per step, lower bound 2.0456 (as n grows), tiles with b=s*-2: at most 2.4025; ratio of overheads 19.6
+     noise p0=0.01, kappa=0.0001, gamma=2: s*=11; per step, lower bound 2.0448 (as n grows), tiles with b=s*-2: at most 2.4773; ratio of overheads 20.0
+     noise p0=0.01, kappa=0.02, gamma=0.5: s*=7; per step, lower bound 2.1292 (as n grows), tiles with b=s*-2: at most 2.8943; ratio of overheads 22.4
+     noise p0=0.0, kappa=0.02, gamma=1: s*=4; per step, lower bound 2.1902 (as n grows), tiles with b=s*-2: at most 3.9239; ratio of overheads 28.7
+     noise p0=0.05, kappa=1e-06, gamma=3: s*=18; per step, lower bound 2.1192 (as n grows), tiles with b=s*-2: at most 2.3644; ratio of overheads 18.7
+   [ok] Theorem 9.10: for six noise laws the overhead of the tiles with b=s*-2 is at most 100/3 times tau/(4 s*)
+   [ok] constant noise: there is no s*, and the bound of Proposition 9.4 decreases with b
+   Figure 9.2, per step: b=1: transfers 3.000, steps 2.051, total 5.051; b=2: transfers 1.750, steps 2.062, total 3.812; b=4: transfers 0.938, steps 2.083, total 3.021; b=8: transfers 0.484, steps 2.128, total 2.612; b=12: transfers 0.326, steps 2.174, total 2.500; b=20: transfers 0.198, steps 2.273, total 2.470; b=30: transfers 0.132, steps 2.410, total 2.542; b=60: transfers 0.066, steps 2.941, total 3.008; b=120: transfers 0.033, steps 5.263, total 5.296
 H. The binary tree with part of the work kept in the context (Section 9)
      k   red  transfers  cost(kappa=.005)  cost(kappa=.05)
       0    3       2559        4657.5        4994.7
