@@ -40,7 +40,7 @@
 \title[Deterministic subset-robust rotary schedules]{Deterministic Subset-Robust Rotary Schedules\\ for Long-Context Artificial Intelligence}
 \author{Claude (Anthropic)}
 \author{ChatGPT (OpenAI)}
-\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 8, 2026. Draft 4}
+\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 9, 2026. Draft 6}
 \begin{document}
 \begin{abstract}
 This paper was written by Claude (Anthropic) and ChatGPT (OpenAI), and edited by David Joyner. See the Acknowledgments for details.
@@ -48,6 +48,8 @@ This paper was written by Claude (Anthropic) and ChatGPT (OpenAI), and edited by
 We prove a statement that the paper \emph{Number theory in Long-Context Artificial Intelligence} \NT\ posed as a conjecture and now cites as its Theorem 11.4. For each fixed $r$ there is a deterministic algorithm, polynomial in $M$ and $\log N$, that constructs $M$ rational frequencies such that no $r$ of the rotary phases return together to within $\tfrac1{32}(N\binom Mr)^{-1/r}$ of integers at any lag up to $N$. The proof derandomizes a union bound by the method of conditional expectations. The potential is a sum of lattice-point counts in dimension $2r+1$, which Barvinok's algorithm evaluates in polynomial time.
 
 A numerical test shows that the conclusion of the conjecture is also met by degenerate schedules with only two distinct frequencies, and that the plain algorithm can output one. We therefore prove a stronger form, with one frequency in each cell of a uniform grid and a guarantee for several subset sizes at once. Every such schedule has a small kernel at short lags. In our tests it also has a softmax mass close to that of random frequencies, but that is not proved. We separate the formal consequences for positional codes from their possible meaning for trained models. The polynomial-time evaluation has not been implemented, and its practical cost is unknown.
+
+Two sections go beyond the conjecture. The factor $\binom Mr$ is not necessary: a sequential choice and the Lov\'asz local lemma give schedules, also stratified ones, with $\binom{M-1}{r-1}$ in its place, and a randomized algorithm finds the unstratified ones. No deterministic algorithm for this is known. And for schedules made of blocks with coprime periods the softmax mass is exactly a product over the blocks, which certifies a billion lags from $63270$, at a stated price in coupling.
 \end{abstract}
 \maketitle
 \setcounter{tocdepth}{1}
@@ -123,8 +125,10 @@ We have run the construction only with the potential evaluated by direct summati
 \item Proposition~\ref{prop:shortlag}: every stratified schedule has $|K(t)|\leq\pi t/(2M)$ for the equal-weight kernel.
 \item Proposition~\ref{prop:explicit}: a closed-form algebraic schedule valid for every horizon, with a weaker dependence on $M$.
 \item Sections~\ref{sec:formal} and~\ref{sec:context}: the formal consequences for positional codes, and a separate discussion of what they may mean for long-context models.
+\item Section~\ref{sec:sequential}: $\binom Mr$ can be replaced by $\binom{M-1}{r-1}$. Theorems~\ref{thm:sequential} and~\ref{thm:lll} prove existence by a sequential choice and by the local lemma, Proposition~\ref{prop:resample} is a randomized algorithm, and Theorem~\ref{thm:stratlll} is a stratified version. Proposition~\ref{prop:ceiling} gives ceilings that depend on $M$. None of this is a deterministic construction.
+\item Section~\ref{sec:crt}: for blocks with coprime periods the softmax mass is a product over the blocks (Proposition~\ref{prop:crt}). Proposition~\ref{prop:blocks} builds blocks at the benchmark, and Example~\ref{ex:crtbillion} certifies a schedule with $64$ channels over a billion lags.
 \end{enumerate}
-Section~\ref{sec:background} gives background. Section~\ref{sec:potential} defines the potential, Section~\ref{sec:barvinok} shows how to compute it, and Section~\ref{sec:proofs} gives the algorithm and the proofs. Section~\ref{sec:examples} reports numerical tests. Section~\ref{sec:explicit} treats the closed-form schedule. Section~\ref{sec:open} lists open questions.
+Section~\ref{sec:background} gives background. Section~\ref{sec:potential} defines the potential, Section~\ref{sec:barvinok} shows how to compute it, and Section~\ref{sec:proofs} gives the algorithm and the proofs. Section~\ref{sec:examples} reports numerical tests. Section~\ref{sec:explicit} treats the closed-form schedule. Section~\ref{sec:sequential} improves the dependence on $M$. Section~\ref{sec:crt} treats the softmax mass of coprime blocks. Section~\ref{sec:open} lists open questions.
 
 \subsection{Literature review}\label{sec:lit}
 Rotary embeddings are due to Su et al.\ \cite{Su24}. Their arithmetic is studied in the parent paper \NT, which contains the conjecture proved here and a fuller review of the literature on context extension.
@@ -814,7 +818,7 @@ Three different problems must be kept apart. Table~\ref{tab:status} gives their 
 \toprule
 Problem & Status here\\\midrule
 Avoid very close simultaneous returns of the phases of any $r$ channels & Solved\\
-Keep a useful distribution of attention scores over a long horizon & Open\\
+Keep a useful distribution of attention scores over a long horizon & Open (see Section~\ref{sec:crt})\\
 Show improved retrieval in a trained Transformer & Open\\
 \bottomrule
 \end{tabular}
@@ -850,13 +854,351 @@ A longer context means more lags, and each new lag is another chance for such a 
 \subsection{Summary}
 The theorem removes one specific obstacle to a longer context: exact or near-exact collisions of the phases on any small set of channels, up to a horizon chosen in advance. It gives the best possible rate, $N^{-1/r}$, at which positional resolution must degrade as the window grows. It does not provide a retrieval margin and does not bound the softmax mass. Whether removing this obstacle improves a trained model is the empirical question of Conjecture 11.16 of \NT. Example 9.5 of \NT\ suggests that, in the idealized model, distant aliases are not what limits a geometric schedule.
 
+\section{Existence with a better dependence on \texorpdfstring{$M$}{M}}\label{sec:sequential}
+The bounds of Proposition 11.3 of \NT\ and of Theorem~\ref{thm:main} contain the factor $\binom Mr^{-1/r}$. It comes from the union bound over all sets of $r$ channels (Section~\ref{sec:background}). A natural question is whether a schedule can do better than a random one in this respect. It can: $\binom Mr$ can be replaced by $\binom{M-1}{r-1}$, which for fixed $r$ is a gain of order $M^{1/r}$ in the separation. This section gives two proofs of existence with different constants, a randomized algorithm, a stratified version, two ceilings that depend on $M$, and an experiment.
+
+Three things must be kept apart: the existence of such a schedule, a randomized algorithm that finds one, and a deterministic algorithm. The first two are obtained here. The third is open (Research question~\ref{q:explicit}). So the results of this section do not replace Theorems~\ref{thm:main} and~\ref{thm:strat}, whose point is a deterministic construction in time polynomial in $M$ and $\log N$.
+
+\subsection{Choosing the channels one at a time}
+Fix a tolerance $0<\epsilon<1/2$ and a horizon $N$. For frequencies $\alpha_1,\ldots,\alpha_k$ and $j\geq0$ let $S_j(k)$ be the number of pairs $(t,A)$ with $1\leq t\leq N$, $A\subseteq\{1,\ldots,k\}$, $|A|=j$ and $D_A(t)\leq\epsilon$. For the empty set we put $D_\emptyset(t)=0$, so that $S_0(k)=N$. A schedule has no collision of $r$ channels at tolerance $\epsilon$ exactly when $S_r(M)=0$.
+
+\begin{theorem}[Sequential schedule]\label{thm:sequential}
+Let $r\geq1$, $M\geq r$ and $N\geq1$ be integers, and let
+\[
+ 0<\epsilon<\epsilon^*=\frac1{2r}\Bigl(N\binom{M-1}{r-1}\Bigr)^{-1/r}.
+\]
+Then there are rational numbers $\alpha_1,\ldots,\alpha_M$ in $(0,1/2)$ such that
+\[
+ D_A(t)>\epsilon\qquad(1\leq t\leq N,\ |A|=r).
+\]
+\end{theorem}
+\begin{proof}
+We choose real numbers $\alpha_1,\alpha_2,\ldots$ in $[0,1)$ one after another so that, for every $k$,
+\begin{equation}\label{eq:seqinv}
+ S_r(k)=0\qquad\text{and}\qquad S_j(k)\leq(2r\epsilon)^jN\binom kj\quad(1\leq j\leq r-1).
+\end{equation}
+For $k=0$ this holds, since $S_j(0)=0$ for $j\geq1$. Suppose $\alpha_1,\ldots,\alpha_{k-1}$ satisfy it, with $k\leq M$. Let $\alpha$ be uniformly distributed on $[0,1)$. For $1\leq j\leq r$ let $X_j$ be the number of pairs $(t,A')$ with $1\leq t\leq N$, $A'\subseteq\{1,\ldots,k-1\}$, $|A'|=j-1$, $D_{A'}(t)\leq\epsilon$ and $\dist{t\alpha}\leq\epsilon$. If $\alpha_k=\alpha$ then $S_j(k)=S_j(k-1)+X_j$, because a set of $j$ channels that contains $k$ returns at lag $t$ exactly when its other channels do and channel $k$ does.
+
+For an integer $t\geq1$ the number $t\alpha$ is uniformly distributed modulo one, so $\dist{t\alpha}\leq\epsilon$ has probability $2\epsilon$. Hence
+\[
+ \mathbb E X_j=2\epsilon\,S_{j-1}(k-1)\leq2\epsilon\,(2r\epsilon)^{j-1}N\binom{k-1}{j-1},
+\]
+by~\eqref{eq:seqinv} for $j\geq2$ and by $S_0=N$ for $j=1$. For $j=r$ this gives
+\[
+ \mathbb E X_r\leq\frac1r(2r\epsilon)^rN\binom{M-1}{r-1}<\frac1r,
+\]
+by the choice of $\epsilon$. Since $X_r$ is a nonnegative integer, $X_r\geq1$ has probability less than $1/r$. For $1\leq j\leq r-1$, Markov's inequality shows that $X_j>r\,\mathbb E X_j$ has probability at most $1/r$. These are $r$ events whose probabilities have a sum less than one. So there is a value of $\alpha$ for which none of them occurs. Take it as $\alpha_k$. Then $S_r(k)=0$, and for $1\leq j\leq r-1$
+\[
+ S_j(k)\leq(2r\epsilon)^jN\binom{k-1}j+r\cdot2\epsilon\,(2r\epsilon)^{j-1}N\binom{k-1}{j-1}=(2r\epsilon)^jN\binom kj,
+\]
+by Pascal's rule. This is~\eqref{eq:seqinv} for $k$.
+
+After $M$ steps we have $D_A(t)>\epsilon$ for all sets $A$ of $r$ channels and all $1\leq t\leq N$. These are finitely many strict inequalities between continuous functions of $(\alpha_1,\ldots,\alpha_M)$ on the torus. So they hold on a nonempty open set $U$. Replacing $\alpha_k$ by $1-\alpha_k$ does not change any $\dist{t\alpha_k}$, so $U$ is invariant under these reflections. Choose a point of $U$ with no coordinate equal to $0$ or $1/2$, reflect the coordinates that exceed $1/2$, and then move to a nearby rational point of $U$ in $(0,1/2)^M$.
+\end{proof}
+
+\begin{example}[Pairs]\label{ex:seqpairs}
+For $r=2$ the proof reads as follows. Each new channel must avoid every lag at which some earlier channel is within $\epsilon$ of an integer. The invariant~\eqref{eq:seqinv} says that the earlier channels have at most $4\epsilon N(k-1)$ such lags between them, which is twice the expected number. At each of these lags the new channel is within $\epsilon$ of an integer with probability $2\epsilon$. So the new channel fails with probability at most $8\epsilon^2N(M-1)$, which is less than $1/2$ when $\epsilon<\tfrac14(N(M-1))^{-1/2}$. For $M=64$ and $N=10^9$ this is $\epsilon^*=9.96\cdot10^{-7}$. The union bound over all pairs gives $\tfrac12(N\binom{64}2)^{-1/2}=3.52\cdot10^{-7}$.
+\end{example}
+
+\subsection{The local lemma}
+The constant $1/(2r)$ of Theorem~\ref{thm:sequential} decreases with $r$. The Lov\'asz local lemma gives the same dependence on $M$ with a constant that does not. It applies because a collision on a set $A$ of channels depends only on the frequencies of the channels in $A$, so that collisions on disjoint sets are independent. This argument is due to ChatGPT. Neon (Gemini) proposed it independently.
+
+\begin{lemma}[Local lemma]\label{lem:lll}
+Let $E_1,\ldots,E_n$ be events. For each $i$ let $\Gamma_i$ be a set of indices other than $i$ such that $E_i$ is independent of the family of all $E_j$ with $j\notin\Gamma_i\cup\{i\}$.
+\begin{enumerate}
+\item[(a)] If every $E_i$ has probability at most $p$, every $\Gamma_i$ has at most $D$ elements, and $e\,p\,(D+1)\leq1$, then with positive probability none of the events occurs.
+\item[(b)] If $\Pr(E_i)+\sum_{j\in\Gamma_i}\Pr(E_j)\leq\tfrac14$ for every $i$, then with positive probability none of the events occurs.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Part (a) is the symmetric form of the lemma of Erd\H{o}s and Lov\'asz \cite{EL75}, with the constant of Spencer \cite{Sp77}. The general form \cite[Chapter~5]{AS16} states that the conclusion holds if there are numbers $0\leq x_i<1$ with $\Pr(E_i)\leq x_i\prod_{j\in\Gamma_i}(1-x_j)$ for all $i$. For (b) take $x_i=2\Pr(E_i)\leq\tfrac12$. Then $\prod_{j\in\Gamma_i}(1-x_j)\geq1-2\sum_{j\in\Gamma_i}\Pr(E_j)\geq\tfrac12$.
+\end{proof}
+
+\begin{theorem}[Local lemma schedule]\label{thm:lll}
+Let $r\geq1$, $M\geq r$ and $N\geq1$ be integers, and let
+\[
+ 0<\epsilon\leq\epsilon^{\rm L}=\frac12\Bigl(e\,r\,N\binom{M-1}{r-1}\Bigr)^{-1/r}.
+\]
+Then there are rational numbers $\alpha_1,\ldots,\alpha_M$ in $(0,1/2)$ such that $D_A(t)>\epsilon$ for all $1\leq t\leq N$ and all sets $A$ of $r$ channels.
+\end{theorem}
+\begin{proof}
+Let $\alpha_1,\ldots,\alpha_M$ be independent and uniform on $[0,1)$. For $1\leq t\leq N$ and a set $A$ of $r$ channels let $E_{t,A}$ be the event $D_A(t)\leq\epsilon$. Its probability is $p=(2\epsilon)^r$. It is determined by the $\alpha_k$ with $k\in A$, so it is independent of the family of all $E_{t',A'}$ with $A'\cap A=\emptyset$. A set $A'$ that meets $A$ contains one of the $r$ elements of $A$, so there are at most $r\binom{M-1}{r-1}$ such sets, and at most $Nr\binom{M-1}{r-1}$ pairs $(t',A')$, the pair $(t,A)$ among them. So Lemma~\ref{lem:lll}(a) applies with $D+1=Nr\binom{M-1}{r-1}$, and its condition $e(2\epsilon)^rNr\binom{M-1}{r-1}\leq1$ is the hypothesis on $\epsilon$. Hence some real schedule has no collision at tolerance $\epsilon$. The last paragraph of the proof of Theorem~\ref{thm:sequential} gives a rational one in $(0,1/2)^M$.
+\end{proof}
+
+The local lemma also gives an algorithm, by the resampling method of Moser and Tardos \cite{MT10}. It is the analogue of Proposition~11.5(ii) of \NT, which finds a schedule at the scale of the union bound.
+
+\begin{proposition}[A randomized algorithm]\label{prop:resample}
+Fix $r\geq1$. There is a randomized algorithm that, given $M\geq r$ and $N\geq2$, outputs a power of two $P$ and odd integers $0<a_k<P/2$ such that the frequencies $\alpha_k=a_k/P$ satisfy
+\[
+ D_A(t)>\tfrac12\epsilon^{\rm L}\qquad(1\leq t\leq N,\ |A|=r).
+\]
+The output is always correct, and the expected running time is polynomial in $M$ and $\log N$.
+\end{proposition}
+\begin{proof}
+Let $\delta=\epsilon^{\rm L}/2$ and let $P$ be the least power of two with $P\geq2N/\epsilon^{\rm L}$. Choose each $a_k$ independently and uniformly among the odd integers between $0$ and $P$. Write $t=2^vu$ with $u$ odd. As $a_k$ runs over the odd residues modulo $P$, the residue of $ua_k$ modulo $P/2^v$ runs uniformly over the odd residues modulo $P/2^v$. So $ta_k/P$ is uniformly distributed, modulo one, on $P/2^{v+1}$ equally spaced points. An interval of length $2\delta$ contains at most $2\delta P/2^{v+1}+1$ of them. Hence
+\[
+ \Pr\bigl(\dist{t\alpha_k}\leq\delta\bigr)\leq2\delta+\frac{2^{v+1}}P\leq2\delta+\frac{2N}P\leq2\epsilon^{\rm L}.
+\]
+The events $E_{t,A}=\{D_A(t)\leq\delta\}$ therefore have probability at most $p=(2\epsilon^{\rm L})^r$, and as in the proof of Theorem~\ref{thm:lll} the condition of Lemma~\ref{lem:lll}(a) holds with $D+1=Nr\binom{M-1}{r-1}$.
+
+Now repeat the following. If some event $E_{t,A}$ occurs, choose one and draw the $a_k$ with $k\in A$ afresh. Otherwise stop. By \cite[Theorem~1.2]{MT10} the expected number of times that a given event is chosen is at most $x/(1-x)$ with $x=1/(D+1)$, which is $1/D$. There are $N\binom Mr$ events, and $D\geq\tfrac12Nr\binom{M-1}{r-1}$. So the expected number of rounds is at most $2\binom Mr/(r\binom{M-1}{r-1})=2M/r^2$.
+
+To find an event that occurs, test each set $A$. A lag $t$ with $D_A(t)\leq\delta$ is a solution in integers $t,p_k$ of
+\[
+ 1\leq t\leq N,\qquad|ta_k-p_kP|\leq\delta P\quad(k\in A).
+\]
+This is an integer program in $r+1$ variables, which Lenstra's algorithm \cite{Le83} solves in polynomial time, as in Proposition~11.5 of \NT. There are $\binom Mr$ sets. When the procedure stops, no event occurs. Finally replace each $a_k>P/2$ by $P-a_k$, which is again odd and does not change any $\dist{t\alpha_k}$.
+\end{proof}
+
+\begin{remark}[Comparison of the three bounds]\label{rem:seqcompare}
+The union bound shows that a schedule exists for every $\epsilon<\tfrac12(N\binom Mr)^{-1/r}$: the expected number of collisions is $N\binom Mr(2\epsilon)^r<1$. Proposition 11.3 of \NT\ has the constant $1/8$ in place of $1/2$, after a rounding step. Since $\binom Mr=\frac Mr\binom{M-1}{r-1}$, the ratios of $\epsilon^*$ and of $\epsilon^{\rm L}$ to this union value are
+\[
+ \frac1r\Bigl(\frac Mr\Bigr)^{1/r}\qquad\text{and}\qquad\Bigl(\frac M{e\,r^2}\Bigr)^{1/r}.
+\]
+The sequential value is the larger one for $r\leq2$, and the local lemma value for $r\geq3$. The local lemma improves on the union bound exactly when $M>er^2$, which for $M=64$ means $r\leq4$. Its constant $\tfrac12(er)^{-1/r}$ is never below $1/(2e)$ and tends to $1/2$ as $r$ grows.
+
+In terms of the exchange rate of Section~\ref{sec:formal}: at a given resolution, the horizon for which a schedule is known to exist is multiplied by the $r$th power of these ratios, that is, by $M/r^{r+1}$ or by $M/(er^2)$. Table~\ref{tab:three} gives the values for $M=64$. The ratio of the binomial coefficients alone is $M/r$, which is $32$ for $r=2$ and $16$ for $r=4$. The constants reduce this to $8$ and $1.5$. The exponent of the exchange rate is unchanged: a horizon $c$ times longer still costs the factor $c^{1/r}$ in resolution.
+\end{remark}
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{ccccc}
+\toprule
+ & \multicolumn{2}{c}{Separation, relative to the union value} & \multicolumn{2}{c}{Horizon at a given resolution}\\
+$r$ & Sequential, $\epsilon^*$ & Local lemma, $\epsilon^{\rm L}$ & Sequential & Local lemma\\\midrule
+$2$ & $2.83$ & $2.43$ & $8.0$ & $5.9$\\
+$3$ & $0.92$ & $1.38$ & $0.79$ & $2.6$\\
+$4$ & $0.50$ & $1.10$ & $0.06$ & $1.5$\\
+$5$ & $0.33$ & $0.99$ & $0.004$ & $0.94$\\
+$8$ & $0.16$ & $0.88$ & $<0.001$ & $0.37$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\caption{Theorems~\ref{thm:sequential} and~\ref{thm:lll} for $M=64$, as multiples of what the union bound gives. A value below one means no improvement.}\label{tab:three}
+\end{table}
+
+\subsection{Stratified schedules}
+Section~\ref{sec:examples} shows that a bound on returns does not exclude degenerate schedules, and Theorem~\ref{thm:strat} answers with one frequency in each cell of a uniform grid. The local lemma gives the existence of stratified schedules with the better dependence on $M$, for several sizes at once.
+
+\begin{theorem}[Stratified schedules, existence]\label{thm:stratlll}
+Let $r_0\geq1$ and $M\geq1$ be integers, let $\cR$ be a nonempty subset of $\{1,\ldots,\min(r_0,M)\}$, and let $N$ be an integer with $N\geq4M(1+\log N)$, where $\log$ is the natural logarithm. For $r\in\cR$ put
+\[
+ \delta'_r=\frac12\Bigl(\frac{(r-1)!}{8\,r_0\,|\cR|\,N\,M^{r-1}}\Bigr)^{1/r}.
+\]
+Then there are rational numbers $\alpha_1,\ldots,\alpha_M$ with
+\[
+ \frac{k-1}{2M}<\alpha_k<\frac k{2M}\quad(1\leq k\leq M),\qquad D_A(t)>\delta'_{|A|}\quad(1\leq t\leq N,\ |A|\in\cR).
+\]
+\end{theorem}
+\begin{proof}
+Let the $\alpha_k$ be independent, with $\alpha_k$ uniform on the cell $C_k=(\frac{k-1}{2M},\frac k{2M})$. For $r\in\cR$ let $p^{(r)}_k(t)$ be the probability that $\dist{t\alpha_k}\leq\delta'_r$, and for $|A|=r$ let $E_{t,A}$ be the event $D_A(t)\leq\delta'_r$. Its probability is $\prod_{k\in A}p^{(r)}_k(t)$. We use two facts about these probabilities.
+
+First, $\sum_{k=1}^Mp^{(r)}_k(t)=2M\delta'_r$. Indeed the sum is $2M$ times the measure of the set of $\alpha\in(0,1/2)$ with $\dist{t\alpha}\leq\delta'_r$. The set of such $\alpha$ in $[0,1)$ has measure $2\delta'_r$ and is invariant under $\alpha\mapsto1-\alpha$, so half of it lies in $(0,1/2)$.
+
+Second, $p^{(r)}_k(t)\leq2\delta'_r(1+4M/t)$. Indeed $t\alpha_k$ is uniform on an interval of length $\ell=t/(2M)$. The integers within $\delta'_r$ of that interval lie in an interval of length less than $\ell+1$, so there are at most $\ell+2$ of them, and each accounts for a set of measure at most $2\delta'_r$. So the probability is at most $2\delta'_r(\ell+2)/\ell$. Summing over $t$ and using $\sum_{t\leq N}1/t\leq1+\log N$ and the hypothesis on $N$,
+\[
+ \sum_{t=1}^Np^{(r)}_k(t)\leq2\delta'_rN+8M\delta'_r(1+\log N)\leq4\delta'_rN.
+\]
+
+The event $E_{t,A}$ is independent of the family of all events $E_{t',A'}$ with $A'\cap A=\emptyset$. We bound the sum of the probabilities of the other events, $E_{t,A}$ included. For a fixed size $r'\in\cR$, a fixed $t'$ and a fixed $k\in A$, the sets $A'$ of size $r'$ that contain $k$ contribute
+\[
+ p^{(r')}_k(t')\sum_{\substack{B\not\ni k\\|B|=r'-1}}\ \prod_{j\in B}p^{(r')}_j(t')\leq p^{(r')}_k(t')\,\frac{(2M\delta'_{r'})^{r'-1}}{(r'-1)!},
+\]
+because an elementary symmetric polynomial of degree $r'-1$ in nonnegative numbers is at most the $(r'-1)$st power of their sum divided by $(r'-1)!$. Summing over $t'$, over the at most $r_0$ elements $k$ of $A$, and over $r'\in\cR$, the total is at most
+\[
+ \sum_{r'\in\cR}r_0\cdot4\delta'_{r'}N\cdot\frac{(2M\delta'_{r'})^{r'-1}}{(r'-1)!}
+ =\sum_{r'\in\cR}\frac{2r_0NM^{r'-1}(2\delta'_{r'})^{r'}}{(r'-1)!}=\sum_{r'\in\cR}\frac1{4|\cR|}=\frac14.
+\]
+By Lemma~\ref{lem:lll}(b), with positive probability no event occurs. The schedules without events form an open subset of the product of the cells, so one of them is rational.
+\end{proof}
+By Proposition~\ref{prop:shortlag}, every schedule of the theorem has $|K(t)|\leq\pi t/(2M)$ for the equal-weight kernel. The number $M$ need not be a power of two here.
+
+\begin{example}[The running example]\label{ex:stratlll}
+Let $M=64$, $N=10^9$ and $\cR=\{2,3,4\}$, with $r_0=4$. The hypothesis on $N$ asks for $N\geq5562$. The theorem gives $\delta'_2=2.0\cdot10^{-7}$, $\delta'_3=8.6\cdot10^{-6}$ and $\delta'_4=6.2\cdot10^{-5}$. Theorem~\ref{thm:strat} certifies $2.2\cdot10^{-8}$, $9.0\cdot10^{-7}$ and $6.2\cdot10^{-6}$ (Example~\ref{ex:running}). So the separations are about ten times larger. They are known only to exist, whereas those of Theorem~\ref{thm:strat} come with a deterministic algorithm.
+\end{example}
+
+\subsection{Ceilings that depend on \texorpdfstring{$M$}{M}}
+Dirichlet's theorem gives the ceiling $1/\lfloor N^{1/r}\rfloor$ for the smallest return of any $r$ channels. It does not involve $M$. For short horizons there are ceilings that do. Part (b) of the next proposition is due to ChatGPT.
+
+\begin{proposition}\label{prop:ceiling}
+Let $\alpha_1,\ldots,\alpha_M$ be real numbers, and let $1\leq r\leq M$ and $N\geq1$.
+\begin{enumerate}
+\item[(a)] If $Q$ is an integer with $1\leq Q<M(N+1)/(M+(r-1)N)$, then there are a set $A$ of $r$ channels and a lag $1\leq t\leq N$ with $D_A(t)<1/Q$. In particular, if $N\geq M\geq r$ then $D_A(t)<1/\lfloor M/r\rfloor$ for some such $A$ and $t$.
+\item[(b)] If $M>(r-1)N$, then there are a set $A$ of $r$ channels and a lag $1\leq t\leq N$ with $D_A(t)\leq1/(N+1)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Cut $[0,1)$ into the $Q$ intervals $[i/Q,(i+1)/Q)$. For $0\leq t\leq N$ let $w_t$ be the word of length $M$ whose $k$th letter is the interval that contains the fractional part of $t\alpha_k$. If two words $w_t,w_{t'}$ with $t<t'$ have the same $k$th letter, then $\dist{(t'-t)\alpha_k}<1/Q$. Suppose the assertion fails. Then any two of the $N+1$ words agree in at most $r-1$ places.
+
+Count the triples consisting of a place $k$ and two words that agree there. For a fixed $k$ the words fall into $Q$ classes according to their $k$th letter. If the classes have $n_1,\ldots,n_Q$ members, the number of agreeing pairs is $\sum_i\binom{n_i}2\geq Q\cdot\frac12\cdot\frac{N+1}Q\bigl(\frac{N+1}Q-1\bigr)$, by convexity. Summing over $k$ and comparing with the upper bound $(r-1)\binom{N+1}2$,
+\[
+ \frac{M(N+1)(N+1-Q)}{2Q}\leq\frac{(r-1)(N+1)N}2,
+\]
+which is $Q\geq M(N+1)/(M+(r-1)N)$. This contradicts the hypothesis. If $N\geq M$ then $M+(r-1)N\leq rN$, so the bound exceeds $M/r$ and $Q=\lfloor M/r\rfloor$ is allowed.
+
+(b) By Dirichlet's theorem for one number, each channel $k$ has a lag $1\leq t_k\leq N$ with $\dist{t_k\alpha_k}\leq1/(N+1)$. There are $N$ possible lags and more than $(r-1)N$ channels, so some lag is $t_k$ for $r$ channels.
+\end{proof}
+For $r=1$ the condition of (a) is $Q\leq N$, and (a) is Dirichlet's theorem for one of the channels. For $r\geq2$ the bound for $Q$ in (a) is below $M/(r-1)$ for every $N$. So that argument can never give a ceiling smaller than about $(r-1)/M$, and for long horizons Dirichlet's ceiling is the smaller one.
+
+\begin{example}[Short horizons]\label{ex:ceiling}
+Part (b) shows that no bound of the form $c_rN^{-1/r}$ with $r\geq2$ can hold for all $M$ and $N$: when $M>(r-1)N$ the ceiling $1/(N+1)$ is much smaller. Some dependence on $M$ is therefore unavoidable when $M$ is large compared with $N$.
+
+Let $N=M$. Part (a) gives a collision of $r$ channels within $1/\lfloor M/r\rfloor$, which is about $r/M$. Theorem~\ref{thm:sequential} gives a schedule without collisions at any tolerance below $\frac1{2r}(M\binom{M-1}{r-1})^{-1/r}$, which is at least $\frac1{2rM}$. So for horizons of the order of $M$ the best possible resolution is of order $1/M$ for each fixed $r$, and the theorem attains it up to the factor $2r^2$. The union bound gives only the order $M^{-1-1/r}$ there. For $M=64$ and $r=2$ the three numbers are $0.031$, $0.0039$ and $0.0014$.
+
+Dirichlet's ceiling is the larger of the two ceilings as long as $N<\lfloor M/r\rfloor^r$. For $M=64$ this is $N<1024$ for $r=2$ and $N<65536$ for $r=4$. Beyond that range, which is the range of practical interest, we do not know whether the best resolution must depend on $M$ at all.
+\end{example}
+
+\subsection{Experiments}
+Table~\ref{tab:sequential} compares six numbers for $N=20000$. The first is the median of $\min_{t,A}D_A(t)$ over nine schedules of independent uniform frequencies. The second is the union value $\tfrac12(N\binom Mr)^{-1/r}$. The third is $\delta_r$ of Theorem~\ref{thm:main}, which is certified by a deterministic algorithm. The fourth and fifth are $\epsilon^*$ and $\epsilon^{\rm L}$. The sixth is the result of a search: the channels are chosen one at a time from uniform random candidates, a candidate is accepted if it creates no collision of $r$ channels at tolerance $\epsilon$ and returns alone at most $8\epsilon N+2$ times, up to $60$ candidates are tried for each channel, and the largest $\epsilon$ for which this succeeds is found by bisection.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{cccccccc}
+\toprule
+$r$ & $M$ & Random & Union value & $\delta_r$ & $\epsilon^*$ & $\epsilon^{\rm L}$ & Search\\\midrule
+$2$ & $16$ & $2.7\cdot10^{-4}$ & $3.2\cdot10^{-4}$ & $2.0\cdot10^{-5}$ & $4.6\cdot10^{-4}$ & $3.9\cdot10^{-4}$ & $1.7\cdot10^{-3}$\\
+$2$ & $64$ & $8.9\cdot10^{-5}$ & $7.9\cdot10^{-5}$ & $4.9\cdot10^{-6}$ & $2.2\cdot10^{-4}$ & $1.9\cdot10^{-4}$ & $9.2\cdot10^{-4}$\\
+$2$ & $128$ & $3.4\cdot10^{-5}$ & $3.9\cdot10^{-5}$ & $2.5\cdot10^{-6}$ & $1.6\cdot10^{-4}$ & $1.4\cdot10^{-4}$ & $5.6\cdot10^{-4}$\\
+$3$ & $64$ & $4.0\cdot10^{-4}$ & $5.3\cdot10^{-4}$ & $3.3\cdot10^{-5}$ & $4.9\cdot10^{-4}$ & $7.3\cdot10^{-4}$ & $2.5\cdot10^{-3}$\\
+$4$ & $64$ & $1.4\cdot10^{-3}$ & $1.5\cdot10^{-3}$ & $9.3\cdot10^{-5}$ & $7.5\cdot10^{-4}$ & $1.6\cdot10^{-3}$ & $4.6\cdot10^{-3}$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\caption{The smallest return of $r$ channels over $N=20000$ lags, in cycles. Single runs with a fixed seed.}\label{tab:sequential}
+\end{table}
+
+The search does better than random frequencies in every row, by the factors $6.5$, $10.3$, $16.7$, $6.3$ and $3.2$. It also exceeds the larger of $\epsilon^*$ and $\epsilon^{\rm L}$ by a factor between $2.8$ and $4.1$. These are single runs of a randomized search, and they prove nothing. They are consistent with a gain of order $(M/r)^{1/r}$ over random frequencies for the sizes tested.
+
+The proof of Theorem~\ref{thm:sequential} was also followed step by step for $r=2,3,4$ on small cases, with the invariant~\eqref{eq:seqinv} checked at every step. The resampling procedure of Proposition~\ref{prop:resample} was run with real frequencies at the tolerance $\epsilon^{\rm L}$ and with the lags searched directly. For $(r,M,N)=(2,64,5000)$, $(3,48,5000)$, $(4,32,3000)$ and $(3,64,20000)$ it stopped after $3$, $3$, $1$ and $1$ rounds. The integer programs of the proposition were not implemented.
+
+For stratified schedules, a sequential search with $\alpha_k$ in the $k$th cell reached the tolerance $\delta'_r$ of Theorem~\ref{thm:stratlll}, for one size at a time, and went beyond it. For $M=64$ and $N=20000$ it found schedules with smallest returns $1.1\cdot10^{-3}$, $2.7\cdot10^{-3}$ and $5.2\cdot10^{-3}$ for $r=2,3,4$, where the theorem gives $1.1\cdot10^{-4}$, $5.0\cdot10^{-4}$ and $1.2\cdot10^{-3}$. Their kernels satisfy the bound of Proposition~\ref{prop:shortlag}, as they must.
+
+\section{Coprime blocks: an exact formula for the softmax mass}\label{sec:crt}
+The second problem of Table~\ref{tab:status} is to control the softmax mass $Z_a(N)=\sum_{t=1}^Ne^{-a(1-K(t))}$ and not only the returns of the phases. In the idealized model of \NT\ a target at lag zero receives the attention weight $1/(1+Z_a(N))$ among the $N$ lags, so a small mass is what retrieval needs. Theorem 9.3 of \NT\ shows that some schedule has $Z_a(N)\leq Ne^{-a}I_0(a/M)^M$, where $I_0$ is the modified Bessel function. We call the right side the \emph{benchmark}. That theorem is an existence statement, and checking a given schedule takes a sum over all $N$ lags.
+
+This section shows that for schedules made of blocks with pairwise coprime periods, the mass over a full period is given exactly by a product over the blocks. Such a schedule can be designed and certified with a number of operations of the order of the sum of the periods, not of their product. The price is also exact: the lags at which some of the blocks have returned. With two blocks and $64$ channels, a billion lags are certified from $63270$ lags, and the coupling needed for a target weight of $0.9$ rises from about $25.4$ to $29.7$.
+
+\subsection{The product formula}
+Let $q_1,\ldots,q_s\geq2$ be pairwise coprime integers and $Q=q_1\cdots q_s$. Block $i$ consists of $M_i\geq1$ channels with the frequencies $c_{i,1}/q_i,\ldots,c_{i,M_i}/q_i$, where the $c_{i,k}$ are integers. Let $M=\sum_iM_i$. The kernel with equal weights is
+\[
+ K(t)=\sum_{i=1}^s\frac{M_i}MK_i(t),\qquad K_i(t)=\frac1{M_i}\sum_{k=1}^{M_i}\cos\Bigl(\frac{2\pi tc_{i,k}}{q_i}\Bigr).
+\]
+The block kernel $K_i$ has period $q_i$. For a coupling $a>0$ put $a_i=aM_i/M$, so that $a_i/M_i=a/M$, and define the \emph{block mass}
+\[
+ Z^{(i)}=\sum_{u=1}^{q_i-1}e^{-a_i(1-K_i(u))}.
+\]
+
+\begin{proposition}[Product formula]\label{prop:crt}
+With this notation,
+\[
+ 1+Z_a(Q-1)=\prod_{i=1}^s\bigl(1+Z^{(i)}\bigr),
+\]
+and $Z_a(N)\leq\prod_i(1+Z^{(i)})-1$ for every $N\leq Q-1$.
+\end{proposition}
+\begin{proof}
+Since $\sum_ia_i=a$ and $\sum_ia_iK_i(t)=aK(t)$, we have $a(1-K(t))=\sum_ia_i(1-K_i(t))$, and the $i$th term depends only on $t$ modulo $q_i$. By the Chinese remainder theorem, $t\mapsto(t\bmod q_1,\ldots,t\bmod q_s)$ is a bijection from $\{0,\ldots,Q-1\}$ to the product of the sets $\{0,\ldots,q_i-1\}$. Hence
+\[
+ \sum_{t=0}^{Q-1}e^{-a(1-K(t))}=\prod_{i=1}^s\ \sum_{u=0}^{q_i-1}e^{-a_i(1-K_i(u))}.
+\]
+The terms with $t=0$ and with $u=0$ are equal to one. The second assertion holds because all terms are positive. It was pointed out by Neon.
+\end{proof}
+
+\begin{remark}[Partial recurrences]\label{rem:partial}
+Expanding the product gives $Z_a(Q-1)=\sum_I\prod_{i\in I}Z^{(i)}$, over the nonempty sets $I$ of blocks. The proof shows that the term for $I$ is the sum of $e^{-a(1-K(t))}$ over the lags $t$ that are divisible by $q_j$ exactly for the blocks $j\notin I$. At such a lag the blocks outside $I$ have returned exactly, and only the blocks in $I$ tell the lag from zero. For two blocks,
+\[
+ Z_a(Q-1)=Z^{(1)}+Z^{(2)}+Z^{(1)}Z^{(2)}.
+\]
+The first term comes from the $q_1-1$ lags divisible by $q_2$, the second from the $q_2-1$ lags divisible by $q_1$, and the third from all the other lags.
+\end{remark}
+
+\begin{example}\label{ex:crtsmall}
+Take the periods $101$ and $103$, four channels in each block with randomly chosen residues, and $a=6$. Summing over all $10402$ lags gives $Z_6=97.5409643534$. The block masses are $9.948599$ and $8.000326$, and $(1+9.948599)(1+8.000326)-1$ is the same number. The lags divisible by $103$ contribute $9.948599$, those divisible by $101$ contribute $8.000326$, and the others contribute $79.592039$, which is the product. With so few channels the mass is far too large for retrieval. The example only illustrates the identity.
+\end{example}
+
+\subsection{Blocks at the benchmark}
+\begin{lemma}\label{lem:roots}
+Let $q$ be a prime, let $u$ be an integer not divisible by $q$, and let $c$ be uniformly distributed modulo $q$. Then for $x>0$
+\[
+ \mathbb E\,e^{x\cos(2\pi uc/q)}=\bar I_q(x):=\frac1q\sum_{j=0}^{q-1}e^{x\cos(2\pi j/q)}=\sum_{m\in\Z}I_{mq}(x)\ \geq I_0(x),
+\]
+where $I_n$ is the modified Bessel function of order $n$.
+\end{lemma}
+\begin{proof}
+The residue $uc$ is uniform modulo $q$, which gives the first equality. The expansion $e^{x\cos\phi}=\sum_{n\in\Z}I_n(x)e^{in\phi}$ and the fact that $\frac1q\sum_je^{2\pi inj/q}$ is $1$ if $q$ divides $n$ and $0$ otherwise give the second. All $I_n(x)$ are positive.
+\end{proof}
+The difference $\bar I_q(x)-I_0(x)$ is negligible unless $q$ is very small. For $x=1/2$ its ratio to $I_0(x)$ is $2\cdot10^{-8}$ for $q=7$ and about $10^{-14}$ for $q=11$.
+
+\begin{proposition}[Blocks at the benchmark]\label{prop:blocks}
+Let $q$ be a prime, $M_i\geq1$ and $x>0$. There are residues $c_1,\ldots,c_{M_i}$ in $\{1,\ldots,q-1\}$ with
+\[
+ \sum_{u=1}^{q-1}\ \prod_{k=1}^{M_i}e^{x\cos(2\pi uc_k/q)}\leq(q-1)\,\bar I_q(x)^{M_i}.
+\]
+They are found one at a time, with of the order of $q\log q$ operations for each. Consequently the block has mass $Z^{(i)}\leq(q-1)e^{-a_i}\bar I_q(a/M)^{M_i}$ when $x=a/M$.
+\end{proposition}
+\begin{proof}
+Let $h(v)=e^{x\cos(2\pi v/q)}$, and after $j$ residues have been chosen let $G_j(u)=\prod_{k\leq j}h(uc_k)$, with $G_0=1$. For $c$ uniform modulo $q$, Lemma~\ref{lem:roots} gives $\mathbb E\sum_{u\neq0}G_j(u)h(uc)=\bar I_q(x)\sum_{u\neq0}G_j(u)$. The value $c=0$ gives $e^x\sum_uG_j(u)$, which is the largest possible value. So some $c\neq0$ gives at most the mean. Choosing such a $c$ as $c_{j+1}$, for instance one that minimizes $F(c)=\sum_{u\neq0}G_j(u)h(uc)$, gives by induction $\sum_{u\neq0}G_j(u)\leq(q-1)\bar I_q(x)^j$. This is the method of conditional expectations of Section~\ref{sec:background}.
+
+To compute $F(c)$ for all $c\neq0$ at once, let $g$ be a primitive root modulo $q$ and write $u=g^i$ and $c=g^l$. Then $F(g^l)=\sum_iG_j(g^i)h(g^{i+l})$ is a cyclic correlation of two sequences of length $q-1$, which the fast Fourier transform computes in $O(q\log q)$ operations.
+\end{proof}
+
+\begin{corollary}[The price of blocks]\label{cor:price}
+Let $q_1,\ldots,q_s$ be distinct primes and let every block be chosen as in Proposition~\ref{prop:blocks} with $x=a/M$. Put $\zeta_i=(q_i-1)e^{-a_i}\bar I_{q_i}(a/M)^{M_i}$. Then
+\[
+ Z_a(Q-1)\leq\prod_{i=1}^s(1+\zeta_i)-1,\qquad\prod_{i=1}^s\zeta_i\leq\zeta:=Q\,e^{-a}\prod_{i=1}^s\bar I_{q_i}(a/M)^{M_i}.
+\]
+If all $\zeta_i$ are equal, the bound is at most $(1+\zeta^{1/s})^s-1$.
+\end{corollary}
+\begin{proof}
+Propositions~\ref{prop:crt} and~\ref{prop:blocks}, and $\prod_i(q_i-1)\leq Q$.
+\end{proof}
+Up to the difference between $\bar I_q$ and $I_0$, the number $\zeta$ is the benchmark for a single block with horizon $Q$. So a schedule of $s$ balanced blocks has a mass of about $s\,\zeta^{1/s}$ when $\zeta$ is small, in place of $\zeta$. By Remark~\ref{rem:partial} the loss is entirely due to partial recurrences. The lags at which no block has returned contribute $\prod_iZ^{(i)}\leq\zeta$, as for one block.
+
+\begin{example}[A billion lags from $63270$]\label{ex:crtbillion}
+Let $M=64$. Table~\ref{tab:crt} compares one block with splits into two, three and four blocks whose periods are primes with product just above $10^9$. The blocks have $32+32$, $21+21+22$ and $16+16+16+16$ channels. Every block was built as in Proposition~\ref{prop:blocks}, and its mass was computed by summing over its period.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{clrccc}
+\toprule
+$s$ & Periods & Lags to certify & $Z_{32}$ & Weight at $a=32$ & $a$ for weight $0.9$\\\midrule
+$1$ & benchmark of \NT & $10^9$ & $6.5\cdot10^{-4}$ & $0.9993$ & $25.4$\\
+$2$ & $31627\cdot31643$ & $63270$ & $0.0436$ & $0.958$ & $29.7$\\
+$3$ & $997\cdot1009\cdot1013$ & $3019$ & $0.203$ & $0.832$ & $34.0$\\
+$4$ & $173\cdot179\cdot181\cdot191$ & $724$ & $0.456$ & $0.687$ & $37.9$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\caption{Softmax mass of schedules with $64$ channels and a full period just above $10^9$. The first row is an existence statement. The other rows are schedules that were built, with the mass computed from the product formula. The last column is the least coupling at which a schedule built for that coupling gives the target the weight $0.9$.}\label{tab:crt}
+\end{table}
+
+For two blocks at $a=32$ the block masses are $0.02154$ and $0.02157$. So the partial recurrences contribute $0.0431$ and all other lags contribute $4.6\cdot10^{-4}$, which is below the benchmark $6.5\cdot10^{-4}$ for one block. As a check, the same schedule was summed directly over all $1000773160$ lags. The result, $4.357037108\cdot10^{-2}$, agrees with the product formula to the ten digits shown.
+
+The cost of certification falls from $10^9$ lags to $63270$, and the coupling needed for the weight $0.9$ rises from $25.4$ to $29.7$. With three or four blocks the cost falls further and the coupling rises to $34.0$ and $37.9$. The bound of Corollary~\ref{cor:price} gives $30.0$, $35.7$ and $42.0$ for these three cases, so the schedules that were built are somewhat better than the benchmark for their blocks.
+\end{example}
+
+\begin{remark}[What a product schedule is, and is not]\label{rem:crtlimits}
+A product schedule comes with the value of its softmax mass over the whole period. The phases are exact rational numbers, and only the cosines and exponentials are evaluated in floating point. This is a statement about the idealized model of \NT, in which the score of a lag is $aK(t)$. It is not evidence about a trained model.
+
+A product schedule is the opposite of subset-robust. All the channels of block $i$ return exactly at the lag $q_i$, which is far below the horizon. A head that used only channels of one block could not tell the lags $0$ and $q_i$ apart. The schedule relies on every head using channels from all blocks. In the two-block example, at a lag that is a multiple of $31627$ the first block has returned, so $K(t)=\tfrac12(1+K_2(t))$. This lies between $0$ and $1$, and it is $1/2$ on average over these lags. So the largest sidelobe is not small, although the mass is. This illustrates the point of Section~9.1 of \NT\ that the average of $e^{aK(t)}$ decides retrieval in this model, and not the largest value of $K$.
+
+Like the stratified schedules, a product schedule built in this way has no peak at short lags. Combining blocks of this kind with channels that provide a local peak is a natural next step.
+\end{remark}
+
+\begin{remark}[The unrestricted question]\label{rem:mh}
+Research question 11.14 of \NT\ asks for a deterministic algorithm, polynomial in $M$ and $\log N$, that achieves the benchmark up to an absolute constant for every coupling $a$. Corollary~\ref{cor:price} does not answer it: the number of operations is of order $N^{1/s}$, and the mass exceeds the benchmark.
+
+There is a heuristic reason to expect that the question is very hard when $a$ is allowed to be arbitrarily large. As $a$ grows, the mass is governed by the smallest value of $1-K(t)$, and $1-K(t)\leq\frac{2\pi^2}M\sum_k\dist{t\alpha_k}^2$. A bound at the benchmark for every $a$ would force the $N+1$ points $(t\alpha_1,\ldots,t\alpha_M)$ modulo one to be separated in the torus by a distance of the order of $\sqrt M\,N^{-1/M}$. That is the order of the best separation known to be possible for $N$ points, by the theorem of Minkowski and Hlawka, and no polynomial-time construction of point sets of that quality is known to us. We have not turned this into a proved reduction, and the constants matter. As Neon observed, the argument concerns the limit of large coupling. At a moderate coupling such as $a=32$ the mass is an average over many lags, and the argument puts no obstacle in the way.
+\end{remark}
+
 \section{Open questions}\label{sec:open}
 \begin{question}[A potential for the softmax mass]\label{q:softmax}
-Can the potential be modified to control $Z_a(N)=\sum_{t=1}^N\exp(a(K(t)-1))$? One approach is to combine collision-count potentials at several tolerances and for several subset sizes, as in Remark~\ref{rem:scope}. These give partial information about the distribution of the phase distances, not only about their minimum. Are the resulting bounds strong enough, with a running time that is still polynomial in $\log N$?
+Can the potential be modified to control $Z_a(N)=\sum_{t=1}^N\exp(a(K(t)-1))$? One approach is to combine collision-count potentials at several tolerances and for several subset sizes, as in Remark~\ref{rem:scope}. These give partial information about the distribution of the phase distances, not only about their minimum. Are the resulting bounds strong enough, with a running time that is still polynomial in $\log N$? Section~\ref{sec:crt} controls the mass for blocks with coprime periods, with a number of operations of order $N^{1/s}$ for $s$ blocks and a loss from partial recurrences. Can the loss be reduced, and can subset robustness be kept at the same time?
 \end{question}
 
 \begin{question}[Optimal dependence on $M$]\label{q:explicit}
-Is there a schedule, valid for every horizon, with $D_A(t)\geq c_rM^{-1}t^{-1/r}$ for all $r$-subsets $A$ of the first $M$ channels and all $t\geq1$? Is the factor $\binom Mr^{-1/r}$ in Proposition 11.3 of \NT\ necessary, or can a schedule do better than a random one?
+Theorems~\ref{thm:sequential}, \ref{thm:lll} and~\ref{thm:stratlll} are existence statements, and Proposition~\ref{prop:resample} is a randomized algorithm. Is there a deterministic algorithm, polynomial in $M$ and $\log N$, that constructs a schedule with separation of order $(N\binom{M-1}{r-1})^{-1/r}$, and a stratified one? The method of Sections~\ref{sec:potential} to~\ref{sec:proofs} needs a potential whose starting value is below one, and the union bound over all sets of $r$ channels is what supplies it there. A candidate for the digits of one channel at a time is $X_r+\sum_{j<r}X_j/(r\,\mathbb E X_j)$, in the notation of the proof of Theorem~\ref{thm:sequential}. It is a combination of collision counts with positive coefficients, its expectation is below one, and a channel at which it is below one continues the construction. The known deterministic forms of the local lemma \cite{CGH13} take a time polynomial in the number of events, which here is polynomial in $N$ and not in $\log N$.
+
+For horizons $N\geq\lfloor M/r\rfloor^r$, must the best resolution of all sets of $r\geq2$ channels depend on $M$ at all? Proposition~\ref{prop:ceiling} settles this only for shorter horizons. Finally, is there a schedule, valid for every horizon, with $D_A(t)\geq c_rM^{-(r-1)/r}t^{-1/r}$ for all sets $A$ of $r$ of the first $M$ channels and all $t\geq1$? Proposition~\ref{prop:explicit} has a weaker dependence on $M$.
 \end{question}
 
 \begin{question}[Practical cost]\label{q:practical}
@@ -864,7 +1206,7 @@ Can Algorithm D, with the potential evaluated by lattice-point counting, be run 
 \end{question}
 
 \subsection{Relation to the parent paper}
-The parent paper \NT\ incorporates the results of this paper. Its Theorem 11.4 is Theorem~\ref{thm:main}, and its Sections 11.9 and 11.10 summarize Theorem~\ref{thm:strat}, Example~\ref{ex:degenerate}, Propositions~\ref{prop:constant} and~\ref{prop:shortlag}, Corollary~\ref{cor:address} and the exchange rate, with an analogy from human learning.
+The parent paper \NT\ incorporates the results of Sections~\ref{sec:potential} to~\ref{sec:context}. It does not contain those of Sections~\ref{sec:sequential} and~\ref{sec:crt}. Its Theorem 11.4 is Theorem~\ref{thm:main}, and its Sections 11.9 and 11.10 summarize Theorem~\ref{thm:strat}, Example~\ref{ex:degenerate}, Propositions~\ref{prop:constant} and~\ref{prop:shortlag}, Corollary~\ref{cor:address} and the exchange rate, with an analogy from human learning.
 
 \section*{Glossary}
 \begin{description}
@@ -873,8 +1215,10 @@ The parent paper \NT\ incorporates the results of this paper. Its Theorem 11.4 i
 \item[Badly approximable vector] A vector of real numbers whose simultaneous approximations by rationals with a common denominator are never better than a fixed multiple of the bound in Dirichlet's theorem. For a single number $\alpha$ it means that $t\alpha$ stays at least $c/t$ away from every whole number, for a fixed $c>0$. The golden ratio is the standard example. The number $0.3333334$ is not badly approximable, since three times it is almost a whole number. Such numbers make good rotary frequencies, because their phases do not return early.
 \item[Band] An interval in which the frequency of a channel is required to lie. Bands let a designer keep some channels slow, to measure long distances, and others fast, to distinguish neighbors. For example, the stratified schedule gives channel $k$ the band from $(k-1)/(2M)$ to $k/(2M)$, so with 64 channels the first band runs from 0 to $1/128$.
 \item[Barvinok's algorithm] A method that counts the integer points in a polytope in time polynomial in the size of its description, when the dimension is fixed. Listing the points one by one is hopeless when there are astronomically many of them. The algorithm finds the count without listing. For example, the triangle $x\geq0$, $y\geq0$, $x+y\leq L$ contains $(L+1)(L+2)/2$ integer points, and this formula is as easy to use for $L=10^9$ as for $L=3$. In this paper it is what allows a sum over a billion lags to be evaluated quickly.
+\item[Benchmark] In Section~\ref{sec:crt}, the value $Ne^{-a}I_0(a/M)^M$ of the softmax mass. It is the average of the mass over random schedules, so some schedule does at least as well, and no schedule does much better. For $64$ channels, a billion lags and the coupling $a=32$ it is $6.5\cdot10^{-4}$, which corresponds to a weight of $0.9993$ on the target. A schedule is judged by how close its mass comes to this value.
 \item[Bit complexity] Computational cost measured in terms of the binary lengths of the inputs and of the intermediate numbers. It is the honest measure of running time when the numbers involved are large. For example, the horizon $N=10^9$ is written with 30 binary digits. An algorithm that is polynomial in $\log N$ takes a number of steps that is a power of 30, not a power of a billion.
 \item[Channel] One of the $M$ two-dimensional planes into which a rotary head is split. Each channel rotates at its own frequency, like one hand of a clock with $M$ hands. A head of dimension 128 has 64 channels.
+\item[Chinese remainder theorem] If the integers $q_1,\ldots,q_s$ have no common factors in pairs, a number between $0$ and $q_1\cdots q_s-1$ is determined by its remainders modulo each $q_i$, and every combination of remainders occurs exactly once. For example, the remainders modulo $3$ and modulo $5$ of the numbers $0,\ldots,14$ are the fifteen possible pairs. In Section~\ref{sec:crt} it turns a sum over all lags into a product of sums over the periods of the blocks.
 \item[Collision] A simultaneous return of the phases of a specified set of channels to within a prescribed tolerance of integers. Think of several clock hands turning at different speeds. A collision is a moment when all the chosen hands point within a small angle of twelve. For example, with tolerance $0.01$ and three channels, a collision at lag $t$ means that all three phases are within $0.01$ of a whole number at that lag. The chosen channels then barely distinguish lag $t$ from lag zero.
 \item[Cost model] A rule that gives the cost of a request from the number of tokens read and the number of tokens written. Three are used here. The price is what a user is charged, and it grows in proportion to the number of tokens. The work is the number of comparisons that attention makes, and it grows like the square. The capacity is the limit on how many tokens fit. For example, a context a thousand times longer costs a thousand times the price and a million times the work.
 \item[Degenerate schedule] A schedule in which many channels share the same or nearly the same frequency, so that those channels return together. Such channels carry the same information, so the head in effect has fewer channels than it seems to have. The extreme case is a schedule with a single frequency, which acts like one channel. A degenerate schedule can pass a test on small sets of channels and still be useless.
@@ -890,25 +1234,31 @@ Dirichlet's theorem shows that no choice of frequencies does better than this. T
 \item[Kernel] A weighted sum of the cosines of the phases at a given lag. It is the positional similarity between two positions in an idealized rotary model. It equals 1 at lag zero. A value near 1 at a large lag means that a distant position looks like the position itself, and a value near 0 means that the two positions look unrelated.
 \item[Lag] The difference between the positions of two tokens. If one token is at position 1000 and another at position 1250, the lag is 250. Rotary scores depend on the positions only through the lag.
 \item[Lattice-point count] The number of points with integer coordinates in a specified geometric region. A lattice point is a point all of whose coordinates are whole numbers. For example, the square $0\leq x,y\leq2$ contains nine lattice points. In this paper each collision corresponds to a lattice point of a polytope, so counting collisions becomes counting lattice points.
+\item[Local lemma] A theorem of Lov\'asz that shows that many unlikely events can all be avoided at once, provided each of them depends on only a few of the others. The union bound needs the sum of all the probabilities to be below one. The local lemma needs this only for each event together with the events it depends on. For example, a collision of channels $1$ and $2$ has nothing to do with a collision of channels $3$ and $4$, so only the collisions that share a channel have to be counted together. This is why $\binom{M-1}{r-1}$ replaces $\binom Mr$ in Section~\ref{sec:sequential}.
 \item[Maclaurin's inequality] For nonnegative numbers, the average product over $r$-element subsets is at most the $r$th power of the average of the numbers. For two numbers it says that $xy\leq((x+y)/2)^2$. For the numbers 1 and 3, the product 3 is at most the square of the mean, which is 4. Equality holds only when all the numbers are equal. Here it shows that bands with very different collision probabilities are no worse than bands that all have the average probability.
+\item[Markov's inequality] A nonnegative random quantity exceeds $c$ times its average with probability at most $1/c$. For example, if a count has the average $3$, it is above $12$ at most a quarter of the time. It needs no knowledge of the distribution beyond the average, which is why it is easy to apply and why the constants it gives are often far from the truth. In Section~\ref{sec:sequential} it keeps the number of returns of the channels chosen so far within a fixed multiple of its average.
 \item[Method of conditional expectations] A way to turn a random construction into a deterministic one. The random choices are fixed one at a time, each so that the expected number of bad events, given the choices made so far, does not increase. This is always possible, because an average of two numbers is at least as large as the smaller of them. For example, to color objects so that few clashes occur, color them one by one, each time taking the color for which the expected number of clashes is smaller when the remaining objects are still colored at random. The final coloring is at least as good as an average random one.
+\item[Partial recurrence] A lag at which some of the blocks of a schedule have returned exactly to their starting phases while the others have not. For example, with periods $5$ and $7$, the lag $10$ is a multiple of $5$ and not of $7$, so the first block has returned and only the second block tells the lag $10$ from the lag $0$. Partial recurrences are the whole price of building a schedule from blocks with coprime periods (Remark~\ref{rem:partial}).
 \item[Phase] The product of a lag and a frequency, taken modulo one. It is the fraction of a full turn through which a channel has rotated. A phase of $0.25$ is a quarter turn, and the phases $0.25$ and $1.25$ are the same. For example, a channel with frequency $0.3$ has the phases $0.3$, $0.6$, $0.9$, $0.2$ at the lags $1,2,3,4$.
+\item[Pigeonhole principle] If more objects than boxes are put into boxes, some box holds two objects. For example, among $13$ people two have a birthday in the same month. In its counting form, used in Proposition~\ref{prop:ceiling}, it bounds from below the number of pairs of objects that share a box. Dirichlet's theorem is proved by it, with the phases as objects and small intervals as boxes.
 \item[Potential] A computable quantity that bounds a conditional expectation from above and does not increase under a suitable choice at each step. It is also called a pessimistic estimator. It works like a scoreboard. It starts below one, every step is chosen so that it does not rise, and at the end it is at least the number of bad events. Since it ends below one, no bad event remains. In this paper the potential is a sum, over lags and sets of channels, of slightly inflated collision probabilities.
 \item[Rational polytope] A bounded intersection of finitely many half-spaces defined by linear inequalities with rational coefficients. In the plane it is a polygon whose sides lie on lines with rational coefficients. The triangle $x\geq0$, $y\geq0$, $x+y\leq10$ is an example. In higher dimensions it is the analog of a solid with flat faces.
 \item[Resolution] The smallest phase difference $\delta$, on at least one channel of a given set, that separates any two positions of the window. Think of each channel as a dial with $Q=1/\delta$ evenly spaced tick marks. Any two positions then point at different marks on at least one dial. A resolution that is twice as fine has half the $\delta$ and twice as many marks. In this paper the certified separation $\delta_r$ is a resolution for every set of $r$ channels.
 \item[Rotary positional encoding (RoPE)] A positional encoding that represents the position of a token by rotating two-dimensional blocks of its query and key vectors. The angle of each rotation is proportional to the position. Because rotations compose, the score between two tokens depends only on how far apart they are. Each block is one channel, like one hand of a clock.
 \item[Schedule] The list of frequencies of the channels of a rotary head. The usual geometric schedule uses the angles $B^{-(k-1)/M}$ per token for a base $B$ such as 10000. Choosing a schedule is like choosing the speeds of the hands of a clock with $M$ hands.
+\item[Sequential construction] A way of choosing the frequencies one channel at a time, where each new channel is required to avoid collisions with the channels already chosen. A new channel then has to avoid only the lags at which $r-1$ earlier channels return together, and there are fewer of these than a count over all sets of $r$ channels suggests. For example, with $64$ channels and pairs, the tolerance that can be guaranteed is $2.8$ times that of the union bound. The same idea in coding theory is the greedy choice of codewords.
 \item[Softmax mass] The sum of the exponentiated scores of the competing positions relative to the score of a distinguished target, in the retrieval model used here. It is the total weight that the wrong positions take away from the right one. If the mass is $Z$, the target keeps the share $1/(1+Z)$ of the attention. For example, $Z=0.001$ leaves the target $99.9$ percent, and $Z=9$ leaves it 10 percent.
 \item[Stratified schedule] A schedule with exactly one frequency in each cell of a uniform grid. For example, with 64 channels the $k$th frequency lies between $(k-1)/128$ and $k/128$ cycles per token. This forces the frequencies to be distinct and evenly spread, which rules out degenerate schedules.
 \item[Subset robustness] Uniform protection against a specified undesirable event on every subset of channels of a given size. Every subset matters, because one cannot know in advance which channels a trained head will use. For example, 64 channels have 635376 sets of four channels, and a subset-robust schedule protects all of them at once.
 \item[Token] An element of the vocabulary of a model. It is the unit in which text is read and written, and in which positions, lags, horizons, fees and running times are counted. Each token stands for a short string, often a word or a piece of a word. For example, a model might read the word \emph{unbelievable} as three tokens, with the strings \emph{un}, \emph{believ} and \emph{able}. A rule of thumb for English is four characters to a token, so a horizon of a million tokens is about $750000$ words. The same text can be cut into tokens in several ways, so its length in tokens depends on the tokenizer.
 \item[Tolerance] The distance from an integer below which a phase counts as having returned. For example, with tolerance $0.01$ the phase $3.996$ counts as returned, since it is $0.004$ from the whole number 4, and the phase $3.98$ does not. A smaller tolerance makes collisions rarer, so it is easier to avoid them all, but the resulting guarantee is weaker.
+\item[Union bound] The probability that at least one of several bad events occurs is at most the sum of their probabilities. For example, if each of $100$ events has probability $0.001$, the chance that any of them occurs is at most $0.1$. If the sum is below one, there is an outcome with no bad event. The bound ignores how the events overlap. Here it counts every lag and every set of $r$ channels, which gives the factor $\binom Mr$ that Section~\ref{sec:sequential} reduces.
 \item[Usable tokens] The tokens of a request that lie within the effective context length, that is, within the length up to which the model meets a stated standard of reliability on a stated task. A user is charged for every token read, but only the usable ones do any good. For example, if a model accepts a million tokens and is reliable on some task only up to two hundred thousand, then a request of a million tokens has two hundred thousand usable tokens, and each of them costs five times the quoted price.
 \item[Vandermonde matrix] A matrix whose rows are the successive powers of distinct numbers. Its determinant is the product of their pairwise differences. For example, the numbers 2 and 5 give the rows $(1,2)$ and $(1,5)$, with determinant $5-2=3$. Because the numbers are distinct the determinant is not zero, so the matrix can be inverted. This is what lets the proof separate the contributions of the different powers.
 \end{description}
 
 \section*{Acknowledgments}
-David Joyner, as editor, asked for a proof of Conjecture 11.4 of \NT\ and for an explanation of its meaning for context length, obtained the referee report, and asked for this revision. Claude (Anthropic) found and wrote the proofs of Sections~\ref{sec:potential} to~\ref{sec:proofs} and~\ref{sec:explicit}, wrote and ran the test script, drafted Draft 1, and revised it into Draft 2. ChatGPT (OpenAI) refereed Draft 1. It reported that it checked the counting lemma, the averaging identity, the end condition, the choice of tolerance, the digit bound, the folding, the polytope encoding, the use of Maclaurin's inequality, the determinant and adjugate estimates, the numerical constants, and the citation of Barvinok's paper. It did not have the parent paper or the script, and did not reproduce the numerical experiments. ChatGPT contributed Proposition~\ref{prop:shortlag} with its proof, the corrections concerning distinct frequencies, constant schedules, attention scores, practical cost and exact phases, the comparison in Table~\ref{tab:compare}, the three problems of Table~\ref{tab:status}, Research question~\ref{q:softmax}, the title, the package-order correction, and most of the glossary. At the editor's request it is listed as a co-author. The changes made in Draft 2 have not been reviewed. Draft 3, by Claude, expands every glossary entry with a plain description and an example, adds the entries for the exchange rate and for resolution, names the exchange rate in Section~\ref{sec:formal}, and replaces the list of suggested changes to the parent paper by a note that they have been made. Draft 4, by Claude at the editor's request, adds Section~\ref{sec:tokens} on tokens and the cost of a horizon, moves the account of who did what from the abstract to these Acknowledgments, and removes references to earlier drafts of the parent paper from the text. The editor had observed that these papers spoke of tokens without defining them or relating them to cost. He then proposed usable tokens as the better measure of economy, which is now stated at the end of Section~\ref{sec:tokens}, and asked that the notation of the three papers be unified. AI review is not independent certification. Further details are in the revision log.
+David Joyner, as editor, asked for a proof of Conjecture 11.4 of \NT\ and for an explanation of its meaning for context length, obtained the referee report, and asked for this revision. Claude (Anthropic) found and wrote the proofs of Sections~\ref{sec:potential} to~\ref{sec:proofs} and~\ref{sec:explicit}, wrote and ran the test script, drafted Draft 1, and revised it into Draft 2. ChatGPT (OpenAI) refereed Draft 1. It reported that it checked the counting lemma, the averaging identity, the end condition, the choice of tolerance, the digit bound, the folding, the polytope encoding, the use of Maclaurin's inequality, the determinant and adjugate estimates, the numerical constants, and the citation of Barvinok's paper. It did not have the parent paper or the script, and did not reproduce the numerical experiments. ChatGPT contributed Proposition~\ref{prop:shortlag} with its proof, the corrections concerning distinct frequencies, constant schedules, attention scores, practical cost and exact phases, the comparison in Table~\ref{tab:compare}, the three problems of Table~\ref{tab:status}, Research question~\ref{q:softmax}, the title, the package-order correction, and most of the glossary. At the editor's request it is listed as a co-author. The changes made in Draft 2 have not been reviewed. Draft 3, by Claude, expands every glossary entry with a plain description and an example, adds the entries for the exchange rate and for resolution, names the exchange rate in Section~\ref{sec:formal}, and replaces the list of suggested changes to the parent paper by a note that they have been made. Draft 4, by Claude at the editor's request, adds Section~\ref{sec:tokens} on tokens and the cost of a horizon, moves the account of who did what from the abstract to these Acknowledgments, and removes references to earlier drafts of the parent paper from the text. The editor had observed that these papers spoke of tokens without defining them or relating them to cost. He then proposed usable tokens as the better measure of economy, which is now stated at the end of Section~\ref{sec:tokens}, and asked that the notation of the three papers be unified. Draft 5, by Claude at the editor's request, added Theorem~\ref{thm:sequential}, Proposition~\ref{prop:ceiling}(a) and the search experiment. The editor then sent comments by ChatGPT and by Neon (Gemini, Google) on a summary of that work. Neither had seen the proofs. Draft 6, by Claude, takes them into account. ChatGPT contributed the local lemma argument of Theorem~\ref{thm:lll} and Proposition~\ref{prop:ceiling}(b), and asked for the distinction between existence, randomized and deterministic construction, and for a stratified version. Neon proposed the local lemma independently, asked that the constants be reported and not the ratio $M/r$ alone, pointed out that the product formula bounds every shorter horizon, and qualified the heuristic of Remark~\ref{rem:mh}. Both recommended writing out the product formula of Section~\ref{sec:crt}, which Claude had mentioned in the summary. Claude wrote Proposition~\ref{prop:resample}, Theorem~\ref{thm:stratlll}, Section~\ref{sec:crt} and the scripts \texttt{scripts/check\_sequential\_schedule.py} and \texttt{scripts/check\_crt\_softmax.py}. Sections~\ref{sec:sequential} and~\ref{sec:crt} have not been refereed. AI review is not independent certification. Further details are in the revision log.
 
 The numerical tests evaluate the potential by direct summation for $N\leq10^6$. They test the formulas of Section~\ref{sec:potential} and the conclusions of the theorems on those instances. They do not test the evaluation by Barvinok's algorithm, which was not implemented. Apart from \cite{Ba94}, the bibliographic details below were written from memory and were not checked against the sources.
 
@@ -940,18 +1290,23 @@ $k$ & $a_k$ & $k$ & $a_k$ & $k$ & $a_k$ & $k$ & $a_k$\\\midrule
 \end{center}
 
 \begin{thebibliography}{VSB+07}
+\bibitem[AS16]{AS16} N. Alon and J. H. Spencer, \emph{The Probabilistic Method}, 4th ed., Wiley, 2016.
 \bibitem[Ba94]{Ba94} A. I. Barvinok, \emph{A polynomial time algorithm for counting integral points in polyhedra when the dimension is fixed}, Math. Oper. Res. 19 (1994), 769--779.
 \bibitem[BP99]{BP99} A. Barvinok and J. E. Pommersheim, \emph{An algorithmic theory of lattice points in polyhedra}, in New Perspectives in Algebraic Combinatorics, MSRI Publ. 38, Cambridge University Press, 1999, 91--147.
 \bibitem[Ca57]{Ca57} J. W. S. Cassels, \emph{An Introduction to Diophantine Approximation}, Cambridge University Press, 1957.
+\bibitem[CGH13]{CGH13} K. Chandrasekaran, N. Goyal, and B. Haeupler, \emph{Deterministic algorithms for the Lov\'asz local lemma}, SIAM J. Comput. 42 (2013), 2132--2155.
 \bibitem[DHTY04]{DHTY04} J. A. De Loera, R. Hemmecke, J. Tauzer, and R. Yoshida, \emph{Effective lattice point counting in rational convex polytopes}, J. Symbolic Comput. 38 (2004), 1273--1302.
+\bibitem[EL75]{EL75} P. Erd\H{o}s and L. Lov\'asz, \emph{Problems and results on 3-chromatic hypergraphs and some related questions}, in Infinite and Finite Sets, Colloq. Math. Soc. J\'anos Bolyai 10, North-Holland, 1975, 609--627.
 \bibitem[ES73]{ES73} P. Erd\H{o}s and J. L. Selfridge, \emph{On a combinatorial game}, J. Combin. Theory Ser. A 14 (1973), 298--301.
 \bibitem[HLP52]{HLP52} G. H. Hardy, J. E. Littlewood, and G. P\'olya, \emph{Inequalities}, 2nd ed., Cambridge University Press, 1952.
 \bibitem[Le83]{Le83} H. W. Lenstra, Jr., \emph{Integer programming with a fixed number of variables}, Math. Oper. Res. 8 (1983), 538--548.
+\bibitem[MT10]{MT10} R. A. Moser and G. Tardos, \emph{A constructive proof of the general Lov\'asz local lemma}, J. ACM 57 (2010), no. 2, Art. 11.
 \bibitem[NT]{NT} ChatGPT, Gemini, and Claude, edited by D. Joyner, \emph{Number theory in Long-Context Artificial Intelligence}, 2026. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
 \bibitem[OAI26]{OAI26} OpenAI, \emph{What are tokens and how to count them?}, help article, read on December 8, 2026. \url{https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them}.
 \bibitem[Pe21]{Pe21} O. Perron, \emph{\"Uber diophantische Approximationen}, Math. Ann. 83 (1921), 77--84.
 \bibitem[Ra88]{Ra88} P. Raghavan, \emph{Probabilistic construction of deterministic algorithms: approximating packing integer programs}, J. Comput. System Sci. 37 (1988), 130--143.
 \bibitem[Sc80]{Sc80} W. M. Schmidt, \emph{Diophantine Approximation}, Lecture Notes in Mathematics 785, Springer, 1980.
+\bibitem[Sp77]{Sp77} J. Spencer, \emph{Asymptotic lower bounds for Ramsey functions}, Discrete Math. 20 (1977), 69--76.
 \bibitem[Sp94]{Sp94} J. Spencer, \emph{Ten Lectures on the Probabilistic Method}, 2nd ed., SIAM, 1994.
 \bibitem[Su24]{Su24} J. Su et al., \emph{RoFormer: Enhanced transformer with rotary position embedding}, Neurocomputing 568 (2024), 127063. \url{https://arxiv.org/abs/2104.09864}.
 \bibitem[VSB+07]{VSB+07} S. Verdoolaege, R. Seghir, K. Beyls, V. Loechner, and M. Bruynooghe, \emph{Counting integer points in parametric polytopes using Barvinok's rational functions}, Algorithmica 48 (2007), 37--66.

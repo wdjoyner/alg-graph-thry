@@ -1,0 +1,878 @@
+\documentclass[12pt,letterpaper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+% Times: newtx if installed (as in the companion papers), otherwise mathptmx.
+% The AMS packages are loaded first, since newtxmath must follow amssymb.
+\IfFileExists{newtxtext.sty}
+  {\usepackage{newtxtext,newtxmath}}
+  {\usepackage{mathptmx}}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{4pt}
+\raggedbottom
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Research question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\kbar}{\bar k_B}
+\newcommand{\LC}{\cite{NCC26}}
+\tikzset{arr/.style={-{Stealth},thick},box/.style={draw,rounded corners,align=center,fill=blue!6},every picture/.style={font=\small}}
+\title[Attention coresets with few sharply retrieved tokens]{Attention Coresets for Contexts\\ with Few Sharply Retrieved Tokens}
+\author{Claude (Anthropic)}
+\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 9, 2026. Draft 2}
+\begin{document}
+\begin{abstract}
+This paper was written by Claude (Anthropic), and edited by David Joyner. See the Acknowledgments for details.
+
+An attention head of a language model keeps a key and a value for every token it has read. This store, the KV cache, grows in proportion to the context, and it is one of the things that limit how many tokens a model can accept. We study when a small weighted subset, a coreset, can replace the store of one head. Suppose all but $h$ of the keys lie within a distance $\varrho$ of their mean, and the queries have norm at most $R$. Put $b=R\varrho$. We show that the $h$ exceptional tokens together with at most $\lceil49e^{2b}/\epsilon^2\rceil$ of the others reproduce the output of the head to within $\epsilon$ times the share of attention that falls on the other tokens, for every query at once. The subset is found by a deterministic procedure that does not see the queries. The number of tokens kept does not grow with the context, but the procedure compares all pairs of tokens. A one-pass version uses a number of kernel evaluations linear in the context, and the number of tokens it keeps grows like a power of the logarithm of the context. We also show that tokens which some query retrieves sharply cannot be dropped, and that an exponential dependence on $b$ cannot be avoided.
+
+The methods are known: the sign rule of Karnin and Liberty, the attention kernel of Carrell et al., and merge-and-reduce. Stronger randomized bounds are in the literature. What is put together here is an elementary and self-contained treatment for contexts that split into a few sharply retrieved tokens and a bulk that is only averaged. The paper begins with an account of tokens, heads, attention weights and the training of parameters. Whether trained heads have the assumed structure has not been tested.
+\end{abstract}
+\maketitle
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}\label{sec:intro}
+\subsection{The question in plain terms}\label{sec:plain}
+A language model reads and writes text as a sequence of \emph{tokens}, which are short pieces of text such as words and parts of words. The number of tokens it can accept in one request is its \emph{nominal context length}. This paper is about one of the things that limit that number: the memory a model needs to hold what it has read.
+
+The reading is done by \emph{attention heads}. A model has many of them, arranged in layers. Each head turns every token into three vectors.
+\begin{itemize}
+\item A \emph{key}, which labels what the token offers.
+\item A \emph{value}, which is the content the token hands over when it is selected.
+\item A \emph{query}, which describes what the token is looking for among the tokens before it.
+\end{itemize}
+To process a token, the head compares its query with the key of every earlier token. Each comparison gives a number, the \emph{logit}. The logits are turned into positive numbers that sum to one, the \emph{attention weights}, and the head outputs the average of the values with these weights. A card index is a fair picture. Each token has a card with a label and a content, and a request returns a blend of the contents of the cards whose labels match it best.
+
+The keys and values of the earlier tokens do not change as more tokens arrive, so they are computed once and kept. The collection of all of them, over all heads and layers, is the \emph{KV cache}. It grows in proportion to the number of tokens, and it is large: in the example model of the companion paper \LC\ it takes about $330$ kilobytes for each token.
+
+A \emph{coreset} is a small subset of the tokens, each with a positive weight, that can stand in for all of them: the head, given only the keys and values of the subset, returns nearly the same output for every query. An opinion poll is the everyday version, in which three thousand people stand in for a country.
+
+Whether a coreset can exist depends on how the head uses its tokens. There are two extreme ways.
+\begin{itemize}
+\item In a \emph{sharp} retrieval one token receives most of the attention weight. The query is looking something up: a name, a number, a definition.
+\item In a \emph{diffuse} retrieval the weight is spread over many tokens, each receiving little. The query is reading off a gist, such as the topic of a passage.
+\end{itemize}
+The companion paper \LC\ proves that these behave oppositely (its Propositions~5.2 and~5.3). If every retrieval is diffuse, a random sample of fixed size is a coreset, however long the context is. If every token can be retrieved sharply, no token can be dropped. It then asks about the case in between: contexts in which only a few tokens are ever retrieved sharply and the rest are only averaged (its Research question~5.5). That case is the subject of this paper. Figure~\ref{fig:sharpdiffuse} shows the two kinds of retrieval.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=.42cm,y=3.2cm]
+\begin{scope}
+\draw[arr] (0,0)--(13,0) node[right]{token};
+\draw[arr] (0,0)--(0,1.15) node[above]{weight};
+\foreach \y in {.5,1}{\draw (.15,\y)--(-.15,\y) node[left]{\y};}
+\foreach \x/\w in {1/.004,2/.003,3/.005,4/.002,5/.004,6/.003,7/.955,8/.004,9/.006,10/.005,11/.004,12/.005}{\fill[blue!60] (\x-.35,0) rectangle (\x+.35,\w);}
+\node at (6.5,-.22){Sharp: one token has weight $0.955$};
+\end{scope}
+\begin{scope}[xshift=7.3cm]
+\draw[arr] (0,0)--(13,0) node[right]{token};
+\draw[arr] (0,0)--(0,1.15) node[above]{weight};
+\foreach \y in {.5,1}{\draw (.15,\y)--(-.15,\y) node[left]{\y};}
+\foreach \x/\w in {1/.07,2/.10,3/.06,4/.09,5/.11,6/.07,7/.08,8/.10,9/.06,10/.09,11/.08,12/.09}{\fill[orange!80] (\x-.35,0) rectangle (\x+.35,\w);}
+\node at (6.5,-.22){Diffuse: every weight is near $1/12$};
+\end{scope}
+\end{tikzpicture}
+\caption{The attention weights of one query over twelve earlier tokens, in a sharp retrieval and in a diffuse one.}\label{fig:sharpdiffuse}
+\end{figure}
+
+One more distinction is needed, because the word ``weight'' is used for two different things. The attention weights just described are computed afresh for every query. The \emph{parameters} of the model, which are also called its weights, are the fixed numbers that determine how keys, values and queries are computed from tokens. They are set once, by training, and Section~\ref{sec:training} describes how. In this paper ``weight'' always means an attention weight or the weight of a token in a coreset, and the trained numbers are called parameters.
+
+\subsection{The main results}\label{sec:main}
+Fix one head. Let $k_1,\ldots,k_n\in\R^d$ be the keys of the $n$ tokens read so far and let $v_1,\ldots,v_n$ be their values, scaled so that every value has Euclidean norm at most one. A query $q\in\R^d$ gives token $j$ the logit $\ip q{k_j}$ and the attention weight
+\[
+ p_j(q)=\frac{e^{\ip q{k_j}}}{\sum_{l=1}^ne^{\ip q{k_l}}},
+\]
+and the output of the head is $f(q)=\sum_jp_j(q)v_j$.
+
+Our hypothesis is geometric. A \emph{sharp--bulk split} with center $c$ and radius $\varrho$ divides the tokens into a set $B$, the \emph{bulk}, whose keys all lie within $\varrho$ of $c$, and a set $H$ of the remaining $h$ tokens, about which nothing is assumed (Definition~\ref{def:split}). For queries of norm at most $R$, the logits of the bulk tokens then lie in a band of half-width
+\[
+ b=R\varrho,
+\]
+and no bulk token can receive much attention weight (Proposition~\ref{prop:notsharp}). The tokens of $H$ are the only ones that can be retrieved sharply. The \emph{bulk share} $\omega(q)=\sum_{j\in B}p_j(q)$ is the part of the attention weight of the query $q$ that falls on the bulk.
+
+\begin{theorem}[Deterministic coreset, uniform in the query]\label{thm:intro}
+Consider a sharp--bulk split with center $c$ and radius $\varrho>0$, and let $R>0$ and $b=R\varrho$. Let $\delta$ be the distance from $c$ to the mean of the bulk keys. For every integer $m\geq1$ there is a nonempty set $S\subseteq B$ with at most $m$ elements such that the coreset $T$ consisting of $H$, with weight one, and of $S$, with a common weight that is a power of two, satisfies
+\[
+ \norm{f(q)-f_T(q)}\leq\frac{7\,e^{b+R\delta}}{\sqrt m}\,\omega(q)\qquad\text{for every query $q$ with $\norm q\leq R$.}
+\]
+The set $S$ is computed deterministically from the bulk keys and values alone, using fewer than $n_B^2$ evaluations of a kernel, where $n_B$ is the number of bulk tokens.
+\end{theorem}
+This is Theorem~\ref{thm:uniform}. If the center is the mean of the bulk keys, then $\delta=0$, and $h+\lceil49e^{2b}/\epsilon^2\rceil$ tokens give the error $\epsilon\,\omega(q)\leq\epsilon$ for all queries at once. This number does not depend on $n$.
+
+Three further results surround it.
+\begin{itemize}
+\item \emph{Sampling} (Theorem~\ref{thm:sample}). For one query fixed in advance, a uniform random sample of $m$ bulk tokens has expected error at most $2\cosh(b)\,\omega(q)/\sqrt m$. This improves the factor $e^{2b}$ of Proposition~5.2 of \LC\ to $\cosh b$, which is of the right order for uniform sampling.
+\item \emph{One pass} (Theorem~\ref{thm:stream}). The tokens are read once, in order, and about $m_0\log_2(n/m_0)$ bulk tokens are kept. At every moment the bound of Theorem~\ref{thm:intro} holds with $7/\sqrt m$ replaced by $\sqrt2\,\lambda/\sqrt{m_0}$, where $\lambda=\log_2(n/m_0)$. Fewer than $2m_0n$ kernel values are computed in total. For a given error the number of tokens kept is then no longer independent of $n$. It grows like $\log_2^3n$.
+\item \emph{Necessity} (Propositions~\ref{prop:mustkeep} and~\ref{prop:exp}). A token that some query retrieves sharply, and whose value is not close to the others, belongs to every accurate coreset. And for every $b$ and $\epsilon$ there are $\lfloor1+e^b(1-\epsilon)/\epsilon\rfloor$ tokens, all of them bulk tokens with band $b$, none of which can be dropped. So the number of tokens kept must grow exponentially with $b$.
+\end{itemize}
+
+\begin{example}[What the theorem would save]\label{ex:intro}
+Take a context of $n=10^6$ tokens in which $h=1000$ tokens are retrieved sharply and the rest form a bulk with $b=1$, centered at its mean. For $\epsilon=0.1$ the theorem keeps $1000+36207=37207$ tokens for this head, which is $3.7$ percent of the context. If the context grows to $10^8$ tokens and $h$ to $10^4$, it keeps $46207$ tokens, which is $0.05$ percent. For $b=2$ the count at $n=10^6$ is $268531$. The saving depends strongly on the width of the band.
+\end{example}
+
+\subsection{Summary of contributions}\label{sec:contrib}
+\begin{enumerate}
+\item Definitions~\ref{def:sharp} and~\ref{def:split}: sharp tokens, and the sharp--bulk split, a condition on the keys alone. Proposition~\ref{prop:notsharp} shows that bulk tokens are never sharp, and Proposition~\ref{prop:bulkshare} shows that the error of a coreset that keeps $H$ is proportional to the bulk share.
+\item Theorem~\ref{thm:sample}: sampling the bulk, with the constant $\cosh b$.
+\item Theorem~\ref{thm:uniform}: a deterministic coreset whose error bound holds for all queries at once, with the factor $e^{b}$ for a bulk centered at its mean.
+\item Theorem~\ref{thm:stream}: the same in one pass.
+\item Propositions~\ref{prop:mustkeep} and~\ref{prop:exp}: what cannot be dropped.
+\item Proposition~\ref{prop:moments}: when the bulk keys span few dimensions, a coreset obtained by matching moments, whose error decreases faster than any power of its size.
+\item Section~\ref{sec:nominal}: what these statements mean for the memory of a head and for the nominal context length, and what they do not mean.
+\item Section~\ref{sec:background}: an account of tokens, heads, the KV cache, attention weights and the training of parameters, written for a reader who has not met them.
+\end{enumerate}
+The techniques are not new. Lemma~\ref{lem:signs} is the sign rule of Karnin and Liberty \cite{KL19}, and the vectors to which we apply it come from the attention kernel of Carrell et al.\ \cite{CGSDM25}. Theorem~\ref{thm:stream} is merge-and-reduce \cite{BS80,KL19}. Randomized algorithms with a better dependence on $\epsilon$ and on the size of the logits are known \cite{KSHZK25,CGSDM25,CFIKKP26}. We have not found the following points stated in the works we consulted, but we have not searched exhaustively and claim no priority: the factor $\omega(q)$, the use of the center of the bulk to replace the largest logit by the half-width of a band, the constant $\cosh b$, and the fact that the guarantee is deterministic and uniform in the query for the attention output and not only for a kernel sum.
+
+Section~\ref{sec:background} gives the background. Section~\ref{sec:split} defines the split. Sections~\ref{sec:sampling} to~\ref{sec:stream} construct coresets. Section~\ref{sec:lower} gives the lower bounds and Section~\ref{sec:lowdim} treats keys in few dimensions. Section~\ref{sec:nominal} discusses the consequences, Section~\ref{sec:tests} reports numerical tests, and Section~\ref{sec:open} lists open questions.
+
+\subsection{Literature review}\label{sec:lit}
+The Transformer and its attention mechanism are due to Vaswani et al.\ \cite{VSP+17}. The companion paper \LC\ surveys the mathematical problems raised by long contexts. Its Section~5 poses the question studied here.
+
+\emph{Compression of the KV cache.} Zandieh et al.\ \cite{ZHMK24} compress the cache by clustering the keys and sampling the values, under the assumption that the keys are clusterable. Kochetkova et al.\ \cite{KSHZK25} formulate the streaming attention approximation problem and give the algorithm BalanceKV, which is based on the self-balancing walk of Alweiss, Liu and Sawhney \cite{ALS21} and on merge-and-reduce. Its space is of order $1/\epsilon$ up to factors depending on the dimension and on the norms of the keys and queries, and it is randomized. Carrell et al.\ \cite{CGSDM25} approximate attention by kernel thinning. They introduce the kernel $e^{\ip k{k'}}\ip{\tilde v}{\tilde v'}$ on pairs of a key and an augmented value. Up to the choice of the constant appended to the value, this is the kernel of Section~\ref{sec:uniform}. Chen et al.\ \cite{CFIKKP26} report nearly tight bounds for the space of streaming attention. Haris and Onak \cite{HO25} prove that without structural assumptions the space must be linear in the context. Our hypothesis is one such structural assumption.
+
+Table~\ref{tab:compare} places the results of this paper beside those just cited. The entries for other papers are taken from their abstracts and main theorems. Their normalizations differ from ours and from each other, and we have not verified them.
+
+\emph{Heavy and light entries.} Han et al.\ \cite{HJKMWZ24} speed up attention by detecting the large entries of the attention matrix and sampling the rest. This is the same division as ours, used there to reduce time and with different parameters.
+
+\emph{Discrepancy and coresets.} Karnin and Liberty \cite{KL19} relate coresets to discrepancy, give a deterministic sign rule for every positive semi-definite kernel, and improve merge-and-reduce. The classical static-to-dynamic transformation is due to Bentley and Saxe \cite{BS80}. Coresets of kernel density estimates are studied in \cite{PT20}. Kernel herding \cite{CWS10} is a related deterministic method. Alman and Song \cite{AS23} show that bounded logits are what make fast approximate attention possible. Their polynomial method is behind Section~\ref{sec:lowdim}.
+
+\emph{Background.} Reproducing kernels are treated in \cite{Ar50}. The inequality of Lemma~\ref{lem:kant} is due to Kantorovich \cite{Ka48}. For the training of neural networks see \cite{RHW86,RM51,KB15,GBC16}.
+
+\subsection{Notation}\label{sec:notation}
+All logarithms are natural unless a base is written. Norms of vectors are Euclidean. The symbols $n$, $d$, $q$, $k_j$, $v_j$, $b$, $R$ and $m$ have the same meaning as in Section~5 of \LC. That section bounds the norms of the values by a constant, which is one here. The inverse temperature of \LC\ is absorbed into the keys.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning\\\midrule
+$n$ & Number of tokens read so far (context length)\\
+$d$, $d_{\rm v}$ & Dimension of queries and keys, and of values\\
+$q$, $k_j$, $v_j$ & Query, and the key and value of token $j$, with $\norm{v_j}\leq1$\\
+$\ip q{k_j}$ & Logit of token $j$ for the query $q$\\
+$p_j(q)$ & Attention weight of token $j$\\
+$f(q)$ & Output of the head, $\sum_jp_j(q)v_j$\\
+$\theta$ & Threshold for a sharp retrieval, Definition~\ref{def:sharp}\\
+$H$, $h$ & Set of tokens outside the bulk, and their number\\
+$B$, $n_B$ & Bulk, and the number of its tokens\\
+$c$, $\varrho$ & Center and radius of the ball that contains the bulk keys\\
+$\kbar$, $\delta$ & Mean of the bulk keys, and $\norm{\kbar-c}$\\
+$R$ & Bound on the norm of a query\\
+$b$ & Half-width of the band of the bulk logits, $b=R\varrho$\\
+$\omega(q)$ & Bulk share $\sum_{j\in B}p_j(q)$\\
+$S$, $w_j$ & Subset of the bulk that is kept, and the weights of its tokens\\
+$m$ & Number of bulk tokens kept\\
+$T$, $f_T(q)$ & Coreset, usually $H\cup S$, and the output of the head computed from it\\
+$\epsilon$ & Error allowed in the output\\
+$\cF$, $\phi$ & Feature space and feature map of the kernel $e^{\ip xy}$, Lemma~\ref{lem:feature}\\
+$x_j$, $\gamma$ & Vector attached to token $j$ in Section~\ref{sec:uniform}, and a bound for $\norm{x_j}$\\
+$G_{ij}$ & Gram entry $\ip{x_i}{x_j}$\\
+$\sigma_j$ & Sign $\pm1$ given to token $j$\\
+$m_0$ & Block size in the one-pass procedure\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{table}[tbp]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.1cm}@{}}
+\toprule
+Result & Guarantee & Tokens kept for error $\epsilon$ & Pass over the data\\\midrule
+Theorem~\ref{thm:uniform} & Deterministic, all queries in a ball & $h+49e^{2b}/\epsilon^2$, with $b$ the half-width of the band about the mean key & All pairs of bulk tokens\\\addlinespace
+Theorem~\ref{thm:stream} & Deterministic, all queries in a ball & $h$ plus about $2e^{2b}\lambda^3/\epsilon^2$, $\lambda=\log_2(n/m_0)$ & One pass\\\addlinespace
+Theorem~\ref{thm:sample} & In expectation, one fixed query & $h+4\cosh^2(b)/\epsilon^2$ & One pass (sampling)\\\addlinespace
+Karnin and Liberty \cite{KL19} & Deterministic, kernel sums & $O(1/\epsilon^2)$, or $O(\log^3(\epsilon^2n)/\epsilon^2)$ in one pass & Both\\\addlinespace
+BalanceKV \cite{KSHZK25} & With high probability & Of order $1/\epsilon$, times factors in the dimension and an exponential in the norm bound & One pass\\\addlinespace
+Carrell et al.\ \cite{CGSDM25} & With probability $1/2$, the given queries & Of order $1/\epsilon$ up to logarithms, times an exponential in the norm bound & All the data, in near-linear time\\\addlinespace
+Chen et al.\ \cite{CFIKKP26} & Not examined here & Nearly tight upper and lower bounds, of order $1/\epsilon$ in a range of parameters & One pass\\\addlinespace
+Haris and Onak \cite{HO25} & Lower bound & Linear in $n$ without structural assumptions & Any\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\caption{The results of this paper and some known ones. None of the cited works separates a set $H$ of exceptional tokens.}\label{tab:compare}
+\end{table}
+
+\section{Background}\label{sec:background}
+This section describes, for a reader new to the subject, what a token is, what an attention head computes and stores, and how the numbers inside a model are obtained by training. It ends with the definition of a coreset. Readers who know these things can start at Section~\ref{sec:coreset}.
+
+\subsection{Tokens and the three costs}\label{sec:tokens}
+We recall the definitions of Section~2.5 of \LC. Let $\Sigma$ be a finite alphabet, such as the $256$ values of a byte. A \emph{token system} is a finite set $\mathcal V$, the \emph{vocabulary}, with a nonempty string over $\Sigma$ for each of its elements, the \emph{tokens}. A \emph{tokenizer} writes each text as a sequence of tokens whose strings, joined in order, give the text. The model sees only the sequence of tokens.
+
+\begin{example}\label{ex:tokens}
+With a vocabulary that contains the strings \texttt{ban}, \texttt{an} and \texttt{a}, the word \texttt{banana} can be written as the three tokens \texttt{ban}, \texttt{an}, \texttt{a}. As a rule of thumb, a token of English text is about three quarters of a word, so a book of $75000$ words is about $10^5$ tokens. A vocabulary of $10^5$ tokens can name $\log_2(10^5)\approx16.6$ bits with each token.
+\end{example}
+
+Three costs are counted in tokens (Definition~2.12 of \LC). The \emph{price} is the fee, which is proportional to the tokens read and written. The \emph{work} is the number of pairs of a query and a key that are compared, which is $n(n+1)/2$ for each head when $n$ tokens are processed. The \emph{capacity} is a hard limit: a request is refused if it has more tokens than the nominal context length. The capacity is set by what the hardware can hold and by what the model was trained to handle. This paper concerns the first of these two, the memory.
+
+\subsection{From tokens to vectors}\label{sec:vectors}
+A model does not compute with tokens. It replaces each token by a vector in $\R^D$, where $D$ is the \emph{width} of the model, a number in the thousands. The first replacement is a table lookup: the vocabulary has one vector for each token, called its \emph{embedding}. The model then passes the sequence of vectors through $L$ \emph{layers}. Each layer adds to the vector of each token a correction computed from the vectors of that token and of the tokens before it. After the last layer, the vector of the final token is converted into a probability for each token of the vocabulary, which is the prediction of the model for the next token.
+
+The correction made by a layer has two parts. The \emph{attention} part is the only place where the vector of one token is influenced by the vectors of other tokens. The \emph{feed-forward} part acts on each token separately. Attention is done by several heads in parallel.
+
+\begin{example}\label{ex:sizes}
+The example model of Section~15.1 of \LC\ has $L=80$ layers and $64$ query heads in each layer, each of dimension $128$. It has $7\times10^{10}$ parameters.
+\end{example}
+
+\subsection{An attention head}\label{sec:head}
+\begin{definition}\label{def:head}
+An \emph{attention head} in a model of width $D$ consists of three matrices $W_Q,W_K\in\R^{d\times D}$ and $W_V\in\R^{d_{\rm v}\times D}$. Given the vectors $y_1,\ldots,y_n\in\R^D$ of the tokens at the input of its layer, it forms for each token $i$
+\[
+ q_i=W_Qy_i\ \text{(the query)},\qquad k_i=W_Ky_i\ \text{(the key)},\qquad v_i=W_Vy_i\ \text{(the value)}.
+\]
+The \emph{logit} of token $j$ for token $i$ is $\ip{q_i}{k_j}$. For $j\leq i$ the \emph{attention weight} is
+\begin{equation}\label{eq:softmax}
+ p_{ij}=\frac{e^{\ip{q_i}{k_j}}}{\sum_{l\leq i}e^{\ip{q_i}{k_l}}},
+\end{equation}
+and the \emph{output} of the head at token $i$ is $o_i=\sum_{j\leq i}p_{ij}v_j$.
+\end{definition}
+A fourth matrix maps $o_i$ back to $\R^D$, and the result is added to $y_i$. The restriction to $j\leq i$ is \emph{causality}: a token reads only itself and earlier tokens. The map from logits to weights in~\eqref{eq:softmax} is called \emph{softmax}. It is often written with a factor $1/\sqrt d$ in the exponent, which we absorb into the keys.
+
+Two properties of softmax are used throughout. First, the weights are positive and sum to one, so the output is an average of values. Second, adding the same number to all the logits of a query does not change the weights. In particular, replacing every key $k_j$ by $k_j-c$ for a fixed vector $c$ changes nothing, because it subtracts $\ip{q}{c}$ from every logit.
+
+\begin{example}[A head with three tokens]\label{ex:three}
+Let $d=2$ and $d_{\rm v}=1$, with keys $k_1=(1,0)$, $k_2=(0,1)$, $k_3=(2,2)$ and values $v_1=1$, $v_2=0$, $v_3=-1$. The query $q=(1,0)$ has the logits $1,0,2$. Their exponentials are $2.718$, $1$ and $7.389$, with sum $11.107$, so the weights are $0.2447$, $0.0900$ and $0.6652$. The output is $0.2447\cdot1+0.0900\cdot0+0.6652\cdot(-1)=-0.4205$. This is a diffuse retrieval: no token has most of the weight.
+
+The query $q=(3,3)$ has the logits $3,3,12$. The weights are $0.0001$, $0.0001$ and $0.9998$, and the output is $-0.9996$. This is a sharp retrieval of token~3. The second query is longer than the first, and it points in the direction of the long key $k_3$. Large logit differences, which come from long queries and from keys that stand apart from the others, are what make a retrieval sharp.
+\end{example}
+
+How large must a logit difference be? If one token has a logit that exceeds the others by $\Delta$, its weight is at least $e^\Delta/(e^\Delta+n-1)$. For this to be $0.9$ among $n=10^6$ tokens, one needs $\Delta\geq\log(n-1)+\log9\approx16.0$ (Section~9.1 of \LC).
+
+\subsection{What a head holds: the KV cache}\label{sec:cache}
+A model writes one token at a time. To write token $n+1$ it needs, in every head, the query of the newest token and the keys and values of all tokens up to it. Because of causality, the vector of a token at the input of a layer depends only on that token and on earlier ones. So the keys and values of the first $n$ tokens are the same at every later step. They are computed once and stored. This store is the \emph{KV cache}. The queries are not stored, since the query of a token is used only once, when that token is processed.
+
+So ``holding a token'' means holding its key and its value in every head of every layer. The token itself, a number below $|\mathcal V|$, is a negligible part of this.
+
+\begin{example}[The size of the cache]\label{ex:cachesize}
+The example model of \LC\ stores keys and values for $8$ heads in each of its $80$ layers. Each key and each value has $128$ coordinates of two bytes. The cache therefore takes $80\cdot8\cdot128\cdot2\cdot2=327680$ bytes for each token, and about $328$ gigabytes for a context of $10^6$ tokens. The text of a token carries at most $16.6$ bits (Example~\ref{ex:tokens}). The cache is larger than the text by a factor of about $1.6\times10^5$.
+\end{example}
+
+The cache enters two of the costs. Its size limits the capacity. And each new token reads the whole cache in every head, so the work of writing one token is proportional to the number of keys stored. A coreset reduces both, for the head to which it is applied.
+
+\subsection{Parameters and how they are learned}\label{sec:training}
+The entries of the embedding table, of the matrices $W_Q,W_K,W_V$ of every head, and of the feed-forward parts are the \emph{parameters} of the model. Write $\vartheta$ for the list of all of them. They are also called weights, which invites confusion with attention weights (Section~\ref{sec:plain}).
+
+The parameters are not designed. They are found by \emph{training}, which is the numerical minimization of one function.
+
+\emph{What is minimized.} For a sequence of tokens $w_1,\ldots,w_i$, the model with parameters $\vartheta$ outputs a probability $P_\vartheta(w\mid w_1,\ldots,w_i)$ for each possible next token $w$. Given a large collection of text, the \emph{loss} is the average, over the positions $i$ in the collection, of
+\[
+ -\log P_\vartheta(w_{i+1}\mid w_1,\ldots,w_i),
+\]
+where $w_{i+1}$ is the token that actually comes next. This is the \emph{cross-entropy} loss. It is zero if the model always gives probability one to the token that follows, and it is large when the model is confidently wrong.
+
+\emph{How it is minimized.} The loss is a differentiable function $\mathcal L(\vartheta)$ of the parameters. \emph{Gradient descent} repeats the step
+\[
+ \vartheta\leftarrow\vartheta-\eta\,\nabla\mathcal L(\vartheta),
+\]
+where $\eta>0$ is the \emph{learning rate}. Each step moves the parameters a little in the direction in which the loss decreases fastest. In practice the gradient is computed on a small random part of the text at each step, which is \emph{stochastic} gradient descent \cite{RM51}, and the step is rescaled coordinate by coordinate \cite{KB15}.
+
+\emph{How the gradient is computed.} The model is a composition of simple maps: matrix products, softmax, and a few others. The chain rule expresses the derivative of the loss with respect to every parameter through the derivatives of these maps. \emph{Backpropagation} \cite{RHW86} organizes the computation so that all the partial derivatives are obtained in one sweep from the output back to the input, at a cost comparable to that of evaluating the model. See \cite{GBC16} for an exposition.
+
+After training the parameters are fixed. When the model is used, the parameters do not change, and the attention weights are computed anew from them for every text.
+
+\begin{example}[Training makes a head sharp when that lowers the loss]\label{ex:gd}
+Consider a toy head with one parameter $\vartheta$. There are two earlier tokens, and the correct output requires the value of the first. Suppose the logit of the first token exceeds that of the second by $\vartheta$. The first token then has weight $p=1/(1+e^{-\vartheta})$, and we take the loss to be $-\log p=\log(1+e^{-\vartheta})$. Its derivative is $-1/(1+e^{\vartheta})$, so a step of gradient descent with $\eta=1$ is
+\[
+ \vartheta\leftarrow\vartheta+\frac1{1+e^{\vartheta}}.
+\]
+Starting from $\vartheta=0$, where the head is perfectly diffuse, the successive values are
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+Step & 0 & 1 & 2 & 3 & 4 & 5\\\midrule
+$\vartheta$ & $0$ & $0.500$ & $0.878$ & $1.171$ & $1.408$ & $1.604$\\
+Weight $p$ of the first token & $0.500$ & $0.622$ & $0.706$ & $0.763$ & $0.803$ & $0.833$\\
+Loss & $0.693$ & $0.474$ & $0.348$ & $0.270$ & $0.219$ & $0.183$\\
+\bottomrule
+\end{tabular}
+\end{center}
+After $2000$ steps, $\vartheta=7.6$ and $p=0.9995$. The head has become sharp, because sharpness lowered the loss. The steps get smaller as $p$ approaches one, and $\vartheta$ grows only like the logarithm of the number of steps.
+\end{example}
+
+The example shows the point that matters for this paper. Nothing in the training procedure tells a head to retrieve sharply or diffusely, or tells it how many tokens to retrieve sharply. A head becomes whatever lowers the loss on the training text. Whether the keys of a trained head form a tight bulk with a few outliers, as our hypothesis asks, is therefore a question about the outcome of training. It can be settled only by measuring trained models (Research question~\ref{q:measure}).
+
+\subsection{Coresets}\label{sec:coreset}
+From now on we fix one head and the $n$ tokens it has read, and we study the map from a query to the output. We allow any query $q\in\R^d$ in a given set $\cQ$, since the queries of future tokens are not known when the tokens are stored.
+
+\begin{definition}\label{def:coreset}
+Let $k_1,\ldots,k_n\in\R^d$ and $v_1,\ldots,v_n\in\R^{d_{\rm v}}$ with $\norm{v_j}\leq1$. For $q\in\R^d$ put
+\begin{equation}\label{eq:f}
+ u(q)=\sum_{j=1}^ne^{\ip q{k_j}}v_j,\qquad z(q)=\sum_{j=1}^ne^{\ip q{k_j}},\qquad f(q)=\frac{u(q)}{z(q)}.
+\end{equation}
+A \emph{weighted coreset} is a set $T\subseteq\{1,\ldots,n\}$ with weights $w_j>0$ for $j\in T$. It defines $u_T,z_T,f_T$ by the same formulas with the sums taken over $T$ and each term multiplied by $w_j$. It has \emph{error at most $\epsilon$ on $\cQ$} if $\norm{f(q)-f_T(q)}\leq\epsilon$ for all $q\in\cQ$. Its \emph{size} is $|T|$.
+\end{definition}
+The coreset is chosen before the query is known. A head that uses it stores $|T|$ keys and values, and the weights. Computing $f_T(q)$ takes $|T|$ logits.
+
+Since all values have norm at most one, so do $f(q)$ and $f_T(q)$, and an error of $2$ is never exceeded. An error bound is informative when it is well below one. If the values are bounded by another constant, every error below is multiplied by it.
+
+The basic tool is the following. It is Proposition~5.1 of \LC.
+
+\begin{lemma}\label{lem:ratio}
+Let $u,u'\in\R^{d_{\rm v}}$ and $z,z'>0$, and suppose $\norm{u'/z'}\leq1$. Then
+\[
+ \norm{\frac uz-\frac{u'}{z'}}\leq\frac{\norm{u-u'}+|z-z'|}{z}.
+\]
+\end{lemma}
+\begin{proof}
+We have $\dfrac uz-\dfrac{u'}{z'}=\dfrac{u-u'}z+\dfrac{u'}{z'}\cdot\dfrac{z'-z}z$.
+\end{proof}
+
+\begin{example}\label{ex:coreset3}
+In Example~\ref{ex:three}, drop token~2 and give tokens~1 and~3 the weights $w_1=2$ and $w_3=1$. For $q=(1,0)$ we get $u_T=2\cdot2.718-7.389=-1.953$ and $z_T=2\cdot2.718+7.389=12.825$, so $f_T=-0.1522$, against $f=-0.4205$. The error is $0.268$. Two tokens cannot stand in for these three.
+\end{example}
+
+\section{Sharp tokens and the bulk}\label{sec:split}
+This section states the hypothesis. It is a condition on the keys, and it does not mention queries or values.
+
+\begin{definition}\label{def:sharp}
+Let $0<\theta<1$ and let $\cQ$ be a set of queries. A query $q$ \emph{retrieves token $j$ $\theta$-sharply} if $p_j(q)\geq\theta$. Token $j$ is \emph{$\theta$-sharp for $\cQ$} if some $q\in\cQ$ retrieves it $\theta$-sharply. A token that is not $\theta$-sharp is \emph{only averaged at level $\theta$}: its weight is below $\theta$ for every query in $\cQ$.
+\end{definition}
+
+\begin{definition}\label{def:split}
+A \emph{sharp--bulk split} with \emph{center} $c\in\R^d$ and \emph{radius} $\varrho\geq0$ is a partition of the tokens into two sets $H$ and $B$, with $B$ nonempty, such that
+\[
+ \norm{k_j-c}\leq\varrho\qquad\text{for all }j\in B.
+\]
+The set $B$ is the \emph{bulk}. We write $h=|H|$ and $n_B=|B|$, and $\kbar$ for the mean of the keys $k_j$ with $j\in B$. For a query $q$ the \emph{bulk share} is $\omega(q)=\sum_{j\in B}p_j(q)$. Given a bound $R$ for the norms of the queries, the \emph{band} of the split is $b=R\varrho$.
+\end{definition}
+A split with given center and radius always exists: put into $H$ every token whose key is outside the ball. The hypothesis of this paper is that this can be done with $h$ small and $b$ of moderate size.
+
+The set $H$ is determined by the keys. It does not depend on the query, and it must not: a coreset is chosen before the query is known, so a set of important tokens that changed from query to query could not be set aside in advance. Sharpness in the sense of Definition~\ref{def:sharp} does refer to queries. Proposition~\ref{prop:notsharp} below connects the two notions in one direction: once the bulk is large, every token that any admissible query retrieves sharply lies in $H$. The converse need not hold, and $H$ may contain tokens that are never retrieved sharply. The reason for the word band is that, by the Cauchy--Schwarz inequality,
+\begin{equation}\label{eq:band}
+ \bigl|\ip q{k_j}-\ip qc\bigr|\leq R\varrho=b\qquad(j\in B,\ \norm q\leq R).
+\end{equation}
+The logits of the bulk tokens lie within $b$ of the common number $\ip qc$, whatever the query. Nothing is assumed about the tokens of $H$. Figure~\ref{fig:split} shows a split.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[scale=1.05]
+\draw[gray!40] (-1.2,0)--(5,0) (0,-1.6)--(0,1.9);
+\draw[blue,thick,fill=blue!6] (0,0) circle (1);
+\foreach \a in {0,45,...,315}{\fill[blue] (\a:1) circle (2pt);}
+\fill[red] (4,0) circle (2.6pt);
+\node[red,above] at (4,.08){sharp token};
+\node[blue] at (0,-1.35){bulk: radius $\varrho$ about $c$};
+\draw[arr,orange!85!black] (0,0)--(2,0) node[midway,above]{$q_1$};
+\draw[arr,teal] (0,0)--(0,1.7) node[midway,left]{$q_2$};
+\node[below left] at (0,0){$c$};
+\end{tikzpicture}
+\caption{The running example of Example~\ref{ex:running}, drawn with the bulk radius enlarged. Eight bulk keys lie on a circle about the center. One key lies far outside. The query $q_1$ points at it and retrieves it sharply. The query $q_2$ does not.}\label{fig:split}
+\end{figure}
+
+\begin{example}[Running example]\label{ex:running}
+Let $d=2$ and $d_{\rm v}=1$. There are nine tokens. Tokens $1$ to $8$ have the keys
+\[
+ k_j=\tfrac12\bigl(\cos\tfrac{(j-1)\pi}4,\ \sin\tfrac{(j-1)\pi}4\bigr)
+\]
+and the values $v_j=(-1)^{j-1}$. Token~$9$ has the key $(4,0)$ and the value $1$. Take $c=0$ and $\varrho=1/2$. Then $B=\{1,\ldots,8\}$, $H=\{9\}$, $h=1$, and $\kbar=0=c$. For queries of norm at most $R=2$ the band is $b=1$. Token~9 is the only token that can have a logit outside $[-1,1]$. Its logit can be as large as $8$.
+\end{example}
+
+The first consequence of a split is that bulk tokens are never retrieved sharply once the bulk is large.
+
+\begin{proposition}[Bulk tokens are not sharp]\label{prop:notsharp}
+In a sharp--bulk split with band $b$, every bulk token $j$ and every query $q$ with $\norm q\leq R$ satisfy
+\[
+ p_j(q)\leq\frac{e^{2b}}{e^{2b}+n_B-1}.
+\]
+Hence no bulk token is $\theta$-sharp for these queries if $n_B>1+e^{2b}(1-\theta)/\theta$.
+\end{proposition}
+\begin{proof}
+The weight of $j$ is at most its weight among the bulk tokens alone. After subtracting $\ip qc$ from every logit, the logit of $j$ is at most $b$ and the other $n_B-1$ bulk logits are at least $-b$, by~\eqref{eq:band}. So $p_j(q)\leq e^b/(e^b+(n_B-1)e^{-b})$. The last assertion is a rearrangement.
+\end{proof}
+This is Proposition~9.2 of \LC, applied to the bulk. For $b=1$, no bulk token ever has weight $1/2$ once $n_B\geq9$, or weight $0.01$ once $n_B\geq733$.
+
+The second consequence is that a coreset which keeps every token of $H$ can only err on the part of the attention that falls on the bulk.
+
+\begin{proposition}[The error is confined to the bulk share]\label{prop:bulkshare}
+Consider a sharp--bulk split and a nonempty set $S\subseteq B$ with weights $w_j>0$. Let $T=H\cup S$, with weight one on $H$. Write
+\[
+ u_B=\sum_{j\in B}e^{\ip q{k_j}}v_j,\quad z_B=\sum_{j\in B}e^{\ip q{k_j}},\quad
+ u_S=\sum_{j\in S}w_je^{\ip q{k_j}}v_j,\quad z_S=\sum_{j\in S}w_je^{\ip q{k_j}}.
+\]
+Then for every query $q$,
+\[
+ \norm{f(q)-f_T(q)}\leq\omega(q)\,\frac{\norm{u_B-u_S}+|z_B-z_S|}{z_B}.
+\]
+\end{proposition}
+\begin{proof}
+The terms of $H$ are the same in $u$ and $u_T$, and in $z$ and $z_T$. So $u-u_T=u_B-u_S$ and $z-z_T=z_B-z_S$. The vector $f_T(q)$ is an average of values, so its norm is at most one. Lemma~\ref{lem:ratio} gives the bound with $z$ in the denominator, and $1/z=\omega(q)/z_B$.
+\end{proof}
+When a query retrieves a token of $H$ sharply, the bulk share is small, and the error is small for that reason alone.
+
+\begin{example}[Running example, continued]\label{ex:running2}
+The query $q_1=(2,0)$ gives token~9 the logit $8$ and the bulk tokens the logits $\cos\tfrac{(j-1)\pi}4$. The weight of token~9 is $0.9966$, and the bulk share is $\omega(q_1)=0.0034$. The output is $f(q_1)=0.9966$. Token~9 is $0.99$-sharp.
+
+The query $q_2=(0,2)$ gives token~9 the logit $0$ and the bulk tokens the logits $\sin\tfrac{(j-1)\pi}4$. The weight of token~9 is $0.0899$, the bulk share is $0.9101$, and the largest weight of a bulk token is $0.2443$, at token~3. The output is $f(q_2)=0.0938$. Proposition~\ref{prop:notsharp} gives the bound $e^2/(e^2+7)=0.5135$ for the weight of a bulk token.
+\end{example}
+
+\section{Sampling the bulk}\label{sec:sampling}
+The simplest coreset keeps $H$ and a random sample of the bulk. Its error is governed by one inequality.
+
+\begin{lemma}[Kantorovich]\label{lem:kant}
+Let $0<a\leq A$ and let $x_1,\ldots,x_N\in[a,A]$. Then
+\[
+ \frac1N\sum_{j=1}^Nx_j^2\leq\frac{(a+A)^2}{4aA}\Bigl(\frac1N\sum_{j=1}^Nx_j\Bigr)^2.
+\]
+If $A/a=e^{2b}$, the constant is $\cosh^2b$.
+\end{lemma}
+\begin{proof}
+Let $\mu$ be the mean of the $x_j$. Since $(x_j-a)(A-x_j)\geq0$, we have $x_j^2\leq(a+A)x_j-aA$, so the mean of the squares is at most $(a+A)\mu-aA$. The difference between $(a+A)^2\mu^2/(4aA)$ and this is $\bigl((a+A)\mu/(2\sqrt{aA})-\sqrt{aA}\bigr)^2\geq0$. Finally $(a+A)^2/(4aA)=\tfrac14(\sqrt{A/a}+\sqrt{a/A})^2=\cosh^2b$.
+\end{proof}
+
+\begin{theorem}[Sampling the bulk]\label{thm:sample}
+Consider a sharp--bulk split, and fix a query $q$ for which the logits $\ip q{k_j}$ with $j\in B$ lie in an interval of length $2b$. Choose $j_1,\ldots,j_m$ independently and uniformly from $B$. Let $S$ be the set of chosen tokens, where a token chosen $a$ times has the weight $a\,n_B/m$, and let $T=H\cup S$ with weight one on $H$. Then
+\[
+ \E\norm{f(q)-f_T(q)}\leq\frac{2\cosh b}{\sqrt m}\,\omega(q).
+\]
+\end{theorem}
+\begin{proof}
+Put $X_i=e^{\ip q{k_{j_i}}}v_{j_i}$ and $Y_i=e^{\ip q{k_{j_i}}}$. Then $u_S=\frac{n_B}m\sum_iX_i$ has mean $u_B$, and the $X_i$ are independent. So
+\[
+ \E\norm{u_S-u_B}^2=\frac{n_B^2}m\bigl(\E\norm{X_1}^2-\norm{\E X_1}^2\bigr)\leq\frac{n_B^2}m\cdot\frac1{n_B}\sum_{j\in B}e^{2\ip q{k_j}}.
+\]
+The same bound holds for $\E|z_S-z_B|^2$. By Lemma~\ref{lem:kant} the mean of the $e^{2\ip q{k_j}}$ over $B$ is at most $\cosh^2b\,(z_B/n_B)^2$. Since $\E|W|\leq(\E W^2)^{1/2}$, we get $\E\bigl(\norm{u_S-u_B}+|z_S-z_B|\bigr)\leq2\cosh(b)\,z_B/\sqrt m$. Apply Proposition~\ref{prop:bulkshare}.
+\end{proof}
+By~\eqref{eq:band} the hypothesis holds for every query of norm at most $R$, with $b=R\varrho$. For a particular query the logits may lie in a much narrower interval, and then the theorem applies with that smaller $b$.
+
+\begin{example}\label{ex:samplesize}
+For expected error $0.1$ with $\omega(q)=1$, the theorem asks for $m=(20\cosh b)^2$ tokens. This is $509$ for $b=1/2$, $953$ for $b=1$ and $5662$ for $b=2$. The cruder bound $2e^{2b}/\sqrt m$ of Proposition~5.2 of \LC\ asks for $2956$, $21840$ and $1.2\times10^6$.
+
+The factor $\cosh b$ is of the right order for uniform sampling. Let a fraction $e^{-b}/(e^b+e^{-b})$ of the bulk tokens have the logit $+b$ and let the others have the logit $-b$. Then equality holds in Lemma~\ref{lem:kant}. For $b=2$ this fraction is $1.8$ percent, and these few tokens carry half of the sum $z_B$. A sample of $m$ tokens contains about $0.018m$ of them, and the relative error of $z_S$ is about $1/\sqrt{0.018m}$. If the favored tokens have the value $1$ and the others the value $-1$, then for $m=400$ the mean error of the output in a simulation was $0.156$, and the bound of the theorem is $0.376$. So the worst case for sampling is a small group of tokens that are favored, but not sharply.
+\end{example}
+
+\begin{remark}[Queries that depend on the sample]\label{rem:adaptive}
+Theorem~\ref{thm:sample} is about a query fixed before the sample is drawn. When a model generates text, the query of each new token depends on the outputs of earlier steps, and those depend on the sample. The queries are then not fixed in advance, and the theorem does not apply to them as stated. A bound that holds for all queries at once does not have this defect. That is the reason for the next section.
+\end{remark}
+
+\section{A deterministic coreset, uniform in the query}\label{sec:uniform}
+This section proves Theorem~\ref{thm:intro}. The idea is to attach to each bulk token a vector $x_j$ in a Hilbert space so that every quantity $u_B(q)$, $z_B(q)$ is a linear function of $\sum_jx_j$. A subset whose weighted sum of vectors is close to the full sum is then a coreset for all queries at once. Such a subset is found by repeatedly splitting the tokens into two balanced halves.
+
+\subsection{Balancing vectors}
+The next lemma is the deterministic algorithm of Karnin and Liberty \cite[Section~3.1]{KL19}, with a rule for ties added.
+
+\begin{lemma}[Signs]\label{lem:signs}
+Let $x_1,\ldots,x_N$ be vectors in a real Hilbert space. Define signs $\sigma_j=\pm1$ one after another. Put $E_0=0$ and $E_j=E_{j-1}+\sigma_jx_j$, where
+\[
+ \sigma_j=-1\ \text{if }\ip{E_{j-1}}{x_j}>0,\qquad\sigma_j=+1\ \text{if }\ip{E_{j-1}}{x_j}<0,
+\]
+and if $\ip{E_{j-1}}{x_j}=0$ then $\sigma_j$ is the sign that has occurred less often so far, or $+1$ if both have occurred equally often. Then
+\[
+ \Bigl\|\sum_{j=1}^N\sigma_jx_j\Bigr\|^2\leq\sum_{j=1}^N\norm{x_j}^2.
+\]
+If $N\geq2$ and $\ip{x_i}{x_j}\geq0$ for all $i,j$, then both signs occur.
+\end{lemma}
+\begin{proof}
+We have $\norm{E_j}^2=\norm{E_{j-1}}^2+2\sigma_j\ip{E_{j-1}}{x_j}+\norm{x_j}^2\leq\norm{E_{j-1}}^2+\norm{x_j}^2$, since the middle term is $-2|\ip{E_{j-1}}{x_j}|$. For the last assertion, $\sigma_1=+1$ by the rule for ties, and $\ip{E_1}{x_2}=\ip{x_1}{x_2}\geq0$. If it is positive then $\sigma_2=-1$. If it is zero then $\sigma_2$ is the sign that has occurred less often, which is $-1$.
+\end{proof}
+Only the numbers $\ip{x_i}{x_j}$ with $i<j$ are needed, since $\ip{E_{j-1}}{x_j}=\sum_{i<j}\sigma_i\ip{x_i}{x_j}$. There are $N(N-1)/2$ of them.
+
+\begin{example}\label{ex:signs}
+Take $x_1=(1,0)$, $x_2=(1,1)$, $x_3=(0,1)$ in the plane. Then $\sigma_1=+1$ and $E_1=(1,0)$. Since $\ip{E_1}{x_2}=1>0$, we get $\sigma_2=-1$ and $E_2=(0,-1)$. Since $\ip{E_2}{x_3}=-1<0$, we get $\sigma_3=+1$ and $E_3=(0,0)$. The signed sum has squared norm $0$, and the bound is $1+2+1=4$.
+\end{example}
+
+\begin{lemma}[Halving]\label{lem:halving}
+Let $x_1,\ldots,x_N$ be vectors of norm at most $\gamma$ in a real Hilbert space, and let $m\geq1$ be an integer. There are a set $S\subseteq\{1,\ldots,N\}$ with $|S|\leq m$ and an integer $\ell\geq0$ such that
+\[
+ \Bigl\|\sum_{j=1}^Nx_j-2^\ell\sum_{j\in S}x_j\Bigr\|\leq\frac{(2+\sqrt2)\,\gamma N}{\sqrt m}.
+\]
+They are obtained from fewer than $\tfrac23N^2$ of the numbers $\ip{x_i}{x_j}$. If $\ip{x_i}{x_j}\geq0$ for all $i,j$, then $S$ is not empty.
+\end{lemma}
+\begin{proof}
+Let $S_0=\{1,\ldots,N\}$. Given $S_i$ with more than $m$ elements, apply Lemma~\ref{lem:signs} to the vectors $x_j$ with $j\in S_i$, in increasing order of $j$, and let $S_{i+1}$ be the set of those $j$ whose sign is the one that occurs less often, or $+1$ if both occur equally often. Then $|S_{i+1}|\leq|S_i|/2$, and
+\[
+ 2\sum_{j\in S_{i+1}}x_j-\sum_{j\in S_i}x_j=\pm\sum_{j\in S_i}\sigma_jx_j
+\]
+has norm at most $\gamma\sqrt{|S_i|}\leq\gamma\sqrt{N/2^i}$. Multiply by $2^i$. Let $\ell$ be the first index with $|S_\ell|\leq m$ and put $S=S_\ell$. If $\ell=0$ the left side of the assertion is zero. Otherwise $|S_{\ell-1}|>m$ gives $2^\ell<2N/m$, and by the triangle inequality the left side is at most
+\[
+ \gamma\sqrt N\sum_{i=0}^{\ell-1}2^{i/2}\leq\gamma\sqrt N\,\frac{2^{\ell/2}}{\sqrt2-1}\leq\gamma\sqrt N\,(\sqrt2+1)\sqrt{\frac{2N}m}.
+\]
+Step $i$ uses fewer than $|S_i|^2/2\leq N^2/(2\cdot4^i)$ inner products, and $\sum_i4^{-i}=4/3$. If all the inner products are nonnegative, Lemma~\ref{lem:signs} shows that both signs occur whenever $|S_i|\geq2$. A step is made only if $|S_i|>m\geq1$, so no $S_{i+1}$ is empty.
+\end{proof}
+
+\subsection{The vectors of a head}
+\begin{lemma}[Feature map]\label{lem:feature}
+There are a real Hilbert space $\cF$ and a map $\phi:\R^d\to\cF$ with
+\[
+ \ip{\phi(x)}{\phi(y)}=e^{\ip xy}\qquad(x,y\in\R^d).
+\]
+In particular $\norm{\phi(x)}=e^{\norm x^2/2}$.
+\end{lemma}
+\begin{proof}
+Let $\cF$ be the Hilbert space direct sum of the tensor powers $(\R^d)^{\otimes p}$ for $p\geq0$, and put $\phi(x)=(x^{\otimes p}/\sqrt{p!})_{p\geq0}$. Since $\ip{x^{\otimes p}}{y^{\otimes p}}=\ip xy^p$, we get $\ip{\phi(x)}{\phi(y)}=\sum_p\ip xy^p/p!=e^{\ip xy}$. The case $y=x$ shows that $\phi(x)$ has finite norm.
+\end{proof}
+For $d=1$ this is $\phi(x)=(1,\,x,\,x^2/\sqrt2,\,x^3/\sqrt6,\ldots)$. The space $\cF$ is never used in computations. Only inner products of its elements are, and the lemma gives them in closed form. See \cite{Ar50} for the general theory.
+
+Now consider a sharp--bulk split with center $c$ and radius $\varrho>0$, and a bound $R>0$ for the queries. Put $\lambda=\sqrt{\varrho/R}$. To each bulk token $j$ we attach the vector
+\begin{equation}\label{eq:xj}
+ x_j=\bigl(\phi\bigl(\tfrac{k_j-c}\lambda\bigr)\otimes v_j,\ \phi\bigl(\tfrac{k_j-c}\lambda\bigr)\bigr)\ \in\ \cX=(\cF\otimes\R^{d_{\rm v}})\oplus\cF.
+\end{equation}
+By Lemma~\ref{lem:feature} its inner products are
+\begin{equation}\label{eq:gram}
+ G_{ij}=\ip{x_i}{x_j}=\exp\Bigl(\frac R\varrho\ip{k_i-c}{k_j-c}\Bigr)\bigl(\ip{v_i}{v_j}+1\bigr).
+\end{equation}
+This is the attention kernel of \cite{CGSDM25}, with the keys shifted by $c$ and scaled, and with the constant $1$ appended to each value. Two facts follow from $\norm{k_j-c}\leq\varrho$, $\norm{v_j}\leq1$ and $1/\lambda^2=R/\varrho$:
+\begin{equation}\label{eq:gamma}
+ \norm{x_j}^2=G_{jj}\leq2e^{R\varrho}=2e^b,\qquad G_{ij}\geq0.
+\end{equation}
+The second holds because $\ip{v_i}{v_j}\geq-1$.
+
+\begin{lemma}\label{lem:linear}
+Let $q\in\R^d$ with $\norm q\leq R$, and let $a_j$ be real numbers for $j\in B$. Then
+\[
+ \Bigl\|\sum_{j\in B}a_je^{\ip q{k_j}}v_j\Bigr\|+\Bigl|\sum_{j\in B}a_je^{\ip q{k_j}}\Bigr|
+ \leq\sqrt2\,e^{b/2}\,e^{\ip qc}\,\Bigl\|\sum_{j\in B}a_jx_j\Bigr\|.
+\]
+\end{lemma}
+\begin{proof}
+Put $\psi=\phi(\lambda q)$. Then $\norm\psi=e^{\lambda^2\norm q^2/2}\leq e^{\varrho R/2}=e^{b/2}$, and
+\[
+ \ip{\phi\bigl(\tfrac{k_j-c}\lambda\bigr)}{\psi}=e^{\ip{k_j-c}q}=e^{-\ip qc}e^{\ip q{k_j}}.
+\]
+Pairing the first factor with $\psi$ defines a linear map $\cF\otimes\R^{d_{\rm v}}\to\R^{d_{\rm v}}$ of norm at most $\norm\psi$, and $g\mapsto\ip g\psi$ is a linear functional on $\cF$ of norm $\norm\psi$. Apply them to the two components of $\sum_ja_jx_j=(F,g)$. The results are $e^{-\ip qc}$ times the two sums on the left. So the left side is at most $e^{\ip qc}\norm\psi(\norm F+\norm g)\leq e^{\ip qc}\norm\psi\sqrt2\,\norm{(F,g)}$.
+\end{proof}
+
+\subsection{The theorem}
+\begin{theorem}[Deterministic coreset, uniform in the query]\label{thm:uniform}
+Consider a sharp--bulk split with center $c$ and radius $\varrho>0$. Let $R>0$, $b=R\varrho$ and $\delta=\norm{\kbar-c}$. Let $m\geq1$ be an integer. Apply Lemma~\ref{lem:halving} to the vectors $x_j$ of~\eqref{eq:xj}, that is, to the numbers $G_{ij}$ of~\eqref{eq:gram}, and let $S\subseteq B$ and $\ell$ be the result. Let $T=H\cup S$, with weight one on $H$ and weight $2^\ell$ on $S$. Then $S$ is not empty, $|S|\leq m$, and for every query $q$ with $\norm q\leq R$,
+\begin{equation}\label{eq:uniform}
+ \norm{f(q)-f_T(q)}\leq\frac{(4+2\sqrt2)\,e^{b+R\delta}}{\sqrt m}\,\omega(q).
+\end{equation}
+\end{theorem}
+\begin{proof}
+By~\eqref{eq:gamma} the lemma applies with $\gamma=\sqrt2\,e^{b/2}$ and $N=n_B$, and $S$ is not empty. Lemma~\ref{lem:linear}, with $a_j=1-2^\ell$ for $j\in S$ and $a_j=1$ otherwise, gives
+\[
+ \norm{u_B-u_S}+|z_B-z_S|\leq\sqrt2\,e^{b/2}e^{\ip qc}\cdot\frac{(2+\sqrt2)\sqrt2\,e^{b/2}n_B}{\sqrt m}
+ =\frac{(4+2\sqrt2)\,e^b}{\sqrt m}\,n_Be^{\ip qc}.
+\]
+By the inequality between the arithmetic and geometric means,
+\[
+ z_B=e^{\ip qc}\sum_{j\in B}e^{\ip q{k_j-c}}\geq e^{\ip qc}\,n_B\,e^{\ip q{\kbar-c}}\geq n_Be^{\ip qc}e^{-R\delta}.
+\]
+Now apply Proposition~\ref{prop:bulkshare}.
+\end{proof}
+Since $4+2\sqrt2<7$, this proves Theorem~\ref{thm:intro}. The mean $\kbar$ lies in the ball, so $\delta\leq\varrho$ and $e^{R\delta}\leq e^b$ for any center. The best choice is $c=\kbar$.
+
+\begin{corollary}\label{cor:size}
+Suppose the bulk keys lie within $\varrho$ of their mean, and let $b=R\varrho$ and $0<\epsilon<1$. Then there is a coreset of size at most $h+\lceil49e^{2b}/\epsilon^2\rceil$ with
+\[
+ \norm{f(q)-f_T(q)}\leq\epsilon\,\omega(q)\leq\epsilon\qquad\text{for all $q$ with }\norm q\leq R.
+\]
+\end{corollary}
+
+In steps, the procedure is as follows.
+\begin{enumerate}
+\item[1.] Choose a center $c$ and a radius $\varrho$. Put into $H$ the tokens whose keys are farther than $\varrho$ from $c$. Keep them all, with weight one.
+\item[2.] Let $S$ be the set of the other tokens, and put $w=1$.
+\item[3.] While $|S|>m$: go through $S$ in order and give each token the sign $\sigma_j$ of Lemma~\ref{lem:signs}, computed from the numbers~\eqref{eq:gram}. Replace $S$ by the set of tokens with the rarer sign, or with the sign $+1$ if both occur equally often, and $w$ by $2w$.
+\item[4.] Keep the tokens of $S$, with weight $w$.
+\end{enumerate}
+No query is used. The rule of step~3 sends a token to the side opposite to the one where tokens similar to it, in the sense of~\eqref{eq:gram}, have accumulated. So similar tokens are divided evenly between the two sides, and either side represents the whole.
+
+\begin{example}[Running example, continued]\label{ex:running3}
+In Example~\ref{ex:running} we have $R/\varrho=4$, and $G_{ij}=e^{4\ip{k_i}{k_j}}(v_iv_j+1)$ vanishes when $i$ and $j$ have different parity. Step~3 gives the signs
+\[
+ +,\ -,\ -,\ +,\ +,\ -,\ -,\ +
+\]
+to tokens $1$ to $8$. Both signs occur four times, so $S=\{1,4,5,8\}$ with weight $w=2$. The signed sum of the $x_j$ has norm $4.17$, and Lemma~\ref{lem:signs} bounds it by $\gamma\sqrt8=6.59$. The coreset is $T=\{1,4,5,8,9\}$.
+
+For $q_1$ the output of the coreset is $0.9966$, and the error is below $10^{-4}$. For $q_2$ the output is $-0.0042$ against $f(q_2)=0.0938$, an error of $0.098$. Over a fine grid of the disk $\norm q\leq2$ the largest error is $0.153$, and the largest value of the error divided by $\omega(q)$ is $0.212$. For one halving of eight tokens the proof gives the bound $2e^b/\sqrt8=1.92$ for this ratio. With so few tokens the bound says nothing. The theorem is about large $n_B$: by Corollary~\ref{cor:size}, $b=1$ and $\epsilon=0.1$ call for $m=36207$.
+\end{example}
+
+\section{One pass over the context}\label{sec:stream}
+The procedure of Section~\ref{sec:uniform} looks at all pairs of bulk tokens. The standard remedy is to work on blocks and to merge them in a binary tree \cite{BS80,KL19}. The result is available after every token, so it can also serve while the context is being read.
+
+Fix $c$, $\varrho$, $R$ and a block size $m_0\geq1$. The tokens arrive in order. A token whose key is farther than $\varrho$ from $c$ is put into $H$ and kept. The other tokens are treated as follows.
+\begin{enumerate}
+\item[1.] Collect arriving bulk tokens in a buffer. When the buffer holds $m_0$ tokens, it becomes a \emph{block of level~$0$}, and the buffer is emptied.
+\item[2.] Whenever there are two blocks of the same level $i$, replace them by one block of level $i+1$: apply Lemma~\ref{lem:signs} to the tokens of the two blocks together, the tokens of the older block first, and keep those with the rarer sign, or with the sign $+1$ if both occur equally often.
+\item[3.] At any moment the coreset consists of $H$ with weight one, the tokens of each block of level $i$ with weight $2^i$, and the tokens in the buffer with weight one.
+\end{enumerate}
+Figure~\ref{fig:tree} shows the blocks.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.45cm,y=1cm]
+\foreach \i in {1,...,8}{\node[box,minimum width=1.2cm] (a\i) at (\i,0){$m_0$};}
+\foreach \i/\a/\b in {1/1/2,2/3/4,3/5/6,4/7/8}{\node[box,minimum width=1.2cm] (b\i) at ({(\a+\b)/2},-1.2){$\leq m_0$};\draw[arr] (a\a)--(b\i);\draw[arr] (a\b)--(b\i);}
+\node[box,minimum width=1.2cm] (c1) at (2.5,-2.4){$\leq m_0$};\node[box,minimum width=1.2cm] (c2) at (6.5,-2.4){$\leq m_0$};
+\draw[arr] (b1)--(c1);\draw[arr] (b2)--(c1);\draw[arr] (b3)--(c2);\draw[arr] (b4)--(c2);
+\node[box,minimum width=1.2cm] (d) at (4.5,-3.6){$\leq m_0$};\draw[arr] (c1)--(d);\draw[arr] (c2)--(d);
+\node[right] at (8.75,0){level 0, weight 1};\node[right] at (8.75,-1.2){level 1, weight 2};
+\node[right] at (8.75,-2.4){level 2, weight 4};\node[right] at (8.75,-3.6){level 3, weight 8};
+\end{tikzpicture}
+\caption{Merging blocks. Each arrow is half of a merge: two blocks are joined and halved. After $8m_0$ bulk tokens only the bottom block is held. After $7m_0$ tokens, one block of each of the levels $0$, $1$ and $2$ is held.}\label{fig:tree}
+\end{figure}
+
+\begin{theorem}[One pass]\label{thm:stream}
+Run the procedure above. Consider the moment after $t\geq m_0$ bulk tokens have arrived, and let $\delta_t$ be the distance from $c$ to the mean of their keys. Then:
+\begin{enumerate}
+\item[(i)] at most $m_0(\lfloor\log_2(t/m_0)\rfloor+2)$ bulk tokens are held, and no block is empty;
+\item[(ii)] for every query $q$ with $\norm q\leq R$, the coreset $T$ of step~3 satisfies
+\[
+ \norm{f(q)-f_T(q)}\leq\frac{\sqrt2\,e^{b+R\delta_t}\log_2(t/m_0)}{\sqrt{m_0}}\,\omega(q),
+\]
+where $f$ and $\omega$ refer to the tokens that have arrived;
+\item[(iii)] fewer than $2m_0t$ of the numbers~\eqref{eq:gram} have been computed.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Write $t=am_0+t'$ with $0\leq t'<m_0$. A block of level $i$ stands for $2^im_0$ consecutive bulk tokens, so the levels of the blocks that are held are the positions of the ones in the binary expansion of $a$. There are at most $\lfloor\log_2a\rfloor+1$ of them. By induction a block has at most $m_0$ tokens: two blocks have at most $2m_0$ together, and the rarer sign occurs at most $m_0$ times. By~\eqref{eq:gamma} and Lemma~\ref{lem:signs} both signs occur, so no block is empty. This proves (i).
+
+Let $\gamma=\sqrt2\,e^{b/2}$. For a block $\beta$ of level $i$ let $\Delta_i$ be the largest possible norm of the difference between $\sum x_j$ over the tokens that $\beta$ stands for and $2^i\sum x_j$ over the tokens of $\beta$. Then $\Delta_0=0$. A merge at level $i-1$ applies Lemma~\ref{lem:signs} to at most $2m_0$ vectors $2^{i-1}x_j$ of norm at most $2^{i-1}\gamma$. So $\Delta_i\leq2\Delta_{i-1}+2^{i-1}\gamma\sqrt{2m_0}$, which gives $\Delta_i\leq i\,2^{i-1}\gamma\sqrt{2m_0}$. Summing over the blocks held, and using that their levels $i$ are at most $\log_2a$ and that $\sum2^i=a$,
+\[
+ \Bigl\|\sum_{\rm arrived}x_j-\sum_{j\in S}w_jx_j\Bigr\|\leq\frac{\log_2a}2\,a\,\gamma\sqrt{2m_0}\leq\frac{\gamma\,t\log_2(t/m_0)}{\sqrt{2m_0}}.
+\]
+The tokens of the buffer contribute nothing. Now argue as in the proof of Theorem~\ref{thm:uniform}: Lemma~\ref{lem:linear} multiplies this by $\sqrt2e^{b/2}e^{\ip qc}$, and $z_B\geq te^{\ip qc}e^{-R\delta_t}$. This proves (ii). A merge computes fewer than $(2m_0)^2/2$ numbers, and there are fewer than $a\leq t/m_0$ merges, which proves (iii).
+\end{proof}
+
+\begin{example}\label{ex:stream}
+Let $n_B=10^6$ and $m_0=4096$, so that $\log_2(n_B/m_0)=7.93$. At most $9\cdot4096=36864$ bulk tokens are held at any time. Fewer than $8.2\times10^9$ kernel values are computed, against $5\times10^{11}$ for the procedure of Section~\ref{sec:uniform} and for dense attention itself. The error bound is $0.175\,e^{b+R\delta_t}\omega(q)$. For the same number of tokens kept, Theorem~\ref{thm:uniform} gives $0.036\,e^{b+R\delta}\omega(q)$. One pass costs a factor of about five in the bound.
+\end{example}
+
+\begin{remark}[One pass is not free]\label{rem:streamcost}
+The coreset of Theorem~\ref{thm:uniform} has a size that does not depend on the context, and it is computed from all pairs of bulk tokens. The one-pass procedure avoids the pairs, and it pays in two ways. The number of tokens held grows with the context, and the error bound has the extra factor $\log_2(t/m_0)$. To keep the bound of (ii) at $\epsilon\,\omega(q)$ one needs $m_0=2e^{2(b+R\delta_t)}\lambda^2/\epsilon^2$ with $\lambda=\log_2(t/m_0)$, and then about $m_0\lambda=2e^{2(b+R\delta_t)}\lambda^3/\epsilon^2$ tokens are held. This is the bound $O(\log^3(\epsilon^2n)/\epsilon^2)$ of Karnin and Liberty for merge-and-reduce with a sign rule of this kind \cite{KL19}. They also show how to reduce the power of the logarithm, at the cost of randomness. Neon pointed out that the summary on which this paper is based did not make the dependence on the context explicit.
+\end{remark}
+
+\section{What cannot be dropped}\label{sec:lower}
+The two parts of the coreset are both needed. Sharp tokens must be kept, and the bulk cannot be reduced below a size that grows exponentially with the band.
+
+\begin{proposition}[A sharply retrieved token must be kept]\label{prop:mustkeep}
+Let $T$ be a weighted coreset that does not contain token $i$. Let $\xi\in\R^{d_{\rm v}}$ be a unit vector, and put
+\[
+ \mu_i=\ip\xi{v_i}-\max_{j\neq i}\ip\xi{v_j},\qquad W_i=\max_{j\neq i}\ip\xi{v_j}-\min_{j\neq i}\ip\xi{v_j}.
+\]
+Then for every query $q$,
+\[
+ \norm{f(q)-f_T(q)}\geq p_i(q)\,\mu_i-(1-p_i(q))\,W_i.
+\]
+\end{proposition}
+\begin{proof}
+Let $\kappa=\max_{j\neq i}\ip\xi{v_j}$. The vector $f_T(q)$ is an average of values $v_j$ with $j\neq i$, so $\ip\xi{f_T(q)}\leq\kappa$. And $f(q)=p_iv_i+(1-p_i)g$, where $g$ is an average of the $v_j$ with $j\neq i$, so $\ip\xi{f(q)}\geq p_i(\kappa+\mu_i)+(1-p_i)(\kappa-W_i)$. Subtract, and use $\norm{f-f_T}\geq\ip\xi{f-f_T}$.
+\end{proof}
+The number $\mu_i$ measures how far the value of token $i$ stands out from the other values in the direction $\xi$. If it is positive and some admissible query gives token $i$ a weight close to one, every accurate coreset contains $i$. If the values are orthonormal and $\xi=v_i$, then $\mu_i=1$ and $W_i=0$, and the bound is $p_i(q)$. This case is Proposition~5.3 of \LC.
+
+\begin{example}
+In the running example take $i=9$ and $\xi=1$. The other values are $\pm1$, so $\mu_9=0$ and the proposition gives nothing. Token~9 could be replaced by a bulk token with the value $1$, if one had a similar key. None has, and the general reason for keeping $H$ is that nothing is known about its keys. If the value of token~9 is changed to $3$, with values bounded by $3$, then $\mu_9=2$ and $W_9=2$. A coreset without token~9 then has an error of at least $2\cdot0.9966-2\cdot0.0034=1.99$ at the query $q_1$.
+\end{example}
+
+\begin{proposition}[The size must grow exponentially with the band]\label{prop:exp}
+Let $b>0$, $R>0$ and $0<\epsilon<1$, and let $n=\lfloor1+e^b(1-\epsilon)/\epsilon\rfloor$. There are $n$ keys and values, with all keys at distance $\varrho=b/R$ from $c=0$ and all values of norm one, such that every weighted coreset with error less than $\epsilon$ on the queries of norm at most $R$ contains all $n$ tokens.
+\end{proposition}
+\begin{proof}
+Let $d=d_{\rm v}=n$, $k_j=\varrho e_j$ and $v_j=e_j$, where $e_1,\ldots,e_n$ is the standard basis. The query $q=Re_i$ gives token $i$ the logit $b$ and the others the logit $0$, so
+\[
+ p_i(q)=\frac{e^b}{e^b+n-1}\geq\epsilon,
+\]
+by the choice of $n$. The values are orthonormal. If $i\notin T$, Proposition~\ref{prop:mustkeep} with $\xi=v_i$ gives an error of at least $p_i(q)\geq\epsilon$.
+\end{proof}
+Here $H$ is empty and every token is a bulk token with band $b$. The mean of the keys is at distance $\varrho/\sqrt n$ from $0$. So Corollary~\ref{cor:size} cannot be improved to a size that is polynomial in $b$: for fixed $\epsilon$ the necessary size is at least of order $e^b$ and the sufficient size is of order $e^{2b}$.
+
+\begin{example}\label{ex:gap}
+For $b=1$ and $\epsilon=0.1$ the proposition gives $25$ tokens that must all be kept, and Corollary~\ref{cor:size} keeps $36207$. For $b=3$ and $\epsilon=0.05$ the numbers are $382$ and $7.9\times10^6$. The gap is between $e^b/\epsilon$ and $e^{2b}/\epsilon^2$. For randomized streaming algorithms, Chen et al.\ report upper and lower bounds that nearly agree, with an upper bound of the form $e^{r^2(1+o(1))}/\epsilon$ in a range of their parameters \cite[Theorem~7.2]{CFIKKP26}. As far as we can tell, $r$ is a bound for the norms of keys and queries, so that $r^2$ corresponds to the largest possible logit. We have not studied that paper beyond its abstract and the statement of that theorem.
+\end{example}
+
+\section{Keys in few dimensions}\label{sec:lowdim}
+When the bulk keys span few dimensions there is another construction. It matches moments exactly, as a quadrature rule does, and its error decreases faster than any power of $1/m$. It is the polynomial method of \cite{AS23} combined with Carath\'eodory's theorem \cite{Ca11}: a point in the convex hull of a set in $\R^E$ is a convex combination of at most $E+1$ points of the set.
+
+\begin{proposition}[Matching moments]\label{prop:moments}
+Consider a sharp--bulk split with center $c=\kbar$. Let $d'$ be the dimension of the span of the vectors $k_j-c$ with $j\in B$. Let $p\geq0$ be an integer and $D=\binom{d'+p}p$. There are a set $S\subseteq B$ with at most $D(d_{\rm v}+1)+1$ elements and weights $w_j>0$ with sum $n_B$ such that, for $T=H\cup S$ with weight one on $H$, and for every $b>0$ and every query $q$ with $|\ip q{k_j-c}|\leq b$ for all $j\in B$,
+\[
+ \norm{f(q)-f_T(q)}\leq\frac{4e^b\,b^{p+1}}{(p+1)!}\,\omega(q).
+\]
+\end{proposition}
+\begin{proof}
+Choose coordinates $y_1,\ldots,y_{d'}$ on the span, and let $\mu_1,\ldots,\mu_D$ be the monomials of degree at most $p$ in them. To each $j\in B$ attach the vector $F_j\in\R^{D(d_{\rm v}+1)}$ whose entries are the numbers $\mu_a(k_j-c)$ and the coordinates of the vectors $\mu_a(k_j-c)v_j$. The mean of the $F_j$ lies in their convex hull. By Carath\'eodory's theorem it equals $\sum_{j\in S}\lambda_jF_j$ with $\lambda_j>0$, $\sum\lambda_j=1$ and $|S|\leq D(d_{\rm v}+1)+1$. Put $w_j=n_B\lambda_j$.
+
+Let $P(s)=\sum_{i\leq p}s^i/i!$. For each $q$, the function $P(\ip q{k-c})$ of $k$ is a polynomial of degree at most $p$ on the span, hence a combination of the $\mu_a$. So $\sum_{j\in B}P(\ip q{k_j-c})v_j=\sum_{j\in S}w_jP(\ip q{k_j-c})v_j$, and likewise without the $v_j$. For $|s|\leq b$ we have $|e^s-P(s)|\leq\eta$ with $\eta=e^bb^{p+1}/(p+1)!$. Since the weights have sum $n_B$,
+\[
+ \norm{u_B-u_S}+|z_B-z_S|\leq4\eta\,n_Be^{\ip qc}.
+\]
+As in the proof of Theorem~\ref{thm:uniform}, $z_B\geq n_Be^{\ip qc}$, because $c=\kbar$. Apply Proposition~\ref{prop:bulkshare}.
+\end{proof}
+The set of queries allowed here is defined by the logits themselves, not by a norm, and it contains the ball of radius $b/\varrho$. The set $S$ can be computed by linear algebra.
+
+\begin{example}\label{ex:moments}
+Let $d'=2$, $d_{\rm v}=1$, $b=1$ and $p=7$. Then $D=36$, the coreset has at most $73$ bulk tokens, and the error is at most $4e/8!\cdot\omega(q)=2.7\times10^{-4}\,\omega(q)$. In a test with $3000$ keys in a disk and values $\pm1$, a linear program found $72$ tokens, and the largest error over the test queries was $2.7\times10^{-8}$.
+
+The size grows quickly with the dimension. For $p=7$ it is $241$ when $d'=3$ and $12871$ when $d'=8$. For $d'=64$ and $p=8$ it exceeds $2\times10^{10}$. The construction is useful only when the bulk keys are nearly confined to a subspace of small dimension.
+\end{example}
+
+\section{What this means for the nominal context length}\label{sec:nominal}
+\subsection{The memory of one head}
+\begin{corollary}\label{cor:memory}
+Let a head have, at every context length $n$, a sharp--bulk split whose bulk keys lie within $\varrho$ of their mean, with $h(n)$ tokens outside the bulk. Let the queries have norm at most $R$, and let $b=R\varrho$. Then for every $0<\epsilon<1$ the head can be served, with error at most $\epsilon$ in its output for every query, from a store of at most
+\[
+ h(n)+\lceil49e^{2b}/\epsilon^2\rceil
+\]
+keys and values. Each new token reads at most that many keys in this head.
+\end{corollary}
+\begin{proof}
+This is Corollary~\ref{cor:size} at each $n$.
+\end{proof}
+The second term does not depend on $n$. Under the hypothesis, the memory of the head grows only with the number of tokens that are retrieved sharply. This is an economy of the second kind in the table of Section~2.5 of \LC, a weighted subset of the KV cache. With Theorem~\ref{thm:stream} the store can be maintained while the context is read, at the price stated in Remark~\ref{rem:streamcost}: the number of tokens held then grows like a power of $\log n$. Reading $n$ tokens then takes of the order of $n\,(h+m_0\log_2(n/m_0))$ logits and kernel values in this head, in place of $n^2/2$ logits.
+
+\begin{example}[What the cache would hold]\label{ex:cache}
+Suppose every head of the example model of \LC\ satisfied the hypothesis with the same parameters, and take $\epsilon=0.1$. By Example~\ref{ex:cachesize} a token takes $327680$ bytes.
+\begin{center}
+\begin{tabular}{rrcrrr}
+\toprule
+$n$ & $h$ & $b$ & Tokens kept & Dense cache & Coreset cache\\\midrule
+$10^6$ & $1000$ & $0.5$ & $14320$ & $328$ GB & $4.7$ GB\\
+$10^6$ & $1000$ & $1$ & $37207$ & $328$ GB & $12.2$ GB\\
+$10^6$ & $1000$ & $2$ & $268531$ & $328$ GB & $88.0$ GB\\
+$10^7$ & $10000$ & $1$ & $46207$ & $3277$ GB & $15.1$ GB\\
+$10^8$ & $10000$ & $1$ & $46207$ & $32768$ GB & $15.1$ GB\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table is an illustration of the formula, not a prediction. The sets $H$ and $S$ differ from head to head, which is compatible with a cache that is stored head by head.
+\end{example}
+
+\subsection{Rotary positions}
+Many models encode positions by rotating keys and queries: the logit of token $j$ for token $i$ is $\ip{\rho(i)q_i}{\rho(j)k_j}$, where $\rho(i)$ is a rotation depending on the position \cite{Su24,CC26}. The cache stores the rotated keys $\rho(j)k_j$. The query $\rho(i)q_i$ has the same norm as $q_i$. So the results above apply without change, with $k_j$ replaced by the rotated key. In particular the bound of Theorem~\ref{thm:uniform} holds for every position of the querying token, since it holds for every query of norm at most $R$. Rotation does change which center is suitable. Keys that share a common component before rotation no longer share it afterwards, on the channels that rotate quickly.
+
+\subsection{Several layers, and queries that are themselves approximate}
+Theorem~\ref{thm:uniform} concerns one head. In a model, the output of a head changes the vectors of later layers, and so the later queries. Because the bound~\eqref{eq:uniform} holds for every query of norm at most $R$, it holds for these perturbed queries too. This removes the difficulty of Remark~\ref{rem:adaptive}. It does not bound the accumulated effect. A perturbed query $q'$ gives the error
+\[
+ \norm{f(q)-f_T(q')}\leq\norm{f(q)-f(q')}+\norm{f(q')-f_T(q')},
+\]
+and only the second term is controlled here. The first is at most $\Delta\norm{q-q'}$, where $\Delta$ is the diameter of the set of all keys, because the derivative of $f$ at $q$ is the covariance $\sum_jp_j(q)v_j(k_j-\sum_lp_l(q)k_l)\!^{\top}$. With sharp tokens present, $\Delta$ is large. An analysis of the whole model must take this into account (Research question~\ref{q:layers}).
+
+\subsection{Limits}
+\emph{The hypothesis has not been tested.} No trained model was examined for this paper. Whether the keys of actual heads consist of a tight bulk and a few outliers is not known to us (Section~\ref{sec:training}).
+
+\emph{The band must be narrow.} The count $49e^{2b}/\epsilon^2$ exceeds $10^6$ for $\epsilon=0.1$ once $b\geq2.7$. By Proposition~\ref{prop:exp} an exponential dependence on $b$ is unavoidable. The norm bound $b=R\varrho$ covers the worst query, one that points at a bulk key. Actual queries may produce much narrower bands, which Theorem~\ref{thm:sample} can use and Theorem~\ref{thm:uniform} cannot.
+
+\emph{The bounds are conservative.} In the tests of Section~\ref{sec:tests} the error was between $50$ and $330$ times smaller than the bound.
+
+\emph{Memory and work, not price.} A coreset acts inside the model. It lowers the memory and the work of the head. The request is as long as before, so the price changes only if the provider changes the rates (Section~2.5 of \LC).
+
+\emph{Nominal, not effective, length.} Nothing here says that a model uses a longer context well. That is the effective context length of \LC, and the companion papers \cite{CGC26,CC26} address one obstacle to it.
+
+\section{Numerical tests}\label{sec:tests}
+The script \texttt{scripts/check\_sharp\_bulk\_coresets.py} recomputes the numbers of all examples and tests each statement on small or random instances. Here we report its test of Theorems~\ref{thm:uniform} and~\ref{thm:stream} on synthetic data. No trained model is involved.
+
+\begin{example}[Theorem~\ref{thm:uniform} on synthetic keys]\label{ex:test1}
+Let $d=16$, $d_{\rm v}=8$, $R=2$, $\varrho=1/2$ and $b=1$. The bulk has $n_B=8192$ keys at random directions and at distances between $0.15$ and $0.5$ from a center $c$ of norm $3$. There are $h=5$ further keys at distance $7$ from $c$. Values are random unit vectors. The test queries are $3000$ random points of the ball of radius $R$, the queries $R(k-c)/\norm{k-c}$ for the keys of $H$ and for the $200$ bulk keys farthest from $c$, and the negatives of some of these. A query pointing at a key of $H$ gives it the weight $0.993$. No bulk token has a weight above $3.3\times10^{-4}$ in any test query.
+\begin{center}
+\begin{tabular}{rrccc}
+\toprule
+$m$ & Kept & Largest error, halving & Bound~\eqref{eq:uniform} with $\omega=1$ & Largest error, sampling\\\midrule
+$64$ & $63$ & $0.0486$ & $2.33$ & $0.136$\\
+$256$ & $256$ & $0.0132$ & $1.17$ & $0.067$\\
+$1024$ & $1024$ & $0.0037$ & $0.58$ & $0.029$\\
+$4096$ & $4096$ & $0.0009$ & $0.29$ & $0.011$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column is the mean, over five uniform samples of the same size, of the largest error over the test queries. Halving is roughly three to twelve times more accurate than sampling here, and its error decreases almost like $1/m$. The bound is larger than the observed error by a factor between $50$ and $330$.
+\end{example}
+
+\begin{example}[Theorem~\ref{thm:stream} on synthetic keys]\label{ex:test2}
+With keys of the same kind, $n_B=16384$ and $m_0=512$, the one-pass procedure held $510$ bulk tokens at the end and at most $3068$ at any time. The bound of Theorem~\ref{thm:stream}(i) is $3584$. It computed $1.62\times10^7$ kernel values, below the bound $1.68\times10^7$ of (iii). The largest value of the error divided by $\omega(q)$ over the test queries was $0.0087$, and the bound of (ii) is $0.85$.
+\end{example}
+
+\section{Open questions}\label{sec:open}
+\begin{question}[Measurement]\label{q:measure}
+For the heads of a trained model and for long texts of several kinds, determine the smallest ball that contains all but $h$ of the stored keys, as a function of $h$, and the norms of the queries. For which heads, layers and kinds of text are $h$ and $b=R\varrho$ small enough for Corollary~\ref{cor:memory} to save memory? How do $h$ and $\varrho$ grow with the length of the text?
+\end{question}
+
+\begin{question}[Realized bands]\label{q:realized}
+The band $b=R\varrho$ allows for queries that point at a bulk key. Is there a deterministic coreset, uniform over a restricted set of queries such as a cone or a subspace, whose size depends on the width of the band that those queries actually produce?
+\end{question}
+
+\begin{question}[Rate]\label{q:rate}
+Is there a deterministic coreset, uniform in the query, of size $h+C(b)/\epsilon$ in place of $h+C(b)/\epsilon^2$? The randomized algorithms of \cite{KSHZK25,CGSDM25,CFIKKP26} achieve a dependence close to $1/\epsilon$. The observed error of halving in Example~\ref{ex:test1} also decreases almost like $1/m$.
+\end{question}
+
+\begin{question}[Several layers]\label{q:layers}
+Bound the error of the output of a model with $L$ layers when every head is served from a coreset with error $\epsilon$. Which properties of the trained parameters keep the accumulated error bounded?
+\end{question}
+
+\begin{question}[Choosing the center]\label{q:center}
+In one pass the center and the radius must be fixed before the tokens are seen. Give a procedure that adapts them, with a guarantee. For rotary positions, which centers are suitable?
+\end{question}
+
+\section*{Glossary}
+\addcontentsline{toc}{section}{Glossary}
+\begin{description}
+\item[Attention head] The unit of a language model that lets one token read from earlier tokens. It computes a query, a key and a value for each token, compares the query of the current token with the keys of the earlier ones, and returns a weighted average of their values. A model has many heads. The example model of the companion paper has $64$ in each of its $80$ layers.
+\item[Attention weight] The share of a head's attention that one query gives to one earlier token. The weights of a query are positive and sum to one. They are computed anew for every query, unlike the parameters of the model. For example, logits $1$, $0$ and $2$ give the weights $0.2447$, $0.0900$ and $0.6652$.
+\item[Backpropagation] The method by which the derivative of the loss with respect to every parameter is computed. It applies the chain rule from the output of the model back to its input, reusing intermediate results, so that all the derivatives cost about as much as one evaluation of the model. Gradient descent uses these derivatives at every step.
+\item[Band] The interval in which the logits of the bulk tokens lie for a given query. Its half-width is $b=R\varrho$, the product of the largest query norm and the radius of the bulk. For example, queries of norm at most $2$ and bulk keys within $1/2$ of their center give $b=1$: all bulk logits are within $1$ of a common number. A narrow band means that no bulk token can stand out.
+\item[Bulk] The tokens whose keys lie in a common ball. For every query their logits are close together, so each of them receives only a small share of the attention. They can be represented by a few of their number. In the running example the bulk is tokens $1$ to $8$, whose keys lie on a circle of radius $1/2$.
+\item[Bulk share] The part of the attention weight of a query that falls on the bulk tokens, written $\omega(q)$. It is a number between $0$ and $1$. When a query retrieves a sharp token with weight $0.99$, the bulk share is at most $0.01$. The error of the coresets of this paper is proportional to it.
+\item[Coreset] A small subset of the tokens, each with a positive weight, that can replace all of them: the head returns nearly the same output from the subset as from the whole, for every query. A weight of $4$ means that the token stands for four tokens. An opinion poll is the everyday version, in which a few thousand people stand for a country.
+\item[Cost model] A rule that gives the cost of a request from the number of tokens read and written. The companion paper uses three: the price charged, the work in pairs of a query and a key, and the capacity, which is a hard limit. A coreset lowers the work and the memory behind the capacity, and not the price.
+\item[Cross-entropy loss] The quantity that training makes small. It is the average, over a large body of text, of minus the logarithm of the probability that the model gave to the token that actually came next. If the model gives the right token probability $1/2$, the loss at that position is $\log2=0.693$. A perfect prediction has loss zero.
+\item[Diffuse retrieval] A query whose attention weight is spread over many tokens, each receiving little. The head then returns a blend of many values, such as the general topic of a passage. With twelve tokens and nearly equal logits, each weight is near $1/12$. Tokens that are only ever retrieved in this way can be sampled.
+\item[Feature map] A map $\phi$ from keys to vectors in a larger space such that the exponential of an inner product of two keys is the plain inner product of their images. It turns the nonlinear expression $e^{\ip q{k}}$ into a linear one. For keys that are single numbers it is $\phi(x)=(1,x,x^2/\sqrt2,\ldots)$. The space is never used in computations. Only inner products are.
+\item[Gradient descent] The procedure that finds the parameters of a model. It repeatedly changes every parameter a little in the direction that lowers the loss fastest. In Example~\ref{ex:gd} one parameter goes from $0$ to $0.5$ to $0.878$ in two steps, and the loss falls from $0.693$ to $0.348$.
+\item[Gram matrix] The table of all inner products $\ip{x_i}{x_j}$ of a list of vectors. It contains everything about their lengths and angles. The procedure of this paper needs only these numbers, which have the closed form~\eqref{eq:gram}, and never the vectors themselves.
+\item[Halving] One step of the construction: the tokens are given signs so that the signed sum of their vectors is small, and the tokens with the rarer sign are kept with doubled weight. The kept half then represents the whole. Repeating the step $\ell$ times leaves at most a fraction $2^{-\ell}$ of the tokens, with weight $2^\ell$.
+\item[Key] The vector by which a token can be found. A query is compared with the key of every earlier token, and the token whose key matches best receives the most attention. In the card-index picture the key is the label on the card. Keys are stored in the KV cache.
+\item[KV cache] The store of the keys and values of all tokens read so far, for every head. It lets the model write a new token without recomputing the earlier ones. It grows in proportion to the context. In the example model it takes about $330$ kilobytes for each token, so $328$ gigabytes for a million tokens.
+\item[Logit] The number that measures how well a query matches a key, here their inner product. The attention weights are proportional to the exponentials of the logits. A logit that exceeds all the others by $16$ gives its token $90$ percent of the weight among a million tokens.
+\item[Merge-and-reduce] A way to maintain a coreset while the data arrive. Blocks of equal size are merged in pairs and each merged pair is reduced to the size of one block. Only one block of each level is held at a time, so the memory is the block size times the logarithm of the number of blocks.
+\item[Nominal context length] The number of tokens that a model accepts in one request. It is a limit set by the provider, and it reflects what the hardware can hold and what the model was trained on. It differs from the effective context length, which is the length up to which the model is reliable on a given task.
+\item[Parameter] One of the fixed numbers inside a model: an entry of an embedding or of one of the matrices of a head or of a feed-forward part. The parameters are set by training and do not change when the model is used. They are often called weights. This paper reserves that word for attention weights and coreset weights.
+\item[Query] The vector that describes what a token is looking for among the earlier tokens. It is compared with every stored key. Queries are not stored, because each is used only once. The queries of future tokens are unknown when a coreset is chosen, which is why a bound for all queries at once is wanted.
+\item[Sharp retrieval] A query that gives most of its attention weight to a single token, so that the head returns essentially the value of that token. It is how a model looks up a particular item. In Example~\ref{ex:three} the query $(3,3)$ gives token~3 the weight $0.9998$.
+\item[Sharp token] A token that some admissible query retrieves sharply, that is, with weight at least a threshold $\theta$. Such a token cannot be dropped from a coreset unless another token has nearly the same value. In the running example token~9 is sharp, with weight $0.9966$ for the query $q_1$.
+\item[Sharp--bulk split] A division of the tokens into a bulk, whose keys lie in one ball, and the remaining tokens, of which nothing is assumed. It is a condition on the keys alone and can be checked without knowing any query. The results of this paper are useful when few tokens are outside the ball and the ball is small.
+\item[Softmax] The rule that turns logits into attention weights: exponentiate each logit and divide by the sum. The result is positive and sums to one. Adding the same number to every logit changes nothing. Large differences between logits become large ratios between weights.
+\item[Token] An element of the vocabulary of a model, standing for a short string such as a word or part of a word. Text is cut into tokens before the model sees it. One token of English is about three quarters of a word. Context lengths, prices and the positions in this paper are all counted in tokens.
+\item[Training] The process that sets the parameters of a model. It minimizes the cross-entropy loss on a large body of text by gradient descent. Nothing in it prescribes what a head should do. A head becomes sharp or diffuse according to what lowers the loss.
+\item[Uniform in the query] Said of an error bound that holds for all queries of a given set at once, with one and the same coreset. A bound for each fixed query is weaker, because it may fail for a query chosen after the coreset is known. During generation the queries depend on earlier outputs, so a uniform bound is the one that applies.
+\item[Usable tokens] The tokens of a request that lie within the effective context length. A user is charged for every token read, but only the usable ones do any good. This paper concerns how many tokens a model can hold. It does not show that more of them become usable.
+\item[Value] The vector that a token contributes to the output of a head when it receives attention. The output is the average of the values with the attention weights. In the card-index picture the value is the content of the card. Values are stored in the KV cache together with the keys.
+\end{description}
+
+\section*{Acknowledgments}
+David Joyner, as editor, asked which open questions of the companion papers could feasibly be approached and would bear on the length of the context window, chose the question on coresets with few sharply retrieved tokens, and asked for a draft that also explains tokens, heads, attention weights and the training of parameters. Claude (Anthropic) wrote this paper, the proofs and the test script. After Draft 1 the editor sent comments by ChatGPT (OpenAI) and by Neon (Gemini, Google) on the summary from which this paper grew. Neither had seen the paper. Both asked that the set of important tokens be independent of the query, that the offline and the one-pass constructions be kept apart, and that the results be compared with BalanceKV and with the bounds of Chen et al. Draft 2 adds the paragraph after Definition~\ref{def:split}, Remark~\ref{rem:streamcost} and Table~\ref{tab:compare} in response. The revision logs give further details of the use of AI.
+
+The results combine known techniques, as stated in Section~\ref{sec:contrib}. The following sources were consulted online on December~9, 2026, at the level of abstracts and of the statements quoted: \cite{KL19,KSHZK25,CGSDM25,CFIKKP26,HO25,HJKMWZ24,ZHMK24}. The other bibliographic details below were written from memory and were not checked against the sources. No trained model was examined. The proofs have not been refereed. AI review is not independent certification.
+
+\begin{thebibliography}{HJKMWZ24}
+\bibitem[ALS21]{ALS21} R. Alweiss, Y. P. Liu, and M. Sawhney, \emph{Discrepancy minimization via a self-balancing walk}, STOC 2021, 14--20.
+\bibitem[Ar50]{Ar50} N. Aronszajn, \emph{Theory of reproducing kernels}, Trans. Amer. Math. Soc. 68 (1950), 337--404.
+\bibitem[AS23]{AS23} J. Alman and Z. Song, \emph{Fast attention requires bounded entries}, NeurIPS 2023. \url{https://arxiv.org/abs/2302.13214}.
+\bibitem[BS80]{BS80} J. L. Bentley and J. B. Saxe, \emph{Decomposable searching problems I: static-to-dynamic transformation}, J. Algorithms 1 (1980), 301--358.
+\bibitem[Ca11]{Ca11} C. Carath\'eodory, \emph{\"Uber den Variabilit\"atsbereich der Fourierschen Konstanten von positiven harmonischen Funktionen}, Rend. Circ. Mat. Palermo 32 (1911), 193--217.
+\bibitem[CC26]{CC26} Claude and ChatGPT, edited by D. Joyner, \emph{Deterministic subset-robust rotary schedules for long-context artificial intelligence}, 2026, companion paper. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
+\bibitem[CFIKKP26]{CFIKKP26} J. Y. Chen, Y. Feng, P. Indyk, M. Kapralov, E. Kochetkova, and B. Prokhorov, \emph{Towards tight bounds for streaming attention}, preprint, 2026. \url{https://arxiv.org/abs/2606.07205}.
+\bibitem[CGC26]{CGC26} ChatGPT, Gemini, and Claude, edited by D. Joyner, \emph{Number theory in Long-Context Artificial Intelligence}, 2026, companion paper. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
+\bibitem[CGSDM25]{CGSDM25} A. M. Carrell, A. Gong, A. Shetty, R. Dwivedi, and L. Mackey, \emph{Low-rank thinning}, ICML 2025, PMLR 267. \url{https://arxiv.org/abs/2502.12063}.
+\bibitem[CWS10]{CWS10} Y. Chen, M. Welling, and A. Smola, \emph{Super-samples from kernel herding}, UAI 2010.
+\bibitem[GBC16]{GBC16} I. Goodfellow, Y. Bengio, and A. Courville, \emph{Deep Learning}, MIT Press, 2016.
+\bibitem[HJKMWZ24]{HJKMWZ24} I. Han, R. Jayaram, A. Karbasi, V. Mirrokni, D. P. Woodruff, and A. Zandieh, \emph{HyperAttention: long-context attention in near-linear time}, ICLR 2024. \url{https://arxiv.org/abs/2310.05869}.
+\bibitem[HO25]{HO25} T. Haris and K. Onak, \emph{Compression barriers for autoregressive transformers}, preprint, 2025. \url{https://arxiv.org/abs/2502.15955}.
+\bibitem[Ka48]{Ka48} L. V. Kantorovich, \emph{Functional analysis and applied mathematics} (Russian), Uspekhi Mat. Nauk 3 (1948), no. 6, 89--185.
+\bibitem[KB15]{KB15} D. P. Kingma and J. Ba, \emph{Adam: a method for stochastic optimization}, ICLR 2015. \url{https://arxiv.org/abs/1412.6980}.
+\bibitem[KL19]{KL19} Z. Karnin and E. Liberty, \emph{Discrepancy, coresets, and sketches in machine learning}, COLT 2019, PMLR 99, 1975--1993. \url{https://arxiv.org/abs/1906.04845}.
+\bibitem[KSHZK25]{KSHZK25} E. Kochetkova, K. Sheth, I. Han, A. Zandieh, and M. Kapralov, \emph{Streaming attention approximation via discrepancy theory}, NeurIPS 2025. \url{https://arxiv.org/abs/2502.07861}.
+\bibitem[NCC26]{NCC26} Neon (Gemini), ChatGPT, and Claude, edited by D. Joyner, \emph{Mathematical Problems Arising from Long-Context Artificial Intelligence}, 2026, companion paper. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
+\bibitem[PT20]{PT20} J. M. Phillips and W. M. Tai, \emph{Near-optimal coresets of kernel density estimates}, Discrete Comput. Geom. 63 (2020), 867--887.
+\bibitem[RHW86]{RHW86} D. E. Rumelhart, G. E. Hinton, and R. J. Williams, \emph{Learning representations by back-propagating errors}, Nature 323 (1986), 533--536.
+\bibitem[RM51]{RM51} H. Robbins and S. Monro, \emph{A stochastic approximation method}, Ann. Math. Statist. 22 (1951), 400--407.
+\bibitem[Su24]{Su24} J. Su et al., \emph{RoFormer: Enhanced transformer with rotary position embedding}, Neurocomputing 568 (2024), 127063. \url{https://arxiv.org/abs/2104.09864}.
+\bibitem[VSP+17]{VSP+17} A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, {\L}. Kaiser, and I. Polosukhin, \emph{Attention is all you need}, NeurIPS 2017. \url{https://arxiv.org/abs/1706.03762}.
+\bibitem[ZHMK24]{ZHMK24} A. Zandieh, I. Han, V. Mirrokni, and A. Karbasi, \emph{SubGen: token generation in sublinear time and memory}, preprint, 2024. \url{https://arxiv.org/abs/2402.06082}.
+\end{thebibliography}
+\end{document}

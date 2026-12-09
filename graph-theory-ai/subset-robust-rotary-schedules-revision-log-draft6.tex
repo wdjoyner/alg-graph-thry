@@ -1,0 +1,45 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\title{Revision log: Deterministic Subset-Robust Rotary Schedules\\for Long-Context Artificial Intelligence\\Draft 6}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 9, 2026}
+\sloppy
+\begin{document}
+\maketitle
+\section{Occasion}
+After Draft 5 was pushed, David Joyner sent comments by ChatGPT (OpenAI) and by Neon (Gemini, Google) on the five-item summary that Claude had given in conversation. Neither had seen Draft 5 or its proofs. He asked Claude to revise where it agreed. Claude agrees with nearly all of the comments on this paper. The one qualification is noted at the end of Section 2.
+
+\section{Response to the comments on the dependence on \texorpdfstring{$M$}{M}}
+\begin{itemize}
+\item \emph{The Lov\'asz local lemma proves existence at the scale $(N\binom{M-1}{r-1})^{-1/r}$} (ChatGPT, and independently Neon). Correct, and better than the sequential proof for $r\geq3$. New Lemma 10.3 and Theorem 10.4, with the constant $\frac12(er)^{-1/r}$. This also answers a question that Draft 5 had left open, whether the constant can be kept from decreasing with $r$: it is never below $1/(2e)$.
+\item \emph{Compare the two approaches} (ChatGPT). New Remark 10.6 and Table 10.1. The sequential value is larger for $r\leq2$, the local lemma value for $r\geq3$. For $M=64$ the local lemma improves on the union bound for $r\leq4$.
+\item \emph{Report the constants, not the ratio $M/r$; the ratio of binomial coefficients is $M/r$ and not $(M-r+1)/r$} (Neon). Agreed. Draft 5 already used $M/r$ and already corrected the estimates of the summary. Remark 10.6 now states the horizon factors $M/r^{r+1}$ and $M/(er^2)$ next to $M/r$. For $M=64$ they are $8$ and $5.9$ for $r=2$, and $0.06$ and $1.5$ for $r=4$.
+\item \emph{Check the invariant for $r\geq3$, not only $r=2$} (Neon). The script of Draft 5 already followed the proof of Theorem 10.1 step by step for $r=3$ ($M=16$ and $32$) and $r=4$ ($M=12$), checking the invariant (10.1) at every step. Section 10.5 now says so.
+\item \emph{Distinguish existence, efficient construction, and a stratified construction, and keep the running time polynomial in $M$ and $\log N$} (ChatGPT). Agreed. The opening of Section 10 now makes the distinction. New Proposition 10.5 gives a randomized algorithm, always correct, with expected time polynomial in $M$ and $\log N$, by the resampling method of Moser and Tardos with Lenstra's algorithm to find a collision. New Theorem 10.7 proves the existence of stratified schedules for several sizes at once, by the local lemma in a form with sums of probabilities. A deterministic algorithm remains open, and Research question 12.2 is rewritten to say exactly that.
+\item \emph{Dirichlet's theorem and the pigeonhole principle give the ceiling $1/(N+1)$ when $M>(r-1)N$} (ChatGPT). Correct. It is now Proposition 10.9(b), credited, and Example 10.10 draws the consequence that no bound $c_rN^{-1/r}$ can hold uniformly in $M$.
+\end{itemize}
+Draft 5's Proposition 10.4 is now Proposition 10.9(a), and its Table 10.1 is now Table 10.2 with a column for $\epsilon^{\rm L}$. Theorem 10.1 and Example 10.2 keep their numbers.
+
+\section{Response to the comments on the softmax mass}
+\begin{itemize}
+\item \emph{Write out the product formula for blocks with coprime periods} (both). New Section 11. Proposition 11.1 is the formula, with Neon's remark that it bounds every shorter horizon. Remark 11.2 identifies the cross terms with partial recurrences. Proposition 11.5 builds each block at the benchmark by conditional expectations, with a fast Fourier transform on the multiplicative group. Corollary 11.6 states the price.
+\item \emph{Verify the claim that the coupling rises from 25.4 to about 30} (ChatGPT). Verified by construction. Example 11.7 builds the schedule with periods 31627 and 31643 and 32 channels in each block. The coupling for a target weight of 0.9 is 29.70 for the schedules built, and 30.03 from the bound of Corollary 11.6. The schedule at $a=32$ was also summed directly over all 1000773160 lags, and the result agrees with the product formula to ten digits. Table 11.1 adds three and four blocks.
+\item \emph{The connection with Minkowski and Hlawka needs a proved reduction, and it concerns large coupling} (ChatGPT, Neon). Agreed. Remark 11.9 presents it as a heuristic, says that it is not a proved reduction, and records Neon's point that it puts no obstacle in the way at a moderate coupling. A reduction with constants has not been written.
+\item Section 11 also states a limitation that the comments did not raise: a product schedule is the opposite of subset-robust, since all channels of a block return exactly at its period (Remark 11.8).
+\end{itemize}
+One qualification. ChatGPT suggests that the unrestricted softmax problem should not be called infeasible. The paper does not call it that. It says that Section 11 does not answer it and gives a heuristic reason for expecting difficulty at large coupling. The intermediate problems that ChatGPT lists are not treated here.
+
+\section{Other changes}
+The former Section 11, ``Open questions'', is now Section 12. Sections 1 to 9 are not renumbered. The abstract, Section 1.3, the status table of Section 8.2, Research questions 12.1 and 12.2 and Section 12.1 are updated. Four glossary entries are new: benchmark, Chinese remainder theorem, local lemma, partial recurrence. The glossary has 41 entries. Five references are new, all cited from memory: Alon and Spencer, Chandrasekaran, Goyal and Haeupler, Erd\H{o}s and Lov\'asz, Moser and Tardos, and Spencer (1977). The Acknowledgments say who contributed what.
+
+\section{AI usage and verification}
+Claude wrote the changes. ChatGPT and Neon contributed the ideas credited above, through comments relayed by the editor. Two scripts check the new material. \texttt{scripts/\allowbreak check\_sequential\_schedule.py} follows the proof of Theorem 10.1, runs the search of Table 10.2, tests both parts of Proposition 10.9 on 600 schedules, recomputes Table 10.1, runs the resampling procedure of Proposition 10.5 on four cases with the lags searched directly, and searches for stratified schedules at the tolerance of Theorem 10.7. \texttt{scripts/\allowbreak check\_crt\_softmax.py} verifies Proposition 11.1 and Remark 11.2 by direct summation, Lemma 11.4, the fast evaluation in Proposition 11.5, and all numbers of Example 11.7 and Table 11.1. All checks pass.
+
+What was not done: the integer programs of Proposition 10.5 were not implemented; Theorems 10.4 and 10.7 are existence statements whose proofs were not machine-checked; the statement of the theorem of Moser and Tardos is quoted from memory; no trained model was examined. Sections 10 and 11 have not been refereed as written. AI review is not independent certification.
+
+The paper compiles with pdfLaTeX to 38 pages with no errors, undefined references or overfull boxes, using the \texttt{mathptmx} fallback. The pages of the new sections were inspected as images.
+\end{document}

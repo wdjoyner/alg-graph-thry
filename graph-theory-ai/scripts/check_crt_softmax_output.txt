@@ -1,0 +1,51 @@
+
+========================================================================
+1. Proposition 11.1 (product formula) and Remark 11.2, by direct summation (Example 11.3)
+========================================================================
+periods (101, 103), channels (4, 4), a=6.0: direct 97.5409643534, product formula 97.5409643534
+   lags divisible by q2: 9.948599 = Z1; by q1: 8.000326 = Z2; other lags: 79.592039 = Z1 Z2
+periods (7, 11, 13), channels (2, 3, 3), a=5.0: direct 34.4320881306, product formula 34.4320881306
+periods (8, 9, 25), channels (3, 2, 4), a=7.5: direct 34.5159141679, product formula 34.5159141679
+periods (2, 3), channels (1, 1), a=3.0: direct 5.0000000000, product formula 5.0000000000
+   lags divisible by q2: 1.000000 = Z1; by q1: 2.000000 = Z2; other lags: 2.000000 = Z1 Z2
+
+========================================================================
+2. Lemma 11.4: mean of exp(x cos(2 pi j/q)) = sum_m I_{mq}(x)
+========================================================================
+checked for q in (2,3,5,7,31,173) and x in (0.25,0.5,1,3)
+relative excess of the mean over I_0(x) at x = 0.5: {3: '5.0e-03', 5: '1.5e-05', 7: '2.3e-08', 11: '1.2e-14'}
+
+========================================================================
+3. Proposition 11.5: greedy residues stay at or below the benchmark
+========================================================================
+q=101, M_i=6, x=0.5: fast 6.447359e+00, direct 6.447359e+00, benchmark 7.202790e+00
+q=211, M_i=8, x=0.4: fast 1.099756e+01, direct 1.098699e+01, benchmark 1.175129e+01
+q=31, M_i=5, x=1.0: fast 2.938392e-01, direct 2.938392e-01, benchmark 6.575524e-01
+q=997, M_i=21, x=0.5: fast 7.212741e-02, direct 7.100090e-02, benchmark 9.988771e-02
+
+========================================================================
+4. Example 11.7 and Table 11.1: M = 64 channels, horizon above 10^9
+========================================================================
+s=2: periods (31627, 31643), product 1000773161, channels (32, 32), lags evaluated 63270
+s=3: periods (997, 1009, 1013), product 1019050649, channels (21, 21, 22), lags evaluated 3019
+s=4: periods (173, 179, 181, 191), product 1070560157, channels (16, 16, 16, 16), lags evaluated 724
+
+one block (benchmark only): coupling for weight 0.9 is a = 25.42; at a = 32 the benchmark is 6.51e-04
+
+  s   lags     a=32: benchmark   built Z     weight     a for weight 0.9: benchmark   built
+  2   63270        5.168e-02     4.357e-02   0.9582               30.03             29.70
+       block masses at a=32: ['2.154e-02', '2.157e-02']; sum 4.311e-02; s * zeta^(1/s) = 5.104e-02
+  3    3019        2.904e-01     2.027e-01   0.8315               35.68             34.04
+       block masses at a=32: ['7.213e-02', '7.253e-02', '4.593e-02']; sum 1.906e-01; s * zeta^(1/s) = 2.616e-01
+  4     724        8.209e-01     4.564e-01   0.6866               41.97             37.92
+       block masses at a=32: ['9.315e-02', '9.708e-02', '9.849e-02', '1.055e-01']; sum 3.943e-01; s * zeta^(1/s) = 6.498e-01
+
+two blocks, residues of the first eight channels of each block at a = 32: [1, 25922, 30210, 13941, 47, 6750, 4502, 2752] [21939, 1214, 6263, 24770, 6446, 22485, 11014, 4370]
+
+========================================================================
+5. The two-block schedule at a = 32, summed directly over all lags
+========================================================================
+direct sum over 1000773160 lags: 4.357037108e-02  (15 s)
+product formula:               4.357037108e-02  (from 63270 lags)
+
+All checks passed.
