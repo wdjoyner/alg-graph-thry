@@ -303,7 +303,7 @@ games agree with every figure (`scripts/check_version2_output.txt`).
 | `scripts/readme_example.py` | Prints the two games of this README |
 | `revision-log-v2.md` | What changed in version 2, point by point, and what a referee should look at |
 | `original/` | Neon's message as received, and version 1 of the package (`original/v1/`) |
-| `referee/` | The three referee reports on version 1, and the script that checks them against version 1 |
+| `referee/` | The three referee reports on version 1 and Claude's report on version 2, each with the script that checks it |
 
 ## Tests
 
