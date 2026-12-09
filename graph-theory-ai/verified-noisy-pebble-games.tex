@@ -1,0 +1,957 @@
+\documentclass[12pt,letterpaper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+% Times: newtx if installed (as in the companion papers), otherwise mathptmx.
+% The AMS packages are loaded first, since newtxmath must follow amssymb.
+\IfFileExists{newtxtext.sty}
+  {\usepackage{newtxtext,newtxmath}}
+  {\usepackage{mathptmx}}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{4pt}
+\raggedbottom
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Research question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\pred}{\operatorname{pred}}
+\newcommand{\LC}{\cite{NCC26}}
+\tikzset{arr/.style={-{Stealth},thick},
+  inp/.style={draw,circle,minimum size=9mm,fill=blue!12},
+  cmp/.style={draw,circle,minimum size=9mm,fill=red!10},
+  every picture/.style={font=\small}}
+\title[Verified noisy pebble games]{Verified Noisy Pebble Games:\\ Reliable Reasoning with a Bounded Context}
+\author{Claude (Anthropic)}
+\author{ChatGPT (OpenAI)}
+\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 9, 2026. Draft 1}
+\begin{document}
+\begin{abstract}
+This paper was written by Claude (Anthropic) and ChatGPT (OpenAI), and edited by David Joyner. See the Acknowledgments for details.
+
+A long argument can be carried out by a system whose working context holds only a few statements at a time, if earlier results are kept in an external store. The red--blue pebble game is the classical model of this. We add what that model leaves out: each step is wrong with some probability $p$, and nothing announces the error. We ask how far such a system can reason reliably, and at what cost. Without a reliable way to compare or check results, no arrangement of steps brings the error of the answer below $p$. With independent repetitions and a reliable comparison, a number of repetitions logarithmic in the length of the task suffices, but errors shared by the repetitions leave a floor that voting cannot remove. With a check that never accepts a wrong step, every stored result is correct, the working context needs only room for one step and its premises, and each step takes $1/(1-p)$ attempts on average. We give exact formulas for imperfect checks, for a cheap check placed before a sound one, for the way errors travel through sums and products on a graph, and for the best spacing of expensive end-to-end checks on paths and trees. Finally we let the error rate grow with the number of statements held in the context. For a natural family of strategies on the grid there is then a best size for the working context. To first order it does not depend on the length of the task, and it can be far smaller than the context window.
+
+Most of the ingredients are classical, and the paper says where each comes from. The model of noise that grows with the context is illustrative. No measurement on a language model has been made.
+\end{abstract}
+\maketitle
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}\label{sec:intro}
+\subsection{The question in plain terms}\label{sec:plain}
+A language model reads and writes text in \emph{tokens}, which are words and pieces of words. The text it can see at one time is its \emph{context}, and the largest context it accepts is its \emph{context window}. A long piece of reasoning, such as a proof with ten thousand lemmas, does not fit in any window. It does not need to. To carry out one step one needs only the statements that the step uses. Everything else can wait in a file.
+
+The \emph{red--blue pebble game} makes this precise. The reasoning is a graph. Its vertices are the statements, and an arrow from $u$ to $v$ means that $v$ is derived from $u$. A \emph{red pebble} on a vertex means that the statement is in the context. A \emph{blue pebble} means that it is written in an external \emph{store}, which has no limit of size. A statement may be derived when all its premises carry red pebbles. Copying between the context and the store is a \emph{transfer}. The companion paper \LC\ shows that if every statement has at most $\Delta$ premises, then $\Delta+1$ red pebbles are enough for a task of any length.
+
+That result assumes that every step is carried out correctly. A model makes mistakes. A mistake here does not look like a failure. The pebble is on the vertex, the text reads well, and the statement is false. We call this a \emph{silent error}. Later steps that use the statement may be carried out perfectly and still be wrong.
+
+This paper studies the game with silent errors. We call it a \emph{noisy pebble game}. It is \emph{verified} when the player has a \emph{verifier}, which is a check on a step whose answers can be trusted to a stated degree. A proof checker, a compiler, a test and a second model are verifiers of different quality. The questions are these.
+\begin{itemize}
+\item How long a task can be completed with a given reliability? We call the answer the \emph{reliable horizon}.
+\item What does it cost, in steps, checks and transfers, to make a long task reliable?
+\item How many statements should be kept in the context, when keeping more of them makes each step less reliable?
+\end{itemize}
+The thesis of the paper, in the words of its second author, is that the reasoning horizon of a system is not a property of its context window alone. It is a joint property of the dependency graph, the management of memory, the process that produces errors, and the means of verification.
+
+\subsection{Main results}\label{sec:results}
+Let the task have $n$ steps, let each step have at most $\Delta$ premises, and let each step be wrong with probability $p$, independently.
+\begin{itemize}
+\item \emph{Without protection the horizon is about $\delta/p$.} A run of $m$ steps is free of error with probability $(1-p)^m$ (Proposition~\ref{prop:unprotected}).
+\item \emph{Something reliable is needed.} If the moves do not depend on the values produced and nothing is checked, the answer is wrong with probability at least $p$, however the steps are arranged (Proposition~\ref{prop:oblivious}).
+\item \emph{Errors travel along paths.} For sums modulo a prime, and for products in a finite group on a tree, the probability of a wrong answer has a closed form. It depends on the graph only through the number of steps whose total path weight to the answer is not zero (Theorem~\ref{thm:linear}). In a grid of exclusive-or steps of side $2^k$, only $3^k$ of the $4^k$ steps can affect the answer (Example~\ref{ex:xorgrid}).
+\item \emph{Voting works for independent errors, and only for them.} About $\ln(n/\delta)/(2(\frac12-p)^2)$ repetitions of each step suffice (Corollary~\ref{cor:vote}). If the repetitions share a cause of error, the failure probability of a vote tends to a positive limit, which we compute (Proposition~\ref{prop:floor}).
+\item \emph{A sound verifier removes the error.} If the verifier never accepts a wrong step, then every stored value is correct, $\Delta+1$ red pebbles suffice, and the expected number of steps is $n/((1-p)(1-\beta))$, where $\beta$ is the rate of false rejections (Theorem~\ref{thm:sound}). For imperfect verifiers the error of an accepted step is given exactly (Proposition~\ref{prop:posterior}). A cheap imperfect check before a sound one pays exactly when $c+\beta g<pC(1-\alpha-\beta)$ (Proposition~\ref{prop:cascade}).
+\item \emph{Expensive checks should be spaced.} If a check of cost $C$ can only confirm the result of a whole block, the best block length on a path is close to $\sqrt{C/(gp)}$ (Proposition~\ref{prop:path}). On a tree with at most $\Delta$ premises per step, a simple cutting rule is within a factor of about $\sqrt\Delta$ of the lower bound in the overhead, and there are trees where a loss of that order cannot be avoided (Proposition~\ref{prop:tree}, Example~\ref{ex:fanin}).
+\item \emph{There is a best working context.} Let the error rate $p(s)$ grow with the number $s$ of red pebbles. On the $n\times n$ grid, keeping $b+2$ pebbles costs at most $n^2[\tau(4b-1)/b^2+w(b+2)]$, where $\tau$ is the cost of a transfer and $w(s)$ the expected cost of one verified step. Transfers fall and the cost of steps rises as $b$ grows, so the best $b$ is in between, and to first order it does not depend on $n$ (Propositions~\ref{prop:tiles} to~\ref{prop:powerlaw}).
+\end{itemize}
+
+\subsection{What is new and what is known}\label{sec:new}
+We want to be plain about this, since a search of the literature turned up close relatives of most of the parts.
+\begin{itemize}
+\item Pebbling with faults was studied by Aumann, Bar-Ilan and Feige \cite{ABF94}. Their faults erase the content of memory cells and are counted in the worst case. Ours leave a wrong value in place and occur at random.
+\item Reliable computation from unreliable parts goes back to von Neumann \cite{vN56}. The logarithmic cost of voting is in \cite{FRPU94}, and for language models in \cite{MP+25}.
+\item The spacing of checks against silent errors is a subject of high-performance computing \cite{BCRS16}. The optimal placement on a chain of tasks is solved there by dynamic programming \cite{BCRS18}. Our formula for paths is the standard one.
+\item That voting cannot repair a consistent error is observed for language models in \cite{PA26} and modeled in \cite{TBB26}.
+\end{itemize}
+What this paper adds is a single model in which the graph, the memory limit, the noise and the verifier appear together, with the following elementary results, which we did not find stated: the closed form for the propagation of errors and its dependence on path weights, the theorem on sound verification with $\Delta+1$ pebbles and its provenance rule, the criterion for two-tier checking, the bounds for trees, and the two-sided estimate on the grid with noise that grows with the context. Our search was not exhaustive, and we would not be surprised if some of these are known in other terms.
+
+\subsection{Literature review}\label{sec:lit}
+\emph{Pebble games.} The red--blue game is due to Hong and Kung \cite{HK81}, who used it to bound the transfers between fast and slow memory. Savage \cite{Sa98} is a textbook account. Finding optimal strategies is hard \cite{DL18,PW20}. Fellner and Woltzenlogel Paleo \cite{FW19} use pebbling to reduce the memory needed to check a proof, which is the situation of this paper without noise. Aumann, Bar-Ilan and Feige \cite{ABF94} treat faults that erase memory.
+
+\emph{Computing with noise.} Von Neumann \cite{vN56} showed how to build reliable circuits from unreliable gates by repetition and majority. Pippenger \cite{Pi85} and Feige, Raghavan, Peleg and Upfal \cite{FRPU94} determined the cost, which is typically a logarithmic factor. Blum and Kannan \cite{BK95} introduced programs that check their own results.
+
+\emph{Checkpointing.} Young \cite{Yo74} and Daly \cite{Da06} found the best interval between checkpoints for failures that stop the machine. Silent errors need a verification before each checkpoint, and the best interval changes by a factor $\sqrt2$ \cite{BCRS16}. For tasks in a chain the best positions of checkpoints and verifications can be computed exactly \cite{TB84,BCRS18}.
+
+\emph{Long tasks in language models.} Sinha et al.\ \cite{SA+25} measure how many steps models execute correctly. They find that the error rate of a step rises as the task goes on, and that models make more mistakes when their own earlier mistakes are in the context. Du et al.\ \cite{DT+25} find that performance falls with the length of the input even when the relevant information is retrieved perfectly. Meyerson et al.\ \cite{MP+25} complete a task of more than a million steps without error by giving each step the least possible context and voting on each step. Pushkin and Abbe \cite{PA26} find that errors concentrate on a few hard steps, where the model is consistently wrong and voting fails. Voting over samples of one model is called self-consistency \cite{WW+23}. Turkmen, Buyukates and Bastopcu \cite{TBB26} model the correlated errors of several models and derive a floor for the error of an ensemble. Yang, Srebro, McAllester and Li \cite{YSML25} train a model to erase intermediate text that is no longer needed, which is the deletion of red pebbles.
+
+\emph{The companion papers.} The red--blue game enters this series in Section 14 of \LC, where Research question 14.6 asks for a study of noisy pebble games. This paper is a first answer.
+
+\subsection{Notation}\label{sec:notation}
+Table~\ref{tab:notation} lists the symbols. The letters $M$, $r$ and $N$, which the companion papers use for channels, channel sets and horizons, are not used here. The letters $\alpha$ and $\beta$ are the error rates of a verifier, as is usual in statistics. They are not related to the frequencies $\alpha_k$ of the companion papers. Logarithms written $\ln$ are natural.
+
+\begin{table}[htbp]
+\centering
+\caption{Notation.}\label{tab:notation}
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$G$, $\pred(v)$ & the computation graph; the predecessors (premises) of the vertex $v$\\
+$n$, $\Delta$ & number of steps (vertices that are not inputs); largest number of predecessors\\
+$x_v$, $y_v$ & the true value at $v$; the value held in the game\\
+$S$, $W$, $s_i$ & a limit on red pebbles chosen by the player; the capacity of the context in pebbles; the number of red pebbles just after the $i$-th step\\
+$Q$ & number of transfers (loads and stores)\\
+$p$, $p(s)$ & probability that a step is wrong; the same when $s$ red pebbles are held\\
+$\delta$ & allowed probability of failure of the whole task\\
+$H_p(\delta)$ & the reliable horizon (Definition~\ref{def:horizon})\\
+$k$, $j$ & number of repetitions in a vote; number of checks of one candidate\\
+$\alpha$, $\beta$ & probability that a verifier accepts a wrong step; that it rejects a correct one\\
+$g$, $c$, $C$, $\tau$ & cost of a step, of a local check, of an end-to-end check, of a transfer\\
+$w(s)$ & expected cost of one verified step at occupancy $s$ (Definition~\ref{def:context})\\
+$L$, $T(L)$, $\lambda$ & block length; cost per step with blocks of length $L$; $\lambda=-\ln(1-p)$\\
+$q$, $\omega(v)$, $m^*$ & size of the set of values; path weight of $v$; number of steps with $\omega(v)\ne0$\\
+$\ell$ & tokens in one statement\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Pebble Trouble: the game}\label{sec:game}
+Before the definitions, here is the problem as a game for the table. It was designed by ChatGPT, under the name \emph{Pebble Trouble: the forgetful wizard}. We have shortened it and changed the costs, for a reason given in Example~\ref{ex:gamecost}. Its board is the running example of the paper.
+
+\subsection{The board and the rules}
+A wizard must open a chest. The combination is the number $F$ of Figure~\ref{fig:board}. The wizard knows $A=2$, $B=3$ and $C=4$, which are written in the library, and must work out $D=A+B$, then $E=B\times C$, then $F=D+E$. So $D=5$, $E=12$ and $F=17$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.6cm,y=1.25cm]
+\node[inp] (A) at (0,0) {$A$};\node[inp] (B) at (2,0) {$B$};\node[inp] (C) at (4,0) {$C$};
+\node[cmp] (D) at (1,1.3) {$D$};\node[cmp] (E) at (3,1.3) {$E$};\node[cmp] (F) at (2,2.6) {$F$};
+\draw[arr] (A)--(D);\draw[arr] (B)--(D);\draw[arr] (B)--(E);\draw[arr] (C)--(E);\draw[arr] (D)--(F);\draw[arr] (E)--(F);
+\node[below=1mm of A] {$2$};\node[below=1mm of B] {$3$};\node[below=1mm of C] {$4$};
+\node[left=1mm of D] {$A+B=5$};\node[right=1mm of E] {$B\times C=12$};\node[right=1mm of F] {$D+E=17$};
+\end{tikzpicture}
+\caption{The board of Pebble Trouble. The inputs $A$, $B$, $C$ start in the library (blue). The wizard must store the correct value of $F$.}\label{fig:board}
+\end{figure}
+
+The wizard has a small memory, which is a row of slots for red pebbles, and a library of unlimited size, which holds blue pebbles. A pebble carries a slip of paper with a number. One player is the wizard. Another is the dungeon master, who does the arithmetic, rolls a die in secret, and also plays the inspector. The moves are as follows.
+\begin{itemize}
+\item \emph{Load} (1 coin). Copy a number from the library into a free slot of memory.
+\item \emph{Compute} (1 coin). If the numbers that a vertex needs are all in memory and a slot is free, the dungeon master writes a number for that vertex into the slot.
+\item \emph{Store} (1 coin). Copy a number from memory into the library.
+\item \emph{Forget} (free). Empty a slot.
+\item \emph{Inspect} (2 coins). Ask the inspector whether the number in a slot was worked out correctly from the numbers it needs, which must still be in memory. The inspector always tells the truth.
+\end{itemize}
+\emph{The forgetful wizard rule.} At each compute move the dungeon master rolls the die. If at most three slots are occupied, counting the new number, a roll of $1$ is an error. If four slots are occupied, a roll of $1$, $2$ or $3$ is an error. On an error the dungeon master adds one to the right result. The wizard sees the number but not the die. The wizard may trust it, or pay the inspector, and after a rejection may compute again.
+
+The wizard wins by storing the correct $F$. Several wizards may play the same board in turn, and the one who has spent the fewest coins wins.
+
+\begin{example}[A round]\label{ex:round}
+The wizard loads $A$ and $B$ and computes $D$. The die shows $1$, and the dungeon master writes $6$. The wizard trusts it, stores it, computes $E=12$ correctly, and then computes $F$. The dungeon master adds $6$ and $12$ without error and writes $18$. The last step was done perfectly and the answer is wrong. An inspection of $F$ would not help: the inspector confirms that $18$ is the sum of the numbers in memory. Only an inspection of $D$, while $A$ and $B$ were still in memory, would have caught the error. This is the difference between a step that is done correctly and a value that is correct, and it is why Section~\ref{sec:verify} requires that every premise of a certified value be certified.
+\end{example}
+
+\begin{example}[Three slots or four]\label{ex:gamecost}
+With three slots the wizard can play as follows: load $A$, load $B$, compute $D$, store $D$, forget $A$ and $D$, load $C$, compute $E$, forget $B$ and $C$, load $D$, compute $F$, store $F$. That is four loads and two stores. With four slots the wizard keeps $D$ in memory while computing $E$, and needs three loads and one store. But then $E$ is computed with four slots occupied.
+
+Suppose the wizard inspects every result and repeats a step until the inspector accepts it. A step with an inspection costs $3$ coins and succeeds with probability $\frac56$ at three slots, so it costs $3/\frac56=3.6$ coins on average. At four slots it succeeds with probability $\frac12$ and costs $6$ coins on average. The expected totals are
+\[
+\text{three slots: }6+3(3.6)=16.8,\qquad\text{four slots: }4+2(3.6)+6=17.2 .
+\]
+The smaller memory wins, narrowly. If the rule at four slots were two error faces instead of three, the four-slot play would cost $15.7$ and win. In the original design a transfer cost two coins and the rule at four slots was two faces, and then four slots won, at $19.7$ coins against $22.8$. Whether more memory helps depends on how fast the errors grow with it, which is the subject of Section~\ref{sec:context}.
+\end{example}
+
+\subsection{Three larger boards}
+ChatGPT proposed three variations, which serve as examples later.
+\begin{itemize}
+\item \emph{The Long Road.} A path of twenty steps. The inspector can only examine a finished stretch of road. How often should the wizard call the inspector? See Example~\ref{ex:longroad}.
+\item \emph{The Enchanted Forest.} A binary tree. An error in any branch reaches the root, unless two errors cancel. See Example~\ref{ex:forest}.
+\item \emph{The Cursed Castle.} One vertex is cursed, and the wizard always gets it wrong. The inspector rejects every attempt, and repetition never helps. A second wizard with a different die can be hired. See Remark~\ref{rem:hard}.
+\end{itemize}
+
+\section{Background}\label{sec:background}
+\subsection{The red--blue pebble game}\label{sec:redblue}
+Let $G$ be a finite directed acyclic graph. A vertex with no predecessor is an \emph{input}. The other vertices are \emph{steps}, and $n$ denotes their number. Some vertices are marked as \emph{outputs}. In the red--blue game of Hong and Kung \cite{HK81} each vertex may carry a red pebble, a blue pebble, both or neither. At the start the inputs carry blue pebbles and there are no red pebbles. The moves are
+\begin{itemize}
+\item \emph{load}: put a red pebble on a vertex that carries a blue one;
+\item \emph{store}: put a blue pebble on a vertex that carries a red one;
+\item \emph{compute}: put a red pebble on a step all of whose predecessors carry red pebbles;
+\item \emph{delete}: remove a red pebble.
+\end{itemize}
+The game ends when every output carries a blue pebble. A \emph{strategy} is a sequence of moves that ends the game. Its \emph{occupancy} at a given moment is the number of red pebbles, and its number of \emph{transfers} $Q$ is the number of loads and stores.
+
+\begin{proposition}[Proposition 14.4 of \LC]\label{prop:redblue}
+If every vertex has at most $\Delta$ predecessors, there is a strategy that computes every step once, never has more than $\Delta+1$ red pebbles, and uses at most one load for each edge and one store for each step.
+\end{proposition}
+The strategy takes the steps in an order in which predecessors come first. For each step it loads the predecessors, computes, stores the result and deletes all red pebbles. We call it the \emph{minimal strategy}.
+
+\begin{example}\label{ex:minimal}
+On the board of Figure~\ref{fig:board}, $\Delta=2$ and three red pebbles suffice, as in Example~\ref{ex:gamecost}. The minimal strategy would use six loads and three stores. The play of Example~\ref{ex:gamecost} saves two loads and one store by keeping $B$ and $E$ in the context. For a complete binary tree of height $h$, three red pebbles suffice with a store, and $h+2$ are needed without one (Example 14.5 of \LC).
+\end{example}
+
+\subsection{Pebbles and tokens}\label{sec:tokens}
+A red pebble stands for a statement in the context. If a statement takes $\ell$ tokens, a context of $W$ tokens holds at most $W/\ell$ pebbles, less whatever the instructions take. A compute move is a request to the model: it reads the premises and writes the new statement. Its cost $g$ is therefore proportional to the tokens read and written, and so is the cost $c$ of a check by a model. A transfer is done by the program that runs the model, which we call the \emph{harness}. A load makes the model read $\ell$ more tokens in its next request. We keep $g$, $c$, $C$ and $\tau$ as separate parameters. Section~\ref{sec:meaning} puts token counts on them.
+
+\subsection{Three facts from probability}\label{sec:prob}
+\emph{Hoeffding's inequality} \cite{Ho63}. If $X_1,\ldots,X_k$ are independent with values in $[0,1]$, then for $t>0$
+\begin{equation}\label{eq:hoeffding}
+\PP\Bigl(\sum_i(X_i-\E X_i)\geq t\Bigr)\leq e^{-2t^2/k}.
+\end{equation}
+\emph{Geometric trials.} If independent trials succeed with probability $\pi>0$, the number of trials up to the first success has mean $1/\pi$.
+
+\emph{De Finetti's theorem} \cite{Al85}. An infinite sequence of random variables with values in $\{0,1\}$ is \emph{exchangeable} if its distribution does not change when finitely many of them are permuted. For such a sequence there is a random variable $\Theta$ with values in $[0,1]$ such that, given $\Theta$, the variables are independent and each equals $1$ with probability $\Theta$.
+
+\begin{example}\label{ex:exchangeable}
+Toss a coin once to choose one of two dice, and then roll the chosen die forever. The rolls are exchangeable and not independent: the early rolls tell which die was chosen. Here $\Theta$ takes two values, one for each die.
+\end{example}
+
+\section{The noisy game}\label{sec:noisy}
+\subsection{Definitions}
+\begin{definition}\label{def:graph}
+A \emph{computation graph} is a finite directed acyclic graph $G$ with a set $\cX$ of \emph{values}, a value $x_v\in\cX$ for each input $v$, and for each step $v$ a function $f_v$ that assigns a value to each choice of values for the predecessors of $v$. The \emph{true value} $x_v$ of a step is $f_v$ applied to the true values of its predecessors.
+\end{definition}
+
+\begin{definition}\label{def:game}
+In the \emph{noisy pebble game} on a computation graph, every red pebble and every blue pebble carries a value. The value on a red pebble at $v$ is written $y_v$. The moves of the red--blue game act on values as follows.
+\begin{itemize}
+\item \emph{Load} and \emph{store} copy the value.
+\item \emph{Compute} at a step $v$: let $y=f_v((y_u)_{u\in\pred(v)})$ be the result of applying $f_v$ to the values on the red pebbles of the predecessors. With probability $1-p$ the new red pebble gets the value $y$. With probability $p$ it gets a value different from $y$, and we say that an \emph{error} occurred.
+\end{itemize}
+A red pebble at a step is \emph{locally correct} if no error occurred in the compute move that made it. A pebble is \emph{correct} if its value is the true value.
+\end{definition}
+
+We make four standing assumptions.
+\begin{itemize}
+\item[(A1)] \emph{Exact transfers.} Loads and stores copy values without error, and the store does not change.
+\item[(A2)] \emph{Trusted inputs.} The values of the inputs in the store are the true ones.
+\item[(A3)] \emph{Reliable control.} The harness carries out the sequence of moves, deletes pebbles, keeps records, and tests two stored values for equality, all without error.
+\item[(A4)] \emph{Independent noise.} Whatever happened before a compute move, the probability of an error in it is $p$.
+\end{itemize}
+Assumption (A4) does not say which wrong value an error produces. Unless we say otherwise, it may be any value different from $y$, chosen in any way. Assumptions (A1) and (A3) express that copying a file and comparing two strings are done by ordinary programs. Section~\ref{sec:limits} returns to them.
+
+\begin{lemma}\label{lem:local}
+If the red pebbles on the predecessors of $v$ are correct and the pebble at $v$ is locally correct, then it is correct. Consequently, if no error occurs in a run of the game, every pebble is correct.
+\end{lemma}
+\begin{proof}
+The first assertion is the definition of the true value. The second follows by induction over the moves, using (A1) and (A2).
+\end{proof}
+
+The converse fails in two ways. A pebble can be locally correct and wrong, as $F$ was in Example~\ref{ex:round}. And a pebble can be correct although an error occurred earlier, if a second error undoes the first or the function $f_v$ does not depend on the wrong premise. Section~\ref{sec:propagation} studies this.
+
+\subsection{The reliable horizon}
+\begin{proposition}\label{prop:unprotected}
+A run with $m$ compute moves is free of errors with probability $(1-p)^m$. Hence its outputs are all correct with probability at least $(1-p)^m$.
+\end{proposition}
+\begin{proof}
+By (A4) the compute moves are free of error independently, each with probability $1-p$. The second assertion is Lemma~\ref{lem:local}.
+\end{proof}
+
+\begin{definition}\label{def:horizon}
+For $0<p<1$ and $0<\delta<1$ the \emph{reliable horizon} is the largest number of steps that are free of error with probability at least $1-\delta$:
+\[
+H_p(\delta)=\max\{m:(1-p)^m\geq1-\delta\}=\left\lfloor\frac{\ln(1-\delta)}{\ln(1-p)}\right\rfloor .
+\]
+\end{definition}
+For small $p$ and $\delta$ this is close to $\delta/p$. The formula in this form was pointed out by ChatGPT.
+
+\begin{example}\label{ex:horizon}
+With an error rate of one percent, $H_{.01}(.05)=5$ and $H_{.01}(.5)=68$: five steps can be trusted at the level of 95 percent, and after 68 steps an error is more likely than not. With $p=.001$ the values are $51$ and $692$. Example 14.1 of \LC\ is the case of three steps with $p=.01$, where $.99^3\approx.970$. On the board of Figure~\ref{fig:board} with $p=\frac16$, the three steps are free of error with probability $(\frac56)^3\approx.579$.
+\end{example}
+
+\subsection{Why something reliable is needed}
+A strategy is \emph{oblivious} if its sequence of moves is fixed in advance and does not depend on the values that appear.
+\begin{proposition}\label{prop:oblivious}
+Let $p\leq\frac12$. In an oblivious strategy, the value stored for an output is wrong with probability at least $p$. If there are $V$ outputs, they are all correct with probability at most $(1-p)^V$.
+\end{proposition}
+\begin{proof}
+The value stored for an output $o$ was made by a compute move, and since the strategy is oblivious we know in advance which move it is. Condition on everything before that move. If the value $y$ that the move would give without error is the true value, the result is correct with probability $1-p$. If $y$ is not the true value, the result can be correct only if an error occurs, which has probability $p\leq1-p$. So the result is correct with probability at most $1-p$. For $V$ outputs, take the corresponding moves in order of time. Given the past, each is correct with probability at most $1-p$, and the bound $(1-p)^V$ follows by multiplying the conditional probabilities.
+\end{proof}
+The proposition is a precise form of a remark of Neon (Gemini). It covers the case in which the model itself is asked to compare several attempts and pick one, since that comparison is again a compute move. To push the error below $p$, the choice among results must be made by something that is not subject to the noise: the equality test of (A3), or a verifier. ChatGPT pointed out that a statement of this kind needs a precise description of what is unreliable. Here it is the compute moves and nothing else.
+
+\begin{example}\label{ex:oblivious}
+In Pebble Trouble without the inspector, the wizard cannot do better than store a value of $F$ that is wrong with probability at least $\frac16$, whatever the order of moves and however many times the steps are repeated, as long as the wizard is not allowed to compare numbers.
+\end{example}
+
+\section{How errors travel through a graph}\label{sec:propagation}
+Proposition~\ref{prop:unprotected} bounds the chance of a wrong answer by the chance of any error at all. The truth can be smaller, because an error may never reach the answer. This section computes the exact probability for two families of computations, sums modulo a prime and products in a group. The study of these families was proposed by ChatGPT, which gave the formula for exclusive-or on a tree.
+
+\subsection{Sums modulo a prime}
+\begin{definition}\label{def:linear}
+Let $q$ be a prime. A computation graph with values in $\Z/q$ is \emph{linear} if each step has the form
+\[
+f_v\bigl((y_u)_u\bigr)=b_v+\sum_{u\in\pred(v)}a_{uv}\,y_u ,\qquad a_{uv}\neq0 .
+\]
+Errors are \emph{uniform} if an error replaces the result by one of the other $q-1$ values, each with the same probability, whatever happened before. Fix an output $o$. The \emph{path weight} $\omega(v)\in\Z/q$ of a vertex $v$ is the sum, over all directed paths from $v$ to $o$, of the products of the coefficients $a_{uv}$ along the path. We put $\omega(o)=1$, and $\omega(v)=0$ if there is no path. Let $m^*$ be the number of steps with $\omega(v)\neq0$.
+\end{definition}
+For $q=2$ a linear step is an exclusive-or of its premises, possibly negated, and $\omega(v)$ is the parity of the number of paths from $v$ to $o$.
+
+\begin{theorem}\label{thm:linear}
+Consider a linear computation graph modulo a prime $q$ with uniform errors. In a run without checks that computes every step exactly once,
+\begin{equation}\label{eq:linear}
+\PP(y_o\neq x_o)=\frac{q-1}q\left(1-\Bigl(1-\frac{qp}{q-1}\Bigr)^{m^*}\right).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Let $d_v=y_v-x_v$ be the deviation at a step, and $d_v=0$ at an input. Let $e_v$ be the amount added by the compute move at $v$, so that $e_v=0$ with probability $1-p$, and $e_v$ is uniform on the nonzero residues with probability $p$. By (A4) and the uniformity, the $e_v$ are independent. Subtracting the true values from the computed ones gives $d_v=\sum_ua_{uv}d_u+e_v$, and by induction along the graph
+\[
+d_o=\sum_v\omega(v)\,e_v .
+\]
+Steps with $\omega(v)=0$ do not contribute. For the others, $\omega(v)e_v$ has the same distribution as $e_v$, since multiplication by a nonzero residue permutes the nonzero residues. Let $U$ be the uniform distribution on $\Z/q$ and $\delta_0$ the point mass at $0$. The distribution of $e_v$ is $a\delta_0+(1-a)U$ with $a=1-qp/(q-1)$, since this gives $0$ the mass $a+(1-a)/q=1-p$. The convolution of $U$ with any distribution is $U$. Hence the convolution of $a\delta_0+(1-a)U$ and $a'\delta_0+(1-a')U$ is $aa'\delta_0+(1-aa')U$, and $d_o$ has the distribution $a^{m^*}\delta_0+(1-a^{m^*})U$. This gives the value $0$ the mass $a^{m^*}+(1-a^{m^*})/q$, and \eqref{eq:linear} follows.
+\end{proof}
+
+\begin{corollary}\label{cor:linear}
+\textup{(a)} For exclusive-or steps, $\PP(y_o\neq x_o)=\frac12\bigl(1-(1-2p)^{m^*}\bigr)$, where $m^*$ is the number of steps with an odd number of paths to the output.
+
+\textup{(b)} If the graph is a tree with the output at the root, then $m^*=n$.
+
+\textup{(c)} The right side of \eqref{eq:linear} is at most $1-(1-p)^{m^*}$, and tends to it as $q\to\infty$ with $m^*$ fixed.
+\end{corollary}
+\begin{proof}
+(a) is the case $q=2$. In a tree each step has exactly one path to the root, whose weight is a product of nonzero residues, which gives (b). For (c), the answer can be wrong only if an error occurs at one of the $m^*$ steps, and the limit is immediate.
+\end{proof}
+For small $p$ the probability is close to $p\,m^*$. So to first order every step with nonzero path weight contributes $p$ to the error of the answer, and the other steps contribute nothing.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.5cm,y=1.1cm]
+\node[inp] (x) at (0,0) {$x$};\node[cmp] (w) at (1.2,0) {$w$};
+\node[cmp] (a) at (2.4,.8) {$a$};\node[cmp] (b) at (2.4,-.8) {$b$};\node[cmp] (o) at (3.6,0) {$o$};
+\draw[arr] (x)--(w);\draw[arr] (w)--(a);\draw[arr] (w)--(b);\draw[arr] (a)--(o);\draw[arr] (b)--(o);
+\node[above=1mm of w] {\footnotesize 2 paths};\node[above=1mm of a] {\footnotesize 1 path};\node[below=1mm of b] {\footnotesize 1 path};
+\end{tikzpicture}
+\caption{A diamond. An error at $w$ reaches the output $o$ along two paths. If the steps are exclusive-ors, the two copies of the error cancel.}\label{fig:diamond}
+\end{figure}
+
+\begin{example}[A diamond]\label{ex:diamond}
+In Figure~\ref{fig:diamond} let $w$ copy the input, let $a$ and $b$ copy $w$, and let $o$ be the exclusive-or of $a$ and $b$. The step $w$ has two paths to $o$, so $m^*=3$ although $n=4$. With $p=.1$ the answer is wrong with probability $\frac12(1-.8^3)=.244$. We confirmed this by summing over the sixteen patterns of errors. A path of four exclusive-or steps gives $.295$. An error at $w$ makes both $a$ and $b$ wrong, and the two wrong bits cancel.
+\end{example}
+
+\begin{example}[The exclusive-or grid]\label{ex:xorgrid}
+The \emph{grid of side $n$} has steps $(i,j)$ with $1\leq i,j\leq n$. The predecessors of $(i,j)$ are $(i-1,j)$ and $(i,j-1)$. The vertices $(0,j)$ and $(i,0)$ are inputs, and $(n,n)$ is the output. Let every step be the exclusive-or of its two premises. The number of paths from $(i,j)$ to $(n,n)$ is the binomial coefficient $\binom{a+b}a$ with $a=n-i$ and $b=n-j$. By a theorem of Kummer \cite{Ku52} it is odd exactly when $a$ and $b$ have no binary digit $1$ in the same place. If $n=2^k$, each of the $k$ binary places allows three pairs of digits, so
+\[
+m^*=3^k=n^{\log_23}\approx n^{1.585}.
+\]
+Only this many of the $n^2$ steps can affect the output. They form the pattern of the Sierpi\'nski triangle. For side $32$ and $p=.001$ the answer is wrong with probability $\frac12(1-.998^{243})=.193$. If all $1024$ steps counted it would be $.436$. We confirmed $m^*=3^k$ by direct count for $k\leq6$.
+\end{example}
+
+\subsection{Products in a group}
+The companion paper \LC\ uses products of permutations as its model of a state that must be tracked. The same formula holds for them on trees.
+
+\begin{proposition}\label{prop:group}
+Let the values lie in a finite group of order $q\geq2$. Let the graph be a tree with the output at the root, in which each step multiplies the values of its predecessors in a fixed order. Let errors be uniform. In a run without checks that computes every step once, the output is wrong with probability
+\[
+\frac{q-1}q\left(1-\Bigl(1-\frac{qp}{q-1}\Bigr)^{n}\right).
+\]
+\end{proposition}
+\begin{proof}
+Write $y_v=x_vd_v$, and let $e_v$ be the factor contributed by the compute move, so that $y_v=\bigl(\prod_uy_u\bigr)e_v$. Then $e_v$ is the identity with probability $1-p$ and is uniform on the other elements with probability $p$. For any elements, $x_1d_1x_2d_2\cdots x_kd_k=(x_1\cdots x_k)\prod_i t_i^{-1}d_it_i$ with $t_i=x_{i+1}\cdots x_k$. Hence $d_v$ is the product of conjugates of the $d_u$, by fixed elements, and of $e_v$. In a tree the $d_u$ of different predecessors depend on different compute moves, so the factors are independent. The distributions $a\delta_1+(1-a)U$, where $\delta_1$ is the point mass at the identity and $U$ is uniform, are unchanged by conjugation, and they multiply as in the proof of Theorem~\ref{thm:linear}. By induction $d_v$ has the distribution $a^{n_v}\delta_1+(1-a^{n_v})U$, where $n_v$ is the number of steps at or above $v$ in the tree and $a=1-qp/(q-1)$.
+\end{proof}
+
+\begin{example}[The Enchanted Forest]\label{ex:forest}
+Take a binary tree with seven steps. With exclusive-or steps and $p=\frac16$, the root is wrong with probability $\frac12(1-(\frac23)^7)=.471$, while some error occurs with probability $1-(\frac56)^7=.721$. The difference is the chance that an even number of errors, at least two, occurs. For products in the group of the six permutations of three objects and $p=.05$, the formula gives $.293$. A simulation of $200{,}000$ runs gave $.292$.
+\end{example}
+
+\begin{remark}[Masking]\label{rem:masking}
+Other operations hide errors without any second error. If a step computes the logical \emph{and} of two bits and one of them is truly $0$, an error in the other is not seen. ChatGPT, which raised this point, asks which graphs and operations amplify, mask or cancel errors (Research question~\ref{q:reliability}). Two cautions are in order. Cancellation as in Example~\ref{ex:diamond} belongs to arithmetic. A false lemma used twice in a proof does not become harmless. And when the set of values is large, formula~\eqref{eq:linear} is close to $1-(1-p)^{m^*}$, so that only the structural effect, $\omega(v)=0$, remains.
+\end{remark}
+
+\section{Repetition and voting}\label{sec:voting}
+The simplest protection is to do each step several times and compare. The comparison is the equality test of (A3). It is made by the harness on stored values, so it uses no red pebbles.
+
+\subsection{Independent errors}
+In the \emph{voting strategy} the steps are taken in an order in which predecessors come first. For each step the predecessors are loaded. Then the step is computed $k$ times. After each attempt the result is stored as a candidate and its red pebble is deleted. If some value occurs among the candidates more than $k/2$ times, it is stored as the value of the step. Otherwise the run stops and reports a failure.
+
+\begin{proposition}\label{prop:majority}
+Let $p<\frac12$ and let $k$ be odd. If the values loaded for the predecessors of a step are correct, the true value of the step occurs more than $k/2$ times among $k$ attempts, except with probability at most $e^{-2k(\frac12-p)^2}$.
+\end{proposition}
+\begin{proof}
+Let $X_i=1$ if an error occurs in attempt $i$, and $X_i=0$ otherwise. An attempt without error gives the true value, by Lemma~\ref{lem:local}. So the true value fails to occur more than $k/2$ times only if $\sum_iX_i\geq k/2$, that is, $\sum_i(X_i-p)\geq k(\frac12-p)$. Apply \eqref{eq:hoeffding}.
+\end{proof}
+
+\begin{corollary}\label{cor:vote}
+Let $p<\frac12$, let $0<\delta<1$, and let $k$ be an odd number with
+\[
+k\geq\frac{\ln(n/\delta)}{2(\frac12-p)^2}.
+\]
+Then the voting strategy stores the true value of every step with probability at least $1-\delta$. It never has more than $\Delta+1$ red pebbles, and it makes $nk$ compute moves.
+\end{corollary}
+\begin{proof}
+By induction over the steps and Proposition~\ref{prop:majority}, the probability that the first failure occurs at a given step is at most $\delta/n$. When the true value has a majority, no other value has one.
+\end{proof}
+The factor $(\frac12-p)^{-2}$ should not be dropped, as ChatGPT remarked: the number of repetitions grows without bound as $p$ approaches $\frac12$.
+
+\begin{example}\label{ex:vote}
+For $n=10^4$ steps, $\delta=.01$ and $p=.1$ the corollary asks for $k=45$ attempts at each step. The bound is not tight. The exact binomial tail shows that $k=23$ is enough. Either way the unprotected run, which has one chance in $e^{1053}$ of being free of error, becomes reliable at a cost of a few dozen attempts per step.
+\end{example}
+
+\begin{remark}[Stopping early]\label{rem:maker}
+Meyerson et al.\ \cite{MP+25} vote sequentially: attempts continue until one answer is ahead of every other by a fixed margin. Most steps are then settled by a few attempts. They report a total cost of order $n\ln n$, and they complete a task of more than a million steps without error. Their condition is weaker than $p<\frac12$: the correct answer must be more likely than each wrong one.
+\end{remark}
+
+\subsection{When wrong answers rarely coincide}
+The condition $p<\frac12$ can fail badly and repetition can still work, provided the wrong answers are scattered. The following is due to ChatGPT.
+\begin{proposition}\label{prop:agree}
+Let the attempts at a step be independent, with the true value occurring with probability $\pi_0>0$ and the wrong values with probabilities $\pi_1,\pi_2,\ldots$ Make attempts in pairs until the two attempts of a pair agree, and accept their common value. The accepted value is wrong with probability
+\[
+\frac{\sum_{i\geq1}\pi_i^2}{\sum_{i\geq0}\pi_i^2}\ \leq\ \frac{(1-\pi_0)\max_{i\geq1}\pi_i}{\pi_0^2},
+\]
+and the expected number of pairs is $1/\sum_{i\geq0}\pi_i^2$.
+\end{proposition}
+\begin{proof}
+A pair agrees on the value $i$ with probability $\pi_i^2$. The pairs are independent, so the accepted value is $i$ with probability $\pi_i^2/\sum_j\pi_j^2$. For the bound, $\sum_{i\geq1}\pi_i^2\leq\max_{i\geq1}\pi_i\sum_{i\geq1}\pi_i$.
+\end{proof}
+
+\begin{example}\label{ex:agree}
+Let the true value occur with probability $.2$, and let there be a hundred wrong values, each with probability $.008$. A single attempt is wrong four times out of five. An agreeing pair is wrong with probability $.0064/.0464=.138$, and $21.6$ pairs are needed on average. Requiring three attempts to agree would reduce the error further. The proposition is about independent pairs. Accepting the first value that occurs twice among all attempts made so far is a different rule, which we have not analyzed.
+\end{example}
+
+\subsection{Shared errors}
+Independence is the weak point. Two attempts by the same model at the same step share the model, the prompt and the premises. The natural assumption is weaker: the attempts are exchangeable, as in Section~\ref{sec:prob}.
+
+\begin{proposition}\label{prop:floor}
+Let $X_1,X_2,\ldots$ be an exchangeable sequence, where $X_i=1$ if attempt $i$ at a step is wrong. Let $\Theta$ be the random variable of de Finetti's theorem. As $k\to\infty$ through odd numbers, the probability that more than half of the first $k$ attempts are wrong tends to
+\[
+\PP(\Theta>\tfrac12)+\tfrac12\,\PP(\Theta=\tfrac12).
+\]
+\end{proposition}
+\begin{proof}
+Given $\Theta=\theta$, the attempts are independent and wrong with probability $\theta$. By the law of large numbers the conditional probability that more than half are wrong tends to $1$ if $\theta>\frac12$ and to $0$ if $\theta<\frac12$. If $\theta=\frac12$ it equals $\frac12$ for every odd $k$, by symmetry. Take expectations.
+\end{proof}
+When more than half of the attempts are wrong, the true value has no majority, and the vote fails or accepts a wrong value. So the limit is a floor under the failure probability of any vote by majority. The formulation is due to ChatGPT.
+
+\begin{example}[A shared misconception]\label{ex:floor}
+Suppose that with probability $.1$ the model misreads the step, and then every attempt is wrong. Otherwise attempts are wrong independently with probability $.16$. Then $\Theta$ is $1$ or $.16$, and the floor is $.1$. A vote of five fails with probability $.0318$ if there is no misreading in the model, and with probability $.1+.9(.0318)=.129$ with it. A vote of $101$ fails with probability $.1000$. The first four attempts beyond one buy a great deal. The next ninety-six buy almost nothing.
+\end{example}
+
+\begin{remark}[Hard steps, and other models]\label{rem:hard}
+Pushkin and Abbe \cite{PA26} find that the errors of a model are concentrated on a few steps where it is consistently wrong. In our terms $\Theta>\frac12$ at those steps, and by Proposition~\ref{prop:floor} voting makes the failure there nearly certain. This is the Cursed Castle of Section~\ref{sec:game}. A second model helps to the extent that its hard steps are different. The floors of two models multiply only if the events $\{\Theta>\frac12\}$ for the two are independent, and models trained on overlapping text need not have this property \cite{TBB26}. Independence has to be measured. It cannot be inferred from the names of the models.
+\end{remark}
+
+\begin{remark}[A voter that is itself noisy]\label{rem:voter}
+If the comparison had to be made by the model, Proposition~\ref{prop:oblivious} would apply and the error could not fall below $p$. Von Neumann's construction \cite{vN56} keeps it at a constant multiple of $p$ at any depth, by carrying several copies of every value. We do not pursue this, since a harness that compares strings is available in practice. ChatGPT cautions that copies computed from the same wrong premise reproduce its error, so the copies must be kept apart all the way down.
+\end{remark}
+
+\section{Verification and provenance}\label{sec:verify}
+Voting compares attempts with each other. A verifier compares an attempt with what it should be.
+
+\subsection{Verifiers}
+\begin{definition}\label{def:verifier}
+A \emph{local verifier} adds a move to the noisy game. The move \emph{verify} at a step $v$ is allowed when $v$ and all its predecessors carry red pebbles. It answers \emph{accept} or \emph{reject}. If the pebble at $v$ is locally correct, the answer is \emph{reject} with probability $\beta$. If it is not, the answer is \emph{accept} with probability $\alpha$. We assume
+\begin{itemize}
+\item[(A5)] the answers of different verify moves are independent, given which of the pebbles examined are locally correct.
+\end{itemize}
+The verifier is \emph{sound} if $\alpha=0$. A verify move costs $c$.
+\end{definition}
+A verify move needs the same red pebbles as the compute move it examines, so it never raises the number of pebbles needed. A proof checker run on a formal step is sound, and for it $\beta=0$ as well. A second reading by a model has $\alpha>0$ and $\beta>0$.
+
+\begin{definition}\label{def:verified}
+A \emph{verified step with $j$ checks} at $v$ is the following procedure. Compute $v$. Verify it up to $j$ times, stopping at the first rejection. If there was a rejection, delete the pebble at $v$ and begin again. If all $j$ checks accept, the pebble is \emph{accepted}.
+\end{definition}
+
+\begin{proposition}\label{prop:posterior}
+Put $\pi_j=(1-p)(1-\beta)^j+p\,\alpha^j$ and assume $\pi_j>0$. In a verified step with $j$ checks,
+\begin{itemize}
+\item[\textup{(a)}] the accepted pebble is not locally correct with probability $\epsilon_j=p\,\alpha^j/\pi_j$;
+\item[\textup{(b)}] the expected number of compute moves is $1/\pi_j$;
+\item[\textup{(c)}] the expected number of verify moves is
+\[
+\frac1{\pi_j}\left((1-p)\,\frac{1-(1-\beta)^j}{\beta}+p\,\frac{1-\alpha^j}{1-\alpha}\right),
+\]
+where the first quotient is read as $j$ if $\beta=0$ and the second as $j$ if $\alpha=1$.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+By (A4) and (A5) the candidates are independent trials. A candidate is locally correct and passes all checks with probability $(1-p)(1-\beta)^j$, and it has an error and passes with probability $p\alpha^j$. This gives (a), and (b) by the mean of geometric trials. A locally correct candidate reaches its $i$-th check with probability $(1-\beta)^{i-1}$, so it receives $\sum_{i=1}^j(1-\beta)^{i-1}$ checks on average, and similarly for a candidate with an error. Multiplying the mean number of checks of one candidate by the mean number of candidates gives (c).
+\end{proof}
+Parts (a) and (b) are due to ChatGPT. They show a tension. More checks make the accepted value more reliable, and they also reject more good candidates.
+
+\begin{corollary}\label{cor:checks}
+Suppose $\alpha+\beta<1$, and put $\varrho=\alpha/(1-\beta)<1$. Then $\epsilon_j\leq\frac p{1-p}\varrho^{\,j}$. If a strategy replaces each of its $m$ compute moves by a verified step with $j$ checks and
+\[
+j\geq\frac{\ln\bigl(pm/((1-p)\delta)\bigr)}{\ln(1/\varrho)},
+\]
+then with probability at least $1-\delta$ every accepted pebble is locally correct, and then every stored value is correct.
+\end{corollary}
+\begin{proof}
+The first bound drops the term $p\alpha^j$ from $\pi_j$. The probability that some accepted pebble has an error is at most $m\epsilon_j\leq\delta$. The last assertion is Lemma~\ref{lem:local}, applied to the accepted pebbles.
+\end{proof}
+
+\begin{example}\label{ex:checks}
+Let $p=.2$, $\alpha=.1$ and $\beta=.05$. With $j=2$ checks the accepted value has an error with probability $.00276$, and a step takes $1.38$ candidates and $2.46$ checks on average. A simulation of $300{,}000$ verified steps gave $.00274$, $1.38$ and $2.46$. For $m=10^4$ steps and $\delta=.01$ the corollary gives $j=6$, with $1.70$ candidates and $7.6$ checks per step. So a verifier that is wrong one time in ten, used six times, makes a task of ten thousand steps reliable at about nine calls per step.
+\end{example}
+
+\subsection{Sound verifiers}
+\begin{theorem}\label{thm:sound}
+Let the verifier be sound, and let $p<1$ and $\beta<1$. Let $\sigma$ be a strategy of the red--blue game with $Q$ transfers and $m$ compute moves. Replace each compute move of $\sigma$ by a verified step with one check. In the resulting run of the noisy game:
+\begin{itemize}
+\item[\textup{(a)}] the number of red pebbles is at every moment the same as in $\sigma$, and the transfers are the same;
+\item[\textup{(b)}] every accepted pebble and every stored value is correct;
+\item[\textup{(c)}] the numbers of attempts at the $m$ steps are independent, each with mean $1/((1-p)(1-\beta))$, so the expected cost is
+\[
+\tau Q+\frac{m\,(g+c)}{(1-p)(1-\beta)} .
+\]
+\end{itemize}
+\end{theorem}
+\begin{proof}
+A verify move at $v$ needs red pebbles on $v$ and its predecessors, which is the position just after the compute move at $v$. A rejected pebble is deleted before the step is tried again. This gives (a). For (b) we show by induction over the moves that all red pebbles, except a candidate that has not yet been examined, and all blue pebbles are correct. Inputs are correct by (A2), and loads and stores copy correct values by (A1). An accepted pebble is locally correct because the verifier is sound. Its predecessors are correct by the induction hypothesis, so it is correct by Lemma~\ref{lem:local}. Part (c) follows from Proposition~\ref{prop:posterior} with $\alpha=0$ and $j=1$, where $\pi_1=(1-p)(1-\beta)$.
+\end{proof}
+
+\begin{corollary}\label{cor:sound}
+With a sound verifier, every computation graph with at most $\Delta$ predecessors per step can be evaluated without any error using $\Delta+1$ red pebbles, at most one load per edge and one store per step, and an expected number $n/((1-p)(1-\beta))$ of compute moves and as many verify moves.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:sound} to the minimal strategy of Proposition~\ref{prop:redblue}.
+\end{proof}
+The overhead is a constant factor. It does not grow with the length of the task, in contrast with the logarithm of Corollary~\ref{cor:vote}, and there is no assumption $p<\frac12$. The expected costs $16.8$ and $17.2$ of Example~\ref{ex:gamecost} are instances of part (c), with error rates that depend on the occupancy.
+
+\begin{remark}[What soundness does not give]\label{rem:failsafe}
+If some step has error rate $1$, as in the Cursed Castle, the verified step never ends. With a limit of $B$ attempts per step, the run either stores only correct values or stops and says so, and it stops with probability at most $m(1-(1-p)(1-\beta))^B$. In ChatGPT's words, a sound verifier guarantees correctness upon acceptance. It does not guarantee that an acceptable answer will ever be generated.
+\end{remark}
+
+\begin{remark}[Provenance]\label{rem:provenance}
+The induction in the proof of (b) uses that the premises of an accepted pebble are themselves accepted or are inputs. Call a pebble \emph{certified} if it is an input, a copy of a certified pebble, or a pebble accepted by a check made while all its premises in the context were certified. The rule of provenance is that only certified values are used as premises of certified values. Example~\ref{ex:round} shows what happens without it: the inspector accepts $F=18$, a correct sum of a wrong $D$ and a right $E$. A local check verifies a deduction and not its premises, as ChatGPT stressed.
+\end{remark}
+
+\subsection{A cheap check before a sound one}
+Sound verifiers are often expensive, and noisy ones are cheap. Neon proposed to ask when it pays to put a cheap check first.
+\begin{proposition}\label{prop:cascade}
+Let a candidate cost $g$ and be wrong with probability $p<1$. Let a cheap verifier have cost $c$ and error rates $\alpha$ and $\beta<1$, and let a second verifier, of cost $C$, accept exactly the locally correct candidates. Compare two procedures, each repeated until the second verifier accepts.
+\begin{itemize}
+\item \emph{Direct}: make a candidate and give it to the second verifier.
+\item \emph{Two-tier}: make a candidate and give it to the cheap verifier. If it is rejected, discard it. If it is accepted, give it to the second verifier.
+\end{itemize}
+Both end with a locally correct candidate. Their expected costs are
+\[
+\frac{g+C}{1-p}\qquad\text{and}\qquad\frac{g+c+C\bigl((1-p)(1-\beta)+p\alpha\bigr)}{(1-p)(1-\beta)},
+\]
+and the two-tier procedure is cheaper if and only if
+\begin{equation}\label{eq:cascade}
+c+\beta g<p\,C\,(1-\alpha-\beta).
+\end{equation}
+\end{proposition}
+\begin{proof}
+A direct trial costs $g+C$ and succeeds with probability $1-p$. A two-tier trial costs $g+c$, and in addition $C$ when the cheap verifier accepts, which has probability $(1-p)(1-\beta)+p\alpha$. It succeeds with probability $(1-p)(1-\beta)$. Divide the mean cost of a trial by the probability of success. Multiplying the inequality between the two costs by $(1-p)(1-\beta)$ and canceling gives \eqref{eq:cascade}.
+\end{proof}
+The left side of \eqref{eq:cascade} is what the cheap check costs: its price, and the good candidates it throws away. The right side is the expensive checks it saves. A cheap check is useless when $\alpha+\beta\geq1$, and worth little when candidates are rarely wrong.
+
+\begin{example}\label{ex:cascade}
+Let $g=1$, $p=.2$, $C=5$, and let the cheap verifier have $c=.2$, $\alpha=.1$, $\beta=.05$. Then $c+\beta g=.25$ and $pC(1-\alpha-\beta)=.85$, so the cheap check pays. The costs are $7.5$ for the direct procedure and $6.71$ for the two-tier one. The criterion was compared with the two cost formulas on $200{,}000$ random choices of the six parameters, and it agreed every time.
+\end{example}
+
+\section{End-to-end checks and where to place them}\label{sec:placement}
+Some checks do not examine a single step. A test of a program, a substitution of a solution into an equation, and a proof checker run over a whole section all examine a result. They tell whether it is right and say nothing about where an error is.
+
+\begin{definition}\label{def:e2e}
+An \emph{end-to-end check} at a vertex $v$ tells whether the red pebble at $v$ is correct. It makes no mistakes, it costs $C$, and it does not need the predecessors of $v$.
+\end{definition}
+When such a check fails, everything since the last certified values must be done again. If the check is expensive, it should not follow every step. Throughout this section we assume
+\begin{itemize}
+\item[(N)] \emph{no masking}: a pebble computed from certified values is correct only if no error occurred in the steps between.
+\end{itemize}
+For the sums of Section~\ref{sec:propagation} this is nearly true when the set of values is large, by Corollary~\ref{cor:linear}(c). Without (N) a block succeeds more often, and the costs below are upper bounds. In this section $g$ is the cost of one attempt at one step, including the transfers the step needs.
+
+\subsection{Paths}
+On a path, compute a block of $L$ steps, check the last, and store it if the check accepts. Otherwise delete it, reload the last stored value, and repeat the block.
+\begin{proposition}\label{prop:path}
+Under (N) the expected cost per step of this strategy is
+\[
+T(L)=\frac{gL+C}{L\,(1-p)^L}.
+\]
+As a function of a real variable $L>0$ it first decreases and then increases. With $\lambda=-\ln(1-p)$, its minimum is at
+\[
+L^*=\frac C{2g}\left(\sqrt{1+\frac{4g}{\lambda C}}-1\right)\ \leq\ \sqrt{\frac C{g\lambda}} ,
+\]
+and $L^*\sqrt{g\lambda/C}\to1$ as $\lambda C/g\to0$.
+\end{proposition}
+\begin{proof}
+One attempt at a block costs $gL+C$ and succeeds with probability $(1-p)^L$, by (N) and (A4). So a block costs $(gL+C)(1-p)^{-L}$ on average. Write $T(L)=(g+C/L)e^{\lambda L}$. The derivative of $\ln T$ is $\lambda-C/(L(gL+C))$, which increases with $L$ and vanishes when $\lambda gL^2+\lambda CL-C=0$. The positive root is $L^*$. The inequality is $\sqrt{1+x}-1\leq\sqrt x$ with $x=4g/(\lambda C)$, and the limit holds because $(\sqrt{1+x}-1)/\sqrt x\to1$ as $x\to\infty$.
+\end{proof}
+ChatGPT derived $T(L)$ and the leading term $\sqrt{C/p}$ for $g=1$, correcting an earlier estimate of ours that had a factor $\sqrt2$.
+
+\begin{example}[The Long Road]\label{ex:longroad}
+On a path of twenty steps let $p=\frac16$, $g=1$ and $C=2$. Then $T(1)=3.6$, $T(2)=T(3)=2.88$ and $T(4)=3.11$, and $L^*=2.46$. Calling the inspector after every second step costs $57.6$ coins on average for the whole road, against $72$ for a call after every step. For $g=1$, $C=50$ and $p=.001$ we get $L^*=199.9$ and $T(200)=1.527$. A local check of every step at a cost $c$ per check would cost $(1+c)/.999$ per step, so the end-to-end checks are cheaper as soon as $c>.525$.
+\end{example}
+
+\begin{remark}[The factor $\sqrt2$]\label{rem:sqrt2}
+The formula of Young and Daly for the interval between checkpoints is $\sqrt{2C/\lambda}$ \cite{Yo74,Da06}. It applies to failures that are noticed when they happen, so that on average half an interval is lost. A silent error is found only at the check, and the whole interval is lost. This removes the factor $\sqrt2$ \cite{BCRS16}. Proposition~\ref{prop:path} is the standard formula for silent errors, in the language of the game.
+\end{remark}
+
+\subsection{Trees}
+Let the graph be a tree with the output at the root. The \emph{children} of a step are those of its predecessors that are steps. A \emph{cut} is a set $U$ of steps that contains the output. These are the steps that will be checked. The \emph{block} $B(u)$ of $u\in U$ consists of the steps $v$ for which $u$ is the first member of $U$ on the path from $v$ to the output. The blocks are evaluated from the leaves upward. Each block is computed from certified values in the store and is repeated until the check at its top accepts. Under (N) the expected cost is
+\[
+\Phi(U)=\sum_{u\in U}\phi\bigl(|B(u)|\bigr),\qquad \phi(b)=\frac{gb+C}{(1-p)^b}=b\,T(b).
+\]
+
+\begin{proposition}\label{prop:tree}
+Let the tree have $n$ steps and at most $\Delta\geq1$ children per step, and let $T_{\min}=\min_{b\geq1}T(b)$ over integers $b$.
+\begin{itemize}
+\item[\textup{(a)}] $\Phi(U)\geq n\,T_{\min}$ for every cut $U$.
+\item[\textup{(b)}] For every integer $L\geq1$ there is a cut in which every block has between $L$ and $\Delta(L-1)+1$ steps, except that the block of the output may have fewer. For it
+\[
+\Phi(U)\leq n\,\max\bigl(T(L),\,T(\Delta(L-1)+1)\bigr)+\phi(L).
+\]
+\item[\textup{(c)}] A cut that minimizes $\Phi$ can be found with $O(n^2)$ arithmetic operations.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+(a) A block of $b$ steps costs $bT(b)\geq bT_{\min}$, and the sizes of the blocks add up to $n$.
+
+(b) Go through the steps with children before parents. Give each step $v$ the number $\rho(v)=1+\sum\rho(u)$, the sum being over the children $u$ of $v$ that have not been put in $U$. If $\rho(v)\geq L$, put $v$ in $U$. Finally put the output in $U$. A child that is not in $U$ has $\rho(u)\leq L-1$, so $\rho(v)\leq1+\Delta(L-1)$, and $\rho(u)$ is the size of the block of $u$ for $u\in U$. Since $T$ decreases and then increases, its largest value on an interval is at an end point. The block of the output, if it has fewer than $L$ steps, costs at most $\phi(L)$, because $\phi$ is increasing.
+
+(c) For each step $v$ and each $b$ let $F_v(b)$ be the least cost of the completed blocks below $v$, given that the block containing $v$ has $b$ steps below and including $v$. Start with $F_v(1)=0$ and add the children one at a time. A child $u$ is either cut, which adds $\min_{b'}(F_u(b')+\phi(b'))$ and leaves $b$ unchanged, or merged, which adds $F_u(b')$ and raises $b$ by $b'$. The work of merging two tables is the product of their sizes, and the sum of these products over the tree is at most $n^2$, since each pair of steps is counted at most once.
+\end{proof}
+
+\begin{remark}[The price of fan-in]\label{rem:fanin}
+When $\lambda L$ is small, $T(L)\approx g+C/L+g\lambda L$, and the least overhead $T-g$ is about $2\sqrt{g\lambda C}$. In part (b) the overhead of a block is at most about $C/L+g\lambda\Delta L$. The choice $L=\sqrt{C/(g\lambda\Delta)}$ makes this $2\sqrt{g\lambda C\Delta}$. So on a tree the overhead of checking is within a factor of about $\sqrt\Delta$ of the lower bound (a).
+\end{remark}
+
+\begin{example}[Fan-in can cost $\sqrt\Delta$]\label{ex:fanin}
+Take a path of four steps, the spine. Give each spine step $d$ further children, each the top of a path of $s$ steps. Table~\ref{tab:fanin} gives the optimum of Proposition~\ref{prop:tree}(c) for $g=1$, $C=50$ and $p=.001$, where $T_{\min}=1.527$. The lengths are chosen so that $s\sqrt d=200$, which is about $L^*$. The overhead of the best cut, divided by the least overhead $T_{\min}-1$, grows like $\sqrt d$. The reason is that the hanging paths are too short to be efficient blocks, and they can be joined only through their spine step, which then takes all of them or leaves the rest alone.
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\caption{The best cut for a spine with $d$ hanging paths of $s$ steps at each spine step ($g=1$, $C=50$, $p=.001$). The last column is $(\min\Phi/n-1)/(T_{\min}-1)$.}\label{tab:fanin}
+\begin{tabular}{rrrcc}
+\toprule
+$d$ & $s$ & $n$ & $\min\Phi/n$ & ratio of overheads\\
+\midrule
+1 & 200 & 804 & 1.527 & 1.00\\
+4 & 100 & 1604 & 1.592 & 1.12\\
+16 & 50 & 3204 & 1.891 & 1.69\\
+64 & 25 & 6404 & 2.663 & 3.16\\
+256 & 12 & 12292 & 4.454 & 6.56\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[General graphs, and what is known]\label{rem:dag}
+For chains of tasks, the best positions of checks and checkpoints are found by dynamic programming in \cite{TB84,BCRS18}, with more elaborate costs than ours. Part (c) is the corresponding statement for trees. We did not find it in the literature, but the method is the standard one for partitioning trees \cite{Lu74,KM77}. In a general graph a step may be needed by several blocks, and its value, if it is not certified, must be recomputed or shared at a risk. Neon asked how the shape of the graph changes the best spacing of checks, and ChatGPT asked for the best placement under a budget (Research question~\ref{q:placement}).
+\end{remark}
+
+\section{Noise that grows with the context}\label{sec:context}
+So far the error rate did not depend on how much the context holds. There is evidence that it does. Du et al.\ \cite{DT+25} find that accuracy falls with the length of the input even when nothing relevant is missed, and Sinha et al.\ \cite{SA+25} find that the error rate of a step rises during a long task. If more pebbles mean more errors, the player faces a choice. Few red pebbles mean many transfers. Many red pebbles mean many repeated steps.
+
+\subsection{The model}
+\begin{definition}\label{def:context}
+Let $p(s)$, for $s=1,2,\ldots$, be a nondecreasing function with values in $[0,1)$. In the game with \emph{context-dependent noise}, a compute move after which there are $s$ red pebbles has an error with probability $p(s)$. The other assumptions are unchanged. Let the verifier be sound, with false rejection rate $\beta<1$, and put
+\[
+w(s)=\frac{g+c}{(1-p(s))(1-\beta)} .
+\]
+For a strategy $\sigma$ of the red--blue game with $Q$ transfers, whose compute moves leave $s_1,\ldots,s_m$ red pebbles, the \emph{cost} is $J(\sigma)=\tau Q+\sum_{i=1}^mw(s_i)$.
+\end{definition}
+By the proof of Theorem~\ref{thm:sound}, $J(\sigma)$ is the expected cost of running $\sigma$ with a verified step in place of each compute move, and the run stores only correct values. So the whole effect of the noise is in the weights $w(s_i)$.
+
+Three numbers must be kept apart, as ChatGPT insisted: the \emph{capacity} $W$ of the context, a \emph{limit} $S\leq W$ that the player chooses, and the \emph{occupancy} $s_i$ at each step.
+
+\begin{proposition}\label{prop:capacity}
+\textup{(a)} The least cost of a strategy that never has more than $W$ red pebbles does not increase when $W$ increases.
+
+\textup{(b)} Let $d_v$ be the number of predecessors of the step $v$. Every strategy has $\sum_iw(s_i)\geq\sum_vw(d_v+1)$. The minimal strategy of Proposition~\ref{prop:redblue} attains this, with at most $|E|+n$ transfers, where $|E|$ is the number of edges.
+\end{proposition}
+\begin{proof}
+(a) A strategy allowed for $W$ is allowed for $W+1$. (b) A compute move at $v$ leaves red pebbles on $v$ and on its $d_v$ predecessors, and $w$ is nondecreasing.
+\end{proof}
+A larger window never hurts a player who is free not to fill it. What can hurt is filling it.
+
+\begin{example}\label{ex:capacity}
+In Example~\ref{ex:gamecost} a wizard with four slots may still play the three-slot game, at $16.8$ coins. Playing the four-slot game costs $17.2$. Here $w(3)=3.6$ and $w(4)=6$, and a transfer costs $\tau=1$. The four-slot play saves two transfers and pays $w(4)-w(3)=2.4$ for them.
+\end{example}
+
+\subsection{The grid}
+The grid of side $n$ was defined in Example~\ref{ex:xorgrid}. It has $n^2$ steps and $\Delta=2$. It is the standard example of a computation whose need for memory grows with its size: without a store, about $n$ pebbles must be held.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.55cm,y=.55cm]
+\fill[red!12] (3,3) rectangle (6,6);
+\draw[step=1,gray!60,thin] (0,0) grid (9,9);
+\foreach \k in {0,3,6,9}{\draw[thick] (\k,0)--(\k,9);\draw[thick] (0,\k)--(9,\k);}
+\draw[blue,very thick] (3,6)--(6,6);\draw[blue,very thick] (3,3)--(3,6);
+\draw[red!70!black,very thick] (6,3)--(6,6);\draw[red!70!black,very thick] (3,3)--(6,3);
+\node[anchor=west] at (9.6,7.5) {blue edges: $2b$ values loaded};
+\node[anchor=west] at (9.6,6.3) {red edges: at most $2b-1$ values stored};
+\node[anchor=west] at (9.6,5.1) {inside: at most $b+2$ red pebbles};
+\node[anchor=west] at (9.6,3.2) {rows are computed downward,};
+\node[anchor=west] at (9.6,2.2) {each row from left to right};
+\end{tikzpicture}
+\caption{The tile strategy on a grid of side $9$ with tiles of side $b=3$. One tile is shaded.}\label{fig:tiles}
+\end{figure}
+
+\begin{proposition}\label{prop:tiles}
+Let $b$ divide $n$, and put $t=n/b$. On the grid of side $n$ there is a strategy that computes every step once, never has more than $b+2$ red pebbles, and makes
+\[
+Q=2bt^2+2n(t-1)-(t-1)^2+1\ \leq\ t^2(4b-1)
+\]
+transfers. Its cost satisfies
+\[
+J\leq n^2\left(\frac{\tau(4b-1)}{b^2}+w(b+2)\right).
+\]
+\end{proposition}
+\begin{proof}
+Divide the grid into $t^2$ square tiles of side $b$ (Figure~\ref{fig:tiles}). Take the tiles row by row, and inside a tile take the steps row by row. To compute $(i,j)$ one needs $(i-1,j)$ and $(i,j-1)$. If such a neighbor lies in the same tile, it is still in the context. If it lies outside, it is loaded just before the step and deleted just after. After the step, $(i-1,j)$ is deleted. A value on the right or lower edge of a tile is stored if there is a tile beyond that edge, and the output is stored. At the end of a tile all red pebbles are deleted. Each tile loads $b$ values across its upper edge and $b$ across its left edge, which gives $2bt^2$ loads. The right edges of tiles with a right neighbor hold $n(t-1)$ values, the lower edges of tiles with a tile below hold as many, and $(t-1)^2$ corner values are counted twice. With the output this gives the stores. While $(i,j)$ is computed the context holds the values of the row above in the columns from $j$ to the end of the tile, the values of the current row to the left of $j$ in the tile, one loaded value if $j$ is the first column of the tile, and the new value. That is at most $b+2$ pebbles.
+\end{proof}
+We ran this strategy in a program that checks the legality of every move, for several $n$ and $b$. It confirmed the count of transfers and the bound on the pebbles.
+
+\begin{proposition}\label{prop:gridlower}
+On the grid of side $n$, a strategy that never has more than $S$ red pebbles makes at least $n^2/(4S)-S$ transfers. Hence its cost is at least $\tau\bigl(n^2/(4S)-S\bigr)+n^2w(3)$.
+\end{proposition}
+\begin{proof}
+We use the partition lemma of Hong and Kung \cite{HK81}: if a strategy with at most $S$ red pebbles makes $Q$ transfers, the vertices can be divided into $h$ sets with $Q\geq S(h-1)$, such that for each set $A$ there is a set $D$ of at most $2S$ vertices that meets every path from an input to a vertex of $A$. Let $(i,j)$ be a step in $A$. The path $(i,0),(i,1),\ldots,(i,j)$ meets $D$, so $D$ has a vertex in row $i$. Hence the steps of $A$ lie in at most $2S$ rows, and likewise in at most $2S$ columns, and $A$ has at most $4S^2$ steps. So $h\geq n^2/(4S^2)$. The bound on the cost follows from Proposition~\ref{prop:capacity}(b), since every step of the grid has two predecessors.
+\end{proof}
+The two propositions agree on the transfers up to a constant: with a limit of $S$ red pebbles the grid needs between $n^2/(4S)-S$ and $4n^2/(S-2)$ of them. They do not agree on the cost of the steps, which lies between $w(3)$ and $w(S)$ per step. A strategy might hold many pebbles most of the time and compute only at moments when it holds few. We do not think this is possible on the grid without paying in transfers, but we have not proved it (Research question~\ref{q:adaptive}).
+
+\subsection{The best working context}
+In the bound of Proposition~\ref{prop:tiles} the first term falls with $b$ and the second rises. For a noise of power-law form the minimum is easily located to first order. Neon proposed to derive such a law before any measurement.
+
+\begin{proposition}\label{prop:powerlaw}
+Let $\kappa>0$ and $\gamma>0$. The function
+\[
+h_0(x)=\frac{4\tau}x+(g+c)\bigl(1+p_0+\kappa x^\gamma\bigr),\qquad x>0,
+\]
+has its minimum at
+\[
+b^\circ=\left(\frac{4\tau}{(g+c)\,\kappa\,\gamma}\right)^{1/(1+\gamma)} .
+\]
+\end{proposition}
+\begin{proof}
+The derivative $-4\tau/x^2+(g+c)\kappa\gamma x^{\gamma-1}$ is negative before $b^\circ$ and positive after.
+\end{proof}
+The function $h_0$ is the bound of Proposition~\ref{prop:tiles} per step, for $p(s)=p_0+\kappa s^\gamma$ and $\beta=0$, after three simplifications: $(4b-1)/b^2$ is replaced by $4/b$, the factor $1/(1-p)$ by $1+p$, and $b+2$ by $b$. So $b^\circ$ is an approximation, good when $p$ is small. Its point is that it does not contain $n$. The best working context is fixed by the price of a transfer, the price of a step, and the growth of the noise. It is not fixed by the length of the task, and not by the window.
+
+\begin{example}\label{ex:grid}
+Let $n=120$, so that there are $14{,}400$ steps. Let $\tau=1$, $g+c=2$, $\beta=0$ and $p(s)=.01+.005s$. Table~\ref{tab:grid} gives the cost of the tile strategy, computed from the actual occupancies. The best tile has side $20$, where the cost per step is $2.43$. The minimal strategy, with three pebbles, costs $5.05$ per step, nearly all of it for transfers. A single tile, with $122$ pebbles in the context, costs $5.18$ per step, nearly all of it for repeated steps. Proposition~\ref{prop:powerlaw} gives $b^\circ=20.0$, and the exact minimum of the bound of Proposition~\ref{prop:tiles} over real $b$ is at $17.6$. For three other noise laws the pairs (exact minimum of the bound, $b^\circ$) were $(42.0,\,44.7)$, $(19.9,\,21.5)$ and $(29.1,\,34.2)$. The noise law here is an illustration. It is not a measurement.
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\caption{The tile strategy on the grid of side $120$ with $\tau=1$, $g+c=2$ and $p(s)=.01+.005s$.}\label{tab:grid}
+\begin{tabular}{rrcrc}
+\toprule
+tile side $b$ & red pebbles & $p$ at that occupancy & transfers & cost per step\\
+\midrule
+1 & 3 & .025 & 43200 & 5.05\\
+2 & 4 & .030 & 25080 & 3.80\\
+4 & 6 & .040 & 13320 & 2.99\\
+8 & 10 & .060 & 6765 & 2.58\\
+12 & 14 & .080 & 4480 & 2.47\\
+20 & 22 & .120 & 2616 & 2.43\\
+30 & 32 & .170 & 1672 & 2.50\\
+60 & 62 & .320 & 720 & 2.95\\
+120 & 122 & .620 & 241 & 5.18\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[The binary tree]\label{ex:tree}
+Take a complete binary tree of height $10$, with $1024$ inputs and $1023$ steps. For $0\leq k\leq10$ consider the strategy that evaluates subtrees of height at most $k$ entirely in the context, and above that height stores the value of a left child while the right child is evaluated. For $k=0$ it uses three red pebbles and $2559$ transfers. For $k=10$ it uses twelve red pebbles and $1025$ transfers, which are the loads of the inputs and the store of the output. Between these the transfers fall quickly: $1535$ at $k=2$, $1151$ at $k=4$, $1055$ at $k=6$. With $\tau=1$, $g+c=2$ and $p(s)=.01+.005s$ the cost is least at $k=8$, and it is nearly flat from $k=6$ on. With $p(s)=.01+.05s$ it is least at $k=4$, where six red pebbles are used. On a tree a few levels of memory remove most of the transfers, so the best working context is small when the noise grows quickly.
+\end{example}
+
+\begin{remark}[Other sources of noise]\label{rem:sources}
+ChatGPT suggests a rate $p(s,d,e)$ that depends also on the difficulty $d$ of the step and on the amount $e$ of earlier errors in the context. The second is the self-conditioning of \cite{SA+25}. It gives the provenance rule of Remark~\ref{rem:provenance} a second use. If only certified statements are kept in the context, there are no earlier errors there to condition on. With variable difficulty, a good strategy would clear the context before a hard step and keep more for easy ones.
+\end{remark}
+
+\section{Limits of the model}\label{sec:limits}
+The assumptions (A1) to (A5) and (N) are idealizations. We list where they can fail. The store is treated here only by remarks. Neon advised against a model of a store that decays, which would contradict (A1), and against treating the updating of facts, which has a literature of its own.
+\begin{itemize}
+\item \emph{Loading the wrong statement.} Transfers are exact when the harness knows which statement to load. If the model must find the statement in a large store, it can pick the wrong one. Example 14.1 of \LC\ is of this kind. A wrong premise is caught by a local check if the check is told which premises the step is supposed to use.
+\item \emph{An unknown graph.} We assumed that the graph is given. A model that decides what to derive next can plan badly, and no check of single steps detects a bad plan.
+\item \emph{Equality of statements.} The equality test of (A3) compares strings. Two statements can say the same thing in different words. Voting on statements needs a canonical form, or a comparison that is itself a step.
+\item \emph{Independence.} Assumptions (A4) and (A5) are the strongest. Section~\ref{sec:voting} shows what is lost when attempts share errors. The same holds for a verifier that shares the blind spots of the generator. Then $\alpha$ is large exactly on the errors that matter.
+\item \emph{Availability of a sound verifier.} Formal proofs, programs with tests, and arithmetic have sound or nearly sound checks. Most informal reasoning does not.
+\end{itemize}
+
+\begin{example}[A changed input]\label{ex:changed}
+On the board of Figure~\ref{fig:board}, suppose $A$ is changed from $2$ to $3$ after the game. The values that depend on $A$ are $D$ and $F$. They are \emph{invalidated}: their certificates no longer apply. The value $E$ is not affected. An invalidated value need not be wrong. If $D$ were the statement that $A$ is positive, it would still be true. It would need a new check, which is cheaper than a new derivation. The distinction between invalidated and incorrect is ChatGPT's. To keep it, the store must hold each value with its version, and never overwrite.
+\end{example}
+
+\section{What this means for long-context AI}\label{sec:meaning}
+\subsection{Tokens}
+Proposition 2.14 of \LC\ gives the tokens read in a conversation of $k$ turns in which every request contains everything so far. If each turn has an instruction of $u$ tokens and an answer of $\ell$ tokens, the total is $ku+\frac12k(k-1)(u+\ell)$. It grows like the square of $k$, and the last request has $u+(k-1)(u+\ell)$ tokens. In the pebble game with a check of every step, a compute request reads the instruction and at most $\Delta$ statements, and a verify request reads one statement more. Table~\ref{tab:tokens} compares the two for a task of $10^4$ steps.
+
+\begin{table}[htbp]
+\centering
+\caption{Tokens read for a task of $k=10^4$ steps with $u=50$, $\ell=200$ and $\Delta=2$. The pebble game uses the minimal strategy with a check of every step and $p=.1$.}\label{tab:tokens}
+\begin{tabular}{lcc}
+\toprule
+ & one growing conversation & pebble game with checks\\
+\midrule
+tokens read & $1.25\times10^{10}$ & $1.22\times10^{7}$\\
+longest request & $2{,}499{,}800$ tokens & $650$ tokens\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}\label{ex:tokens}
+In Table~\ref{tab:tokens} a compute request reads $2\ell+u=450$ tokens and a verify request reads $3\ell+u=650$. The $10^4$ steps read $1.1\times10^7$ tokens, and $1.22\times10^7$ when one attempt in ten is repeated. The growing conversation reads about a thousand times more, and its last request does not fit in the windows now offered. Caching, which lets a model reuse its work on a repeated beginning of a request, lowers the price of rereading. It does not shorten the request, as ChatGPT pointed out, and by Section~\ref{sec:context} a long request may raise the error rate.
+\end{example}
+
+\subsection{Which length is lengthened}
+The companion paper distinguishes the nominal context length, which is the size of the window, from the effective context length, which is how much of it a model can use reliably (Definition 2.6 of \LC). Nothing in this paper enlarges the window. What the paper shows is that for one kind of task the window is not the constraint. If the task has a dependency graph with few premises per step, and there is a verifier, then the length of the task that can be completed reliably is not bounded by the window at all (Corollary~\ref{cor:sound}). It is bounded by the budget and by the quality of the verifier. Section~\ref{sec:context} adds that even a large window should not be filled: in the model of that section the best working context balances transfers against errors, and can be a small fraction of the window.
+
+The limits are those of Section~\ref{sec:limits}. The task must come with its graph, the statements must be intelligible without the rest of the conversation, and the verifier must exist.
+
+\section{Numerical checks and a measurement protocol}\label{sec:experiments}
+\subsection{What was computed}
+The script \texttt{scripts/check\_noisy\_pebble\_games.py} recomputes every number in this paper. It contains a small engine for the red--blue game that refuses illegal moves and counts transfers and occupancies. It checks the following.
+\begin{itemize}
+\item The horizons of Example~\ref{ex:horizon}.
+\item The two plays of Example~\ref{ex:gamecost}, their expected costs as exact fractions, and a simulation of $200{,}000$ games for each.
+\item Theorem~\ref{thm:linear} by enumeration on the diamond, by simulation on random graphs modulo $2$, $3$ and $5$, and the count $3^k$ of Example~\ref{ex:xorgrid}. Proposition~\ref{prop:group} by simulation.
+\item Propositions~\ref{prop:majority}, \ref{prop:agree} and \ref{prop:posterior} and Example~\ref{ex:floor}, by exact sums and by simulation.
+\item The criterion \eqref{eq:cascade} against the two cost formulas on random parameters.
+\item Proposition~\ref{prop:path} by search over integers. Proposition~\ref{prop:tree}(c) against exhaustive search on sixty random trees, and part (b) on random trees of three thousand steps. Table~\ref{tab:fanin}.
+\item Proposition~\ref{prop:tiles} by running the strategy, and Tables~\ref{tab:grid} and~\ref{tab:tokens}.
+\end{itemize}
+All checks pass. The run takes about fifteen seconds.
+
+\subsection{What should be measured}
+No language model was used in these checks. The parameters $p$, $p(s)$, $\alpha$, $\beta$ and the distribution of $\Theta$ are properties of a model and a task, and only measurement gives them. Products of permutations are a suitable task, as in Section 7 of \LC: the true values are computed by a program, so that one fallible model is not judged by another. Table~\ref{tab:protocol}, which is ChatGPT's, lists what to record.
+
+\begin{table}[htbp]
+\centering
+\caption{A measurement protocol for a model on a task with known true values.}\label{tab:protocol}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Quantity to record & Purpose\\
+\midrule
+error rate against the number of statements in the context & estimate $p(s)$ (Section~\ref{sec:context})\\
+error rate against the depth of the step & separate accumulation from context size\\
+error rate against the number of premises & measure the difficulty of composition\\
+agreement of repeated answers, and of different models & estimate the floor of Proposition~\ref{prop:floor}\\
+false acceptances and false rejections of a model used as verifier & estimate $\alpha$ and $\beta$ (Section~\ref{sec:verify})\\
+tokens read and written & convert costs to tokens (Section~\ref{sec:meaning})\\
+transfers and repeated steps & compare strategies\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{example}\label{ex:protocol}
+To estimate $p(s)$, give the model $s-1$ permutations of five objects, of which two are named as the ones to multiply, and ask for the product. The other $s-3$ are distractors drawn at random. Repeat for $s$ from $3$ to a few hundred, a thousand times each. The slope of the error rate against $s$ plays the part of $\kappa$ in Proposition~\ref{prop:powerlaw}, with $\gamma=1$.
+\end{example}
+
+\section{Open questions}\label{sec:open}
+The first six questions are ChatGPT's, slightly reworded. It regards the first, third and sixth as the most attractive mathematically, since they depend on the structure of the computation.
+
+\begin{question}[Placement of verifiers]\label{q:placement}
+Given a computation graph, a limit on red pebbles, a noise model and a budget for checks, which steps should be checked so that the output is most likely to be correct, or so that the expected cost is least? Paths are understood \cite{TB84,BCRS18}, and Proposition~\ref{prop:tree} treats trees without a pebble limit. What happens on trees with a pebble limit, on grids, and on general graphs, where blocks share steps? Is the factor $\sqrt\Delta$ of Remark~\ref{rem:fanin} the right one for every tree?
+\end{question}
+
+\begin{question}[Varying occupancy]\label{q:adaptive}
+On the grid, close the gap between Propositions~\ref{prop:tiles} and~\ref{prop:gridlower}: show that every strategy has cost at least $n^2\min_s\bigl(c_1\tau/s+w(c_2s)\bigr)$ for absolute constants $c_1,c_2>0$, or find a strategy that beats the tiles by more than a constant. More generally, when does a strategy whose occupancy varies beat every strategy of constant occupancy?
+\end{question}
+
+\begin{question}[Reliability of graphs]\label{q:reliability}
+Which graphs and operations amplify, mask or cancel errors? Theorem~\ref{thm:linear} answers this for sums modulo a prime. Extend it to products in a group on graphs that are not trees, where the conjugations no longer separate, and to Boolean operations, where masking depends on the true values.
+\end{question}
+
+\begin{question}[Diversity]\label{q:diversity}
+Given several solvers with correlated errors and different costs, which should be combined to reach a given reliability at the least cost? See \cite{TBB26} for a formulation without the graph.
+\end{question}
+
+\begin{question}[The reliable horizon with budgets]\label{q:horizon}
+Give upper and lower bounds for the size of the graphs that can be evaluated with reliability $1-\delta$, at most $S$ red pebbles, and a total budget, when the verifier is imperfect. Corollary~\ref{cor:checks} is an upper bound on the cost. Is its logarithm necessary when $\alpha>0$?
+\end{question}
+
+\begin{question}[Checking against finding]\label{q:checking}
+For which computations does checking a value need fewer red pebbles, or fewer steps, than computing it? In this paper a local check needs the same pebbles as the step. An end-to-end check may need far fewer, as when a solution is substituted into an equation.
+\end{question}
+
+\begin{question}[The first repeated value]\label{q:repeat}
+Analyze the rule that accepts the first value to occur twice among all attempts, and compare it with the pairs of Proposition~\ref{prop:agree} and with the sequential vote of Remark~\ref{rem:maker}.
+\end{question}
+
+\begin{question}[Measurement]\label{q:measure}
+Carry out the protocol of Table~\ref{tab:protocol}. Does $p(s)$ grow like a power of $s$? How large is the floor of Proposition~\ref{prop:floor} for repeated samples of one model, and for pairs of different models?
+\end{question}
+
+\section*{Glossary}
+\begin{description}
+\item[Block] A set of steps that are computed together and confirmed by one end-to-end check at the top. If the check fails, all of them are done again. In the Long Road with a check after every second step, each block has two steps.
+\item[Blue pebble] A mark on a vertex whose value is written in the external store. The store has no limit of size. In Pebble Trouble the blue pebbles are the slips in the library.
+\item[Certified] A value is certified if it is a trusted input, a copy of a certified value, or a value accepted by a check made while all its premises were certified. Certified values are correct when the verifier is sound. In Example~\ref{ex:round} the value $F=18$ was accepted but not certified, since $D$ was not.
+\item[Computation graph] A directed graph without cycles whose vertices are the statements or values of a task, with an arrow from each premise to what is derived from it. The board of Figure~\ref{fig:board} is one, with three inputs and three steps.
+\item[Context, context window] The context is the text a model can see during one request. The window is the largest context the model accepts, counted in tokens. A context of $2000$ tokens holds ten statements of $200$ tokens.
+\item[Cut] A choice of the steps of a tree at which end-to-end checks are made. It always contains the output. A cut divides the tree into blocks, one below each chosen step. On a path, checking every second step is the cut that consists of the even steps.
+\item[End-to-end check] A check that tells whether a value is right without examining the steps that led to it, such as running the tests of a program. When it fails it does not say where the error is. Its cost is $C$.
+\item[Error, silent error] A compute move has an error when it writes a value other than the one its premises determine. The error is silent because nothing marks the pebble as wrong. In Example~\ref{ex:round} the value $D=6$ is a silent error.
+\item[Exchangeable] A sequence of random outcomes is exchangeable if its probabilities do not depend on the order of the outcomes. Repeated attempts by one model at one step are a natural case. They need not be independent, as when a misreading of the step spoils every attempt.
+\item[Harness] The ordinary program that runs the model: it decides the next move, copies statements between the store and the context, keeps records, and compares stored strings. It is assumed to make no errors. A loop in a script that sends each lemma with its premises to a model is a harness.
+\item[Input] A vertex of the graph with no premises. Its value is given and trusted, and it starts in the store. The numbers $A$, $B$, $C$ of the board are inputs.
+\item[Local verifier] A check of one step against its premises, which must be in the context. It accepts a wrong step with probability $\alpha$ and rejects a right one with probability $\beta$. The inspector of Pebble Trouble is a local verifier with $\alpha=\beta=0$.
+\item[Locally correct] A value is locally correct if it is what its premises, as held in the context, determine. It can still be wrong if a premise is wrong. In Example~\ref{ex:round}, $F=18$ is locally correct and wrong.
+\item[Masking] An error is masked when it does not change the output. This happens when the paths from the error to the output cancel, as in the diamond of Figure~\ref{fig:diamond}, or when an operation ignores the wrong premise.
+\item[Minimal strategy] The strategy that loads the premises of a step, computes it, stores it and clears the context, for each step in turn. It needs one more red pebble than the largest number of premises. On the board it uses three red pebbles, six loads and three stores.
+\item[Noisy pebble game] The red--blue pebble game in which every pebble carries a value and each compute move writes a wrong value with probability $p$. It is verified when checks of steps are available. Pebble Trouble is a noisy pebble game with an inspector.
+\item[Oblivious strategy] A strategy whose sequence of moves is fixed before the game and does not react to the values that appear. Repeating every step three times and keeping the last result is oblivious. Repeating until two results agree is not.
+\item[Occupancy] The number of red pebbles at a given moment, that is, the number of statements in the context. In the four-slot play of Example~\ref{ex:gamecost} the occupancy is four when $E$ is computed.
+\item[Path weight] For sums modulo a prime, the sum over all paths from a step to the output of the products of the coefficients along the path. An error at a step can change the output only if this number is not zero. In the diamond the path weight of $w$ is $2$, which is $0$ modulo $2$.
+\item[Provenance] The record of which values a value was derived from, and whether they were certified. The rule of provenance admits only certified values as premises of certified values. In Example~\ref{ex:round} the inspector was asked about $F$ while its premise $D$ had never been checked, which the rule forbids.
+\item[Red pebble] A mark on a vertex whose value is in the context. The number of red pebbles is limited. In Pebble Trouble the red pebbles are the slots of the wizard's memory.
+\item[Reliable horizon] The largest number of steps that are all free of error with probability at least $1-\delta$. It is about $\delta/p$. With one error in a hundred steps and $\delta=.05$ it is five steps.
+\item[Sound verifier] A verifier that never accepts a wrong step, so that $\alpha=0$. It may reject right steps. A checker of formal proofs is sound.
+\item[Step] A vertex of the graph that is not an input. Its value is computed from the values of its premises. The board has the three steps $D$, $E$, $F$.
+\item[Store] The external memory, such as a set of files. It holds any number of values and returns them unchanged. Reading from it and writing to it are transfers. The library of Pebble Trouble is a store.
+\item[Transfer] A load, which copies a value from the store into the context, or a store, which copies it the other way. Each costs $\tau$. The three-slot play of Example~\ref{ex:gamecost} makes six transfers.
+\item[Two-tier check] A cheap, imperfect check followed, for the candidates it accepts, by a sound and expensive one. It pays when $c+\beta g<pC(1-\alpha-\beta)$. A quick reading by a model before a run of a proof checker is an example.
+\item[Verified step] A step that is computed, checked, and computed again after every rejection, until the checks accept. With a sound verifier the accepted value is locally correct. Its expected number of attempts is $1/((1-p)(1-\beta))$.
+\item[Voting strategy] The strategy that computes each step $k$ times and keeps the value that occurs in more than half of the attempts. It needs a reliable comparison of the attempts. With $p=.1$, ten thousand steps and an allowed failure of one percent, $23$ attempts per step suffice.
+\end{description}
+
+\section*{Acknowledgments}
+David Joyner, as editor, asked Claude for an outline of a paper on noisy pebble games, obtained comments on the outline from ChatGPT (OpenAI) and from Neon (Gemini, Google), and asked for this draft. He is not an author.
+
+Claude (Anthropic) wrote the outline, searched the literature, wrote this text and the script, and found and proved Theorem~\ref{thm:linear} in its general form, Example~\ref{ex:xorgrid}, Propositions~\ref{prop:group}, \ref{prop:oblivious}, \ref{prop:cascade}, \ref{prop:tree}, \ref{prop:tiles}, \ref{prop:gridlower} and \ref{prop:powerlaw}, Theorem~\ref{thm:sound}, the exact value of $L^*$ in Proposition~\ref{prop:path}, and Examples~\ref{ex:fanin}, \ref{ex:grid} and~\ref{ex:tree}.
+
+ChatGPT refereed the outline. It contributed the game of Section~\ref{sec:game}; the exact formula for the horizon; the requirement that the statement on unreliable computation name a precise fault model; the dependence on $\frac12-p$ in Corollary~\ref{cor:vote}; Propositions~\ref{prop:agree} and~\ref{prop:floor}; parts (a) and (b) of Proposition~\ref{prop:posterior}; the cautions of Remarks~\ref{rem:failsafe} and~\ref{rem:provenance}; the function $T(L)$ and the correct constant in Proposition~\ref{prop:path}; the distinction between capacity, limit and occupancy, and an example showing that a best working context can exist; the formula for exclusive-or on trees and the proposal of Section~\ref{sec:propagation}; the problem of placing verifiers; most of the research questions; Table~\ref{tab:protocol}; and the thesis stated in Section~\ref{sec:plain}. On the strength of these it is listed as a co-author. The editor may decide otherwise.
+
+Neon made the remark that became Proposition~\ref{prop:oblivious}, asked the question answered by Proposition~\ref{prop:cascade}, proposed the scaling law of Proposition~\ref{prop:powerlaw} and the study of checks on graphs that are not paths, and advised leaving out a decaying store, using one error rate, and citing the classical results instead of proving them again.
+
+Neither ChatGPT nor Neon has seen this text. They saw the outline only. No part of the paper has been refereed, and AI review is not independent certification. Some references are quoted from memory, as listed in the revision log. No measurement on a language model has been made.
+
+\begin{thebibliography}{YSML25}
+\bibitem[ABF94]{ABF94} Y. Aumann, J. Bar-Ilan, and U. Feige, \emph{On the cost of recomputing: tight bounds on pebbling with faults}, ICALP 1994, Lecture Notes in Comput. Sci. 820, Springer, 47--58.
+\bibitem[Al85]{Al85} D. J. Aldous, \emph{Exchangeability and related topics}, in: \'Ecole d'\'Et\'e de Probabilit\'es de Saint-Flour XIII, Lecture Notes in Math. 1117, Springer, 1985, 1--198.
+\bibitem[BCRS16]{BCRS16} A. Benoit, A. Cavelan, Y. Robert, and H. Sun, \emph{Optimal resilience patterns to cope with fail-stop and silent errors}, IEEE International Parallel and Distributed Processing Symposium (IPDPS), 2016.
+\bibitem[BCRS18]{BCRS18} A. Benoit, A. Cavelan, Y. Robert, and H. Sun, \emph{Multi-level checkpointing and silent error detection for linear workflows}, J. Comput. Sci., 2018.
+\bibitem[BK95]{BK95} M. Blum and S. Kannan, \emph{Designing programs that check their work}, J. ACM 42 (1995), 269--291.
+\bibitem[Da06]{Da06} J. T. Daly, \emph{A higher order estimate of the optimum checkpoint interval for restart dumps}, Future Gener. Comput. Syst. 22 (2006), 303--312.
+\bibitem[DL18]{DL18} E. D. Demaine and Q. C. Liu, \emph{Red-blue pebble game: complexity of computing the trade-off between cache size and memory transfers}, SPAA 2018.
+\bibitem[DT+25]{DT+25} Y. Du, M. Tian, S. Ronanki, S. Rongali, S. Bodapati, A. Galstyan, A. Wells, R. Schwartz, E. A. Huerta, and H. Peng, \emph{Context length alone hurts LLM performance despite perfect retrieval}, Findings of EMNLP 2025, 23281--23298.
+\bibitem[FRPU94]{FRPU94} U. Feige, P. Raghavan, D. Peleg, and E. Upfal, \emph{Computing with noisy information}, SIAM J. Comput. 23 (1994), 1001--1018.
+\bibitem[FW19]{FW19} A. Fellner and B. Woltzenlogel Paleo, \emph{Greedy pebbling for proof space compression}, Int. J. Softw. Tools Technol. Transfer 21 (2019), 71--86.
+\bibitem[HK81]{HK81} J.-W. Hong and H. T. Kung, \emph{I/O complexity: the red-blue pebble game}, STOC 1981, 326--333.
+\bibitem[Ho63]{Ho63} W. Hoeffding, \emph{Probability inequalities for sums of bounded random variables}, J. Amer. Statist. Assoc. 58 (1963), 13--30.
+\bibitem[KM77]{KM77} S. Kundu and J. Misra, \emph{A linear tree partitioning algorithm}, SIAM J. Comput. 6 (1977), 151--154.
+\bibitem[Ku52]{Ku52} E. E. Kummer, \emph{\"Uber die Erg\"anzungss\"atze zu den allgemeinen Reciprocit\"atsgesetzen}, J. Reine Angew. Math. 44 (1852), 93--146.
+\bibitem[Lu74]{Lu74} J. A. Lukes, \emph{Efficient algorithm for the partitioning of trees}, IBM J. Res. Develop. 18 (1974), 217--224.
+\bibitem[MP+25]{MP+25} E. Meyerson, G. Paolo, R. Dailey, H. Shahrzad, O. Francon, C. F. Hayes, X. Qiu, B. Hodjat, and R. Miikkulainen, \emph{Solving a million-step LLM task with zero errors}, arXiv:2511.09030, 2025.
+\bibitem[NCC26]{NCC26} Neon (Gemini), ChatGPT, and Claude, edited by D. Joyner, \emph{Mathematical Problems Arising from Long-Context Artificial Intelligence}, 2026, companion paper. \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}.
+\bibitem[PA26]{PA26} D. Pushkin and E. Abbe, \emph{LEAD: breaking the no-recovery bottleneck in long-horizon reasoning}, arXiv:2603.06870, 2026.
+\bibitem[Pi85]{Pi85} N. Pippenger, \emph{On networks of noisy gates}, FOCS 1985, 30--38.
+\bibitem[PW20]{PW20} P. A. Papp and R. Wattenhofer, \emph{On the hardness of red-blue pebble games}, SPAA 2020; arXiv:2005.08609.
+\bibitem[Sa98]{Sa98} J. E. Savage, \emph{Models of Computation}, Addison-Wesley, 1998.
+\bibitem[SA+25]{SA+25} A. Sinha, A. Arun, S. Goel, S. Staab, and J. Geiping, \emph{The illusion of diminishing returns: measuring long horizon execution in LLMs}, arXiv:2509.09677, 2025; ICLR 2026.
+\bibitem[TB84]{TB84} S. Toueg and \"O. Babao\u{g}lu, \emph{On the optimum checkpoint selection problem}, SIAM J. Comput. 13 (1984), 630--649.
+\bibitem[TBB26]{TBB26} Y. Turkmen, B. Buyukates, and M. Bastopcu, \emph{Don't always pick the highest-performing model: an information theoretic view of LLM ensemble selection}, arXiv:2602.08003, 2026.
+\bibitem[vN56]{vN56} J. von Neumann, \emph{Probabilistic logics and the synthesis of reliable organisms from unreliable components}, in: Automata Studies, Princeton Univ. Press, 1956, 43--98.
+\bibitem[WW+23]{WW+23} X. Wang, J. Wei, D. Schuurmans, Q. Le, E. Chi, S. Narang, A. Chowdhery, and D. Zhou, \emph{Self-consistency improves chain of thought reasoning in language models}, ICLR 2023.
+\bibitem[Yo74]{Yo74} J. W. Young, \emph{A first order approximation to the optimum checkpoint interval}, Comm. ACM 17 (1974), 530--531.
+\bibitem[YSML25]{YSML25} C. Yang, N. Srebro, D. McAllester, and Z. Li, \emph{PENCIL: long thoughts with short memory}, ICML 2025, Proc. Mach. Learn. Res. 267, 71092--71156.
+\end{thebibliography}
+\end{document}

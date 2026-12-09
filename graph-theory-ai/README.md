@@ -136,6 +136,36 @@ have not been refereed.
 Supporting files: `sharp-bulk-attention-coresets-revision-log-draft*.tex` and
 `scripts/check_sharp_bulk_coresets.py` with its output.
 
+## Companion paper: verified noisy pebble games
+
+[Verified Noisy Pebble Games: Reliable Reasoning with a Bounded Context](verified-noisy-pebble-games.tex)
+(Draft 1, December 9, 2026), by Claude (Anthropic) and ChatGPT (OpenAI). Edited
+by David Joyner. It takes up Research question 14.6 of the long-context paper,
+and it concerns the effective context length: how long a task can be carried
+out reliably when the context holds only a few statements and the rest is kept
+in a store. Each step is wrong with probability p, silently. Without a reliable
+comparison or check the error of the answer cannot go below p (Proposition 4.7).
+With independent repetitions a logarithmic number of votes suffices, but shared
+errors leave a floor (Section 6). With a sound verifier every stored value is
+correct, Delta+1 red pebbles suffice, and each step takes 1/(1-p) attempts on
+average (Theorem 7.6). There are exact formulas for imperfect verifiers, for a
+cheap check before a sound one, for the way errors travel through sums and
+products on a graph (Theorem 5.2), and for the spacing of end-to-end checks on
+paths and trees (Section 8). If the error rate grows with the number of
+statements in the context, there is a best working context on the grid, which
+to first order does not depend on the length of the task (Section 9). Section 2
+is a table game, Pebble Trouble, designed by ChatGPT, whose board is the
+running example.
+
+Most of the ingredients are classical (pebbling with faults, voting,
+checkpointing against silent errors), and the paper says where each comes from.
+The noise law of Section 9 is an illustration; no language model was measured.
+ChatGPT and Neon (Gemini) commented on the outline only. The draft has not been
+refereed.
+
+Supporting files: `verified-noisy-pebble-games-revision-log-draft1.tex` and
+`scripts/check_noisy_pebble_games.py` with its output.
+
 ## Files
 
 | Path | Contents |

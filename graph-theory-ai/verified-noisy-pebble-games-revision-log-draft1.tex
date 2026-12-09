@@ -1,0 +1,79 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\title{Revision log: Verified Noisy Pebble Games:\\Reliable Reasoning with a Bounded Context\\Draft 1}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 9, 2026}
+\sloppy
+\begin{document}
+\maketitle
+\section{Occasion}
+Research question 14.6 of the long-context paper asks for a study of noisy pebble games. David Joyner asked Claude for a detailed outline of a paper on them. He then sent the outline to ChatGPT (OpenAI) and to Neon (Gemini, Google), sent their comments back, asked Claude to assess them and integrate what it agreed with, and then asked Claude to start the paper. This is the first draft. Neither ChatGPT nor Neon has seen it.
+
+\section{What the draft contains}
+Fourteen parts: an introduction with literature review and notation; a table game (Section 2); background; the noisy game, the reliable horizon and an impossibility statement (Section 4); exact formulas for the propagation of errors (Section 5); voting and its limits (Section 6); verification and provenance (Section 7); end-to-end checks on paths and trees (Section 8); noise that grows with the context (Section 9); limits; consequences in tokens; numerical checks and a measurement protocol; open questions; a glossary of 29 entries. The script \texttt{scripts/check\_noisy\_pebble\_games.py} recomputes every number, and its output is saved beside it.
+
+\section{Response to ChatGPT's report on the outline}
+\begin{itemize}
+\item \emph{Formulas checked.} The accepted-answer error $p\alpha^j/((1-p)(1-\beta)^j+p\alpha^j)$, the expected number of candidates, the agreeing-pair formula, the voting figures $3.176\%$ and $12.858\%$, the toy optimum at five pebbles, the exclusive-or formula for trees, and the coin totals $21$ and $17$ of its game were all reproduced before writing.
+\item \emph{Corrections accepted.} The outline had the error after $j$ checks as about $p\alpha^j$; the exact formula is now Proposition 7.3. The outline's impossibility claim was too general; Proposition 4.7 is stated for oblivious strategies with noise in the compute moves only. The probability $(1-p)^m$ is now described as the probability of no error, not of a correct answer. The checkpoint interval is $\sqrt{C/(gp)}$ to leading order, not $\sqrt{2C/p}$; a search confirmed that the factor $\sqrt2$ belongs to failures that are noticed at once (Remark 8.4). The claim of an interior optimum is no longer asserted in general; Section 9 separates capacity, limit and occupancy as asked.
+\item \emph{Additions accepted.} The game (Section 2), the section on propagation, the placement of verifiers, the measurement table, the research questions, the distinction between invalidated and incorrect values.
+\item \emph{The game was changed.} With the original costs (two coins per transfer, two error faces at four slots) the four-slot play costs $19.7$ coins against $22.8$ and always wins, so the board did not show the trade-off it was meant to show. Transfers now cost one coin and the rule at four slots is three faces, which gives $16.8$ against $17.2$. The dungeon master and the three larger boards are kept. The game has not been play-tested.
+\item \emph{Not followed.} The outline order proposed by ChatGPT put correlated errors with voting and gave verifier placement its own section; the draft does the same but keeps the long-context section short and after the theory. The reference ``When Does Reasoning Age?'' (EMNLP 2026) could not be found by search and is not cited. ChatGPT asked for the details of the Pushkin--Abbe reference; it is arXiv:2603.06870.
+\item \emph{Placement on paths.} ChatGPT proposed a new optimal-verification theorem for paths. A search showed that chains are treated in the literature on silent errors by dynamic programming. The draft says so and puts its effort into trees.
+\end{itemize}
+
+\section{Response to Neon's comments on the outline}
+\begin{itemize}
+\item \emph{Cut the section on a decaying or changing store.} Followed in substance: Section 10 has remarks and one example, and no model.
+\item \emph{One error rate.} Followed. Loads and stores are exact by assumption (A1).
+\item \emph{Cite classical results instead of proving them.} Followed for the noisy voter and the logarithmic lower bound. The checkpoint formula is derived in a few lines, because the constant depends on the model.
+\item \emph{Checks on graphs that are not paths.} Proposition 8.5 and Example 8.7 treat trees. General graphs are left open.
+\item \emph{A scaling law for the best working context.} Proposition 9.6, with the reservation that it is a first-order statement about an upper bound. The two-sided statement asked for is not proved; see Research question 13.2.
+\item \emph{Two-tier verification.} Proposition 7.10.
+\item \emph{Fold the long-context section into the introduction.} Partly followed: the motivation is in the introduction and the cost table for the grid is in Section 9, but a short Section 11 on tokens is kept, as in the companion papers.
+\end{itemize}
+
+\section{New mathematics in the draft, and how it was checked}
+\begin{itemize}
+\item Theorem 5.2 (sums modulo a prime, path weights): proved; checked by enumeration on the diamond and by simulation on random graphs modulo $2$, $3$, $5$.
+\item Example 5.5 ($3^k$ effective steps in the exclusive-or grid of side $2^k$): proved from Kummer's theorem; checked by count for $k\leq6$.
+\item Proposition 5.6 (products in a group on a tree): proved; checked by simulation for the symmetric group on three letters.
+\item Theorem 7.6 and Corollary 7.7 (sound verifier, $\Delta+1$ pebbles): proved. The expected costs of the game are instances and were simulated.
+\item Proposition 7.10 (two-tier criterion): proved; compared with the two cost formulas on $200{,}000$ random parameter sets.
+\item Proposition 8.2 (exact $L^*$): proved; compared with a search over integers.
+\item Proposition 8.5 (trees): proved. Part (c) was compared with exhaustive search on sixty random trees, part (b) on random trees of $3000$ steps.
+\item Proposition 9.4 (tiles on the grid): proved; the strategy was run in an engine that refuses illegal moves.
+\item Proposition 9.5 (lower bound on the grid): proved from the partition lemma of Hong and Kung. \textbf{The lemma is quoted from secondary sources.} See below.
+\end{itemize}
+The script reports that all checks pass. Simulation does not prove a formula. The proofs have not been read by anyone else.
+
+\section{Sources}
+\subsection*{Found and confirmed by web search on December 9, 2026}
+Aumann, Bar-Ilan and Feige (ICALP 1994; abstract only); Benoit, Cavelan, Robert and Sun (IPDPS 2016; the explanation of the factor $\sqrt2$ is from a related paper of the same group, seen as a search excerpt); the existence of dynamic programming algorithms for linear chains with silent errors (search excerpts); Du et al.\ (Findings of EMNLP 2025, pages confirmed); Fellner and Woltzenlogel Paleo (2019, volume and pages confirmed); Meyerson et al.\ (arXiv:2511.09030; authors confirmed; the description of first-to-ahead-by-$k$ voting and of the cost of order $n\ln n$ is from summaries); Pushkin and Abbe (arXiv:2603.06870); Sinha et al.\ (arXiv:2509.09677); Turkmen, Buyukates and Bastopcu (arXiv:2602.08003); Yang, Srebro, McAllester and Li (PMLR 267, pages confirmed); Papp and Wattenhofer (arXiv:2005.08609, title confirmed). None of these papers was read in full.
+
+\subsection*{Quoted from memory and not checked}
+Aldous 1985; Blum and Kannan 1995; Daly 2006; Demaine and Liu 2018; Feige, Raghavan, Peleg and Upfal 1994; Hoeffding 1963; Kundu and Misra 1977; Kummer 1852; Lukes 1974; Pippenger 1985; Savage 1998; Toueg and Babao\u{g}lu 1984; von Neumann 1956; Wang et al.\ 2023; Young 1974. The authors of the journal paper cited as [BCRS18] are given from memory, and its volume and pages are omitted. Bibliographic details of all of these should be verified before publication.
+
+\subsection*{The partition lemma of Hong and Kung}
+Proposition 9.5 uses the lemma in the form: a strategy with at most $S$ red pebbles and $Q$ transfers gives a division of the vertices into $h$ sets, each with a dominator set of at most $2S$ vertices, with $Q\geq S(h-1)$. This form was taken from the statements of the lemma in several later papers found by search. The original paper was not consulted. A referee should check the lemma, and that the conventions of the game here (inputs blue at the start, outputs blue at the end, no sliding) are those of the lemma.
+
+\subsection*{Not found}
+``When Does Reasoning Age? Survival Analysis of Step-Level Error Hazard in LLM Chains'', named in ChatGPT's report. A source for the statement that a related checkpoint scheduling problem is NP-complete was seen as a search excerpt without its authors, and the statement was left out of the paper.
+
+\section{Known gaps}
+\begin{itemize}
+\item No measurement on a language model. The noise law $p(s)=p_0+\kappa s^\gamma$ is an illustration.
+\item Section 9 does not prove that the tile strategies are optimal up to constants when the occupancy may vary. The lower bound of Proposition 9.5 charges every step at the least occupancy.
+\item Section 8 assumes (N), no masking. Without it the stated costs are upper bounds.
+\item Assumptions (A4) and (A5), independence, are strong. Section 6 treats shared errors for voting only. Shared errors between a generator and a verifier are discussed in words in Section 10.
+\item The claim that the elementary results listed in Section 1.3 are not in the literature rests on a search of a few hours, not on a specialist's knowledge.
+\item The time bound $O(n^2)$ in Proposition 8.5(c) is given with a one-line justification.
+\end{itemize}
+
+\section{Use of AI}
+The outline, the text, the proofs and the script are by Claude. The contributions of ChatGPT and Neon to the outline are listed in the Acknowledgments of the paper. Claude compiled the paper with pdflatex (29 pages, no errors, no overfull boxes, no undefined references) and inspected two pages of the output. AI review is not independent certification.
+\end{document}
