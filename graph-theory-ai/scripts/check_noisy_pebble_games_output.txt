@@ -1,0 +1,128 @@
+A. Reliable horizon (Section 4)
+   [ok] p=0.01, delta=0.05: H=5
+   [ok] p=0.01, delta=0.5: H=68
+   [ok] p=0.001, delta=0.05: H=51
+   [ok] p=0.001, delta=0.5: H=692
+   [ok] p=0.0001, delta=0.05: H=512
+   .99^3 = 0.970299
+B. Pebble Trouble board (Section 2)
+   three pebbles: loads 4, stores 2, max red 3, occupancies {3: 3}, expected cost 16.80
+   four pebbles : loads 3, stores 1, max red 4, occupancies {3: 2, 4: 1}, expected cost 17.20
+   [ok] three: 16.8, four: 17.2 with three error faces at four slots
+   four-pebble cost for 1..5 error faces at four slots: [14.8, 15.7, 17.2, 20.2, 29.2]
+   [ok] crossover between two and three faces
+   [ok] original design (transfers cost 2, two error faces): three 22.8, four 19.7
+   simulation: three 16.799, four 17.213
+   [ok] simulation agrees
+   without verification, P(F correct) <= (5/6)^3 = 0.5787 (three pebbles)
+C. Error propagation (Section 5)
+   diamond, XOR, p=0.1: m*=3, exact 0.244000, formula 0.244000, four-vertex path formula 0.295200
+   [ok] diamond
+   random DAG mod 2: 14 vertices, m*=3, simulated 0.1810, formula 0.1820
+   [ok] random DAG mod 2
+   random DAG mod 3: 14 vertices, m*=8, simulated 0.3902, formula 0.3922
+   [ok] random DAG mod 3
+   random DAG mod 5: 14 vertices, m*=12, simulated 0.5357, formula 0.5334
+   [ok] random DAG mod 5
+   [ok] XOR grid of side 2: 3 of 4 vertices can affect the output (3^1=3)
+   [ok] XOR grid of side 4: 9 of 16 vertices can affect the output (3^2=9)
+   [ok] XOR grid of side 8: 27 of 64 vertices can affect the output (3^3=27)
+   [ok] XOR grid of side 16: 81 of 256 vertices can affect the output (3^4=81)
+   [ok] XOR grid of side 32: 243 of 1024 vertices can affect the output (3^5=243)
+   [ok] XOR grid of side 64: 729 of 4096 vertices can affect the output (3^6=729)
+   side 32, p=0.01: P(wrong) = 0.4963; a tree with 1024 steps: 0.5000; bound 1-(1-p)^1024 = 1.0000
+   side 32, p=0.001: P(wrong) = 0.1926; if all 1024 steps counted: 0.4356
+   Enchanted Forest (XOR tree, 7 steps, p=1/6): 0.4707
+   S_3 products on a binary tree, 7 steps, p=0.05: simulated 0.2924, formula 0.2929
+   [ok] group tree
+D. Repetition and voting (Section 6)
+   [ok] k=5, p=0.16: exact 3.176e-02 <= Hoeffding 3.147e-01
+   [ok] k=11, p=0.2: exact 1.165e-02 <= Hoeffding 1.381e-01
+   [ok] k=45, p=0.1: exact 4.509e-12 <= Hoeffding 5.574e-07
+   n=10^4, delta=0.01, p=0.1: bound gives k=45; exact binomial needs k=23
+   agreeing pairs: P(wrong)=0.1379 (simulated 0.1350); pairs needed 21.55 (simulated 21.55)
+   [ok] agreement formula
+   [ok] bound q_max(1-q0)/q0^2
+   shared misconception 0.1, p=0.16, k=5: independent 0.03176, with misconception 0.12858
+   shared misconception 0.1, p=0.16, k=25: independent 0.00003, with misconception 0.10003
+   shared misconception 0.1, p=0.16, k=101: independent 0.00000, with misconception 0.10000
+   [ok] ChatGPT's figures 3.176% and 12.858%
+E. Verification (Section 7)
+   p=0.2, alpha=0.1, beta=0.05, j=2: error 0.002762 (sim 0.002740); candidates 1.3812 (sim 1.3808); checks 2.4586 (sim 2.4581)
+   [ok] verified-candidate formulas
+   n=10^4, delta=0.01: j=6 checks suffice; candidates per step 1.700, checks per step 7.585
+   two-tier check: direct 7.500, with cheap pre-check 6.711; c+beta*g=0.250 < p*C*(1-alpha-beta)=0.850
+   [ok] two-tier criterion on 200000 random parameter sets
+F. End-to-end checks and where to place them (Section 8)
+   g=1, C=50, p=0.001: L*=199.94, best integer 200, sqrt(C/(g p))=223.6, cost per step 1.5269
+   [ok] integer optimum next to L*
+   g=1, C=5, p=0.01: L*=19.94, best integer 20, sqrt(C/(g p))=22.4, cost per step 1.5283
+   [ok] integer optimum next to L*
+   g=1, C=2, p=0.1667: L*=2.46, best integer 3, sqrt(C/(g p))=3.5, cost per step 2.8800
+   [ok] integer optimum next to L*
+   g=1, C=200, p=0.0001: L*=1317.71, best integer 1318, sqrt(C/(g p))=1414.2, cost per step 1.3140
+   [ok] integer optimum next to L*
+   [ok] the Long Road: T(1)=3.6, T(2)=T(3)=2.88
+   [ok] dynamic program equals exhaustive search on 60 random trees
+   path of 2000 steps: optimum 3053.8; n*min T = 3053.8
+   random tree, fan-in 2, n=3000: lower bound 4581, optimum 4595, greedy cut L=100: 4742, its bound 5139
+   random tree, fan-in 3, n=3000: lower bound 4581, optimum 4602, greedy cut L=100: 4784, its bound 5139
+   [ok] greedy cut: block sizes in [L, Delta(L-1)+1], cost between optimum and bound
+   fan-in example: spine of 4 steps, each with d hanging paths of s steps (g=1, C=50, p=0.001)
+     d=  1, s=200, n=804: optimum per step 1.5269; min T = 1.5269; overhead ratio 1.00
+     d=  4, s=100, n=1604: optimum per step 1.5922; min T = 1.5269; overhead ratio 1.12
+     d= 16, s= 50, n=3204: optimum per step 1.8910; min T = 1.5269; overhead ratio 1.69
+     d= 64, s= 25, n=6404: optimum per step 2.6631; min T = 1.5269; overhead ratio 3.16
+     d=256, s= 12, n=12292: optimum per step 4.4543; min T = 1.5269; overhead ratio 6.56
+G. Context-dependent noise on the grid (Section 9)
+   n=12, tile side 1: transfers 432 (bound 432), max red 3, lower bound for that many red pebbles 9.0
+   n=12, tile side 2: transfers 240 (bound 252), max red 4, lower bound for that many red pebbles 5.0
+   n=12, tile side 3: transfers 160 (bound 176), max red 5, lower bound for that many red pebbles 2.2
+   n=12, tile side 4: transfers 117 (bound 135), max red 6, lower bound for that many red pebbles 0.0
+   n=12, tile side 6: transfers 72 (bound 92), max red 8, lower bound for that many red pebbles -3.5
+   n=12, tile side 12: transfers 25 (bound 47), max red 14, lower bound for that many red pebbles -11.4
+   [ok] tile strategy is legal; transfers = 2b t^2 + 2n(t-1) - (t-1)^2 + 1 <= t^2(4b-1); at most b+2 red pebbles
+   n=120 (14400 steps), tau=1, g+c=2, p(s)=0.01+0.005 s
+     tile  red  p(red)  transfers  cost      cost/step  bound/step
+        1    3  0.025      43200      72738  5.051     5.051
+        2    4  0.030      25080      54657  3.796     3.812
+        3    5  0.035      17440      47114  3.272     3.295
+        4    6  0.040      13320      43117  2.994     3.021
+        5    7  0.045      10752      40685  2.825     2.854
+        6    8  0.050       9000      39076  2.714     2.744
+        8   10  0.060       6765      37141  2.579     2.612
+       10   12  0.070       5400      36089  2.506     2.541
+       12   14  0.080       4480      35493  2.465     2.500
+       15   17  0.095       3552      35068  2.435     2.472
+       20   22  0.120       2616      35013  2.431     2.470
+       24   26  0.140       2145      35285  2.450     2.491
+       30   32  0.170       1672      35997  2.500     2.542
+       40   42  0.220       1197      37700  2.618     2.663
+       60   62  0.320        720      42537  2.954     3.008
+      120  122  0.620        241      74565  5.178     5.296
+   best tile side 20; approximation (4 tau/((g+c) kappa gamma))^(1/(1+gamma)) = 20.0
+   [ok] interior optimum, bound holds
+   continuous minimizer of the bound: 17.6
+   gamma=1, kappa=0.001: minimizer 42.0, approximation 44.7
+   gamma=2, kappa=0.0001: minimizer 19.9, approximation 21.5
+   gamma=0.5, kappa=0.02: minimizer 29.1, approximation 34.2
+H. The binary tree with part of the work kept in the context (Section 9)
+     k   red  transfers  cost(kappa=.005)  cost(kappa=.05)
+      0    3       2559        4657.5        4994.7
+      1    3       2047        4145.5        4482.7
+      2    4       1535        3636.2        4009.3
+      3    5       1279        3384.2        3813.8
+      4    6       1151        3261.0        3760.1
+      5    7       1087        3202.2        3780.5
+      6    8       1055        3175.5        3841.6
+      7    9       1039        3164.9        3927.1
+      8   10       1031        3162.4        4029.4
+      9   11       1027        3164.0        4145.2
+     10   12       1025        3167.6        4273.8
+   [ok] three red pebbles suffice at k=0 and h+2 at k=h
+   best k: 8 for kappa=.005, 4 for kappa=.05
+I. Tokens (Section 11)
+   one growing conversation: 1.250e+10 tokens read, last request 2499800 tokens
+   pebbling with a check of every step: 1.100e+07 tokens read before retries, 1.222e+07 with p=0.1; longest request 650 tokens; ratio 1023
+   [ok] token counts
+ALL CHECKS PASSED
