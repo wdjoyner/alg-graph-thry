@@ -64,5 +64,32 @@ H. Version 2.1: the apprentice's board, paid forgets, and a small retry limit
   [ok] blocks-of-5: the forecast counts the forgets correctly
   [ok] 3-slot-verified with a limit of 2 attempts gives up in 0.0811 of games (exact 1 - (35/36)^3 = 0.0810)
   [ok] a road on which every compute fails: every player gives up, and none raises an error
+I. Version 2.2: the Enchanted Forest (Neon), 50,000 games per player
+  [ok] forest: the least cost over all 64 cuts is 522/25 = 20.88, reached by 5 cuts; plan_tree finds ('B1', 'B2', 'R') and counts 5
+  [ok] forest: every step 25.20, root only 32.25, lower bound 7 x 2.88 = 20.16
+     best-cut     coins  20.8825 (expected 20.8800, standard error 0.0361)
+  [ok] forest, best-cut: coins within 4 standard errors of 20.8800; every chest opened
+     greedy-L2    coins  20.8825 (expected 20.8800, standard error 0.0361)
+  [ok] forest, greedy-L2: coins within 4 standard errors of 20.8800; every chest opened
+     every-step   coins  25.2019 (expected 25.2000, standard error 0.0174)
+  [ok] forest, every-step: coins within 4 standard errors of 25.2000; every chest opened
+     root-only    coins  32.2967 (expected 32.2486, standard error 0.1234)
+  [ok] forest, root-only: coins within 4 standard errors of 32.2486; every chest opened
+  [ok] forest, trusting: 7 coins, chest in 0.2786 of games (exact (5/6)^7 = 0.2791)
+  [ok] XOR forest: of all 64 cuts the cheapest is ['R'] at 17.005 coins; the next costs 17.735
+     root-only    coins  17.0248 (exact 17.0048, standard error 0.0521)
+  [ok] XOR forest, root-only: coins within 4 standard errors of 17.0048; every chest opened
+     subtrees-L3  coins  18.9860 (exact 19.0286, standard error 0.0296)
+  [ok] XOR forest, subtrees-L3: coins within 4 standard errors of 19.0286; every chest opened
+     every-step   coins  25.1729 (exact 25.2000, standard error 0.0174)
+  [ok] XOR forest, every-step: coins within 4 standard errors of 25.2000; every chest opened
+  [ok] XOR forest, trusting: chest in 0.5294 of games (exact (1 + (2/3)^7)/2 = 0.5293, Example 5.7)
+  [ok] forest of height 4, root only: gives up in 0.0175 of games (exact (1 - (5/6)^15)^60 = 0.0178)
+J. The table of Example 8.7 of the paper, by Neon's planner (g = 1, C = 50, p = 0.001)
+  [ok] d = 1, s = 200, n = 804: least cost per step 1.527 (paper 1.527)
+  [ok] d = 4, s = 100, n = 1604: least cost per step 1.592 (paper 1.592)
+  [ok] d = 16, s = 50, n = 3204: least cost per step 1.891 (paper 1.891)
+  [ok] d = 64, s = 25, n = 6404: least cost per step 2.663 (paper 2.663)
+  [ok] d = 256, s = 12, n = 12292: least cost per step 4.454 (paper 4.454)
 
 ALL CHECKS PASSED

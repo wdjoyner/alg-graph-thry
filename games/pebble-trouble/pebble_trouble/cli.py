@@ -1,19 +1,33 @@
 """Pebble Trouble at the terminal.
 
-Version 2.1. The slips lie face down by default (``--show blind``), as the
+Version 2.2. The slips lie face down by default (``--show blind``), as the
 sealed slip rule of the paper requires. ``--show sigil`` shows a mark that
 tells whether two values of a vertex are equal, and ``--show plain`` shows the
-numbers.
+numbers. The tree diagram and the ``block`` command are Neon's.
 """
 from __future__ import annotations
 
 import argparse
 import random
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from .agents import Agent, RoadAgent, benchmark_agent, get_agents_for_board, plan_cost, plan_road
-from .boards import BOARDS, Board
+from .agents import (
+    Agent,
+    RoadAgent,
+    TreeAgent,
+    benchmark_agent,
+    evaluate_block,
+    get_agents_for_board,
+    plan_cost,
+    plan_road,
+    plan_tree,
+    tree_blocks,
+    tree_plan_cost,
+    tree_plannable,
+)
+from .boards import BOARDS, Board, enchanted_forest_board
 from .engine import DISPLAY_MODES, GameEngine, IllegalMoveError, Slip, label_of
+from .player import PlayerView
 
 RULES = """\
 The rules (Section 2 of the paper):
@@ -23,8 +37,9 @@ The rules (Section 2 of the paper):
   * load     copy a slip from the library into a free slot.
   * comp     work out a step whose premises are all in memory; the result takes
              a free slot. The dungeon master rolls a die in secret. On an error
-             the result is one more than it should be, and nobody tells you.
-             The fuller the memory, the likelier the error.
+             the result is one more than it should be (on the XOR forest the bit
+             is flipped), and nobody tells you. On the classic board, the fuller
+             the memory, the likelier the error.
   * insp     pay the inspector, who always tells the truth.
   * store    copy a slip from memory into the library.
   * forget   empty a slot. Free.
@@ -43,6 +58,7 @@ Commands (several on one line, separated by ';'):
   store <N>     (s)  copy the slip of N from memory into the library
   forget <N>    (f)  empty the slot of N (free)
   step <k>           path boards: k times, compute the next step and forget the one before
+  block <N>     (b)  tree boards: compute the uncertified subtree below N into memory
   open               try the chest with a stored output: a certified one if there is one,
                      otherwise the newest; 'open F.2' names one
   library [N]        every slip in the library, or every stored slip of N
@@ -69,8 +85,8 @@ def render_state(engine: GameEngine, mode: str) -> None:
     for node in b.all_nodes:
         for slip in engine.library.get(node, []):
             shelf.append(show_slip(engine, slip, mode, with_status=slip.version != 0))
-    if len(shelf) > 8:
-        shelf = shelf[: len(b.inputs)] + ["..."] + shelf[-5:] + ["('library' shows all)"]
+    if len(shelf) > 10:
+        shelf = shelf[: min(4, len(b.inputs))] + ["..."] + shelf[-5:] + ["('library' shows all)"]
     mem = ", ".join(show_slip(engine, s, mode) for s in engine.memory.values()) or "(empty)"
     occ = len(engine.memory)
     if occ < b.capacity:
@@ -78,7 +94,11 @@ def render_state(engine: GameEngine, mode: str) -> None:
     else:
         rate = "memory FULL"
     c = b.costs
-    print(f"\nBoard:   {b.diagram()}")
+    diag = b.diagram()
+    if "\n" in diag:
+        print(f"\nBoard:\n{diag}")
+    else:
+        print(f"\nBoard:   {diag}")
     print(f"Library: {', '.join(shelf)}")
     print(f"Memory [{occ}/{b.capacity}]: {mem}")
     print(f"Coins: {engine.stats.coins}   |   load {c.load}, comp {c.compute}, store {c.store}, "
@@ -260,6 +280,41 @@ def do_step(engine: GameEngine, count: int, mode: str) -> None:
             print(f"Computed {', '.join(done)}.")
 
 
+def do_block(engine: GameEngine, node: str, mode: str) -> None:
+    """Tree boards: evaluate the uncertified subtree ending at `node` into memory."""
+    board = engine.board
+    if not board.is_tree() or board.verifier_type != "e2e":
+        raise IllegalMoveError("'block' works on tree boards whose inspector checks values, such as the forest.")
+    engine._validate_node(node)
+    if node not in board.ops:
+        raise IllegalMoveError(f"'{node}' is an input, not a step.")
+    if engine.memory:
+        raise IllegalMoveError("Empty memory first (use 'forget') before running 'block'.")
+
+    children = board.step_children()
+    block_nodes: Set[str] = set()
+    stack = [node]
+    while stack:
+        curr = stack.pop()
+        block_nodes.add(curr)
+        for child in children[curr]:
+            if engine.certified_record(child) is None:
+                stack.append(child)
+
+    start_idx = len(engine.history)
+    evaluate_block(PlayerView(engine, mode), node, block_nodes)
+    computed = [
+        show_slip(engine, engine.slips[rec.slip], mode, with_status=False)
+        for rec in engine.history[start_idx:]
+        if rec.action == "compute" and rec.slip is not None
+    ]
+    top = engine.memory[node]
+    print(
+        f"Computed block of {len(computed)} step(s): {', '.join(computed)}. "
+        f"{show_slip(engine, top, mode)} is in memory."
+    )
+
+
 def print_library(engine: GameEngine, node: Optional[str], mode: str) -> None:
     nodes = [node] if node else list(engine.board.all_nodes)
     shown = False
@@ -291,6 +346,7 @@ ARITY = {  # command -> (least, most) number of words after it
     "h": (0, 0), "help": (0, 0), "rules": (0, 0), "q": (0, 0), "quit": (0, 0),
     "log": (0, 1), "step": (0, 1), "library": (0, 1), "lib": (0, 1),
     "o": (0, 1), "open": (0, 1), "submit": (0, 1),
+    "b": (1, 1), "block": (1, 1),
     "prov": (1, 1), "provenance": (1, 1),
     "l": (1, 1), "load": (1, 1), "c": (1, 1), "comp": (1, 1), "compute": (1, 1),
     "s": (1, 1), "store": (1, 1), "f": (1, 1), "forget": (1, 1), "i": (1, 1), "insp": (1, 1), "inspect": (1, 1),
@@ -349,6 +405,11 @@ def run_command(engine: GameEngine, raw: str, node_map: Dict[str, str], mode: st
         print("The chest opens!" if won else "The chest stays shut.")
     elif cmd == "step":
         do_step(engine, positive_number(cmd, arg, 1), mode)
+    elif cmd in ("b", "block"):
+        node, version = parse_slip_name(arg, node_map)
+        if version is not None:
+            raise IllegalMoveError(f"'block' takes a step vertex, such as {node}.")
+        do_block(engine, node, mode)
     elif cmd in ("l", "load"):
         node, version = parse_slip_name(arg, node_map)
         slip = engine.load(node, version)
@@ -486,12 +547,27 @@ def describe_agent(board: Board, agent: Agent) -> str:
         if agent.name == "best-plan":
             text += f" {plan_road(board).optimal_plans} placements are equally good."
         return text
+    if isinstance(agent, TreeAgent):
+        cut = agent.cut_for(board)
+        blocks = tree_blocks(board, cut)
+        sizes = tuple(sorted((len(m) for m in blocks.values()), reverse=True))
+        cut_preview = ", ".join(cut) if len(cut) <= 8 else f"{len(cut)} steps"
+        text = f"{agent.description} Cut: {cut_preview}. Blocks: {format_blocks(sizes)}."
+        if tree_plannable(board):
+            text += f" Expected {tree_plan_cost(cut, board):.2f} coins."
+            if agent.name == "best-cut":
+                others = plan_tree(board).optimal_plans - 1
+                text += (" No other cut is as good." if others == 0 else
+                         f" {others} other cut{'s are' if others > 1 else ' is'} equally good.")
+        return text
     return agent.description
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pebble_trouble", description="Play Pebble Trouble against automatic players.")
     parser.add_argument("--board", choices=list(BOARDS.keys()), default="classic", help="Board to play (default: classic).")
+    parser.add_argument("--height", type=positive_int, default=None,
+                        help="Tree height for --board forest or forest_xor (default: 3).")
     parser.add_argument("--seed", type=int, default=None,
                         help="Seed of the dice, for a repeatable game. In a benchmark or a tournament, the first seed.")
     parser.add_argument("--show", choices=DISPLAY_MODES, default="blind",
@@ -506,8 +582,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> None:
-    args = build_parser().parse_args(argv)
-    board = BOARDS[args.board]()
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.height is not None:
+        if args.board not in ("forest", "forest_xor"):
+            parser.error("--height applies only to --board forest or --board forest_xor.")
+        board = enchanted_forest_board(height=args.height, xor=(args.board == "forest_xor"))
+    else:
+        board = BOARDS[args.board]()
     mode = "plain" if args.plain else args.show
 
     if args.benchmark is not None:
