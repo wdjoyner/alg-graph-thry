@@ -1,0 +1,81 @@
+A. ChatGPT's table: 10,000 games per agent, seeds 0..9999
+     classic    3-slot-optimal  wins=10000  avg_coins=16.8546
+  [ok] 3-slot-optimal: matches ChatGPT (16.85 coins, 10000 wins)
+     classic    4-slot-greedy   wins=10000  avg_coins=17.2681
+  [ok] 4-slot-greedy: matches ChatGPT (17.27 coins, 10000 wins)
+     classic    gambler         wins= 5671  avg_coins=9.0000
+  [ok] gambler: matches ChatGPT (9.00 coins, 5671 wins)
+     long_road  optimal-L*      wins=10000  avg_coins=57.6698
+  [ok] optimal-L*: matches ChatGPT (57.67 coins, 10000 wins)
+     long_road  cautious-L1     wins=10000  avg_coins=72.0408
+  [ok] cautious-L1: matches ChatGPT (72.04 coins, 10000 wins)
+     long_road  bold-L5         wins=10000  avg_coins=69.6269
+  [ok] bold-L5: matches ChatGPT (69.63 coins, 10000 wins)
+B. Exact expected costs (rational arithmetic)
+  [ok] 3-slot verified play = 84/5 = 16.8
+  [ok] 4-slot verified play = 86/5 = 17.2
+  [ok] gambler wins with probability 125/216 = .5787
+  [ok] T(1)=3.6, T(2)=72/25, T(3)=72/25: T(2) = T(3) = 72/25 exactly
+  [ok] T(4) > T(3) and T(1) > T(2)
+     optimal_road_block_length(long_road) returns 3
+  [ok] the code returns a single value, and it is 2 or 3
+  [ok] optimum over all placements of checks on 20 steps = 288/5 = 57.6
+  [ok] number of optimal placements = 114 (all compositions of 20 into parts 2 and 3) = 114
+     fixed block length 1: 72.0000
+  [ok] L=1: 72
+     fixed block length 2: 57.6000
+  [ok] L=2: 288/5
+     fixed block length 3: 57.6000
+  [ok] L=3: 288/5
+     fixed block length 5: 69.6730
+  [ok] L=5: 4*7/(5/6)^5 = 69.67
+C. Larger samples (200,000 games, seeds 0..199999)
+     gambler win rate 0.5797; theory 0.5787; z = +0.92
+  [ok] gambler win rate within 3 standard errors of 125/216
+     3-slot-optimal  avg_coins=16.796  theory=16.800  wins=200000
+  [ok] 3-slot-optimal: within 0.05 of theory and never loses
+     4-slot-greedy   avg_coins=17.187  theory=17.200  wins=200000
+  [ok] 4-slot-greedy: within 0.05 of theory and never loses
+     optimal-L*      avg_coins=57.626  theory=57.600  wins=200000
+  [ok] optimal-L*: within 0.05 of theory and never loses
+     cautious-L1     avg_coins=72.011  theory=72.000  wins=200000
+  [ok] cautious-L1: within 0.05 of theory and never loses
+     bold-L5         avg_coins=69.707  theory=69.673  wins=200000
+  [ok] bold-L5: within 0.05 of theory and never loses
+     the 10,000-game figure .5671 is -2.35 standard errors from 125/216
+D. Cancellation of errors on the Long Road (ChatGPT's M2)
+  [ok] ChatGPT's 16-step pattern: true X16 = 7093, corrupted X16 = 7093, equal
+  [ok] the pattern contains 10 errors (ten, not nine)
+  [ok] sum of 3^(16-i) e_i = 15119068 = 1516 * 9973
+     masked error patterns by block length: 14: 0, 15: 0, 16: 4, 17: 11, 18: 27, 19: 50, 20: 96
+  [ok] no masking in blocks of 15 or fewer steps; the shortest masked blocks have 16 steps
+  [ok] the four masked patterns of 16 steps include ChatGPT's: ['1001110010110111', '1100001100000111', '1100111111100101', '1110101000110001']
+  [ok] every pattern found by arithmetic is masked in a run of the recurrence
+     L : P(X_L correct) / (5/6)^L - 1
+     15: 0.000e+00
+     16: 1.548e-05
+     17: 3.406e-05
+     18: 8.352e-05
+     19: 4.567e-04
+     20: 8.990e-04
+  [ok] P(X_L correct) = (5/6)^L exactly for every L up to 15
+  [ok] at 20 steps masking raises the chance of a correct block by a factor 1 + 8.99e-04
+E. Local acceptance is not correctness (ChatGPT's M3) and what the engine records
+  [ok] seed 1: D=6, E=12, F=18; inspector accepts F; chest stays shut
+  [ok] seed 14: after D is recomputed as 5, F=18 is still marked [ok] (memory {'F': 18, 'A': 2, 'B': 3, 'D': 5})
+  [ok] seed 2: F was computed wrongly from D=5, E=12; after D is replaced by 6 the inspector accepts F=18 (errors at ['F', 'D'])
+  [ok] store overwrites the library record (5 replaced by 6), against assumption (A1) of the paper
+F. Software points (ChatGPT's S1-S5)
+  [ok] sigils of equal values at different nodes differ (the salt includes the node)
+  [ok] sigils of a value and value+1 at one node differ, so repeated computes can be compared
+  [ok] a sigil has 4 hex digits
+  [ok] the printed seed predicts the hidden die
+  [ok] optimal_road_block_length with p=0.0 raises ZeroDivisionError
+  [ok] optimal_road_block_length with p=1.0 raises ValueError
+  [ok] optimal_road_block_length with p=-0.1 raises ValueError
+  [ok] optimal_road_block_length with p=1.1 raises ValueError
+  [ok] with p=1 the retry agent never stops (cut off here after 5,000 computes)
+  [ok] --seed is ignored with --benchmark (same output for --seed 5 and --seed 99)
+  [ok] same seed, different error events: the 3-slot and 4-slot agents differ in 794 of 2000 seeds
+
+ALL CHECKS PASSED
