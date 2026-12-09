@@ -1,0 +1,51 @@
+[ok] six vertices and six arrows
+[ok] every calculation needs exactly two slips
+[ok] needed slips: A,B for D; B,C for E; D,E for F
+[ok] the chest needs 17
+[ok] memory has four slots
+[ok] costs: load 1, compute 1, inspect 2, store 1, forget 0
+[ok] a round begins with A, B, C in the library, memory empty, no coins
+[ok] 0 occupied slots: no Compute is legal
+[ok] 1 occupied slot: no Compute is legal
+[ok] Example 1: A, B in memory, computing D has chance 1 in 6
+[ok] Example 1: three occupied slots afterwards
+[ok] 3 occupied slots A, B, D: no further Compute is legal
+[ok] Example 2: A, B, C in memory, computing D has chance 1 in 2
+[ok] Example 2: four occupied slots afterwards
+[ok] 4 occupied slots: Compute is illegal (memory is full)
+[ok] an illegal move costs nothing
+[ok] 4 occupied slots: Load is illegal too
+[ok] the die is rolled once for each Compute and for no other move
+[ok] an error adds one
+[ok] Load copies: A is in the library and in memory
+[ok] a slip already in the library cannot be stored again
+[ok] Forget leaves the library copy
+[ok] the try number goes up at every Compute
+[ok] older tries stay in the library
+[ok] Load without a try number takes the most recently stored
+[ok] Load D.1 takes the named try
+[ok] memory never holds two slips of one letter
+[ok] the library keeps a number unchanged, right or wrong
+[ok] example round: the running totals of the table  ([1, 2, 3, 4, 4, 4, 5, 6, 6, 6, 7, 8, 10, 11, 11])
+[ok] example round: D.1 = 6, E.1 = 12, F.1 = 18, each at three occupied slots
+[ok] example round: the inspector accepts F.1
+[ok] example round: F.1 is 'step accepted', not certified
+[ok] example round: the chest stays shut at 11 coins
+[ok] example round: the die failed at D.1 only
+[ok] a starting slip cannot be inspected
+[ok] Inspect is illegal without the needed slips in memory
+[ok] Inspect is legal once the needed slip is loaded back
+[ok] an accepted F made from unchecked slips is 'step accepted'
+[ok] the inspector will not check F.1 against D.2
+[ok] F.1 becomes certified when D.1 and E.1 are certified later
+[ok] Open is illegal before an F is stored
+[ok] the library holds F.1 (certified) and then F.2 (unchecked)
+[ok] a plain Open takes the newest certified F, not the most recently stored
+[ok] Open F.2 takes the named try
+[ok] with no certified F, a plain Open takes the most recently stored
+[ok] there is one try at the chest: the round is over
+[ok] every step inspected, at most three occupied slots: 16.8 coins on average  (84/5)
+[ok] every step inspected, D kept while computing E: 17.2 coins on average  (86/5)
+[ok] keeping C while computing D triples the chance of a mistake
+
+49 checks passed, 0 failed.
