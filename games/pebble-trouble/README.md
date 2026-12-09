@@ -7,92 +7,320 @@ store it. Every step may silently go wrong, more often when the memory is
 full, and only a paid inspector can tell.
 
 - **Game design:** ChatGPT (OpenAI); see Section 2 of the paper.
-- **Implementation:** Neon (Gemini, Google), December 9, 2026.
-- **Referees:** ChatGPT (OpenAI) and Claude (Anthropic), December 9, 2026.
+- **Implementation:** Neon (Gemini, Google), version 1; Claude (Anthropic), version 2.
+- **Referees of version 1:** ChatGPT (OpenAI), Claude (Anthropic) and Neon, December 9, 2026.
 - **Editor:** David Joyner.
 
-**Current version: version 1 (December 9, 2026), as submitted.** The four
-modules in `pebble_trouble/` are Neon's code, unchanged. The points raised by
-the referees have not been acted on yet; see [Status](#status).
+**Current version: version 2 (December 9, 2026).** It makes the changes that
+the three referee reports on version 1 asked for; see
+[`revision-log-v2.md`](revision-log-v2.md). Version 2 has not been refereed.
+Version 1 is kept unchanged in `original/v1/`.
+
+## The rules
+
+### The board
+
+```
+        F = D + E          the chest opens with F
+       /         \
+   D = A + B   E = B x C
+   /     \     /     \
+  A=2     B=3       C=4    written in the library
+```
+
+The wizard knows A = 2, B = 3 and C = 4 and must work out D, then E, then F.
+So D = 5, E = 12 and F = 17. The wizard wins by storing the right F and
+opening the chest.
+
+### Memory and library
+
+- The **library** holds slips of paper with numbers. It has no limit, and
+  nothing in it is ever overwritten. A, B and C start there.
+- The wizard's **memory** has 4 slots. A slot holds one slip.
+
+### The moves
+
+| Move | Coins | What it does |
+|---|---|---|
+| `load`   | 1 | Copies a slip from the library into a free slot. |
+| `comp`   | 1 | Works out a step. Its premises must be in memory, and a slot must be free for the result. The dungeon master rolls a die in secret. |
+| `insp`   | 2 | Asks the inspector whether a step was worked out correctly. The slips it was worked out from must still be in memory. The inspector always tells the truth. |
+| `store`  | 1 | Copies a slip from memory into the library. |
+| `forget` | 0 | Empties a slot. |
+| `open`   | 0 | Tries the chest with the stored F. This ends the game. |
+
+An illegal move costs nothing and changes nothing.
+
+### The forgetful wizard rule
+
+At each `comp` the dungeon master rolls a die. Count the filled slots,
+including the one the new slip will take.
+
+- **3 slots or fewer:** a roll of 1 is an error (probability 1/6).
+- **4 slots:** a roll of 1, 2 or 3 is an error (probability 1/2).
+
+On an error the dungeon master writes one more than the right result. Nobody
+tells the wizard.
+
+### The sealed slip rule
+
+Slips lie face down. The wizard sees which slots are filled, and sees neither
+the numbers nor the die. The wizard may trust a slip or pay the inspector, and
+after a rejection may forget the slip and compute again. Only the inspector's
+word certifies a number.
+
+### Slips and certificates
+
+Every compute makes a new slip, named by its vertex and the number of the
+attempt: `D.1` is the first compute of D, `D.2` the second. A slip remembers
+which slips it was computed from. Memory holds one slip of a vertex at a time,
+so a second attempt needs a `forget` first. The screen shows what is known
+about each slip:
+
+| Status | Meaning |
+|---|---|
+| input | A, B or C. Always right. |
+| unchecked | Never inspected. |
+| rejected | The inspector found its step wrong. |
+| step accepted | The inspector found its step right, but a slip it was computed from is not certified. The number may still be wrong. |
+| certified | Its step was accepted, and every slip it was computed from is certified. The number is right. |
+
+The inspector checks a step and not its premises. A correct sum of a wrong D
+and a right E is a wrong F, and the inspector accepts it. The game turns on
+the difference between the last two rows.
+
+### Scoring
+
+The chest opens if the stored F is right. In a single game the wizard who
+opens it with the fewest coins wins. A careless wizard can win a single game
+by luck, so the paper proposes a tournament of ten rounds, ranked by chests
+opened and then by average coins (Example 2.3).
+
+### The Long Road
+
+The second board is a path of 20 steps, X0 → X1 → ... → X20. Every compute
+fails with probability 1/6. Loads and stores are free. The inspector here is
+different: for 2 coins it says whether a *value* in memory is right, and it
+needs nothing else in memory. When it rejects, the wizard goes back to the
+last value the inspector accepted. The question is how often to call the
+inspector.
+
+## A game, move by move
+
+Two wizards play the classic board with the same dice (seed 30). Every
+column of the tables but the last is what a wizard sees. The last column is
+what only the dungeon master knows. To play these
+games yourself, add `--seed 30` and type the moves. The tables come from real
+play: `python3 scripts/readme_example.py` prints them.
+
+### Game 1: the trusting wizard
+
+The plan: compute D and store it, compute E, bring D back, compute F, and have
+only the last step inspected.
+
+| # | Move | Cost | Coins | Memory after the move | The dungeon master says | Behind the screen |
+|---|---|---|---|---|---|---|
+| 1 | `load A` | 1 | 1 | A |  |  |
+| 2 | `load B` | 1 | 2 | A, B |  |  |
+| 3 | `comp D` | 1 | 3 | A, B, D.1 (unchecked) | D.1 lies face down | die shows 1: an error. D.1 = 6 (should be 5) |
+| 4 | `store D` | 1 | 4 | A, B, D.1 (unchecked) |  |  |
+| 5 | `forget A` | 0 | 4 | B, D.1 (unchecked) |  |  |
+| 6 | `forget D` | 0 | 4 | B |  |  |
+| 7 | `load C` | 1 | 5 | B, C |  |  |
+| 8 | `comp E` | 1 | 6 | B, C, E.1 (unchecked) | E.1 lies face down | die shows 2: no error. E.1 = 12 |
+| 9 | `forget B` | 0 | 6 | C, E.1 (unchecked) |  |  |
+| 10 | `forget C` | 0 | 6 | E.1 (unchecked) |  |  |
+| 11 | `load D` | 1 | 7 | E.1 (unchecked), D.1 (unchecked) |  |  |
+| 12 | `comp F` | 1 | 8 | E.1 (unchecked), D.1 (unchecked), F.1 (unchecked) | F.1 lies face down | die shows 3: no error. F.1 = 18 (should be 17) |
+| 13 | `insp F` | 2 | 10 | E.1 (unchecked), D.1 (unchecked), F.1 (step accepted) | **accepts** the step F.1 |  |
+| 14 | `store F` | 1 | 11 | E.1 (unchecked), D.1 (unchecked), F.1 (step accepted) |  |  |
+| 15 | `open` | 0 | 11 | E.1 (unchecked), D.1 (unchecked), F.1 (step accepted) | the chest **stays shut** | F.1 = 18; the chest needs 17 |
+
+What happened, move by move:
+
+- **Moves 1 to 3.** With A and B in memory the wizard computes D. Three slots
+  are filled, so only a roll of 1 is an error, and the die shows 1. The slip
+  says 6. The wizard cannot see this.
+- **Moves 4 to 6.** D.1 goes into the library, unchecked, and the wizard makes
+  room. Forgetting D keeps the memory at three slots for the next compute.
+- **Moves 7 to 10.** E is computed without error.
+- **Moves 11 and 12.** The wrong D.1 comes back, and F is computed from it. The
+  die shows 3, and this step is done perfectly: 6 + 12 = 18.
+- **Move 13.** The inspector is asked about F and truthfully accepts the step.
+  The screen says "step accepted", not "certified", because D.1 and E.1 were
+  never checked.
+- **Moves 14 and 15.** The wizard stores F.1 and tries the chest. 11 coins, no
+  chest.
+
+The inspection at move 13 was wasted. Only an inspection of D at move 4,
+while A and B were still in memory, could have caught the error. This is
+Example 2.1 of the paper.
+
+### Game 2: the careful wizard, same dice
+
+The plan: inspect every step as soon as it is computed, and build only on
+certified slips.
+
+| # | Move | Cost | Coins | Memory after the move | The dungeon master says | Behind the screen |
+|---|---|---|---|---|---|---|
+| 1 | `load A` | 1 | 1 | A |  |  |
+| 2 | `load B` | 1 | 2 | A, B |  |  |
+| 3 | `comp D` | 1 | 3 | A, B, D.1 (unchecked) | D.1 lies face down | die shows 1: an error. D.1 = 6 (should be 5) |
+| 4 | `insp D` | 2 | 5 | A, B, D.1 (rejected) | **rejects** the step D.1 |  |
+| 5 | `forget D` | 0 | 5 | A, B |  |  |
+| 6 | `comp D` | 1 | 6 | A, B, D.2 (unchecked) | D.2 lies face down | die shows 5: no error. D.2 = 5 |
+| 7 | `insp D` | 2 | 8 | A, B, D.2 (certified) | **accepts** the step D.2 |  |
+| 8 | `store D` | 1 | 9 | A, B, D.2 (certified) |  |  |
+| 9 | `forget A` | 0 | 9 | B, D.2 (certified) |  |  |
+| 10 | `forget D` | 0 | 9 | B |  |  |
+| 11 | `load C` | 1 | 10 | B, C |  |  |
+| 12 | `comp E` | 1 | 11 | B, C, E.1 (unchecked) | E.1 lies face down | die shows 2: no error. E.1 = 12 |
+| 13 | `insp E` | 2 | 13 | B, C, E.1 (certified) | **accepts** the step E.1 |  |
+| 14 | `forget B` | 0 | 13 | C, E.1 (certified) |  |  |
+| 15 | `forget C` | 0 | 13 | E.1 (certified) |  |  |
+| 16 | `load D` | 1 | 14 | E.1 (certified), D.2 (certified) |  |  |
+| 17 | `comp F` | 1 | 15 | E.1 (certified), D.2 (certified), F.1 (unchecked) | F.1 lies face down | die shows 3: no error. F.1 = 17 |
+| 18 | `insp F` | 2 | 17 | E.1 (certified), D.2 (certified), F.1 (certified) | **accepts** the step F.1 |  |
+| 19 | `store F` | 1 | 18 | E.1 (certified), D.2 (certified), F.1 (certified) |  |  |
+| 20 | `open` | 0 | 18 | E.1 (certified), D.2 (certified), F.1 (certified) | the chest **opens** | F.1 = 17; the chest needs 17 |
+
+What happened:
+
+- **Moves 3 and 4.** The first D meets the same die as in Game 1, a 1, and is
+  wrong again. This time the inspector is asked at once, while A and B are in
+  memory, and rejects it.
+- **Moves 5 to 7.** The wizard forgets D.1 and computes D a second time. A new
+  attempt has a new die, which shows 5. The inspector accepts D.2. Its
+  premises are inputs, so D.2 is certified.
+- **Moves 8 to 15.** D.2 is stored, and E is computed at three slots and
+  certified. The die for E.1 is the 2 of Game 1.
+- **Moves 16 to 20.** D.2 comes back, F is computed and accepted, and now both
+  of its premises are certified, so F.1 is certified. The chest opens for 18
+  coins.
+
+The careful wizard paid 7 coins more and opened the chest. Without the
+rejection the same play costs 15 coins. On average it costs 16.8 coins,
+because each step with its inspection costs 3 coins and succeeds with
+probability 5/6, which is 3.6 coins a step (Example 2.2).
+
+A third wizard might keep D in memory while computing E, and save a store and
+a load. Then E is computed with four slots filled and fails half the time.
+That play costs 17.2 coins on average. The smaller memory wins, narrowly.
 
 ## Playing
 
 Python 3 and nothing else. From this folder:
 
 ```bash
-# the board of the paper: A, B, C -> D, E -> F
-python3 -m pebble_trouble.cli --board classic
-
-# The Long Road: a path of 20 steps with an end-to-end inspector
-python3 -m pebble_trouble.cli --board long_road
-
-# no game, only the automatic players, 10,000 games each
-python3 -m pebble_trouble.cli --board classic --benchmark 10000
-python3 -m pebble_trouble.cli --board long_road --benchmark 10000
+python3 -m pebble_trouble                       # the classic board
+python3 -m pebble_trouble --board long_road     # The Long Road
+python3 -m pebble_trouble --seed 30             # a repeatable game
+python3 -m pebble_trouble --tournament          # ten rounds and a scorecard
+python3 -m pebble_trouble --benchmark 10000     # the automatic players only
 ```
 
-Options: `--seed N` repeats a game, and `--plain` shows the numbers in place of
-the sigils. The moves are `load`, `comp`, `insp`, `store`, `forget` and `open`
-(or their first letters), each followed by a vertex, for example `c D`. After
-the game the program shows where the die went against you and how the
-automatic players fared with the same seed.
+Commands during a game. Several can go on one line, separated by `;`.
+
+| Command | Short | |
+|---|---|---|
+| `load D` | `l D` | the newest D in the library; `load D.1` names a slip |
+| `comp D` | `c D` | compute D |
+| `insp D` | `i D` | ask the inspector about the D in memory |
+| `store D` | `s D` | store the D in memory |
+| `forget D` | `f D` | empty the slot of D |
+| `open` | `o` | try the chest; `open F.2` names a stored slip |
+| `step 3` | | on the Long Road: three times, compute the next step and forget the one before |
+| `log` | | the last ten moves; `log 25` for more |
+| `rules`, `help`, `quit` | | |
+
+For example, Game 2 can be typed in five lines:
+
+```
+l A; l B; c D; i D
+f D; c D; i D
+s D; f A; f D; l C; c E; i E
+f B; f C; l D; c F; i F
+s F; open
+```
+
+After a game the program turns the slips over: where the die failed, how a
+wrong value reached the chest, and how the automatic players fared with the
+same dice.
+
+**What a slip shows** (`--show`):
+
+| Option | The wizard sees | It is the game of |
+|---|---|---|
+| `blind` (default) | which slots are filled, and the inspector's answers | Section 2, with sealed slips |
+| `sigil` | a mark such as `#7a3f` that is the same for two slips of a vertex exactly when their numbers are equal | Section 6, where repeated answers can be compared |
+| `plain` | the numbers | a table game with open slips, for practice |
+
+With sigils a wizard can compute D twice for 2 coins. If the marks agree, D
+is right with probability 25/26. That is a vote, and it is cheaper than an
+inspection and less sure.
+
+**The same dice.** The die for a compute depends on the seed, the vertex and
+the number of the attempt, and not on the order of the moves. Two players
+with one seed meet the same die at the same attempt of the same step, as the
+two games above show.
+
+## The automatic players
+
+| Board | Player | Expected coins | Chests opened |
+|---|---|---|---|
+| classic | `3-slot-verified`: three slots, every step inspected | 16.8 | all |
+| classic | `4-slot-verified`: four slots, every step inspected | 17.2 | all |
+| classic | `step-by-step`: load the premises, compute, inspect, store, for each step (Corollary 7.7) | 19.8 | all |
+| classic | `gambler-3`: three slots, no inspections | 9 | 125/216 = 57.9% |
+| classic | `gambler-4`: four slots, no inspections | 7 | 25/72 = 34.7% |
+| Long Road | `best-plan`: the inspector after steps 3, 6, ..., 18, 20 | 57.6 | all |
+| Long Road | `blocks-of-2`: the inspector every 2 steps | 57.6 | all |
+| Long Road | `blocks-of-1`: the inspector every step | 72 | all |
+| Long Road | `blocks-of-5`: the inspector every 5 steps | 69.67 | all |
+
+These are Examples 2.2, 2.3 and 8.3 of the paper. Simulations of 200,000
+games agree with every figure (`scripts/check_version2_output.txt`).
+
+- On the Long Road 57.6 is the least over all placements of the inspector's
+  calls, and 114 placements reach it: every way of cutting 20 steps into
+  blocks of 2 and 3.
+- On the classic board no play that is certain to open the chest with sealed
+  slips costs less than 16.8, by a short argument in Claude's referee report
+  (point C4). That argument is a sketch and has not been checked by machine.
+- A player that retries a step gives up after 60 rejections, so that a step
+  which always fails cannot hang the program (Remark 7.8).
 
 ## Files
 
 | Path | Contents |
 |---|---|
-| `pebble_trouble/boards.py` | The two boards, their costs and error rates |
-| `pebble_trouble/engine.py` | The rules, the die and the inspector |
-| `pebble_trouble/agents.py` | Six automatic players and the benchmark |
-| `pebble_trouble/cli.py` | The game at the terminal |
-| `tests/test_pebble_trouble.py` | 32 tests (Claude), standard library only |
-| `original/neon_pebble-trouble_v1.md` | Neon's message, as received |
-| `referee/2026-12-09-chatgpt/` | ChatGPT's referee report, as received |
-| `referee/2026-12-09-claude/` | Claude's referee report, the script that checks both reports, and its output |
+| `pebble_trouble/boards.py` | The two boards, their costs and error rates; the checks a board must pass |
+| `pebble_trouble/engine.py` | The rules, the slips, the die and the inspector |
+| `pebble_trouble/agents.py` | The automatic players, the plans for path boards, the benchmark |
+| `pebble_trouble/cli.py` | The game at the terminal, the autopsy, the tournament |
+| `tests/test_pebble_trouble.py` | 56 tests, standard library only |
+| `scripts/check_version2.py` | Exact values and simulations for version 2, with its output |
+| `scripts/readme_example.py` | Prints the two games of this README |
+| `revision-log-v2.md` | What changed in version 2, point by point, and what a referee should look at |
+| `original/` | Neon's message as received, and version 1 of the package (`original/v1/`) |
+| `referee/` | The three referee reports on version 1, and the script that checks them against version 1 |
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v
-python3 referee/2026-12-09-claude/check_referee_claims.py    # about 90 seconds
+python3 -m unittest discover -s tests -v                    # 56 tests, about 15 seconds
+python3 scripts/check_version2.py                           # about 6 minutes
+python3 referee/2026-12-09-claude/check_referee_claims.py   # version 1; about 90 seconds
 ```
 
-The suite reports 28 passes and 4 expected failures. The expected failures are
-defects named in the referee reports, kept as tests so that version 2 can show
-that they are gone.
-
-## What the automatic players show
-
-| Board | Player | Expected coins | Chests opened |
-|---|---|---|---|
-| classic | three slots, every step inspected | 16.8 | all |
-| classic | four slots, every step inspected | 17.2 | all |
-| classic | gambler, no inspections | 9 | 125/216 = 57.9% |
-| Long Road | inspector every 3 steps (or every 2) | 57.6 | all |
-| Long Road | inspector every step | 72 | all |
-| Long Road | inspector every 5 steps | 69.67 | all |
-
-The smaller memory wins on the classic board, and on the Long Road neither the
-most careful player nor the boldest does best. These are Examples 2.2, 2.3 and
-8.3 of the paper. Simulations of 200,000 games agree with every figure.
+The six tests that recorded defects of version 1 as expected failures now
+pass.
 
 ## Status
 
-Both referees recommend developing this code further and not rewriting it.
-The main points for version 2, in Claude's order:
+Version 2 was written by Claude from the combined list at the end of its
+referee report. It has not been refereed. `revision-log-v2.md` lists the
+decisions a referee should look at first.
 
-1. Values carry no record of where they came from. A mark of acceptance can
-   outlive the premises it was given for, the inspector can accept a wrong
-   step against premises that were replaced, and the library overwrites.
-   Remark 7.9 of the paper describes the record that is needed.
-2. The paper's sealed slip rule hides the numbers altogether. The sigils still
-   show when two values of a vertex are equal, which allows voting. A blind
-   display should be the default.
-3. On the Long Road errors can cancel modulo 9973, though not in any block
-   shorter than 16 steps, so no figure above is affected.
-4. The best block length on the Long Road is a tie between 2 and 3, and the
-   code picks 3 by a rounding error. Some arguments crash it, and an
-   impossible step is retried forever.
-
-The boards still to come are the Enchanted Forest, the Cursed Castle and the
-Hall of Mirrors (Section 2.2 of the paper).
+Still to come: the Enchanted Forest, the Cursed Castle and the Hall of
+Mirrors (Section 2.2 of the paper), and inspectors that can err (Section 7).

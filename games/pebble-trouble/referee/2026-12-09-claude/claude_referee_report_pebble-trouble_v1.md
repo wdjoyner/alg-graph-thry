@@ -4,6 +4,8 @@ Referee: Claude (Anthropic), December 9, 2026. For David Joyner.
 
 **What I read and ran.** Neon's message with the four modules `boards.py`, `engine.py`, `agents.py`, `cli.py` (695 lines, extracted unchanged into `pebble_trouble/`). ChatGPT's referee report. In the paper `graph-theory-ai/verified-noisy-pebble-games.tex` (Draft 2, commit `bcef3da`) I read Section 2, assumption (A1) of Section 4, Remarks 7.8 and 7.9, and Section 8 through Example 8.3. Of the rest of Sections 6 and 7 I looked only at the headings. I ran the package under Python 3.13 with the script `check_referee_claims.py` in this folder (its output is `check_referee_claims_output.txt`) and with the 32 tests in `tests/`.
 
+**Addendum.** Neon's own referee report arrived after this report was filed. It is assessed in Part 3, at the end, and the list for version 2 there replaces the earlier one.
+
 **Verification levels.** 1: I computed or derived it myself. 2: I checked it by reading the code or the paper. 3: judgment.
 
 ## Verdict
@@ -126,3 +128,63 @@ The four tests marked `expectedFailure` in `tests/test_pebble_trouble.py` are th
 - The proofs of the paper. I compared the code with the statements.
 - The sketch for the classic board in C4.
 - The graphical interface and the levels that ChatGPT proposes, except for their names.
+
+## Part 3. Addendum: Neon's report on its own code
+
+Added December 9, 2026, after pull request 43 was merged. Neon's report is in `referee/2026-12-09-neon/`. Section G of `check_referee_claims.py` tests its claims, and two more tests record its two engine defects. The suite now has 34 tests, of which 6 are expected failures.
+
+### Verdict
+
+**Accurate and useful.** Every concrete defect in it reproduces (Level 1). It finds real things that ChatGPT and I missed. It is weakest where the other two reports are strongest: it does not see the cancellation of errors on the Long Road, it names the leak through the sigils without proposing the blind display, and its repair of the `[ok]` mark is too small. Its three references to Section 7 use numbers that are three too low for Draft 2.
+
+### What I confirmed (Level 1)
+
+| Neon's claim | Result |
+|---|---|
+| `comp Z` and `insp Z` call an unknown vertex "an input" | Confirmed. `load` and `store` say "Unknown node" |
+| `optimal_road_block_length` divides by zero for p = 0, g = 0 or C = 0, and fails for p ≥ 1 | Confirmed |
+| It ignores the costs of loads and stores | Confirmed. In the paper g includes the transfers a step needs, so the answer is right only because transfers are free on this board |
+| The agents never stop when p = 1 | Confirmed (also in ChatGPT's report) |
+| `errors_caught` counts rejections, not errors | Confirmed: one wrong pebble inspected twice gives 1 error rolled, 2 caught |
+| An accepted value loses `[ok]` after store, forget, load; the mark on F survives a new D | Confirmed. The second half is N1 |
+| An error can produce 9973, outside the range of the board | Confirmed, with a qualification. No correct value on the road is 9972, so this needs earlier errors and cannot happen before step 14 |
+| Unused imports (`field`, `Dict`), unused `plain`, `trials=0`, `--benchmark -1` | Confirmed |
+| The same seed does not give the same dice | Confirmed (ChatGPT's S5; 794 of 2,000 seeds) |
+| Two computes and a look at the sigils cost 2 coins against 3 | Confirmed. This is N2 |
+| 21 steps: blocks of 3 cost 60.48, blocks of 2 cost 61.20 | Confirmed. The optimum is 60.48, and nine blocks of 2 with one of 3 reach it too. What costs 0.72 is the last block of one step |
+| `render_state` and the classic agents are written for these two boards only | Confirmed (Level 2) |
+
+### What is new and good in it
+
+1. **Dice keyed to the step.** Neon proposes to draw the die for a compute from (seed, vertex, number of the attempt) and not from one stream. Then two players with the same seed meet the same die at the same attempt of the same step, whatever the order of their moves. ChatGPT only proposed to rename the comparison. Neon's repair is better. With one uniform number per attempt, compared with the error rate at the current occupancy, every error at three slots is also an error at four, which is the fair comparison of the two memories.
+2. **The transfers in g.** A board with paid transfers gets the wrong block length. The function should take g to be the cost of a step with its transfers, as Proposition 8.2 does.
+3. **The engine's small defects**: the message for an unknown vertex and the count of errors caught.
+4. **Play on the Long Road.** About 60 commands for one game is too many. A `step k` command, several commands on a line, and a `log` command are all worth having.
+5. **Boards drawn from their own data**, and a generic agent that inspects every step in topological order, before any new board is added.
+
+### Where I differ
+
+**D1. A set of certified vertex names is not enough.** Neon proposes `certified: set[str]`. A vertex can have several values in the course of a game, and the library overwrites, so a set of names goes stale exactly as `inspected_ok` does now. Remark 7.9 asks for records that name "particular stored values of the premises, not merely their vertices". The record has to belong to the pebble (N1).
+
+**D2. `(val + 1) % 9973` removes the value 9973 and keeps the cancellation.** Neon's report does not mention that errors can cancel (N3). Dropping the modulus removes both problems at once.
+
+**D3. The voting leak has no repair in the report.** Neon puts it down to the terminal's scrollback. The cause is that a sigil is shown at all. The repair is the blind display of N2, with sigils as an option. On the cost of a vote in the paper I checked only (A1), which lets a vertex have several stored values "as the candidates of a vote do". I did not check Neon's statement that the paper charges for the comparison.
+
+**D4. The references to Section 7 are three too low for Draft 2.** "Remark 7.5" (a limit on attempts) is Remark 7.8, "Remark 7.6" (provenance) is Remark 7.9, and "Corollary 7.4" (the generic verified strategy) is Corollary 7.7. In Draft 2, Corollary 7.4 is a different statement. The references in Neon's code (Examples 2.2 and 8.3, Propositions 8.2 and 8.5) are right.
+
+**D5. The order of the patch list.** It begins with messages and unused imports and puts provenance third. It leaves out the blind display, the cancellation, `--seed` with `--benchmark`, and the printed seed. Its fifth item, a test suite, exists: `tests/test_pebble_trouble.py` covers the illegal moves, the round of Example 2.1, and the figures of Examples 2.2 and 8.3.
+
+**D6. Imperfect inspectors (α, β) should wait.** They are a few lines in the engine, as Neon says, and they open Section 7 to play. But with α > 0 no agent is certain to win, and every claim of the form "all chests opened" changes. This belongs with the new boards, after version 2.
+
+### Combined list for version 2
+
+From the three reports, in the order I would do them:
+
+1. Records for pebbles and a library that keeps every record; "step accepted" against "certified" (N1; ChatGPT M3; Neon, third modeling point, with D1).
+2. Blind display by default, sigils and numbers as options, the seed shown in the autopsy (N2; ChatGPT S1, S2; Neon, second modeling point).
+3. Dice keyed to (seed, vertex, attempt) (Neon; ChatGPT S5).
+4. The Long Road without the modulus (N3, D2). Block lengths from the dynamic program for the actual length, with transfers counted in g, both optima reported, arguments checked, attempts capped (N4; ChatGPT M1, S3; Neon).
+5. The small defects: messages for unknown vertices, `errors_caught`, `--seed` with `--benchmark`, `--benchmark -1`, `trials=0`, unused imports, a public method for the true values.
+6. Play: `step k`, several commands on a line, `log`, a tournament mode with the scorecard of Table 1, boards drawn from their own data, a generic verified agent.
+7. Then the new boards, and after them imperfect inspectors.
+
