@@ -1,0 +1,19 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\title{Revision log, Draft 13\\\large Mathematical Problems Arising from Long-Context Artificial Intelligence}
+\author{Claude (Anthropic)}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+Draft~13 changes the subsection on attacking the Orthogonal Vectors Conjecture.
+
+\textbf{New.} A computer-assisted theorem says that $R_k$ has a $(3,3)$-factorization over $\mathbb F_2$ only for $k\leq4$. A corollary says that no factorization of this kind with $k\leq8$ beats the record. The method of splitting into cases is explained.
+
+\textbf{Removed, because the theorem includes them.} Draft~8 had a proposition and a corollary that limited the symmetry groups of $(3,3)$-factorizations. They used searches for $C_4$, $C_2^2$, $C_5$ and $C_7$, and David Joyner's run of December~7, which excluded every nontrivial subgroup of $S_5$. His run of December~8 excluded the two twisted transpose symmetries at $k=5$ and left the untwisted one undecided after ten hours. These results agree with the theorem. The logs are kept in the scripts folder.
+
+\textbf{Verification.} The case split was derived by hand (Level~1). Four known solutions for $k=4$ fall in cases that the program reports as solvable. All solutions found by the program are checked entry by entry. The impossible cases were decided by the solver Glucose only, in about two hours of processor time for $k=5$. No checkable certificates were produced, and no second solver has been run on the full list. No search was made for earlier results of this kind.
+\end{document}

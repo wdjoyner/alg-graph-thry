@@ -78,3 +78,16 @@ Both need `numpy`, `scipy`, `mpmath` and `sympy`. Outputs are saved next to the 
 It needs only `numpy`. `nt_subset_design_schedules.txt` holds the six
 constructed schedules as integer numerators over a power of two. The script
 does not implement the polynomial-time evaluation by Barvinok's algorithm.
+
+The run of December 8, 2026 decided two of the three transpose cases. The
+third, and then the whole question, was settled by splitting into cases:
+
+| Script | Purpose |
+| --- | --- |
+| `ov_tid.py` | The untwisted transpose case, split by the shape of the empty row |
+| `ov_split.py` | No symmetry assumed: R_5 has no (3,3)-factorization |
+| `ov_split_check.py` | Tests the case split on known solutions for k = 4 |
+
+To confirm the result with a second solver (it keeps a separate log):
+
+    caffeinate -i ~/ovenv/bin/python ov_split.py 5 10 cadical195
