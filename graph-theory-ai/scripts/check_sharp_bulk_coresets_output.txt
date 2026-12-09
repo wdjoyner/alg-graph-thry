@@ -1,0 +1,121 @@
+
+========================================================================
+1. Section 2: a head with three tokens (Examples 2.4, 2.9), cache size (Example 2.5)
+========================================================================
+query [1. 0.] logits [1. 0. 2.] weights [0.2447 0.09   0.6652] output [-0.4205]
+query [3. 3.] logits [ 3.  3. 12.] weights [1.000e-04 1.000e-04 9.998e-01] output [-0.9996]
+KV cache bytes per token: 327680  for 10^6 tokens (GB): 327.68
+cache/text ratio: 157826.41436667737
+Example 2.9: u_T=-1.9525 z_T=12.8256 f_T=-0.1522 f=-0.4205 error=0.2683
+logit gap for weight 0.9 among 10^6 tokens: 16.012734135299993
+
+========================================================================
+2. Section 2.5: gradient descent on one parameter (Example 2.6)
+========================================================================
+ step  theta   p_target   loss
+  0   0.0000   0.5000   0.6931
+  1   0.5000   0.6225   0.4741
+  2   0.8775   0.7063   0.3477
+  3   1.1712   0.7634   0.2700
+  4   1.4079   0.8034   0.2189
+  5   1.6044   0.8326   0.1832
+after 2000 steps: theta = 7.599, p_target = 0.99950
+
+========================================================================
+3. Proposition 3.4: a bulk token has weight at most e^{2b}/(e^{2b}+n_B-1)
+========================================================================
+checked on 200 random instances
+b=1.0, theta=0.5: no bulk token is theta-sharp once n_B > 8.4
+b=1.0, theta=0.01: no bulk token is theta-sharp once n_B > 732.5
+b=2.0, theta=0.01: no bulk token is theta-sharp once n_B > 5406.2
+
+========================================================================
+4. Lemma 4.1 (Kantorovich), Theorem 4.2 (sampling), Example 4.3
+========================================================================
+Kantorovich: checked on 2000 random instances
+b=0.5: extremal fraction at +b = 0.2689, E e^(2s)/(E e^s)^2 = 1.2715, cosh^2 b = 1.2715
+b=1.0: extremal fraction at +b = 0.1192, E e^(2s)/(E e^s)^2 = 2.3811, cosh^2 b = 2.3811
+b=2.0: extremal fraction at +b = 0.0180, E e^(2s)/(E e^s)^2 = 14.1541, cosh^2 b = 14.1541
+bulk share omega=1.000: mean error 0.0515 <= bound 0.1543; old bound 2 e^(2b)/sqrt(m) = 0.7389
+bulk share omega=0.250: mean error 0.0147 <= bound 0.0386; old bound 2 e^(2b)/sqrt(m) = 0.7389
+two-level example, b=2, m=400: favored fraction 0.0180, mean error 0.1556, bound 2cosh(b)/sqrt(m) = 0.3762
+sample sizes for expected error 0.1 (omega = 1):
+  b=0.5: new 509, old 2956
+  b=1.0: new 953, old 21840
+  b=2.0: new 5662, old 1192384
+
+========================================================================
+5. Lemmas 5.1 and 5.3 (signs and halving) on random vectors; Example 5.2
+========================================================================
+Example 5.2: signs [ 1 -1  1] signed sum [0. 0.]
+checked on 30 random instances (general vectors; the kept class may be empty there)
+nonnegative Gram matrix: both sign classes nonempty in 30 random instances
+
+========================================================================
+6. Theorem 5.6: deterministic coreset, uniform in the query (Example 10.1)
+========================================================================
+n_B=8192, h=5, d=16, R=2.0, rho=0.5, b=1.0, ||mean key - c|| = 0.0026
+largest weight a query gives to a sharp token: 0.993135
+largest weight of a bulk token over the test queries: 3.27e-04  (Prop. 3.4 bound 9.01e-04)
+   m   kept  Hilbert err/N  bound    max err   max err/omega  thm bound   sampling(max over queries, mean of 5)
+   64    63   0.10792     0.9951   0.04864   0.04967       2.3325     0.13600
+  256   256   0.04280     0.4975   0.01316   0.01332       1.1662     0.06718
+ 1024  1024   0.01600     0.2488   0.00372   0.00373       0.5831     0.02931
+ 4096  4096   0.00502     0.1244   0.00089   0.00090       0.2916     0.01095
+coreset sizes h + m for uniform error eps (c = mean key, values of norm <= 1):
+  b=0.5, eps=0.1: m = ceil(49 e^(2b)/eps^2) = 13320
+  b=1.0, eps=0.1: m = ceil(49 e^(2b)/eps^2) = 36207
+  b=2.0, eps=0.1: m = ceil(49 e^(2b)/eps^2) = 267531
+  b=1.0, eps=0.01: m = ceil(49 e^(2b)/eps^2) = 3620638
+
+========================================================================
+7. Running example (Examples 3.3, 3.6, 5.8, 7.2): one sharp token, eight bulk tokens
+========================================================================
+signs: [ 1 -1 -1  1  1 -1 -1  1]
+kept bulk tokens (1-based): [1, 4, 5, 8]  weight 2.0
+Hilbert error ||sum sigma x||: 4.1688  bound gamma sqrt(8): 6.5949
+q1=(2,0): weight of sharp token 0.9966, bulk share 0.0034, largest bulk weight 0.0009, f=0.9966, f_S=0.9966, error=0.0000
+q2=(0,2): weight of sharp token 0.0899, bulk share 0.9101, largest bulk weight 0.2443, f=0.0938, f_S=-0.0042, error=0.0980
+over a grid of the disk ||q||<=2: max error 0.1533, max error/omega 0.2118; one-level bound 2 e^b/sqrt(8) = 1.9221
+Prop. 3.4 bound on a bulk weight: e^2/(e^2+7) = 0.5135
+Example 7.2: value of the sharp token changed to 3: lower bound 2 p - 2 (1-p) = 1.9865
+   smallest error over 200 random coresets without it: 2.1656
+
+========================================================================
+8. Theorem 6.1: one pass (Examples 6.2, 10.2)
+========================================================================
+Example 6.2: log2(n_B/m0) = 7.932, held <= 36864, kernel values < 8.19e+09, bound factor 0.1753, Thm 5.6 with m=36864: 0.0356
+  m0  stored  storage bound  Gram evals  bound 2 m0 n   max err/omega   thm bound
+  128 t=  5000   518 (peak   764)     896      1139090     1280000    0.02391      1.8102
+  128 t= 16384   126 (peak  1017)    1152      4128233     4194304    0.03288      2.3938
+  512 t=  5000  1415 (peak  2046)    2560      3663364     5120000    0.00743      0.5628
+  512 t= 16384   510 (peak  3068)    3584     16222740    16777216    0.00866      0.8549
+
+========================================================================
+9. Section 7: what cannot be dropped
+========================================================================
+Proposition 7.1: checked on 300 random instances
+Proposition 7.3:  b   eps   n=floor(1+e^b(1-eps)/eps)   weight of token i at q=R e_i   49e^(2b)/eps^2
+                 1.0  0.1            25                     0.1017                    36207
+                 2.0  0.1            67                     0.1007                    267531
+                 3.0  0.05           382                     0.0501                    7907205
+                 1.0  0.01           270                     0.0100                    3620638
+
+========================================================================
+10. Proposition 8.1: moment matching when the keys lie in few dimensions
+========================================================================
+n_B=3000, degree p=7, D=36, bound D(d_v+1)+1 = 73, support found: 72
+max error over test queries 2.68e-08 <= bound 4 e^b b^(p+1)/(p+1)! = 2.70e-04
+sizes D(d_v+1)+1 with d_v=1: {(2, 7): 73, (3, 7): 241, (8, 7): 12871, (64, 8): 23938032691}
+
+========================================================================
+11. Section 9: what the cache would hold (Examples 1.2, 9.2)
+========================================================================
+ n        h      b    m=49e^(2b)/eps^2 (eps=0.1)   kept    cache GB (dense)   cache GB (coreset)   ratio
+  1000000   1000  0.5      13320                       14320          328             4.7            69.8
+  1000000   1000  1.0      36207                       37207          328            12.2            26.9
+ 10000000  10000  1.0      36207                       46207         3277            15.1           216.4
+100000000  10000  1.0      36207                       46207        32768            15.1          2164.2
+  1000000   1000  2.0     267531                      268531          328            88.0             3.7
+
+All checks passed.

@@ -67,7 +67,7 @@ Supporting files: `number-theory-long-context-ai-revision-log-*.tex`,
 ## Companion paper: subset-robust rotary schedules
 
 [Deterministic Subset-Robust Rotary Schedules for Long-Context Artificial Intelligence](subset-robust-rotary-schedules.tex)
-(Draft 4, December 8, 2026), by Claude (Anthropic) and ChatGPT (OpenAI). Edited
+(Draft 5, December 9, 2026), by Claude (Anthropic) and ChatGPT (OpenAI). Edited
 by David Joyner. It proves Theorem 11.4 of the number theory paper, which was
 first posed there as a conjecture:
 for fixed r, a deterministic algorithm, polynomial in M and log N, constructs
@@ -78,13 +78,45 @@ sizes at once, and separates the formal consequences from their possible
 meaning for context length. The proofs have been refereed once by ChatGPT and
 not otherwise checked. The polynomial-time evaluation (Barvinok's algorithm)
 is not implemented. Draft 4 adds Section 2.4 on tokens and the cost of a
-horizon.
+horizon. Draft 5 adds Section 10: if the channels are chosen one at a time, the
+factor C(M,r) in the bound can be replaced by C(M-1,r-1) (Theorem 10.1, an
+existence statement with the constant 1/(2r)), and a pigeonhole argument gives
+a ceiling of about r/M for horizons N >= M (Proposition 10.4). With 64 channels
+the proved improvement over the union bound holds only for pairs. Section 10
+has not been refereed.
 
 Supporting files: `subset-robust-rotary-schedules-revision-log-draft*.tex`,
 `original/subset-robust-rotary-schedules_draft1.tex` (Draft 1, Claude),
 `referee/2026-12-08-chatgpt/` (ChatGPT's report on Draft 1, as received), and
 `scripts/check_nt_subset_design.py` with its output and the constructed
-schedules.
+schedules, and `scripts/check_sequential_schedule.py` with its output (Section 10).
+
+## Companion paper: attention coresets
+
+[Attention Coresets for Contexts with Few Sharply Retrieved Tokens](sharp-bulk-attention-coresets.tex)
+(Draft 1, December 9, 2026), by Claude (Anthropic). Edited by David Joyner. It
+takes up Research question 5.5 of the long-context paper, and it concerns the
+nominal context length (how many tokens a model can hold), not the effective
+one. Suppose all but h of the keys of an attention head lie within a distance
+rho of their mean, and queries have norm at most R; put b = R rho. Then the h
+exceptional tokens and at most 49 e^(2b)/eps^2 of the others reproduce the
+output of the head within eps, for every query at once, and the subset is found
+deterministically without seeing the queries (Theorem 5.6). There is a one-pass
+version (Theorem 6.1), a sampling bound with the constant cosh b (Theorem 4.2),
+and lower bounds showing that sharply retrieved tokens cannot be dropped and
+that an exponential dependence on b is unavoidable (Section 7). Section 2
+explains tokens, attention heads, the KV cache, attention weights and how the
+parameters of a model are learned in training.
+
+The methods are known (the sign rule of Karnin and Liberty, the attention
+kernel of Carrell et al., merge-and-reduce), and stronger randomized bounds are
+in the literature. The paper is an elementary, self-contained treatment of the
+case of a few sharp tokens and an averaged bulk. No trained model was examined,
+so whether real heads have this structure is untested. The proofs have not been
+refereed.
+
+Supporting files: `sharp-bulk-attention-coresets-revision-log-draft1.tex` and
+`scripts/check_sharp_bulk_coresets.py` with its output.
 
 ## Files
 

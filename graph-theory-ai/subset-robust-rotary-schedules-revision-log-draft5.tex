@@ -1,0 +1,34 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\title{Revision log: Deterministic Subset-Robust Rotary Schedules\\for Long-Context Artificial Intelligence\\Draft 5}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 9, 2026}
+\sloppy
+\begin{document}
+\maketitle
+\section{Changes}
+David Joyner asked which further questions of these papers could be approached. One answer was Research question 10.2 of Draft 4, on the dependence of the certified separation on the number $M$ of channels. He asked for some work on it alongside a new paper on attention coresets.
+\begin{itemize}
+\item New Section 10, ``A sequential construction with a better dependence on $M$''. The former Section 10, ``Open questions'', is now Section 11. Sections 1 to 9 are not renumbered.
+\item Theorem 10.1 (new). For every $\epsilon<\frac1{2r}(N\binom{M-1}{r-1})^{-1/r}$ there is a rational schedule in $(0,1/2)^M$ with $D_A(t)>\epsilon$ for all sets $A$ of $r$ channels and all $1\leq t\leq N$. The channels are chosen one at a time. The proof is probabilistic, with Markov's inequality used $r-1$ times at each step. It is an existence statement.
+\item Example 10.2 works out the case of pairs. Remark 10.3 compares the theorem with the union bound. The ratio is $\frac1r(M/r)^{1/r}$, which exceeds one only when $M>r^{r+1}$. For $M=64$ the theorem improves on the union bound for $r=2$, by the factor $2.83$, and not for $r\geq3$.
+\item Proposition 10.4 (new). A pigeonhole argument: for $N\geq M\geq r$ every schedule has a set of $r$ channels and a lag $t\leq N$ with $D_A(t)<1/\lfloor M/r\rfloor$. Example 10.5 concludes that for horizons of the order of $M$ the best resolution is of order $1/M$, and that Theorem 10.1 attains it up to the factor $2r^2$.
+\item Section 10.3 and Table 10.1 report a search experiment for $N=20000$.
+\item Research question 11.2 is rewritten. It now asks for a deterministic construction, for a constant that does not decrease with $r$, whether any dependence on $M$ is needed for long horizons, and for a schedule valid for every horizon.
+\item The abstract has a new final paragraph. Section 1.3 has a seventh item. Section 11.1 says that the parent paper does not contain Section 10.
+\item Four new glossary entries: Markov's inequality, pigeonhole principle, sequential construction, union bound. The glossary now has 37 entries.
+\item The date line is December 9, 2026, Draft 5. No statement of Sections 1 to 9 was changed.
+\end{itemize}
+
+\section{A correction to an estimate given in conversation}
+Before the proof was written out, Claude told the editor that the sequential choice would lengthen the certified horizon at a fixed resolution by about $(M-r+1)/r$, up to a constant depending on $r$, and gave ``roughly 30 times for $M=64$, $r=2$ and 15 times for $r=4$''. The constant turned out to matter. With the constant $1/(2r)$ of Theorem 10.1 the proved factor is $M/r^{r+1}$ relative to the union bound. That is $8$ for $M=64$ and $r=2$, and less than one for $r\geq3$ at $M=64$. The search experiment suggests that the proof loses a factor of about $r$ in the separation, but that is not proved.
+
+\section{AI usage and verification}
+Claude found and wrote the proofs. The script \texttt{scripts/\allowbreak check\_sequential\_schedule.py} follows the proof of Theorem 10.1 step by step on six small cases and checks the invariant (10.1) and the conclusion, runs the search of Table 10.1, and tests Proposition 10.4 on 300 schedules. Its output is in \texttt{scripts/\allowbreak check\_sequential\_schedule\_output.txt}. The search results are single runs of a randomized procedure with a fixed seed and prove nothing. Section 10 has not been refereed. No system has reviewed the Draft 5 changes. AI review is not independent certification.
+
+The paper compiles with pdfLaTeX to 31 pages with no errors, undefined references or overfull boxes, using the \texttt{mathptmx} fallback. The pages of the new section were inspected as images.
+\end{document}
