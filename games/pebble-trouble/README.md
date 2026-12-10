@@ -118,12 +118,23 @@ opened and then by average coins (Example 2.3).
 
 ### At a table
 
-The classic board can be played with a die, paper slips and a notebook, by
-two players: the Wizard and the Royal Inspector, who does what the dungeon
-master and the inspector do here.
+The classic board can be played with a die, labeled tokens and a notebook, by
+two players.
 [`docs/rules-of-the-pebble-trouble-game.pdf`](docs/rules-of-the-pebble-trouble-game.pdf)
-is the rulebook for that, thirteen pages to print. Its Section 10 sets the game
-on a checkerboard, with poker chips for the numbers and pennies for the coins.
+is the rulebook for that, thirteen pages to print. It tells the game without
+the story, in the words of pebble games:
+
+| This README and the program | The rulebook |
+|---|---|
+| wizard | Pebbler |
+| dungeon master and inspector | Inspector (one player does both) |
+| slip | pebble (a token with a label, such as D.1) |
+| treasure chest | the goal, F |
+| `open` | Submit |
+
+Its Section 10 sets the game on one chessboard, shared by the two players:
+the white half is the pebbler's, and the black half is the inspector's, behind
+a screen, with poker chips for the numbers and pennies for the coins.
 Its Section 11 annotates three winning rounds move by move, the way chess
 games are annotated: at each move, every legal option and why the move played
 was chosen. `scripts/annotated_rounds.py` makes that section from real play.
