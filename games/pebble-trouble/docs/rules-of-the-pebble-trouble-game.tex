@@ -44,6 +44,9 @@
 \end{center}
 Pebble Trouble is a game for two players, the \textbf{Wizard} and the \textbf{Royal Inspector}. The wizard tries to open a treasure chest by working out three calculations. The wizard's magic sometimes makes mistakes, especially when memory is crowded. The inspector runs the game: rolls a secret die to see whether the magic went wrong, keeps the secret records and, for a fee, says whether a calculation was done correctly. Every move has a price in coins. The wizard starts at zero and may spend without limit. The aim is to open the chest, and the fewer coins spent, the better.
 
+\heading{Why play?}
+The wizard is like an AI with a small working memory. Memory is small, and crowding it causes mistakes. The library is reliable and has no limit. The game teaches when to remember, when to forget, and when to double-check: keep memory uncrowded, store important slips, and check early steps.
+
 \heading{1. The four things on the table}
 Learn these four words first. Every rule in this book uses them.
 
@@ -146,6 +149,8 @@ Sam & 1 & Yes & 18 & Checked each step \\
 \textbf{Secret numbers.} The inspector writes the number of each calculated slip, and the names of the exact slips used to make it, in the private notebook. Nothing secret is written on the slip, so no one can see a number by accident when a slip is moved. Alternatively, write the number inside a folded slip and let only the inspector look inside.
 
 \textbf{Copies.} Loading and storing make copies. To copy a slip, write the same name on a fresh piece of paper. After ``Load A'' there is an $A$ in the library and an $A$ in memory. After ``Store D'' the slip \slip{D.1} is in both places. All copies of \slip{D.1} are the same slip: they share one line in the notebook and one inspection mark.
+
+\textbf{Why slips, when the sums are so easy?} The wizard can work out $2+3=5$ without any paper. What the wizard cannot know is whether the die spoiled the answer: the inspector's record may say 5, or it may say 6. So a slip is not for doing sums. It is a name tag for one hidden answer. It shows where that answer is (in memory, in the library, or both), which try it is (\slip{D.1} or \slip{D.2}), and what the inspector has said about it.
 
 \textbf{Limits.} The library can hold as many slips as you like, including several tries at the same letter. Slips in the library do not occupy memory slots. Memory has four slots, and never holds two slips of the same letter.
 
@@ -285,7 +290,6 @@ Certified & This calculation was accepted, and every slip it was made from is tr
 
 If the needed slips of a ``step accepted'' slip are certified later, mark it certified too. A mark belongs to the exact slip, such as \slip{D.2}, not to the letter $D$.
 
-\newpage
 \heading{8. A whole round, with an example of a trap}
 Here is a pretend round. The wizard sees the moves and the coins spent. Only the inspector sees the last column until the round ends. The three die rolls in this example are 1, 2 and 3.
 
@@ -323,9 +327,8 @@ For a tournament, each wizard plays ten fresh rounds (or agree on fewer before s
 
 The inspector rolls the die afresh for every computation. For a fairer tournament, the inspector can instead fix the rolls before each round (one for the first try at $D$, one for the second, and so on) and use the same rolls for every wizard. Then keep results and rolls secret from wizards who have not yet played that round.
 
-\newpage
 \heading{10. Playing on a checkerboard}
-A checkerboard, poker chips and pennies can take the place of the memory sheet, the library area, the notebook and the score sheet. Slips are still pieces of paper with names, small enough to sit on a square. \textbf{Chips are numbers and pennies are coins spent.} Never use one for the other.
+A checkerboard, poker chips and pennies can take the place of the memory sheet, the library area, the notebook and the score sheet. Slips are still needed, small enough to sit on a square: a slip is the wizard's name tag for a pile of chips that only the inspector sees (Section~4). \textbf{Chips are numbers and pennies are coins spent.} Never use one for the other.
 
 \begin{center}
 \begin{tikzpicture}[x=.8cm,y=.8cm,>=Stealth,
@@ -558,8 +561,6 @@ Round & Rolls for $D$, $E$, $F$ & Coins & What decided it \\
 Round~3 won 2 coins from Round~1. With the dice of Round~2 the gamble fails: there $E$ rolls a 2, which is a mistake at four occupied slots, and the wasted try costs 3 coins to save 2. On average the plan of Rounds 1 and 2 costs 16.8 coins, and the gamble of Round~3 costs 17.2. No plan that is certain to open the chest costs less than 16.8 on average. (The game folder has a proof, \texttt{least-cost-classic-board.md}, which has not yet been refereed.)
 
 % END annotated rounds
-\heading{12. Why play?}
-The wizard is like an AI with a small working memory. The library is reliable and has no limit; memory is small, and crowding it causes mistakes. The game teaches when to remember, when to forget, and when to double-check: keep memory uncrowded, store important slips, and check early steps.
-
-{\footnotesize The Python game (version 2.2) plays these rules on a computer, where the one who rolls the die is called the dungeon master: run \texttt{python3 -m pebble\_trouble} in the \href{https://github.com/wdjoyner/alg-graph-thry/tree/main/games/pebble-trouble}{game folder}.}
+{\footnotesize The Python game (version 2.2) plays these rules on a computer, where the one who rolls the die is called the dungeon master: run \texttt{python3 -m pebble\_trouble} in the game folder. The game, this rulebook and their sources are at\\
+\url{https://github.com/wdjoyner/alg-graph-thry/tree/main/games/pebble-trouble}}
 \end{document}

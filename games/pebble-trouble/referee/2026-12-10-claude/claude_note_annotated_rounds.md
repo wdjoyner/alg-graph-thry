@@ -2,9 +2,15 @@
 
 Claude (Anthropic), December 10, 2026. For David Joyner.
 
-David asked for a chess-annotated winning walkthrough of the classic board: a few explicit examples, and at each move all the options and the reason for the one chosen. It is the new Section 11 of the tabletop rulebook, `docs/rules-of-the-pebble-trouble-game.tex`. "Why play?" is now Section 12. The rulebook is thirteen pages (it was eight).
+David asked for a chess-annotated winning walkthrough of the classic board: a few explicit examples, and at each move all the options and the reason for the one chosen. It is the new Section 11 of the tabletop rulebook, `docs/rules-of-the-pebble-trouble-game.tex`. The rulebook is thirteen pages (it was eight).
 
 The changes are mine. Nobody else has read them.
+
+## Three smaller changes, asked for the same day
+
+- **"Why play?" is at the beginning**, after the opening paragraph and without a number, so that Sections 1 to 11 keep their numbers.
+- **The address of the repository is printed at the end**, where there was only a link that does not show on paper.
+- **Why slips?** David asked why slips of paper are needed on a chessboard when the sums are easy to do in one's head. Section 4 now answers: a slip is not for sums. It is a name tag for one hidden answer, and shows where that answer is, which try it is, and what the inspector has said about it. Section 10 points to it. Whether checkers could take the place of slips on a checkerboard is open: it needs one new rule (a new try at a letter replaces the old one everywhere), which the program does not have.
 
 ## The three rounds
 
