@@ -274,10 +274,10 @@ The inspector rolls the die only when the pebbler chooses a legal Compute move. 
 \node[anchor=west] at (6.65,-1) {Mistake on 1, 2 or 3};
 \end{tikzpicture}\par\smallskip}
 
-\begin{tabularx}{\linewidth}{@{}c c >{\raggedright\arraybackslash}X c@{}}
+\par\noindent
+\begin{tabularx}{\linewidth}{@{}>{\centering\arraybackslash}p{.18\linewidth} >{\centering\arraybackslash}p{.20\linewidth} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{.15\linewidth}@{}}
 \toprule
-Occupied slots & Occupied slots counting & Rolls that cause a mistake & Chance of \\
-before computing & the new answer & & a mistake \\
+Slots before & Slots including answer & Rolls that cause a mistake & Chance of a mistake \\
 \midrule
 0 or 1 & --- & Cannot compute: two pebbles are needed & --- \\
 2 & 3 & 1 & 1 in 6 \\
@@ -353,7 +353,8 @@ Here is a pretend round. The pebbler sees the moves and the coins spent. Only th
 
 \smallskip
 \renewcommand{\arraystretch}{1.0}
-\begin{tabularx}{\linewidth}{@{}r l r l X@{}}
+\par\noindent
+\begin{tabularx}{\linewidth}{@{}r l r >{\raggedright\arraybackslash}p{.25\linewidth} >{\raggedright\arraybackslash}X@{}}
 \toprule
  & Move & Total & Memory after move & Inspector's secret record \\
 \midrule
@@ -930,9 +931,10 @@ Follow the opening of Tutorial~1 through inspection of $D.1$. Instead of storing
 \clearpage
 \smallheading{Tutorial 6. Exact labels matter}
 Follow these moves in a fresh round. Use the rolls shown. Here $D.1$ is certified but $E.1$ is not; the final number can therefore be correct without certification.
-\begin{tabularx}{\linewidth}{@{}r X r@{}}
+\par\noindent
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{.10\linewidth} >{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{.14\linewidth}@{}}
 \toprule
-Turns & Moves in order & Coins so far\\\midrule
+Turns & Moves in order & Total coins\\\midrule
 1--5 & Load A, Load B, Compute D (roll 5), Inspect D, Store D & 6\\
 6--11 & Forget A, Forget D, Load C, Compute E (roll 4), Store E, Forget B & 9\\
 12--16 & Forget C, Load D, Compute F (roll 3), Store F, Forget F & 12\\
@@ -1156,9 +1158,10 @@ The goal is reached for 13 coins, 2 fewer than Round~1 with the very same dice. 
 \others{\op{Load A}, \op{Load B}, \op{Load C}, \op{Inspect F}, \op{Store D} or \op{Store E}: coins for nothing. \op{Forget D}, \op{Forget E} or \op{Forget F}: free, and pointless.}
 
 \Needspace{9\baselineskip}\smallheading{Was the gamble right?}
-\begin{tabularx}{\linewidth}{@{}l l c X@{}}
+\par\noindent
+\begin{tabularx}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{.23\linewidth} c >{\raggedright\arraybackslash}X@{}}
 \toprule
-Round & Rolls for $D$, $E$, $F$ & Coins & What decided it \\
+Round & Die rolls & Coins & What decided it \\
 \midrule
 1 & 5, 4, 3 & 15 & Nothing went wrong, and the plan cost what it must. \\
 2 & 1 then 5, 2, 3 & 18 & The inspection at move 4. \\
@@ -1175,7 +1178,7 @@ Round~3 won 2 coins from Round~1. With the roll of 2 for $E$ in Round~2, the fir
 \heading{12. Printable paper tags and quick reference}
 Cut out or copy these forms. Use one private tag per Compute move. Make additional copies as needed.
 \begin{center}
-\newcommand{\blanktag}{\begin{tabular}{|p{.20\linewidth}|p{.19\linewidth}|}
+\newcommand{\blanktag}{\begin{tabular}{|>{\raggedright\arraybackslash}p{.19\linewidth}|p{.18\linewidth}|}
 \hline
 \multicolumn{2}{|c|}{\textbf{Private paper tag}}\\\hline
 Label & \rule{0pt}{13pt}\\\hline
@@ -1192,7 +1195,8 @@ Status & \rule{0pt}{13pt}\\\hline
 \blanktag\hfill\blanktag
 \end{center}
 \smallheading{The six moves at a glance}
-\begin{tabularx}{\linewidth}{@{}l c X@{}}
+\par\noindent
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.15\linewidth} c >{\raggedright\arraybackslash}X@{}}
 \toprule
 Move & Coins & Remember\\\midrule
 Load & 1 & Copy a library marker into a free slot; no duplicate letter.\\

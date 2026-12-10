@@ -426,9 +426,10 @@ Moves 1 to 4 are the moves of Round~1: \peb{D.1} is certified, and 5 coins are s
 """)
     out += [annotate(r3[i - 1], NOTES_3[i]) + "\n" for i in range(5, 15)]
     out.append(r"""\Needspace{9\baselineskip}\smallheading{Was the gamble right?}
-\begin{tabularx}{\linewidth}{@{}l l c X@{}}
+\par\noindent
+\begin{tabularx}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{.23\linewidth} c >{\raggedright\arraybackslash}X@{}}
 \toprule
-Round & Rolls for $D$, $E$, $F$ & Coins & What decided it \\
+Round & Die rolls & Coins & What decided it \\
 \midrule
 1 & 5, 4, 3 & 15 & Nothing went wrong, and the plan cost what it must. \\
 2 & 1 then 5, 2, 3 & 18 & The inspection at move 4. \\
