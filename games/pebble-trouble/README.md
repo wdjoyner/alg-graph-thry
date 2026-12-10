@@ -118,9 +118,12 @@ opened and then by average coins (Example 2.3).
 
 ### At a table
 
-The classic board can be played with a die, paper slips and a notebook.
+The classic board can be played with a die, paper slips and a notebook, by
+two players: the Wizard and the Royal Inspector, who does what the dungeon
+master and the inspector do here.
 [`docs/rules-of-the-pebble-trouble-game.pdf`](docs/rules-of-the-pebble-trouble-game.pdf)
-is the rulebook for that, six pages to print.
+is the rulebook for that, eight pages to print. Its Section 10 sets the game
+on a checkerboard, with poker chips for the numbers and pennies for the coins.
 
 ### The Long Road
 
