@@ -89,8 +89,22 @@
 \end{center}
 Pebble Trouble is a game for one player, the \textbf{Pebbler}, and a neutral game master, the \textbf{Inspector}. The pebbler tries to reach a goal by working out three calculations. A calculation sometimes goes wrong, especially when memory is crowded. The inspector runs the game: rolls a secret die to see whether a calculation went wrong, keeps the secret records and, for a fee, says whether a calculation was done correctly. Every move has a price in coins. The pebbler starts at zero and may spend without limit. The aim is to reach the goal, and the fewer coins spent, the better. If you have a chessboard, turn to Section~10 for the layout and Section~10A for a picture-by-picture tutorial. You can copy the moves as you read.
 
-\heading{Why play?}
+\heading{Introduction}
+\smallheading{Why play?}
 The pebbler is like an AI with a small working memory. In this model memory is small, and crowding it increases the chance of mistakes. The two error rates are illustrative game assumptions, not measured error rates for AI systems. The library is reliable and has no limit. The game teaches when to remember, when to forget, and when to double-check: keep memory uncrowded, store important pebbles, and check early steps.
+
+\smallheading{Literature review}
+Pebble Trouble is a recreational version of a family of mathematical games that computer scientists use to study computation. This short review is intended for readers who want to know where the ideas come from. It can be skipped by anyone who wants to start playing.
+
+In the classical \emph{black pebble game}, a pebble on a vertex represents a computed result. Placing a pebble on a new vertex requires pebbles on its immediate predecessors; removing pebbles frees space. The game studies the trade-off between how much memory a computation requires and how much work must be done. Nordstr\"om \cite{Nordstrom2013} surveys this subject and its applications to proof complexity, the study of the resources needed to prove mathematical statements.
+
+The closest mathematical ancestor of Pebble Trouble is the \emph{red--blue pebble game} introduced by Hong and Kung \cite{HongKung1981}. Red pebbles represent a limited fast memory, and blue pebbles represent external storage. A player pays for transfers between these two kinds of memory. In our tabletop game the four slots take the place of red pebbles, the library takes the place of blue pebbles, and coins measure the cost of transfers, computations, and inspections. Unlike the classical red--blue game, our computations can silently produce incorrect values.
+
+Aumann, Bar-Ilan, and Feige \cite{AumannBarIlanFeige2000} study pebbling in the presence of faults and the overhead of recomputing lost results. Their work establishes that faulty computation and recomputation are not new themes. Pebble Trouble uses a different fault model: its die introduces an undisclosed numerical error rather than simply removing a stored result. The Pebbler can pay to inspect an individual calculation. The companion manuscript \cite{VerifiedNoisy2026} develops the particular verified noisy pebble model underlying this rulebook, including the distinction between checking a calculation locally and certifying its result.
+
+There are also related recreational and educational activities. In Chung's \emph{graph pebbling} problem \cite{Chung1989}, pebbles move along edges by removing two from one vertex and placing one on an adjacent vertex. The aim is to deliver a pebble to a target vertex. That game shares our use of a graph, a goal, and a limited resource, but its moves do not represent arithmetic calculations or verification. The \emph{Tower of Hanoi} puzzle, introduced by \'{E}douard Lucas in 1883, is another example of a physical puzzle that teaches computational reasoning; Erickson \cite{Erickson2019} uses it to introduce recursion. Its disk-moving rules do not involve hidden errors or an inspector. The CS Unplugged sorting-network activity \cite{CSUnplugged} similarly teaches an algorithm by having learners enact its steps physically. These educational parallels help explain why this rulebook emphasizes copying worked chessboard positions.
+
+Pebble Trouble combines a small dependency graph, a limited working memory, reliable external storage, hidden numerical errors, paid inspection, and a score based on computational cost. Its purpose is to make the choices involved in reliable computation tangible. The particular tabletop rules are a teaching device, not a claim to have invented pebbling, fault-tolerant computation, or verification. No comprehensive priority claim about recreational games is made.
 
 \heading{1. The four things on the table}
 Learn these four words first. Every rule in this book uses them.
@@ -1211,4 +1225,58 @@ The dependency board is a directed acyclic graph (a graph with arrows and no dir
 
 {\footnotesize The Python game (version 2.2) plays these rules on a computer, and tells them as a story: the pebbler is a wizard, a pebble is a slip of paper, the goal is a treasure chest that the last move opens, and the one who rolls the die is the dungeon master. Run \texttt{python3 -m pebble\_trouble} in the game folder. The game, this rulebook and their sources are at\\
 \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/games/pebble-trouble}}
+
+\heading{Acknowledgments}
+Pebble Trouble was developed collaboratively by David Joyner and three AI systems in December 2026. Claude (Anthropic, Opus) proposed the research outline on verified noisy pebble games that provided the mathematical motivation. On December 9, 2026, in response to Joyner's request for an enjoyable game for beginners, ChatGPT (OpenAI) proposed the recreational game under the name \emph{Pebble Trouble: The Forgetful Wizard}, including its original game mechanics and educational premise. The companion manuscript \cite{VerifiedNoisy2026} records the mathematical development of that idea.
+
+Gemini (Google, referred to as Neon in the project records) wrote version 1 of the Python implementation and contributed the Enchanted Forest board in version 2.2. Claude developed versions 2 and 2.1, integrated the additions in version 2.2, and investigated the expected-cost strategies for the classic board. ChatGPT, Claude, and Gemini contributed reviews and revisions of the software and rules. Joyner served as editor and directed the development of the tabletop rulebook, emphasizing explicit rules, physical playability, the chessboard layout, and learning through worked examples. ChatGPT contributed to the illustrated revision, including the paper-tag rules and the geometric certification notation. The repository README and revision logs record the software contributions in more detail.
+
+These acknowledgments describe the documented contributions to this particular game, rather than attributing the classical mathematical ideas of pebbling to the AI systems.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{AumannBarIlanFeige2000}
+Y.~Aumann, J.~Bar-Ilan, and U.~Feige,
+On the cost of recomputing: Tight bounds on pebbling with faults,
+\emph{Theoretical Computer Science} \textbf{233} (2000), 247--261.
+\href{https://doi.org/10.1016/S0304-3975(98)00085-1}{doi:10.1016/S0304-3975(98)00085-1}.
+An earlier version appeared at ICALP 1994.
+
+\bibitem{Chung1989}
+F.~R.~K.~Chung,
+Pebbling in hypercubes,
+\emph{SIAM Journal on Discrete Mathematics} \textbf{2} (1989), 467--472.
+\href{https://doi.org/10.1137/0402041}{doi:10.1137/0402041}.
+
+\bibitem{VerifiedNoisy2026}
+Claude (Anthropic) and ChatGPT (OpenAI),
+\emph{Verified Noisy Pebble Games: Reliable Reasoning with a Bounded Context},
+edited by D.~Joyner, Draft 2, December 9, 2026.
+Unpublished companion manuscript.
+\href{https://github.com/wdjoyner/alg-graph-thry/blob/main/graph-theory-ai/verified-noisy-pebble-games.tex}{LaTeX source on GitHub}.
+
+\bibitem{CSUnplugged}
+Computer Science Unplugged,
+\emph{Sorting Network}, educational activity.
+\url{https://www.csunplugged.org/en/resources/sorting-network/}
+(accessed December 10, 2026).
+
+\bibitem{Erickson2019}
+J.~Erickson,
+\emph{Algorithms}, 2019, Chapter 1, Section 1.3 (Tower of Hanoi).
+\url{https://jeffe.cs.illinois.edu/teaching/algorithms/}.
+
+\bibitem{HongKung1981}
+J.-W.~Hong and H.~T.~Kung,
+I/O complexity: The red-blue pebble game,
+\emph{Proceedings of the 13th Annual ACM Symposium on Theory of Computing}
+(1981), 326--333.
+\href{https://dblp.org/rec/conf/stoc/HongK81.html}{Bibliographic record}.
+
+\bibitem{Nordstrom2013}
+J.~Nordstr\"om,
+Pebble games, proof complexity, and time-space trade-offs,
+\emph{Logical Methods in Computer Science} \textbf{9} (2013).
+\url{https://lmcs.episciences.org/1111}.
+\end{thebibliography}
 \end{document}
