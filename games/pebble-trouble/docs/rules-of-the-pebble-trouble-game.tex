@@ -24,27 +24,73 @@
 % The label of a calculated pebble, such as D.1.
 \newcommand{\peb}[1]{\texttt{#1}}
 % A pebble in a picture.
-\tikzset{pebble/.style={rounded rectangle,draw=ink,fill=ink!6,minimum width=8.5mm,minimum height=6mm,inner sep=1pt,font=\small\ttfamily},
+\tikzset{pebble/.style={rectangle,draw=ink,fill=ink!6,minimum width=8.5mm,minimum height=6mm,inner sep=1pt,font=\small\ttfamily},
   newpebble/.style={pebble,draw=gold,fill=gold!12}}
 % Pictures of the four memory slots. \occ{2}{B}: slot 2 holds B.
 % \newocc{3}{D.1}: slot 3 holds a pebble that was just made. \emp{4}: slot 4 is empty.
 \newcommand{\slotframe}[1]{%
-  \draw[rounded corners=2pt,ink] ({(#1-1)*1.3},0) rectangle ++(1.15,.95);
+  \draw[ink] ({(#1-1)*1.3},0) rectangle ++(1.15,.95);
   \node[gray,font=\scriptsize] at ({(#1-1)*1.3+.575},-.24) {Slot #1};}
-\newcommand{\occ}[2]{\slotframe{#1}\node[pebble] at ({(#1-1)*1.3+.575},.475) {#2};}
+\newcommand{\occ}[2]{\slotframe{#1}\node[pebble] at ({(#1-1)*1.3+.575},.475) {\startlabel{#2}};}
 \newcommand{\newocc}[2]{\slotframe{#1}\node[newpebble] at ({(#1-1)*1.3+.575},.475) {#2};}
 \newcommand{\emp}[1]{\slotframe{#1}\node[gray] at ({(#1-1)*1.3+.575},.475) {---};}
+
+% A geometric status code: only certified calculated pebbles have rounded corners.
+\tikzset{ptbase/.style={draw=ink,rectangle,fill=white,inner sep=1pt,
+    minimum width=4.5mm,minimum height=3.8mm,font=\scriptsize\ttfamily},
+  pt0/.style={ptbase},pt1/.style={ptbase},
+  pt2/.style={ptbase},pt3/.style={ptbase,dashed},
+  pt4/.style={ptbase,rounded corners=2pt,very thick}}
+\newcommand{\pttoken}[4]{\node[pt#4] at (#1,#2)
+  {#3\ifnum#4=0\relax\textsuperscript{*}\fi
+       \ifnum#4=2\relax\textsuperscript{X}\fi};}
+\newcommand{\startlabel}[1]{#1\ifnum\pdfstrcmp{#1}{A}=0\relax\textsuperscript{*}\else
+  \ifnum\pdfstrcmp{#1}{B}=0\relax\textsuperscript{*}\else
+  \ifnum\pdfstrcmp{#1}{C}=0\relax\textsuperscript{*}\fi\fi\fi}
+\newcommand{\ptpile}[4]{\node[font=\tiny,align=center,fill=white,inner sep=1pt]
+  at (#1,#2) {\texttt{#3}\\#4};}
+% Coordinates: a1=(0.5,0.5), e1=(4.5,0.5), h8=(7.5,7.5).
+\newcommand{\ptboard}[4]{%
+  \begin{minipage}[t]{.48\linewidth}\centering
+  \textbf{#1}\par{\small #2}\par\smallskip
+  \begin{tikzpicture}[x=.71cm,y=.71cm]
+  \foreach \x in {0,...,7}{\foreach \y in {0,...,7}{
+    \pgfmathtruncatemacro{\shade}{mod(\x+\y,2)}
+    \ifnum\shade=0\fill[black!10] (\x,\y) rectangle ++(1,1);\fi}}
+  \draw[black!55,thin,step=1] (0,0) grid (8,8);
+  \draw[ink] (0,0) rectangle (8,8);
+  \foreach \f [count=\i from 0] in {a,b,c,d,e,f,g,h}
+    {\node[font=\tiny] at (\i+.5,-.23) {\f};}
+  \foreach \r in {1,...,8}{\node[font=\tiny] at (-.24,\r-.5) {\r};}
+  \draw[ink,thick] (4,0) rectangle (5,4);
+  \draw[ink,thick] (5,0) rectangle (8,4);
+  \draw[ink,thick] (0,0)--(3,0)--(3,1)--(2,1)--(2,2)--(1,2)--(1,3)--(0,3)--cycle;
+  \draw[ink,thick] (5,8)--(8,8)--(8,5)--(7,5)--(7,6)--(6,6)--(6,7)--(5,7)--cycle;
+  \foreach \xx/\yy/\lab/\val in {.5/.5/A/2,1.5/.5/B/3,2.5/.5/C/4,.5/1.5/D/$A+B$,1.5/1.5/E/$B\times C$,.5/2.5/F/$D+E$}{
+    \node[font=\tiny,align=center] at (\xx,\yy) {\lab\\\val};}
+  \ptpile{7.5}{7.5}{A}{2}
+  \ptpile{6.5}{7.5}{B}{3}
+  \ptpile{5.5}{7.5}{C}{4}
+  #3
+  \fill[black!70] (-.05,3.94) rectangle (8.05,4.06);
+  \node[font=\tiny,anchor=south west,fill=white,inner sep=1pt] at (.1,4.12) {Inspector (private)};
+  \node[font=\tiny] at (1.5,-.65) {Board};
+  \node[font=\tiny] at (4.5,-.65) {Memory};
+  \node[font=\tiny] at (6.5,-.65) {Library};
+  \end{tikzpicture}\par
+  {\small #4}\par\medskip
+  \end{minipage}}
 \begin{document}
 \begin{center}
 {\LARGE\bfseries Rules of the Pebble Trouble Game}\par
 \smallskip
 {\large A tabletop pebble game}\par
-{\small Rulebook for the classic board}
+{\small Rulebook for the classic board --- revised illustrated draft, December 10, 2026}
 \end{center}
-Pebble Trouble is a game for two players, the \textbf{Pebbler} and the \textbf{Inspector}. The pebbler tries to reach a goal by working out three calculations. A calculation sometimes goes wrong, especially when memory is crowded. The inspector runs the game: rolls a secret die to see whether a calculation went wrong, keeps the secret records and, for a fee, says whether a calculation was done correctly. Every move has a price in coins. The pebbler starts at zero and may spend without limit. The aim is to reach the goal, and the fewer coins spent, the better.
+Pebble Trouble is a game for one player, the \textbf{Pebbler}, and a neutral game master, the \textbf{Inspector}. The pebbler tries to reach a goal by working out three calculations. A calculation sometimes goes wrong, especially when memory is crowded. The inspector runs the game: rolls a secret die to see whether a calculation went wrong, keeps the secret records and, for a fee, says whether a calculation was done correctly. Every move has a price in coins. The pebbler starts at zero and may spend without limit. The aim is to reach the goal, and the fewer coins spent, the better. If you have a chessboard, turn to Section~10 for the layout and Section~10A for a picture-by-picture tutorial. You can copy the moves as you read.
 
 \heading{Why play?}
-The pebbler is like an AI with a small working memory. Memory is small, and crowding it causes mistakes. The library is reliable and has no limit. The game teaches when to remember, when to forget, and when to double-check: keep memory uncrowded, store important pebbles, and check early steps.
+The pebbler is like an AI with a small working memory. In this model memory is small, and crowding it increases the chance of mistakes. The two error rates are illustrative game assumptions, not measured error rates for AI systems. The library is reliable and has no limit. The game teaches when to remember, when to forget, and when to double-check: keep memory uncrowded, store important pebbles, and check early steps.
 
 \heading{1. The four things on the table}
 Learn these four words first. Every rule in this book uses them.
@@ -63,13 +109,24 @@ Library & A separate sheet of paper, or an area of the table. It has no slots. &
 
 A \textbf{pebble} is a small token with a label: a button, a coin or a checker with a piece of tape on it, or simply a scrap of paper. Its label is a letter, or a letter and a try number such as \peb{D.1}. The numbers of the three starting pebbles $A$, $B$ and $C$ are public. The number of a calculated pebble is hidden.
 
-A \textbf{slot} is a space on the memory sheet where you can put one pebble. Think of it as a parking space for a pebble. There are exactly four slots throughout the game. A slot with a pebble in it is \textbf{occupied}; the others are \textbf{empty}. The slots need not all be occupied, and it does not matter which slot a pebble sits in.
+A \textbf{slot} is a space on the memory sheet where you can put one pebble. Think of it as a parking space for a pebble. There are exactly four slots throughout the game. A slot with a pebble in it is \textbf{occupied}; the others are \textbf{empty}. The slots need not all be occupied, and it does not matter which slot a pebble sits in. In the illustrated rounds we always put a newly loaded or computed pebble into the lowest-numbered empty slot, solely to make the pictures easy to copy.
+
+\smallheading{How to mark a pebble}
+Use a pencil to mark the status on each public pebble, or replace its paper marker when its status changes. The following key works in black and white. \textbf{Rounded rectangles denote certified pebbles.} A starting pebble is trusted, not an inspected calculation.
+\begin{center}
+\begin{tikzpicture}[x=2.7cm,y=1cm]
+\foreach \x/\lab/\status/\desc in {0/A/0/Trusted,1/D.1/1/Unchecked,2/D.1/2/Rejected,3/F.1/3/Step accepted,4/D.2/4/Certified}{
+ \pttoken{\x}{0}{\lab}{\status}
+ \node[font=\small] at (\x,-.48) {\desc};}
+\end{tikzpicture}
+\end{center}
+A star marks a trusted starting pebble, a plain rectangle an unchecked one, an X a rejected one, and a dashed rectangle a step-accepted one. The mark follows the label, not the square; every copy receives the same mark.
 
 \begin{center}
 \begin{tikzpicture}[every node/.style={font=\small}]
 \draw[rounded corners,ink] (0,0) rectangle (7.4,1.55);
 \node[anchor=west,font=\small\bfseries] at (.15,1.27) {Library (no limit)};
-\foreach \n/\x in {A/.75,B/1.9,C/3.05,D.1/4.2} {\node[pebble] at (\x,.5) {\n};}
+\foreach \n/\x in {A/.75,B/1.9,C/3.05,D.1/4.2} {\node[pebble] at (\x,.5) {\startlabel{\n}};}
 \node[gray] at (6.05,.5) {more room};
 \begin{scope}[xshift=9cm,yshift=.3cm]
 \node[anchor=west,font=\small\bfseries] at (-.05,1.25) {Memory (four slots)};
@@ -289,7 +346,7 @@ Certified & This calculation was accepted, and every pebble it was made from is 
 \bottomrule
 \end{tabularx}
 
-If the needed pebbles of a ``step accepted'' pebble are certified later, mark it certified too. A mark belongs to the exact label, such as \peb{D.2}, not to the letter $D$.
+If the exact needed pebbles of a ``step accepted'' pebble become trusted or certified later, mark it certified too, without charging for another inspection. Repeat the update for any dependent accepted pebble. Update all its public copies and the Inspector's private record, even when some of the pebbles are no longer in memory. A mark belongs to the exact label, such as \peb{D.2}, not to the letter $D$.
 
 \heading{8. A whole round, with an example of a trap}
 Here is a pretend round. The pebbler sees the moves and the coins spent. Only the inspector sees the last column until the round ends. The three die rolls in this example are 1, 2 and 3.
@@ -322,7 +379,7 @@ Here is a pretend round. The pebbler sees the moves and the coins spent. Only th
 The inspector was right that $6+12=18$, but \peb{D.1} was wrong. The goal is $(2+3)+(3\times4)=17$. After move 13 the pebble \peb{F.1} was only ``step accepted,'' not certified, because \peb{D.1} and \peb{E.1} had never been checked. A careful pebbler would have inspected \peb{D.1} at move 4, while $A$ and $B$ were in memory, then forgotten the wrong pebble and computed a fresh $D$. The lesson is that a mistake can spread to later answers. Round~2 of Section~11 plays these dice again, and wins.
 
 \heading{9. Ending the round and winning}
-Once a pebble for $F$ is in the library, the pebbler may say ``Submit.'' The pebbler may name the try (``Submit F.2''). If no try is named, the inspector takes the newest certified $F$ in the library, or the most recently stored $F$ if none is certified. The inspector compares the number of that pebble with 17. If it is right, the pebbler has reached the goal and wins the round. Otherwise the round is lost. There is just one submission per round. A pebbler may also give up, which counts as a loss. Afterwards, reveal the secret rolls and numbers and talk about them.
+Once a pebble for $F$ is in the library, the pebbler may say ``Submit.'' The pebbler may name the try (``Submit F.2''). If no try is named, the inspector takes the most recently stored certified $F$ in the library, or the most recently stored $F$ if none is certified. Storage order, not the numerical try number, decides. The inspector compares the number of that pebble with 17. If it is right, the pebbler has reached the goal and wins the round. Otherwise the round is lost. There is just one submission per round. A pebbler may also give up, which counts as a loss. Afterwards, reveal the secret rolls and numbers and talk about them.
 
 For a tournament, each pebbler plays ten fresh rounds (or agree on fewer before starting). Reset the library, memory, notebook and coin count every round. The winner reaches the goal most often. Ties go to the pebbler who spent the fewest coins in total, lost rounds included. A remaining tie is shared.
 
@@ -333,7 +390,7 @@ A chessboard, poker chips and pennies can take the place of the memory sheet, th
 
 \begin{center}
 \begin{tikzpicture}[x=1.05cm,y=1.05cm,>=Stealth,
-  token/.style={rounded rectangle,draw=ink,fill=white,minimum width=6.6mm,minimum height=4.8mm,inner sep=.5pt,font=\scriptsize\ttfamily},
+  token/.style={rectangle,draw=ink,fill=white,minimum width=6.6mm,minimum height=4.8mm,inner sep=.5pt,font=\scriptsize\ttfamily},
   pile/.style={circle,draw=ink,fill=white,inner sep=0pt,minimum size=4.6mm,font=\scriptsize},
   badpile/.style={circle,draw=red!65!black,fill=red!12,text=red!65!black,inner sep=0pt,minimum size=3.7mm,font=\scriptsize},
   note/.style={font=\small,anchor=west,text width=4.6cm,align=left}]
@@ -350,9 +407,9 @@ A chessboard, poker chips and pennies can take the place of the memory sheet, th
 \node[text=gold] at (.28,2.7) {$F$};
 \foreach \k/\x in {2/0,3/1,4/2} {\node[pile,minimum size=3.8mm,font=\tiny] at (\x+.68,.32) {\k};}
 \draw[ink,very thick] (4,0) rectangle (5,4);
-\foreach \n/\y in {B/0,C/1,E.1/2} {\node[token] at (4.5,\y+.5) {\n};}
+\foreach \n/\y in {B/0,C/1,E.1/2} {\node[token] at (4.5,\y+.5) {\startlabel{\n}};}
 \draw[ink,very thick] (5,0) rectangle (8,4);
-\foreach \n/\x/\y in {A/5/0,B/6/0,C/7/0,D.1/5/1} {\node[token] at (\x+.5,\y+.5) {\n};}
+\foreach \n/\x/\y in {A/5/0,B/6/0,C/7/0,D.1/5/1} {\node[token] at (\x+.5,\y+.5) {\startlabel{\n}};}
 \node[font=\scriptsize] at (1.5,-.62) {board};
 \node[font=\scriptsize] at (4.5,-.62) {memory};
 \node[font=\scriptsize] at (6.5,-.62) {library};
@@ -375,30 +432,512 @@ A chessboard, poker chips and pennies can take the place of the memory sheet, th
 
 \Needspace{6\baselineskip}\smallheading{The pebbler's half, in the open}
 \begin{itemize}
-\item \textbf{The board.} $A$, $B$, $C$ are the squares a1, b1, c1. $D$ and $E$ are a2 and b2. $F$, the goal, is a3. Each calculation needs the square below it and the square below it to the right, so no arrows are needed. Put 2, 3 and 4 chips on a1, b1 and c1 to show the starting numbers. No pebble ever goes on these six squares.
+\item \textbf{The board.} $A$, $B$, $C$ are the squares a1, b1, c1. $D$ and $E$ are a2 and b2. $F$, the goal, is a3. Each calculation needs the square below it and the square below it to the right, so no arrows are needed. Put 2, 3 and 4 chips on a1, b1 and c1 to show the starting numbers. Write $D=A+B$ on a2, $E=B\times C$ on b2, and $F=D+E$ on a3 so that nobody has to guess the operation. No pebble ever goes on these six squares.
 \item \textbf{Memory.} The squares e1, e2, e3, e4 are the four slots.
-\item \textbf{Library.} The twelve squares f1 to h4. $A$, $B$ and $C$ begin on f1, g1 and h1, and stay there. A stored pebble for $D$ goes on the f-file, above $A$; for $E$ on the g-file, above $B$; for $F$ on the h-file, above $C$. The first one stored goes on rank 2, and each later try that is stored goes on the square above. A plain Load copies the highest pebble for that letter. If a file is full, stack the pebbles: the library never fills up.
+\item \textbf{Library.} The twelve squares f1 to h4. $A$, $B$ and $C$ begin on f1, g1 and h1, and stay there. A stored pebble for $D$ goes on the f-file, above $A$; for $E$ on the g-file, above $B$; for $F$ on the h-file, above $C$. The first one stored goes on rank 2, and each later try that is stored goes on the square above. A plain Load copies the highest pebble for that letter. If a file is full, stack the pebbles, with the most recently stored on top; keep the labels readable by fanning the stack or keeping a public list in storage order. The library never fills up.
 \item \textbf{Gaps.} Leave the d-file empty, to keep the board apart from memory. Memory and the library touch, so a strip of tape between the e-file and the f-file helps.
 \item \textbf{Coins.} For every coin spent, a penny goes into a cup. The pennies in the cup when the round ends are the pebbler's score.
 \end{itemize}
 
 \Needspace{6\baselineskip}\smallheading{The inspector's half, behind the screen}
-The inspector has the same triangle, in the inspector's own corner: $A$, $B$, $C$ are h8, g8, f8; $D$ and $E$ are h7 and g7; $F$ is h6. From the inspector's seat it looks just like the pebbler's triangle. Put 2, 3 and 4 chips on h8, g8 and f8. The triangle takes the place of the notebook. The rest of the half holds the pot of chips.
+The inspector has the same triangle, in the inspector's own corner: $A$, $B$, $C$ are h8, g8, f8; $D$ and $E$ are h7 and g7; $F$ is h6. From the inspector's seat it looks just like the pebbler's triangle. Put 2, 3 and 4 chips on h8, g8 and f8. The triangle and private paper tags take the place of the notebook. The rest of the half holds the pot of chips and overflow records.
 \begin{itemize}
-\item \textbf{Compute.} The inspector writes a paper tag with the label of the new pebble, the pebbles it was made from, and the roll: ``D.1, from A, B, roll 1.'' Then the inspector builds a pile for that label on the tag, by counting out the answer from the two piles it was made from. If the roll is a mistake, the inspector adds one chip of a different color from the pot. The first try sits on its square and later tries sit on free squares beside it.
+\item \textbf{Compute.} The inspector creates a private paper tag for the new label (see the paper-tag rule below). Build a new pile without moving or using up the parent piles. For $D$ and $F$, add the two parent counts; for $E$, make three groups of four ordinary chips (12 chips). If the roll is a mistake, the inspector adds one chip of a different color from the pot. The first try sits on its square and later tries sit on free squares beside it.
 \item \textbf{One label, one pile.} A pile belongs to a label, however many pebbles carry that label. Load, Store and Forget never touch the piles. Keep every pile until the round ends.
 \item \textbf{A mistake chip travels.} When the inspector builds $F$, every mistake chip in the piles of $D$ and $E$ is matched by a mistake chip in the pile of $F$. The number of chips is what counts. The color is only for the end of the round.
-\item \textbf{Inspect.} The inspector counts again. Does the pile have as many chips as its two piles give? Colors do not matter here. The inspector marks the tag ``accepted'' or ``rejected.''
+\item \textbf{Inspect.} The inspector counts again. Does the pile have as many chips as its two piles give? Colors do not matter here. The inspector marks the tag and all copies with the status from Section~7: rejected, step accepted, or certified. An accepted step can become certified later at no extra charge.
 \item \textbf{Submit.} The inspector counts the pile of the chosen $F$. Seventeen chips reach the goal.
-\item \textbf{The screen.} It must hide a pile of 18 chips from a seated pebbler: about 8 inches tall, such as a large book standing on end. A pebbler who hears six chips go down for $D$ knows too much, so set a pile down in one handful.
+\item \textbf{The screen.} It must hide a pile of up to 20 chips (when all three calculations introduce a mistake) from a seated pebbler. Use a tall book or divide the chips into short piles. A pebbler who hears six chips go down for $D$ knows too much, so set a pile down in one handful.
 \end{itemize}
 When the round ends, lift the screen. In the round of Section~8 the pebbler would see 18 chips on $F$, and among them the one mistake chip that started in \peb{D.1}.
 
-\textbf{What you need.} A chessboard or checkerboard, about 60 chips of one color, a few chips of another color for mistakes, and about 30 pennies. A round with no mistakes and no second tries uses 9 chips on the pebbler's half and 43 on the inspector's.
+\textbf{What you need.} A chessboard or checkerboard, about 60 chips of one color, a few chips of another color for mistakes, and about 30 pennies. A round with no mistakes and no second tries uses 9 chips on the pebbler's half and 43 on the inspector's. These are suggested supplies, not limits: use more paper and write a coin tally when pennies run out.
+
+
+\smallheading{The paper-tag rule (Inspector only)}
+A paper tag is a private record of one particular calculated answer. Make exactly one new tag for every legal Compute move, even if the calculation is wrong. Write the new label, the two exact input labels, the arithmetic operation, the occupied-slot count including the new answer, the secret roll, the ordinary-chip count, the mistake-chip count, the total value, and the inspection status (initially unchecked). The tag stays underneath or beside that answer's pile behind the screen. The first pile for a letter occupies its triangle square; later piles occupy unused squares on the Inspector's half, with their tags identifying them. Never put secret tags in the public library.
+
+Load and Store copy only the public marker; they do not create a new tag or pile. Forget removes only the memory marker, not the private tag or pile. Inspect updates the status on the tag and on every public copy of its exact label; if certification propagates later, update those records too. Keep all tags and piles until the round ends, then reveal them and reset. If chips or private squares run out, keep the tag on an extra sheet behind the screen and record the counts instead of building a physical pile. This has exactly the same meaning as a pile. No player may see another player's unrevealed rolls.
+
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\multicolumn{2}{|c|}{\textbf{Example private tag: D.2}}\\ \hline
+Exact inputs & A, B\\
+Operation & $2+3$\\
+Slots including answer & 3\\
+Secret roll & 5\\
+Ordinary chips & 5\\
+Mistake chips & 0\\
+Total & 5\\
+Status & Certified\\ \hline
+\end{tabular}
+\end{center}
+
+
+\clearpage
+\heading{10A. Learn by copying the chessboard}
+Set up the chessboard exactly as shown. Use the squares e1 to e4 for memory and f1 to h4 for the library. The six calculation squares on the public triangle are reminders, not memory slots. Each diagram is viewed from the Pebbler's side. The dark horizontal line is the screen. The lower half is public; the upper half is shown only for teaching, not during a real round. A number beside a private label is its pile's total chip count; a parenthesized number followed by X counts its mistake chips. Actual piles can be made with chips or recorded on private paper tags. On the public half, rounded rectangles denote certified pebbles; the star, X and dashed outline have the meanings in Section~1.
+
+In a practice game, ask the Inspector to use the listed rolls instead of rolling randomly. The Pebbler should cover the upper half of the diagram and the private notes until the Inspector is ready to reveal them. In a real game, rolls are secret and independent.
+
+\smallheading{Tutorial 1. Win a round for 15 coins}
+Follow every picture, starting with the empty memory. The Inspector uses rolls 5, 4 and 3. Read the caption, do the move, and compare your board with the picture. Notice that $B$ stays in memory, while $D.1$ is stored, forgotten and loaded back with no new roll.
+\ptboard{0. Set up}{0 coins spent}{\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}}{Memory is empty. Copy this setup.}
+\hfill
+\ptboard{1. Load A}{1 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}}{Copy f1 to e1; no roll.}
+\par\medskip
+\ptboard{2. Load B}{2 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}}{Copy g1 to e2; no roll.}
+\hfill
+\ptboard{3. Compute D}{3 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{5}}{D.1 on e3; 3 occupied. Private roll 5: no mistake; value 5.}
+\par\medskip
+\ptboard{4. Inspect D.1}{5 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{5}}{Accepted; now certified.}
+\hfill
+\ptboard{5. Store D.1}{6 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}}{Copy e3 to f2; private pile unchanged.}
+\par\medskip
+\ptboard{6. Forget A}{6 coins spent}{\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}}{Clear e1; no charge. Keep its private record.}
+\hfill
+\ptboard{7. Forget D.1}{6 coins spent}{\pttoken{4.5}{1.5}{B}{0}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}}{Clear e3; no charge. Keep its private record.}
+\par\medskip
+\ptboard{8. Load C}{7 coins spent}{\pttoken{4.5}{0.5}{C}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}}{Copy h1 to e1; no roll.}
+\hfill
+\ptboard{9. Compute E}{8 coins spent}{\pttoken{4.5}{0.5}{C}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{E.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}}{E.1 on e3; 3 occupied. Private roll 4: no mistake; value 12.}
+\par\medskip
+\ptboard{10. Inspect E.1}{10 coins spent}{\pttoken{4.5}{0.5}{C}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{E.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}}{Accepted; now certified.}
+\hfill
+\ptboard{11. Forget B}{10 coins spent}{\pttoken{4.5}{0.5}{C}{0}
+\pttoken{4.5}{2.5}{E.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}}{Clear e2; no charge. Keep its private record.}
+\par\medskip
+\ptboard{12. Forget C}{10 coins spent}{\pttoken{4.5}{2.5}{E.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}}{Clear e1; no charge. Keep its private record.}
+\hfill
+\ptboard{13. Load D.1}{11 coins spent}{\pttoken{4.5}{0.5}{D.1}{4}
+\pttoken{4.5}{2.5}{E.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}}{Copy f2 to e1; no roll.}
+\par\medskip
+\ptboard{14. Compute F}{12 coins spent}{\pttoken{4.5}{0.5}{D.1}{4}
+\pttoken{4.5}{1.5}{F.1}{1}
+\pttoken{4.5}{2.5}{E.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{17}}{F.1 on e2; 3 occupied. Private roll 3: no mistake; value 17.}
+\hfill
+\ptboard{15. Inspect F.1}{14 coins spent}{\pttoken{4.5}{0.5}{D.1}{4}
+\pttoken{4.5}{1.5}{F.1}{4}
+\pttoken{4.5}{2.5}{E.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{17}}{Accepted; now certified.}
+\par\medskip
+\ptboard{16. Store F.1}{15 coins spent}{\pttoken{4.5}{0.5}{D.1}{4}
+\pttoken{4.5}{1.5}{F.1}{4}
+\pttoken{4.5}{2.5}{E.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\pttoken{7.5}{1.5}{F.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{17}}{Copy e2 to h2; private pile unchanged.}
+\hfill
+\ptboard{17. Submit F.1}{15 coins spent}{\pttoken{4.5}{0.5}{D.1}{4}
+\pttoken{4.5}{1.5}{F.1}{4}
+\pttoken{4.5}{2.5}{E.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\pttoken{7.5}{1.5}{F.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{17}}{Reveal 17 chips: win.}
+\par\medskip
+\clearpage
+\smallheading{Tutorial 2. A calculation can pass inspection and still be wrong}
+Copy every move of the 11-coin losing round from Section~8. The secret rolls are 1, 2 and 3. A mistake chip from $D.1$ is copied into $F.1$. At move 13 the Inspector checks $6+12=18$, which is locally correct; the dashed rectangle on $F.1$ means step accepted, not certified. When the screen is lifted, the final answer is 18 rather than 17.
+\ptboard{0. Set up}{0 coins spent}{\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}}{Memory is empty. Copy this setup.}
+\hfill
+\ptboard{1. Load A}{1 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}}{Copy f1 to e1; no roll.}
+\par\medskip
+\ptboard{2. Load B}{2 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}}{Copy g1 to e2; no roll.}
+\hfill
+\ptboard{3. Compute D}{3 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}}{D.1 on e3; 3 occupied. Private roll 1: mistake; value 6.}
+\par\medskip
+\ptboard{4. Store D.1}{4 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{1}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}}{Copy e3 to f2; private pile unchanged.}
+\hfill
+\ptboard{5. Forget A}{4 coins spent}{\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{1}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}}{Clear e1; no charge. Keep its private record.}
+\par\medskip
+\ptboard{6. Forget D.1}{4 coins spent}{\pttoken{4.5}{1.5}{B}{0}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{1}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}}{Clear e3; no charge. Keep its private record.}
+\hfill
+\ptboard{7. Load C}{5 coins spent}{\pttoken{4.5}{0.5}{C}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{1}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}}{Copy h1 to e1; no roll.}
+\par\medskip
+\ptboard{8. Compute E}{6 coins spent}{\pttoken{4.5}{0.5}{C}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{E.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{1}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}
+\ptpile{6.5}{6.5}{E.1}{12}}{E.1 on e3; 3 occupied. Private roll 2: no mistake; value 12.}
+\hfill
+\ptboard{9. Forget B}{6 coins spent}{\pttoken{4.5}{0.5}{C}{0}
+\pttoken{4.5}{2.5}{E.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{1}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}
+\ptpile{6.5}{6.5}{E.1}{12}}{Clear e2; no charge. Keep its private record.}
+\par\medskip
+\ptboard{10. Forget C}{6 coins spent}{\pttoken{4.5}{2.5}{E.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{1}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}
+\ptpile{6.5}{6.5}{E.1}{12}}{Clear e1; no charge. Keep its private record.}
+\hfill
+\ptboard{11. Load D.1}{7 coins spent}{\pttoken{4.5}{0.5}{D.1}{1}
+\pttoken{4.5}{2.5}{E.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{1}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}
+\ptpile{6.5}{6.5}{E.1}{12}}{Copy f2 to e1; no roll.}
+\par\medskip
+\ptboard{12. Compute F}{8 coins spent}{\pttoken{4.5}{0.5}{D.1}{1}
+\pttoken{4.5}{1.5}{F.1}{1}
+\pttoken{4.5}{2.5}{E.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{1}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{18 (1X)}}{F.1 on e2; 3 occupied. Private roll 3: no mistake; value 18.}
+\hfill
+\ptboard{13. Inspect F.1}{10 coins spent}{\pttoken{4.5}{0.5}{D.1}{1}
+\pttoken{4.5}{1.5}{F.1}{3}
+\pttoken{4.5}{2.5}{E.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{1}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{18 (1X)}}{Accepted locally; not yet certified.}
+\par\medskip
+\ptboard{14. Store F.1}{11 coins spent}{\pttoken{4.5}{0.5}{D.1}{1}
+\pttoken{4.5}{1.5}{F.1}{3}
+\pttoken{4.5}{2.5}{E.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{1}
+\pttoken{7.5}{1.5}{F.1}{3}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{18 (1X)}}{Copy e2 to h2; private pile unchanged.}
+\hfill
+\ptboard{15. Submit F.1}{11 coins spent}{\pttoken{4.5}{0.5}{D.1}{1}
+\pttoken{4.5}{1.5}{F.1}{3}
+\pttoken{4.5}{2.5}{E.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{1}
+\pttoken{7.5}{1.5}{F.1}{3}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{18 (1X)}}{Reveal 18 chips: loss.}
+\par\medskip
+\clearpage
+\smallheading{Tutorial 3. Recover from a rejected calculation}
+Start over. The first $D$ roll is 1, and the second is 5. After the second inspection, continue as in Tutorial~1 using $D.2$ instead of $D.1$; the remaining rolls are 2 and 3. The winning round costs 18 coins. The Inspector retains both private tags even after $D.1$ is forgotten.
+\ptboard{3. Compute D}{3 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}}{D.1 on e3; 3 occupied. Private roll 1: mistake; value 6.}
+\hfill
+\ptboard{4. Inspect D.1}{5 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.1}{2}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}}{Rejected; mark every copy X.}
+\par\medskip
+\ptboard{5. Forget D.1}{5 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}}{Clear e3; no charge. Keep its private record.}
+\hfill
+\ptboard{6. Compute D}{6 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.2}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}
+\ptpile{0.5}{7.5}{D.2}{5}}{D.2 on e3; 3 occupied. Private roll 5: no mistake; value 5.}
+\par\medskip
+\ptboard{7. Inspect D.2}{8 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.2}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}
+\ptpile{0.5}{7.5}{D.2}{5}}{Accepted; now certified.}
+\hfill
+\ptboard{20. Submit F.1}{18 coins spent}{\pttoken{4.5}{0.5}{D.2}{4}
+\pttoken{4.5}{1.5}{F.1}{4}
+\pttoken{4.5}{2.5}{E.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{5.5}{1.5}{D.2}{4}
+\pttoken{7.5}{1.5}{F.1}{4}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}
+\ptpile{0.5}{7.5}{D.2}{5}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{17}}{Reveal 17 chips: win.}
+\par\medskip
+\clearpage
+\smallheading{Tutorial 4. The same die face, two different outcomes}
+In the first position load just $A$ and $B$, then compute $D$ with roll 2. In the second position load $A$, $B$ and $C$ before computing $D$ with the very same roll 2. This is a separate round: reset before starting it.
+\ptboard{2. Load B}{2 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}}{Copy g1 to e2; no roll.}
+\hfill
+\ptboard{3. Compute D}{3 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{5}}{D.1 on e3; 3 occupied. Private roll 2: no mistake; value 5.}
+\par\medskip
+\ptboard{3. Load C}{3 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{C}{0}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}}{Copy h1 to e3; no roll.}
+\hfill
+\ptboard{4. Compute D}{4 coins spent}{\pttoken{4.5}{0.5}{A}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{C}{0}
+\pttoken{4.5}{3.5}{D.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{6 (1X)}}{D.1 on e4; 4 occupied. Private roll 2: mistake; value 6.}
+\par\medskip
+\smallheading{Tutorial 5. The gamble}
+Follow the opening of Tutorial~1 through inspection of $D.1$. Instead of storing it, forget $A$, load $C$, and keep $D.1$ while computing $E$. The roll is 4: the crowded calculation is accepted. After inspecting $E$, forget $B$ and $C$ before computing $F$. These positions show the critical changes; Round~3 of Section~11 describes every move.
+\ptboard{6. Load C}{6 coins spent}{\pttoken{4.5}{0.5}{C}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{5}}{Copy h1 to e1; no roll.}
+\hfill
+\ptboard{7. Compute E}{7 coins spent}{\pttoken{4.5}{0.5}{C}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.1}{4}
+\pttoken{4.5}{3.5}{E.1}{1}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}}{E.1 on e4; 4 occupied. Private roll 4: no mistake; value 12.}
+\par\medskip
+\ptboard{8. Inspect E.1}{9 coins spent}{\pttoken{4.5}{0.5}{C}{0}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{D.1}{4}
+\pttoken{4.5}{3.5}{E.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}}{Accepted; now certified.}
+\hfill
+\ptboard{10. Forget C}{9 coins spent}{\pttoken{4.5}{2.5}{D.1}{4}
+\pttoken{4.5}{3.5}{E.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}}{Clear e1; no charge. Keep its private record.}
+\par\medskip
+\ptboard{11. Compute F}{10 coins spent}{\pttoken{4.5}{0.5}{F.1}{1}
+\pttoken{4.5}{2.5}{D.1}{4}
+\pttoken{4.5}{3.5}{E.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{17}}{F.1 on e1; 3 occupied. Private roll 3: no mistake; value 17.}
+\hfill
+\ptboard{14. Submit F.1}{13 coins spent}{\pttoken{4.5}{0.5}{F.1}{4}
+\pttoken{4.5}{2.5}{D.1}{4}
+\pttoken{4.5}{3.5}{E.1}{4}
+\pttoken{5.5}{0.5}{A}{0}
+\pttoken{6.5}{0.5}{B}{0}
+\pttoken{7.5}{0.5}{C}{0}
+\pttoken{7.5}{1.5}{F.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{17}}{Reveal 17 chips: win.}
+\par\medskip
+\clearpage
+\smallheading{Tutorial 6. Exact labels matter}
+Try this as a fresh practice position: compute and store $D.1$ using roll 5, then compute $E.1$ using roll 4. Store both inputs of $F.1$ if necessary and compute $F.1$ with roll 3. Store $F.1$, forget it, and replace the memory copy of $D.1$ with a newly computed $D.2$ (roll 5). Reload $F.1$. The Inspector must refuse to inspect $F.1$ using $D.2$: it was made from $D.1$, even though the two numbers happen to be equal. Replace $D.2$ by the saved $D.1$ before inspecting. The attempted illegal move costs nothing and changes nothing.
+
+\smallheading{More practice challenges}
+Try computing $E$ first. Can you win for 15 coins with good rolls? Try filling all four slots and computing: the Inspector must refuse. Try storing two different attempts at $D$ and explicitly loading the older label. Try submitting an unchecked but numerically correct $F$ (a win, but not a guaranteed win). Finally, arrange rolls of 1 at each computation and trace the three mistake chips into a final pile of 20. In each exercise, reset the board first.
+\par
 
 % BEGIN annotated rounds (made by scripts/annotated_rounds.py; do not edit by hand)
 \heading{11. Three winning rounds, move by move}
-These three rounds are annotated the way chess games are. After each move come the position, the reason for the move, and \emph{every} other move that was legal in the position, with what is wrong or right with it. (A pebbler may also give up at any time. That always loses, and it is not listed.) A move marked ! is a key move. A move marked ?! is a gamble. In gray is what only the inspector knows.
+These three rounds are annotated the way chess games are. After each move come the resulting position, the reason for the move, and \emph{every} other move that was legal immediately before the selected move, with what is wrong or right with it. (A pebbler may also give up at any time. That always loses, and it is not listed.) A move marked ! is a key move. A move marked ?! is a gamble. In gray is what only the inspector knows.
 
 \textbf{The plan.} In a tournament, wins come first and coins second (Section~9). So:
 \begin{enumerate}[label=\arabic*.]
@@ -478,7 +1017,7 @@ The library holds a certified $F$. Nothing can make it better, and every other m
 \others{\op{Load A}, \op{Load B}, \op{Load C}, \op{Inspect F} or \op{Store E}: coins for nothing. \op{Forget D}, \op{Forget E} or \op{Forget F}: free, and pointless.}
 
 \roundtitle{Round 2: a rejection, and the way back (18 coins)}
-The dice are those of the trap round of Section~8. Moves 1 to 3 are the moves of Round~1, with the same options. But behind the screen the roll for \peb{D.1} is a 1: a mistake, and $\peb{D.1}=6$. The pebbler does not know.
+The first roll for $D$ and the rolls for $E$ and $F$ are those of the trap round of Section~8; the retry at $D$ rolls a 5. Moves 1 to 3 are the moves of Round~1, with the same options. But behind the screen the roll for \peb{D.1} is a 1: a mistake, and $\peb{D.1}=6$. The pebbler does not know.
 
 \amove{4. Inspect D!}{Memory: $A$, $B$, \peb{D.1} \textbar{} 5 coins}
 The move that saves the round. In Section~8 the pebbler stored this very pebble without asking, and lost the round. Here the inspector says ``Rejected.''
@@ -511,7 +1050,7 @@ The needed pebbles of $E$ are in memory, and so is $D$.
 
 \amove{7. Compute E?!}{Memory: $B$, \peb{D.1}, $C$, \peb{E.1} \textbar{} 7 coins}
 Four occupied slots: a mistake on a roll of 1, 2 or 3. Count the cost. A try at $E$ with its inspection is 3 coins. At four occupied slots a try works half the time, so $E$ costs 6 coins on average. In Round~1 it costs 2 coins for the store and the load of $D$, and 3.6 for tries that work 5 times in 6: 5.6 on average. The gamble is the worse bet, by a little. \behind{roll 4, no mistake, \peb{E.1} $= 12$. A 4 is safe by one pip.}
-\others{\op{Store D}: the last moment to go back to Round~1. \op{Forget D}: $E$ would have three occupied slots, but a certified pebble is lost. \op{Load A}: fills memory, and then nothing can be computed. \op{Forget B} or \op{Forget C}: a needed pebble would have to be loaded again.}
+\others{\op{Store D}: the last moment to switch before this particular crowded computation. \op{Forget D}: $E$ would have three occupied slots, but a certified pebble is lost. \op{Load A}: fills memory, and then nothing can be computed. \op{Forget B} or \op{Forget C}: a needed pebble would have to be loaded again.}
 
 \amove{8. Inspect E!}{Memory: $B$, \peb{D.1}, $C$, \peb{E.1} \textbar{} 9 coins}
 A pebble made with four occupied slots is wrong half the time, so nobody should build on it unchecked. The inspector says ``Accepted.'' Had the answer been ``Rejected,'' the better reply is to stop gambling: store $D$, forget $D$ and $E$, and compute $E$ again with three occupied slots. The sums are those of move 7: 5.6 coins against 6.
@@ -552,9 +1091,44 @@ Round & Rolls for $D$, $E$, $F$ & Coins & What decided it \\
 \bottomrule
 \end{tabularx}
 
-Round~3 won 2 coins from Round~1. With the dice of Round~2 the gamble fails: there $E$ rolls a 2, which is a mistake at four occupied slots, and the wasted try costs 3 coins to save 2. On average the plan of Rounds 1 and 2 costs 16.8 coins, and the gamble of Round~3 costs 17.2. No plan that is certain to reach the goal costs less than 16.8 on average. (The game folder has a proof, \texttt{least-cost-classic-board.md}, which has not yet been refereed.)
+Round~3 won 2 coins from Round~1. With the roll of 2 for $E$ in Round~2, the first crowded computation would fail, but the round can still be won. The uncrowded plan costs 16.8 coins on average; gambling once and switching after a rejection costs 17.0; repeating the crowded attempt until accepted costs 17.2. The middle-stage costs are 5.6, 5.8 and 6 coins respectively: the gamble-once cost is $3+(2+3.6)/2=5.8$. No strategy that wins with probability one costs less than 16.8 on average. (The game folder has a proof, \texttt{least-cost-classic-board.md}, which has not yet been refereed.)
 
 % END annotated rounds
+
+
+\clearpage
+\heading{12. Printable paper tags and quick reference}
+Cut out or copy these forms. Use one private tag per Compute move. Make additional copies as needed.
+\begin{center}
+\newcommand{\blanktag}{\begin{tabular}{|p{.20\linewidth}|p{.19\linewidth}|}
+\hline
+\multicolumn{2}{|c|}{\textbf{Private paper tag}}\\\hline
+Label & \rule{0pt}{13pt}\\\hline
+Exact inputs & \rule{0pt}{13pt}\\\hline
+Operation & \rule{0pt}{13pt}\\\hline
+Occupied slots & \rule{0pt}{13pt}\\\hline
+Secret roll & \rule{0pt}{13pt}\\\hline
+Ordinary chips & \rule{0pt}{13pt}\\\hline
+Mistake chips & \rule{0pt}{13pt}\\\hline
+Total & \rule{0pt}{13pt}\\\hline
+Status & \rule{0pt}{13pt}\\\hline
+\end{tabular}}
+\blanktag\hfill\blanktag\par\medskip
+\blanktag\hfill\blanktag
+\end{center}
+\smallheading{The six moves at a glance}
+\begin{tabularx}{\linewidth}{@{}l c X@{}}
+\toprule
+Move & Coins & Remember\\\midrule
+Load & 1 & Copy a library marker into a free slot; no duplicate letter.\\
+Compute & 1 & Two exact inputs and an empty slot; roll privately and make a tag.\\
+Inspect & 2 & Exact input labels must be in memory; no die roll.\\
+Store & 1 & Copy a marker to the library if not already saved.\\
+Forget & 0 & Clear a memory slot, not a library copy or private tag.\\
+Submit & 0 & Choose a stored $F$; one submission ends the round.\\\bottomrule
+\end{tabularx}
+\smallheading{What the game represents}
+The dependency board is a directed acyclic graph (a graph with arrows and no directed cycles); a pebble is an intermediate result; a slot represents a limited working-memory resource; and the library represents external storage. Store and Load are checkpointing and retrieval. The die is a stochastic error model, Inspect is local verification, and a certified pebble represents a recursively verified result. Forgetting is eviction from working memory. Coins measure the cost of a strategy. The game illustrates these ideas, not a measured model of any particular AI system.
 
 {\footnotesize The Python game (version 2.2) plays these rules on a computer, and tells them as a story: the pebbler is a wizard, a pebble is a slip of paper, the goal is a treasure chest that the last move opens, and the one who rolls the die is the dungeon master. Run \texttt{python3 -m pebble\_trouble} in the game folder. The game, this rulebook and their sources are at\\
 \url{https://github.com/wdjoyner/alg-graph-thry/tree/main/games/pebble-trouble}}

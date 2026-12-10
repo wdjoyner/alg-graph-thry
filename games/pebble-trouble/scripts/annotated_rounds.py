@@ -204,7 +204,7 @@ NOTES_3 = {
                 "average. In Round~1 it costs 2 coins for the store and the load of $D$, and 3.6 for tries that work "
                 "5 times in 6: 5.6 on average. The gamble is the worse bet, by a little.",
             screen="A 4 is safe by one pip.",
-            others=[("store D", "the last moment to go back to Round~1."),
+            others=[("store D", "the last moment to switch before this particular crowded computation."),
                     ("forget D", "$E$ would have three occupied slots, but a certified pebble is lost."),
                     ("load A", "fills memory, and then nothing can be computed."),
                     ("forget B, forget C", RELOAD)]),
@@ -388,16 +388,19 @@ def build() -> str:
         do(engine, command)
     if len(engine.memory) != 3 or engine.compute("F").value != 18:
         fail("F computed at move 10 of Round 3, with C in memory, is not a mistake")
-    # The sums of Round 3, move 7, and the two averages.
+    # The sums of Round 3, move 7, and the three averages.
     safe = 2 + Fraction(3) / Fraction(5, 6)
     gamble = Fraction(3) / Fraction(1, 2)
+    switch = 3 + safe / 2
+    if switch != Fraction(29, 5) or 4 + 2 * Fraction(18, 5) + switch != 17:
+        fail("the adaptive gamble costs 17 coins on average")
     if (safe, gamble) != (Fraction(28, 5), 6) or 4 + 2 + 3 * Fraction(18, 5) != Fraction(84, 5) \
             or 4 + 2 * Fraction(18, 5) + gamble != Fraction(86, 5):
         fail("the average costs are not 5.6, 6, 16.8 and 17.2")
 
     out = [BEGIN + " (made by scripts/annotated_rounds.py; do not edit by hand)\n"]
     out.append(r"""\heading{11. Three winning rounds, move by move}
-These three rounds are annotated the way chess games are. After each move come the position, the reason for the move, and \emph{every} other move that was legal in the position, with what is wrong or right with it. (A pebbler may also give up at any time. That always loses, and it is not listed.) A move marked ! is a key move. A move marked ?! is a gamble. In gray is what only the inspector knows.
+These three rounds are annotated the way chess games are. After each move come the resulting position, the reason for the move, and \emph{every} other move that was legal immediately before the selected move, with what is wrong or right with it. (A pebbler may also give up at any time. That always loses, and it is not listed.) A move marked ! is a key move. A move marked ?! is a gamble. In gray is what only the inspector knows.
 
 \textbf{The plan.} In a tournament, wins come first and coins second (Section~9). So:
 \begin{enumerate}[label=\arabic*.]
@@ -411,7 +414,7 @@ These three rounds are annotated the way chess games are. After each move come t
 """)
     out += [annotate(r1[i - 1], NOTES_1[i]) + "\n" for i in range(1, 18)]
     out.append(r"""\roundtitle{Round 2: a rejection, and the way back (18 coins)}
-The dice are those of the trap round of Section~8. Moves 1 to 3 are the moves of Round~1, with the same options. But behind the screen the roll for \peb{D.1} is a 1: a mistake, and $\peb{D.1}=6$. The pebbler does not know.
+The first roll for $D$ and the rolls for $E$ and $F$ are those of the trap round of Section~8; the retry at $D$ rolls a 5. Moves 1 to 3 are the moves of Round~1, with the same options. But behind the screen the roll for \peb{D.1} is a 1: a mistake, and $\peb{D.1}=6$. The pebbler does not know.
 
 """)
     out += [annotate(r2[i - 1], NOTES_2[i]) + "\n" for i in range(4, 8)]
@@ -433,7 +436,7 @@ Round & Rolls for $D$, $E$, $F$ & Coins & What decided it \\
 \bottomrule
 \end{tabularx}
 
-Round~3 won 2 coins from Round~1. With the dice of Round~2 the gamble fails: there $E$ rolls a 2, which is a mistake at four occupied slots, and the wasted try costs 3 coins to save 2. On average the plan of Rounds 1 and 2 costs 16.8 coins, and the gamble of Round~3 costs 17.2. No plan that is certain to reach the goal costs less than 16.8 on average. (The game folder has a proof, \texttt{least-cost-classic-board.md}, which has not yet been refereed.)
+Round~3 won 2 coins from Round~1. With the roll of 2 for $E$ in Round~2, the first crowded computation would fail, but the round can still be won. The uncrowded plan costs 16.8 coins on average; gambling once and switching after a rejection costs 17.0; repeating the crowded attempt until accepted costs 17.2. The middle-stage costs are 5.6, 5.8 and 6 coins respectively: the gamble-once cost is $3+(2+3.6)/2=5.8$. No strategy that wins with probability one costs less than 16.8 on average. (The game folder has a proof, \texttt{least-cost-classic-board.md}, which has not yet been refereed.)
 
 """)
     out.append(END + "\n")
