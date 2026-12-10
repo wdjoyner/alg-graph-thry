@@ -929,7 +929,82 @@ Follow the opening of Tutorial~1 through inspection of $D.1$. Instead of storing
 \par\medskip
 \clearpage
 \smallheading{Tutorial 6. Exact labels matter}
-Try this as a fresh practice position: compute and store $D.1$ using roll 5, then compute $E.1$ using roll 4. Store both inputs of $F.1$ if necessary and compute $F.1$ with roll 3. Store $F.1$, forget it, and replace the memory copy of $D.1$ with a newly computed $D.2$ (roll 5). Reload $F.1$. The Inspector must refuse to inspect $F.1$ using $D.2$: it was made from $D.1$, even though the two numbers happen to be equal. Replace $D.2$ by the saved $D.1$ before inspecting. The attempted illegal move costs nothing and changes nothing.
+Follow these moves in a fresh round. Use the rolls shown. Here $D.1$ is certified but $E.1$ is not; the final number can therefore be correct without certification.
+\begin{tabularx}{\linewidth}{@{}r X r@{}}
+\toprule
+Turns & Moves in order & Coins so far\\\midrule
+1--5 & Load A, Load B, Compute D (roll 5), Inspect D, Store D & 6\\
+6--11 & Forget A, Forget D, Load C, Compute E (roll 4), Store E, Forget B & 9\\
+12--16 & Forget C, Load D, Compute F (roll 3), Store F, Forget F & 12\\
+17--22 & Forget D, Forget E, Load A, Load B, Compute D (roll 5), Forget A & 15\\
+23--25 & Forget B, Load E, Load F & 17\\\bottomrule
+\end{tabularx}
+
+\ptboard{25. Wrong parent in memory}{17 coins spent}{
+\pttoken{4.5}{0.5}{E.1}{1}
+\pttoken{4.5}{1.5}{F.1}{1}
+\pttoken{4.5}{2.5}{D.2}{1}
+\pttoken{5.5}{.5}{A}{0}
+\pttoken{6.5}{.5}{B}{0}
+\pttoken{7.5}{.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\pttoken{6.5}{1.5}{E.1}{1}
+\pttoken{7.5}{1.5}{F.1}{1}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{17}
+\ptpile{.5}{7.5}{D.2}{5}
+}{Try Inspect F. The required parent D.1 is in the library, not memory. The move is illegal; the score stays 17.}
+\hfill
+\ptboard{27. Restore the exact parent}{18 coins spent}{
+\pttoken{4.5}{0.5}{E.1}{1}
+\pttoken{4.5}{1.5}{F.1}{1}
+\pttoken{4.5}{2.5}{D.1}{4}
+\pttoken{5.5}{.5}{A}{0}
+\pttoken{6.5}{.5}{B}{0}
+\pttoken{7.5}{.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\pttoken{6.5}{1.5}{E.1}{1}
+\pttoken{7.5}{1.5}{F.1}{1}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{17}
+\ptpile{.5}{7.5}{D.2}{5}
+}{Turn 26: Forget D.2. Turn 27: Load D.1. Now both exact inputs of F.1 are present.}
+\par\medskip
+\ptboard{28. Inspect F}{20 coins spent}{
+\pttoken{4.5}{0.5}{E.1}{1}
+\pttoken{4.5}{1.5}{F.1}{3}
+\pttoken{4.5}{2.5}{D.1}{4}
+\pttoken{5.5}{.5}{A}{0}
+\pttoken{6.5}{.5}{B}{0}
+\pttoken{7.5}{.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\pttoken{6.5}{1.5}{E.1}{1}
+\pttoken{7.5}{1.5}{F.1}{3}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{17}
+\ptpile{.5}{7.5}{D.2}{5}
+}{Accepted: the Inspector checks 5+12=17. F.1 is step accepted because E.1 has not been inspected.}
+\hfill
+\ptboard{33. Certification travels}{24 coins spent}{
+\pttoken{4.5}{0.5}{E.1}{4}
+\pttoken{4.5}{1.5}{B}{0}
+\pttoken{4.5}{2.5}{C}{0}
+\pttoken{5.5}{.5}{A}{0}
+\pttoken{6.5}{.5}{B}{0}
+\pttoken{7.5}{.5}{C}{0}
+\pttoken{5.5}{1.5}{D.1}{4}
+\pttoken{6.5}{1.5}{E.1}{4}
+\pttoken{7.5}{1.5}{F.1}{4}
+\ptpile{7.5}{6.5}{D.1}{5}
+\ptpile{6.5}{6.5}{E.1}{12}
+\ptpile{7.5}{5.5}{F.1}{17}
+\ptpile{.5}{7.5}{D.2}{5}
+}{Turns 29--32: Forget F, Forget D, Load B, Load C. Turn 33: Inspect E. Both E.1 and the stored F.1 become certified.}
+\par\medskip
+Submit F.1 directly from the library for a win at 24 coins. Notice that the certification of F.1 was automatic even though F.1 was no longer in memory. No extra inspection was needed. The uninspected D.2 has no effect on the certified F.1.
 
 \smallheading{More practice challenges}
 Try computing $E$ first. Can you win for 15 coins with good rolls? Try filling all four slots and computing: the Inspector must refuse. Try storing two different attempts at $D$ and explicitly loading the older label. Try submitting an unchecked but numerically correct $F$ (a win, but not a guaranteed win). Finally, arrange rolls of 1 at each computation and trace the three mistake chips into a final pile of 20. In each exercise, reset the board first.
