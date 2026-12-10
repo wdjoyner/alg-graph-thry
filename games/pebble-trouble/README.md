@@ -122,8 +122,11 @@ The classic board can be played with a die, paper slips and a notebook, by
 two players: the Wizard and the Royal Inspector, who does what the dungeon
 master and the inspector do here.
 [`docs/rules-of-the-pebble-trouble-game.pdf`](docs/rules-of-the-pebble-trouble-game.pdf)
-is the rulebook for that, eight pages to print. Its Section 10 sets the game
+is the rulebook for that, thirteen pages to print. Its Section 10 sets the game
 on a checkerboard, with poker chips for the numbers and pennies for the coins.
+Its Section 11 annotates three winning rounds move by move, the way chess
+games are annotated: at each move, every legal option and why the move played
+was chosen. `scripts/annotated_rounds.py` makes that section from real play.
 
 ### The Long Road
 
@@ -412,9 +415,10 @@ on the first three boards and 50,000 on the forests
 | `pebble_trouble/player.py` | What a player may know: the view handed to the automatic players |
 | `pebble_trouble/agents.py` | The automatic players, the planners for paths and trees, the benchmark |
 | `pebble_trouble/cli.py` | The game at the terminal, the autopsy, the tournament |
-| `tests/test_pebble_trouble.py`, `tests/test_forest.py` | 103 tests, standard library only |
+| `tests/test_pebble_trouble.py`, `tests/test_forest.py`, `tests/test_annotated_rounds.py` | 105 tests, standard library only |
 | `scripts/check_simulations.py` | Exact values and simulations, with its output |
 | `scripts/readme_example.py` | Prints the two games of this README |
+| `scripts/annotated_rounds.py` | Makes Section 11 of the rulebook, the annotated rounds, from real play; `--check` compares it with the rulebook |
 | `least-cost-classic-board.md` | A proof that 16.8 coins is the least for a certain win on the classic board |
 | `revision-log-v2.md`, `revision-log-v2.1.md`, `revision-log-v2.2.md` | What changed in each version, point by point |
 | `original/` | Neon's two messages as received, and versions 1 and 2 of the package (`original/v1/`, `original/v2/`) |
@@ -423,7 +427,8 @@ on the first three boards and 50,000 on the forests
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v                       # 103 tests, about 35 seconds
+python3 -m unittest discover -s tests -v                       # 105 tests, about 40 seconds
+python3 scripts/annotated_rounds.py --check                    # the annotated rounds of the rulebook
 python3 scripts/check_simulations.py                           # about 9 minutes
 python3 referee/2026-12-09-claude/check_referee_claims.py      # version 1; about 90 seconds
 python3 referee/2026-12-09-claude/check_referee_claims_v2.py   # version 2; about a minute

@@ -9,11 +9,18 @@
 \usepackage[hidelinks]{hyperref}
 \definecolor{ink}{HTML}{233C55}
 \definecolor{gold}{HTML}{996515}
+\definecolor{muted}{HTML}{4A5568}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \setlist{nosep,leftmargin=*}
 \newcommand{\heading}[1]{\par\Needspace{5\baselineskip}\medskip{\large\bfseries\color{ink}#1}\par\smallskip}
 \newcommand{\smallheading}[1]{\par\smallskip\textbf{#1}\par}
+% The annotated rounds of Section 11.
+\newcommand{\roundtitle}[1]{\par\Needspace{6\baselineskip}\medskip{\bfseries\color{ink}#1}\par\smallskip}
+\newcommand{\amove}[2]{\par\Needspace{4\baselineskip}\smallskip\textbf{#1}\quad{\small\color{muted}[#2]}\par\nopagebreak\vspace{-3pt}}
+\newcommand{\behind}[1]{{\small\color{muted}Behind the screen: #1}}
+\newcommand{\others}[1]{\par\vspace{-3pt}{\small\textit{Other options.} #1\par}}
+\newcommand{\op}[1]{\textbf{#1}}
 % The name of a calculated slip, such as D.1.
 \newcommand{\slip}[1]{\texttt{#1}}
 % Pictures of the four memory slots. \occ{2}{B}: slot 2 holds B.
@@ -307,7 +314,7 @@ Here is a pretend round. The wizard sees the moves and the coins spent. Only the
 \end{tabularx}
 
 \smallskip
-The inspector was right that $6+12=18$, but \slip{D.1} was wrong. The chest needs $(2+3)+(3\times4)=17$. After move 13 the slip \slip{F.1} was only ``step accepted,'' not certified, because \slip{D.1} and \slip{E.1} had never been checked. A careful wizard would have inspected \slip{D.1} at move 4, while $A$ and $B$ were in memory, then forgotten the wrong slip and computed a fresh $D$. The lesson is that a mistake can spread to later answers.
+The inspector was right that $6+12=18$, but \slip{D.1} was wrong. The chest needs $(2+3)+(3\times4)=17$. After move 13 the slip \slip{F.1} was only ``step accepted,'' not certified, because \slip{D.1} and \slip{E.1} had never been checked. A careful wizard would have inspected \slip{D.1} at move 4, while $A$ and $B$ were in memory, then forgotten the wrong slip and computed a fresh $D$. The lesson is that a mistake can spread to later answers. Round~2 of Section~11 plays these dice again, and wins.
 
 \heading{9. Ending the round and winning}
 Once a slip for $F$ is in the library, the wizard may say ``Open.'' The wizard may name the try (``Open F.2''). If no try is named, the inspector takes the newest certified $F$ in the library, or the most recently stored $F$ if none is certified. The inspector compares the number of that slip with 17. If it is right, the wizard wins the round. Otherwise the chest stays shut. There is just one try at the chest per round. A wizard may also give up, which counts as a loss. Afterwards, reveal the secret rolls and numbers and talk about them.
@@ -392,7 +399,166 @@ When the round ends, lift the screen. In the round of Section~8 the wizard would
 
 \textbf{What you need.} About 60 chips of one color, a few chips of another color for mistakes, and about 30 pennies. A round with no mistakes and no second tries uses 9 chips on the wizard's board and 43 behind the screen.
 
-\heading{11. Why play?}
+% BEGIN annotated rounds (made by scripts/annotated_rounds.py; do not edit by hand)
+\heading{11. Three winning rounds, move by move}
+These three rounds are annotated the way chess games are. After each move come the position, the reason for the move, and \emph{every} other move that was legal in the position, with what is wrong or right with it. (A wizard may also give up at any time. That always loses, and it is not listed.) A move marked ! is a key move. A move marked ?! is a gamble. In gray is what only the inspector knows.
+
+\textbf{The plan.} In a tournament, chests come first and coins second (Section~9). So:
+\begin{enumerate}[label=\arabic*.]
+\item Open only with a certified $F$. That needs $D$, $E$ and $F$ each inspected and accepted.
+\item Inspect a slip as soon as it is made, while its needed slips are still in memory.
+\item Compute with three occupied slots, not four.
+\item Never pay for a slip you do not need.
+\end{enumerate}
+
+\roundtitle{Round 1: the plan, with good dice (15 coins)}
+\amove{1. Load A}{Memory: $A$ \textbar{} 1 coin}
+Memory is empty, so nothing can be computed yet. $D$ needs $A$ and $B$; $E$ needs $B$ and $C$. This wizard starts with $D$.
+\others{\op{Load B} or \op{Load C}: just as good. Starting with $E$ costs the same in the end.}
+
+\amove{2. Load B}{Memory: $A$, $B$ \textbar{} 2 coins}
+Now both needed slips of $D$ are in memory.
+\others{\op{Load C}: $A$ and $C$ compute nothing together. $B$ would still be needed, and then either the first calculation has four occupied slots, or a slip is forgotten and paid for again. \op{Forget A}: throws away the coin just paid.}
+
+\amove{3. Compute D}{Memory: $A$, $B$, \slip{D.1} \textbar{} 3 coins}
+Three occupied slots, counting the new slip. The chance of a mistake is 1 in 6, the lowest there is. The inspector says only ``You made D.1.'' \behind{roll 5, no mistake, \slip{D.1} $= 5$.}
+\others{\op{Load C}: then $D$ would be computed with four occupied slots, and the chance would be 1 in 2 (Example 2 of Section~6). \op{Forget A} or \op{Forget B}: a needed slip would have to be loaded again.}
+
+\amove{4. Inspect D!}{Memory: $A$, $B$, \slip{D.1} \textbar{} 5 coins}
+$A$ and $B$ are in memory right now, so this is the cheapest moment to check \slip{D.1}. Later they would have to be loaded again, for 2 more coins. The inspector says ``Accepted.'' $A$ and $B$ are trusted, so \slip{D.1} is certified.
+\others{\op{Store D}: the trap of Section~8. It costs a coin to save a slip that is wrong 1 time in 6. \op{Load C}: memory would be full, and nothing could be computed. \op{Forget A} or \op{Forget B}: then \slip{D.1} could not be inspected. \op{Forget D}: throws away the slip just made.}
+
+\amove{5. Store D!}{Library gains \slip{D.1} \textbar{} 6 coins}
+$D$ must leave memory, so that $E$ can be computed with three occupied slots, and it must come back for $F$. Storing it now and loading it later costs 2 coins. On average that is cheaper than leaving it in memory: Round~3 shows the gamble.
+\others{\op{Inspect D}: 2 coins for an answer already given. \op{Forget D}: loses a certified slip. A new one costs at least 3 coins. \op{Load C}: possible, but the same choice comes next, to store $D$ or to gamble. \op{Forget A}: fine, because $A$ is finished. It is the next move. \op{Forget B}: $B$ is needed for $E$, and would cost a coin to load again.}
+
+\amove{6. Forget A}{Memory: $B$, \slip{D.1} \textbar{} 6 coins}
+$A$ is finished: only $D$ needs it, and $D$ is certified and stored. Forgetting is free.
+\others{\op{Forget D}: fine. It is the next move. \op{Load C}: fine, if $D$ is forgotten before $E$ is computed. \op{Forget B}: $B$ is needed for $E$. \op{Inspect D}: 2 coins for an answer already given.}
+
+\amove{7. Forget D}{Memory: $B$ \textbar{} 6 coins}
+\slip{D.1} is safe in the library, so the copy in memory can go. Now $E$ will be computed with three occupied slots.
+\others{\op{Load C}: keeps $D$ in memory while $E$ is computed, with four occupied slots. This is Round~3. \op{Load A}: a coin for a slip that is finished. \op{Forget B}: $B$ is needed for $E$.}
+
+\amove{8. Load C}{Memory: $B$, $C$ \textbar{} 7 coins}
+$E$ needs $B$ and $C$. $B$ never left memory, so it was paid for only once.
+\others{\op{Load D}: too early. With $D$ back in memory, $E$ would be computed with four occupied slots. \op{Load A}: a coin for a slip that is finished. \op{Forget B}: $B$ is needed for $E$.}
+
+\amove{9. Compute E}{Memory: $B$, $C$, \slip{E.1} \textbar{} 8 coins}
+Three occupied slots again: 1 chance in 6. \behind{roll 4, no mistake, \slip{E.1} $= 12$.}
+\others{\op{Load A} or \op{Load D}: a fourth occupied slot, and the chance becomes 1 in 2. \op{Forget B} or \op{Forget C}: a needed slip would have to be loaded again.}
+
+\amove{10. Inspect E!}{Memory: $B$, $C$, \slip{E.1} \textbar{} 10 coins}
+The reasoning of move 4: $B$ and $C$ are in memory now. The inspector says ``Accepted,'' and \slip{E.1} is certified.
+\others{\op{Store E}: a coin that is never needed, because $E$ can stay in memory until $F$ is computed. \op{Load D}: possible, but nothing is gained. $E$ must still be inspected while $B$ and $C$ are here. \op{Load A}: a coin for a slip that is finished. \op{Forget B} or \op{Forget C}: then \slip{E.1} could not be inspected. \op{Forget E}: throws away the slip just made.}
+
+\amove{11. Forget B}{Memory: $C$, \slip{E.1} \textbar{} 10 coins}
+$B$ and $C$ are finished. Both must go before $F$ is computed, so that $F$ has three occupied slots. The order does not matter.
+\others{\op{Forget C}: just as good. It is the next move. \op{Load D}: fine, if $B$ and $C$ are forgotten before $F$ is computed. \op{Store E}: a coin that is never needed. \op{Inspect E}: 2 coins for an answer already given. \op{Load A}: a coin for a slip that is finished. \op{Forget E}: loses a certified slip.}
+
+\amove{12. Forget C}{Memory: \slip{E.1} \textbar{} 10 coins}
+Memory now holds only the certified \slip{E.1}.
+\others{\op{Load D}: fine, if $C$ is forgotten before $F$ is computed. \op{Load A} or \op{Load B}: a coin for a slip that is finished. \op{Store E}: a coin that is never needed. \op{Forget E}: loses a certified slip.}
+
+\amove{13. Load D}{Memory: \slip{E.1}, \slip{D.1} \textbar{} 11 coins}
+The certified \slip{D.1} comes back for one coin, with no new roll of the die. This is what the store at move 5 bought.
+\others{\op{Load A}, \op{Load B} or \op{Load C}: a coin for a slip that is finished. \op{Store E}: a coin that is never needed. \op{Forget E}: loses a certified slip.}
+
+\amove{14. Compute F}{Memory: \slip{E.1}, \slip{D.1}, \slip{F.1} \textbar{} 12 coins}
+Both needed slips are certified, and there are three occupied slots. \behind{roll 3, no mistake, \slip{F.1} $= 17$. At four occupied slots a 3 would have been a mistake.}
+\others{\op{Load A}, \op{Load B} or \op{Load C}: a coin for a fourth occupied slot. \op{Store E}: a coin that is never needed. \op{Forget D} or \op{Forget E}: a needed slip would be lost, or would have to be loaded again.}
+
+\amove{15. Inspect F!}{Memory: \slip{E.1}, \slip{D.1}, \slip{F.1} \textbar{} 14 coins}
+There is only one try at the chest, and an unchecked \slip{F.1} is wrong 1 time in 6. The inspector says ``Accepted,'' and \slip{F.1} is certified, because \slip{D.1} and \slip{E.1} are. Had the answer been ``Rejected,'' the reply is to forget $F$ and compute it again, at 3 coins a try: $D$ and $E$ are certified and still in memory.
+\others{\op{Store F}: and then Open is 2 coins cheaper, and it loses 1 round in 6. Chests come first. \op{Forget D} or \op{Forget E}: then \slip{F.1} could not be inspected. \op{Forget F}: throws away the slip just made. \op{Load A}, \op{Load B} or \op{Load C}: a coin for a slip that is finished. \op{Store E}: a coin that is never needed.}
+
+\amove{16. Store F}{Library gains \slip{F.1} \textbar{} 15 coins}
+The chest takes a slip for $F$ from the library, never from memory. This coin cannot be saved.
+\others{\op{Inspect F}: 2 coins for an answer already given. \op{Forget F}: loses the certified slip before it is stored. \op{Forget D} or \op{Forget E}: free and harmless, but nothing is gained. \op{Load A}, \op{Load B} or \op{Load C}: a coin for a slip that is finished. \op{Store E}: a coin that is never needed.}
+
+\amove{17. Open!}{The chest opens \textbar{} 15 coins}
+The library holds a certified $F$. Nothing can make it better, and every other move with a price only raises the score. The chest opens for 15 coins. That is the least this plan can cost: 3 loads of starting slips, 3 computes, 3 inspections, a store and a load for $D$, and a store for $F$.
+\others{\op{Load A}, \op{Load B}, \op{Load C}, \op{Inspect F} or \op{Store E}: coins for nothing. \op{Forget D}, \op{Forget E} or \op{Forget F}: free, and pointless.}
+
+\roundtitle{Round 2: a rejection, and the way back (18 coins)}
+The dice are those of the trap round of Section~8. Moves 1 to 3 are the moves of Round~1, with the same options. But behind the screen the roll for \slip{D.1} is a 1: a mistake, and $\slip{D.1}=6$. The wizard does not know.
+
+\amove{4. Inspect D!}{Memory: $A$, $B$, \slip{D.1} \textbar{} 5 coins}
+The move that saves the round. In Section~8 the wizard stored this very slip without asking, and the chest stayed shut. Here the inspector says ``Rejected.''
+\others{\op{Store D}: the trap of Section~8. \op{Load C}: memory would be full, and nothing could be computed. \op{Forget A} or \op{Forget B}: then \slip{D.1} could not be inspected. \op{Forget D}: throws away a slip that might have been right.}
+
+\amove{5. Forget D}{Memory: $A$, $B$ \textbar{} 5 coins}
+\slip{D.1} is known to be wrong. Memory cannot hold two slips for $D$, so it must go before a new one is made.
+\others{\op{Store D}: a coin to save a slip that is known to be wrong. \op{Inspect D}: 2 coins for the same answer. The inspector never makes a mistake. \op{Load C}: keeps the wrong slip and fills memory. Every $F$ made from \slip{D.1} is wrong. \op{Forget A} or \op{Forget B}: they are needed at once, for the second try.}
+
+\amove{6. Compute D}{Memory: $A$, $B$, \slip{D.2} \textbar{} 6 coins}
+$A$ and $B$ never left memory, so the second try costs only the compute. The die has no memory either: the chance of a mistake is again 1 in 6. \behind{roll 5, no mistake, \slip{D.2} $= 5$.}
+\others{\op{Load C}: then $D$ would be computed with four occupied slots. \op{Forget A} or \op{Forget B}: a needed slip would have to be loaded again.}
+
+\amove{7. Inspect D!}{Memory: $A$, $B$, \slip{D.2} \textbar{} 8 coins}
+A new try needs its own inspection: the rejection of \slip{D.1} says nothing about \slip{D.2}. The inspector says ``Accepted,'' and \slip{D.2} is certified.
+\others{\op{Store D}: a coin to save a slip that is wrong 1 time in 6. \op{Load C}: memory would be full, and nothing could be computed. \op{Forget A} or \op{Forget B}: then \slip{D.2} could not be inspected. \op{Forget D}: throws away the slip just made.}
+
+Moves 8 to 20 are moves 5 to 17 of Round~1, with \slip{D.2} in place of \slip{D.1}, and the options are the same at every move. Behind the screen $E$ rolls a 2 and $F$ a 3: no mistakes at three occupied slots. The chest opens for 18 coins. The rejection cost 3 coins: one compute and one inspection.
+
+\roundtitle{Round 3: the gamble, with the dice of Round 1 (13 coins)}
+Moves 1 to 4 are the moves of Round~1: \slip{D.1} is certified, and 5 coins are spent.
+
+\amove{5. Forget A}{Memory: $B$, \slip{D.1} \textbar{} 5 coins}
+Here the wizard leaves the plan. $D$ is not stored: it will stay in memory while $E$ is computed. That saves the coin for storing $D$ and the coin for loading it back.
+\others{\op{Store D}: the plan of Round~1. \op{Load C}: fine. It is the next move. \op{Forget B}: $B$ is needed for $E$. \op{Forget D}: loses a certified slip. \op{Inspect D}: 2 coins for an answer already given.}
+
+\amove{6. Load C}{Memory: $B$, \slip{D.1}, $C$ \textbar{} 6 coins}
+The needed slips of $E$ are in memory, and so is $D$.
+\others{\op{Store D}: still possible. Store $D$, forget it, and Round~1 is back. \op{Load A}: a coin for a slip that is finished. \op{Forget B}: $B$ is needed for $E$. \op{Forget D}: loses a certified slip.}
+
+\amove{7. Compute E?!}{Memory: $B$, \slip{D.1}, $C$, \slip{E.1} \textbar{} 7 coins}
+Four occupied slots: a mistake on a roll of 1, 2 or 3. Count the cost. A try at $E$ with its inspection is 3 coins. At four occupied slots a try works half the time, so $E$ costs 6 coins on average. In Round~1 it costs 2 coins for the store and the load of $D$, and 3.6 for tries that work 5 times in 6: 5.6 on average. The gamble is the worse bet, by a little. \behind{roll 4, no mistake, \slip{E.1} $= 12$. A 4 is safe by one pip.}
+\others{\op{Store D}: the last moment to go back to Round~1. \op{Forget D}: $E$ would have three occupied slots, but a certified slip is lost. \op{Load A}: fills memory, and then nothing can be computed. \op{Forget B} or \op{Forget C}: a needed slip would have to be loaded again.}
+
+\amove{8. Inspect E!}{Memory: $B$, \slip{D.1}, $C$, \slip{E.1} \textbar{} 9 coins}
+A slip made with four occupied slots is wrong half the time, so nobody should build on it unchecked. The inspector says ``Accepted.'' Had the answer been ``Rejected,'' the better reply is to stop gambling: store $D$, forget $D$ and $E$, and compute $E$ again with three occupied slots. The sums are those of move 7: 5.6 coins against 6.
+\others{\op{Store D}: a coin that is needed only if $E$ is rejected. Ask first. \op{Store E}: a coin that is never needed. \op{Forget B} or \op{Forget C}: then \slip{E.1} could not be inspected. \op{Forget D}: loses a certified slip. \op{Forget E}: throws away the slip just made.}
+
+\amove{9. Forget B}{Memory: \slip{D.1}, $C$, \slip{E.1} \textbar{} 9 coins}
+$B$ and $C$ are finished.
+\others{\op{Forget C}: just as good. It is the next move. \op{Inspect E}: 2 coins for an answer already given. \op{Store D} or \op{Store E}: a coin that is never needed, because both stay in memory for $F$. \op{Forget D} or \op{Forget E}: loses a certified slip.}
+
+\amove{10. Forget C!}{Memory: \slip{D.1}, \slip{E.1} \textbar{} 9 coins}
+The move that is easy to miss. $F$ can already be computed, because $D$ and $E$ are in memory. But with $C$ still there, $F$ would have four occupied slots. One free move brings the chance of a mistake from 1 in 2 back to 1 in 6.
+\others{\op{Compute F}: four occupied slots. The roll for $F$ is going to be a 3, which is a mistake at four occupied slots. \op{Load A} or \op{Load B}: a coin for a slip that is finished. \op{Store D} or \op{Store E}: a coin that is never needed. \op{Forget D} or \op{Forget E}: loses a certified slip.}
+
+\amove{11. Compute F}{Memory: \slip{D.1}, \slip{E.1}, \slip{F.1} \textbar{} 10 coins}
+Three occupied slots. \behind{roll 3, no mistake, \slip{F.1} $= 17$.}
+\others{\op{Load A}, \op{Load B} or \op{Load C}: a coin for a fourth occupied slot. \op{Store D} or \op{Store E}: a coin that is never needed. \op{Forget D} or \op{Forget E}: loses a certified slip.}
+
+\amove{12. Inspect F!}{Memory: \slip{D.1}, \slip{E.1}, \slip{F.1} \textbar{} 12 coins}
+As in Round~1: there is one try at the chest, so ask first. The inspector says ``Accepted,'' and \slip{F.1} is certified.
+\others{\op{Store F}: and then Open is 2 coins cheaper, and it loses 1 round in 6. \op{Forget D} or \op{Forget E}: then \slip{F.1} could not be inspected. \op{Forget F}: throws away the slip just made. \op{Load A}, \op{Load B} or \op{Load C}: a coin for a slip that is finished. \op{Store D} or \op{Store E}: a coin that is never needed.}
+
+\amove{13. Store F}{Library gains \slip{F.1} \textbar{} 13 coins}
+The chest takes a slip from the library.
+\others{\op{Inspect F}: 2 coins for an answer already given. \op{Forget F}: loses the certified slip before it is stored. \op{Forget D} or \op{Forget E}: free and harmless, but nothing is gained. \op{Load A}, \op{Load B} or \op{Load C}: a coin for a slip that is finished. \op{Store D} or \op{Store E}: a coin that is never needed.}
+
+\amove{14. Open!}{The chest opens \textbar{} 13 coins}
+The chest opens for 13 coins, 2 fewer than Round~1 with the very same dice. No certified win can cost less: 3 loads, 3 computes, 3 inspections, and the store for $F$.
+\others{\op{Load A}, \op{Load B}, \op{Load C}, \op{Inspect F}, \op{Store D} or \op{Store E}: coins for nothing. \op{Forget D}, \op{Forget E} or \op{Forget F}: free, and pointless.}
+
+\Needspace{9\baselineskip}\smallheading{Was the gamble right?}
+\begin{tabularx}{\linewidth}{@{}l l c X@{}}
+\toprule
+Round & Rolls for $D$, $E$, $F$ & Coins & What decided it \\
+\midrule
+1 & 5, 4, 3 & 15 & Nothing went wrong, and the plan cost what it must. \\
+2 & 1 then 5, 2, 3 & 18 & The inspection at move 4. \\
+3 & 5, 4, 3 & 13 & A roll of 4 at move 7. \\
+\bottomrule
+\end{tabularx}
+
+Round~3 won 2 coins from Round~1. With the dice of Round~2 the gamble fails: there $E$ rolls a 2, which is a mistake at four occupied slots, and the wasted try costs 3 coins to save 2. On average the plan of Rounds 1 and 2 costs 16.8 coins, and the gamble of Round~3 costs 17.2. No plan that is certain to open the chest costs less than 16.8 on average. (The game folder has a proof, \texttt{least-cost-classic-board.md}, which has not yet been refereed.)
+
+% END annotated rounds
+\heading{12. Why play?}
 The wizard is like an AI with a small working memory. The library is reliable and has no limit; memory is small, and crowding it causes mistakes. The game teaches when to remember, when to forget, and when to double-check: keep memory uncrowded, store important slips, and check early steps.
 
 {\footnotesize The Python game (version 2.2) plays these rules on a computer, where the one who rolls the die is called the dungeon master: run \texttt{python3 -m pebble\_trouble} in the \href{https://github.com/wdjoyner/alg-graph-thry/tree/main/games/pebble-trouble}{game folder}.}
