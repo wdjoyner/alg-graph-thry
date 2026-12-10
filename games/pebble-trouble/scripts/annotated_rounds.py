@@ -13,6 +13,9 @@ that the engine does not do, or if the options named at a move are not
 exactly the legal moves of the position. ("Give up" is always legal and is
 not listed.)
 
+The rulebook says pebbler, pebble, goal and Submit where the program says
+wizard, slip, chest and open.
+
 The section sits in docs/rules-of-the-pebble-trouble-game.tex between the two
 lines that begin "% BEGIN annotated rounds" and "% END annotated rounds".
 """
@@ -35,12 +38,12 @@ WORDS = {"load": "Load", "comp": "Compute", "insp": "Inspect", "store": "Store",
 ALL_MOVES = [f"{w} {n}" for w in WORDS for n in "ABCDEF"] + ["open"]
 
 # Comments that are used at more than one move.
-FINISHED = "a coin for a slip that is finished."
+FINISHED = "a coin for a pebble that is finished."
 NOT_NEEDED = "a coin that is never needed."
 ASKED = "2 coins for an answer already given."
-LOSES = "loses a certified slip."
-RELOAD = "a needed slip would have to be loaded again."
-JUST_MADE = "throws away the slip just made."
+LOSES = "loses a certified pebble."
+RELOAD = "a needed pebble would have to be loaded again."
+JUST_MADE = "throws away the pebble just made."
 
 SEED_GOOD, SEED_TRAP = 18, 30
 
@@ -55,31 +58,31 @@ ROUND_3 = "load A, load B, comp D, insp D, forget A, load C, comp E, insp E, for
 # as (moves, comment) pairs. "says" is the inspector's answer, where there is one.
 NOTES_1 = {
     1: dict(why="Memory is empty, so nothing can be computed yet. $D$ needs $A$ and $B$; $E$ needs $B$ and $C$. "
-                "This wizard starts with $D$.",
+                "This pebbler starts with $D$.",
             others=[("load B, load C", "just as good. Starting with $E$ costs the same in the end.")]),
-    2: dict(why="Now both needed slips of $D$ are in memory.",
+    2: dict(why="Now both needed pebbles of $D$ are in memory.",
             others=[("load C", "$A$ and $C$ compute nothing together. $B$ would still be needed, and then either "
-                               "the first calculation has four occupied slots, or a slip is forgotten and paid for again."),
+                               "the first calculation has four occupied slots, or a pebble is forgotten and paid for again."),
                     ("forget A", "throws away the coin just paid.")]),
-    3: dict(why="Three occupied slots, counting the new slip. The chance of a mistake is 1 in 6, the lowest there is. "
+    3: dict(why="Three occupied slots, counting the new pebble. The chance of a mistake is 1 in 6, the lowest there is. "
                 "The inspector says only ``You made D.1.''",
             others=[("load C", "then $D$ would be computed with four occupied slots, and the chance would be "
                                "1 in 2 (Example 2 of Section~6)."),
                     ("forget A, forget B", RELOAD)]),
     4: dict(mark="!", says=True,
-            why="$A$ and $B$ are in memory right now, so this is the cheapest moment to check \\slip{D.1}. Later "
+            why="$A$ and $B$ are in memory right now, so this is the cheapest moment to check \\peb{D.1}. Later "
                 "they would have to be loaded again, for 2 more coins. The inspector says ``Accepted.'' "
-                "$A$ and $B$ are trusted, so \\slip{D.1} is certified.",
-            others=[("store D", "the trap of Section~8. It costs a coin to save a slip that is wrong 1 time in 6."),
+                "$A$ and $B$ are trusted, so \\peb{D.1} is certified.",
+            others=[("store D", "the trap of Section~8. It costs a coin to save a pebble that is wrong 1 time in 6."),
                     ("load C", "memory would be full, and nothing could be computed."),
-                    ("forget A, forget B", "then \\slip{D.1} could not be inspected."),
+                    ("forget A, forget B", "then \\peb{D.1} could not be inspected."),
                     ("forget D", JUST_MADE)]),
     5: dict(mark="!",
             why="$D$ must leave memory, so that $E$ can be computed with three occupied slots, and it must come back "
                 "for $F$. Storing it now and loading it later costs 2 coins. On average that is cheaper than "
                 "leaving it in memory: Round~3 shows the gamble.",
             others=[("insp D", ASKED),
-                    ("forget D", "loses a certified slip. A new one costs at least 3 coins."),
+                    ("forget D", "loses a certified pebble. A new one costs at least 3 coins."),
                     ("load C", "possible, but the same choice comes next, to store $D$ or to gamble."),
                     ("forget A", "fine, because $A$ is finished. It is the next move."),
                     ("forget B", "$B$ is needed for $E$, and would cost a coin to load again.")]),
@@ -88,7 +91,7 @@ NOTES_1 = {
                     ("load C", "fine, if $D$ is forgotten before $E$ is computed."),
                     ("forget B", "$B$ is needed for $E$."),
                     ("insp D", ASKED)]),
-    7: dict(why="\\slip{D.1} is safe in the library, so the copy in memory can go. Now $E$ will be computed with "
+    7: dict(why="\\peb{D.1} is safe in the library, so the copy in memory can go. Now $E$ will be computed with "
                 "three occupied slots.",
             others=[("load C", "keeps $D$ in memory while $E$ is computed, with four occupied slots. This is Round~3."),
                     ("load A", FINISHED),
@@ -102,11 +105,11 @@ NOTES_1 = {
                     ("forget B, forget C", RELOAD)]),
     10: dict(mark="!", says=True,
              why="The reasoning of move 4: $B$ and $C$ are in memory now. The inspector says ``Accepted,'' and "
-                 "\\slip{E.1} is certified.",
+                 "\\peb{E.1} is certified.",
              others=[("store E", "a coin that is never needed, because $E$ can stay in memory until $F$ is computed."),
                      ("load D", "possible, but nothing is gained. $E$ must still be inspected while $B$ and $C$ are here."),
                      ("load A", FINISHED),
-                     ("forget B, forget C", "then \\slip{E.1} could not be inspected."),
+                     ("forget B, forget C", "then \\peb{E.1} could not be inspected."),
                      ("forget E", JUST_MADE)]),
     11: dict(why="$B$ and $C$ are finished. Both must go before $F$ is computed, so that $F$ has three occupied "
                  "slots. The order does not matter.",
@@ -116,81 +119,81 @@ NOTES_1 = {
                      ("insp E", ASKED),
                      ("load A", FINISHED),
                      ("forget E", LOSES)]),
-    12: dict(why="Memory now holds only the certified \\slip{E.1}.",
+    12: dict(why="Memory now holds only the certified \\peb{E.1}.",
              others=[("load D", "fine, if $C$ is forgotten before $F$ is computed."),
                      ("load A, load B", FINISHED),
                      ("store E", NOT_NEEDED),
                      ("forget E", LOSES)]),
-    13: dict(why="The certified \\slip{D.1} comes back for one coin, with no new roll of the die. This is what the "
+    13: dict(why="The certified \\peb{D.1} comes back for one coin, with no new roll of the die. This is what the "
                  "store at move 5 bought.",
              others=[("load A, load B, load C", FINISHED),
                      ("store E", NOT_NEEDED),
                      ("forget E", LOSES)]),
-    14: dict(why="Both needed slips are certified, and there are three occupied slots.",
+    14: dict(why="Both needed pebbles are certified, and there are three occupied slots.",
              screen="At four occupied slots a 3 would have been a mistake.",
              others=[("load A, load B, load C", "a coin for a fourth occupied slot."),
                      ("store E", NOT_NEEDED),
-                     ("forget D, forget E", "a needed slip would be lost, or would have to be loaded again.")]),
+                     ("forget D, forget E", "a needed pebble would be lost, or would have to be loaded again.")]),
     15: dict(mark="!", says=True,
-             why="There is only one try at the chest, and an unchecked \\slip{F.1} is wrong 1 time in 6. The "
-                 "inspector says ``Accepted,'' and \\slip{F.1} is certified, because \\slip{D.1} and \\slip{E.1} are. "
+             why="There is only one submission, and an unchecked \\peb{F.1} is wrong 1 time in 6. The "
+                 "inspector says ``Accepted,'' and \\peb{F.1} is certified, because \\peb{D.1} and \\peb{E.1} are. "
                  "Had the answer been ``Rejected,'' the reply is to forget $F$ and compute it again, at 3 coins a "
                  "try: $D$ and $E$ are certified and still in memory.",
-             others=[("store F", "and then Open is 2 coins cheaper, and it loses 1 round in 6. Chests come first."),
-                     ("forget D, forget E", "then \\slip{F.1} could not be inspected."),
+             others=[("store F", "and then Submit is 2 coins cheaper, and it loses 1 round in 6. Wins come first."),
+                     ("forget D, forget E", "then \\peb{F.1} could not be inspected."),
                      ("forget F", JUST_MADE),
                      ("load A, load B, load C", FINISHED),
                      ("store E", NOT_NEEDED)]),
-    16: dict(why="The chest takes a slip for $F$ from the library, never from memory. This coin cannot be saved.",
+    16: dict(why="Only a pebble in the library can be submitted, never one in memory. This coin cannot be saved.",
              others=[("insp F", ASKED),
-                     ("forget F", "loses the certified slip before it is stored."),
+                     ("forget F", "loses the certified pebble before it is stored."),
                      ("forget D, forget E", "free and harmless, but nothing is gained."),
                      ("load A, load B, load C", FINISHED),
                      ("store E", NOT_NEEDED)]),
     17: dict(mark="!",
              why="The library holds a certified $F$. Nothing can make it better, and every other move with a "
-                 "price only raises the score. The chest opens for 15 coins. That is the least this plan can cost: "
-                 "3 loads of starting slips, 3 computes, 3 inspections, a store and a load for $D$, and a store for $F$.",
+                 "price only raises the score. The answer is 17, and the goal is reached for 15 coins. That is the least this plan can cost: "
+                 "3 loads of starting pebbles, 3 computes, 3 inspections, a store and a load for $D$, and a store for $F$.",
              others=[("load A, load B, load C, insp F, store E", "coins for nothing."),
                      ("forget D, forget E, forget F", "free, and pointless.")]),
 }
 
 NOTES_2 = {
     4: dict(mark="!", says=False,
-            why="The move that saves the round. In Section~8 the wizard stored this very slip without asking, and "
-                "the chest stayed shut. Here the inspector says ``Rejected.''",
+            why="The move that saves the round. In Section~8 the pebbler stored this very pebble without asking, and "
+                "lost the round. Here the inspector says ``Rejected.''",
             others=[("store D", "the trap of Section~8."),
                     ("load C", "memory would be full, and nothing could be computed."),
-                    ("forget A, forget B", "then \\slip{D.1} could not be inspected."),
-                    ("forget D", "throws away a slip that might have been right.")]),
-    5: dict(why="\\slip{D.1} is known to be wrong. Memory cannot hold two slips for $D$, so it must go before a "
+                    ("forget A, forget B", "then \\peb{D.1} could not be inspected."),
+                    ("forget D", "throws away a pebble that might have been right.")]),
+    5: dict(why="\\peb{D.1} is known to be wrong. Memory cannot hold two pebbles for $D$, so it must go before a "
                 "new one is made.",
-            others=[("store D", "a coin to save a slip that is known to be wrong."),
+            others=[("store D", "a coin to save a pebble that is known to be wrong."),
                     ("insp D", "2 coins for the same answer. The inspector never makes a mistake."),
-                    ("load C", "keeps the wrong slip and fills memory. Every $F$ made from \\slip{D.1} is wrong."),
+                    ("load C", "keeps the wrong pebble and fills memory. Every $F$ made from \\peb{D.1} is wrong."),
                     ("forget A, forget B", "they are needed at once, for the second try.")]),
     6: dict(why="$A$ and $B$ never left memory, so the second try costs only the compute. The die has no memory "
                 "either: the chance of a mistake is again 1 in 6.",
             others=[("load C", "then $D$ would be computed with four occupied slots."),
                     ("forget A, forget B", RELOAD)]),
     7: dict(mark="!", says=True,
-            why="A new try needs its own inspection: the rejection of \\slip{D.1} says nothing about \\slip{D.2}. "
-                "The inspector says ``Accepted,'' and \\slip{D.2} is certified.",
-            others=[("store D", "a coin to save a slip that is wrong 1 time in 6."),
+            why="A new try needs its own inspection: the rejection of \\peb{D.1} says nothing about \\peb{D.2}. "
+                "The inspector says ``Accepted,'' and \\peb{D.2} is certified.",
+            others=[("store D", "a coin to save a pebble that is wrong 1 time in 6."),
                     ("load C", "memory would be full, and nothing could be computed."),
-                    ("forget A, forget B", "then \\slip{D.2} could not be inspected."),
+                    ("forget A, forget B", "then \\peb{D.2} could not be inspected."),
                     ("forget D", JUST_MADE)]),
 }
 
 NOTES_3 = {
-    5: dict(why="Here the wizard leaves the plan. $D$ is not stored: it will stay in memory while $E$ is computed. "
+    5: dict(why="Here the pebbler leaves the plan. $D$ is not stored: it will stay in memory while $E$ is computed. "
                 "That saves the coin for storing $D$ and the coin for loading it back.",
             others=[("store D", "the plan of Round~1."),
                     ("load C", "fine. It is the next move."),
                     ("forget B", "$B$ is needed for $E$."),
                     ("forget D", LOSES),
                     ("insp D", ASKED)]),
-    6: dict(why="The needed slips of $E$ are in memory, and so is $D$.",
+    6: dict(why="The needed pebbles of $E$ are in memory, and so is $D$.",
             others=[("store D", "still possible. Store $D$, forget it, and Round~1 is back."),
                     ("load A", FINISHED),
                     ("forget B", "$B$ is needed for $E$."),
@@ -202,17 +205,17 @@ NOTES_3 = {
                 "5 times in 6: 5.6 on average. The gamble is the worse bet, by a little.",
             screen="A 4 is safe by one pip.",
             others=[("store D", "the last moment to go back to Round~1."),
-                    ("forget D", "$E$ would have three occupied slots, but a certified slip is lost."),
+                    ("forget D", "$E$ would have three occupied slots, but a certified pebble is lost."),
                     ("load A", "fills memory, and then nothing can be computed."),
                     ("forget B, forget C", RELOAD)]),
     8: dict(mark="!", says=True,
-            why="A slip made with four occupied slots is wrong half the time, so nobody should build on it "
+            why="A pebble made with four occupied slots is wrong half the time, so nobody should build on it "
                 "unchecked. The inspector says ``Accepted.'' Had the answer been ``Rejected,'' the better reply is to "
                 "stop gambling: store $D$, forget $D$ and $E$, and compute $E$ again with three occupied slots. "
                 "The sums are those of move 7: 5.6 coins against 6.",
             others=[("store D", "a coin that is needed only if $E$ is rejected. Ask first."),
                     ("store E", NOT_NEEDED),
-                    ("forget B, forget C", "then \\slip{E.1} could not be inspected."),
+                    ("forget B, forget C", "then \\peb{E.1} could not be inspected."),
                     ("forget D", LOSES),
                     ("forget E", JUST_MADE)]),
     9: dict(why="$B$ and $C$ are finished.",
@@ -234,21 +237,21 @@ NOTES_3 = {
                      ("store D, store E", NOT_NEEDED),
                      ("forget D, forget E", LOSES)]),
     12: dict(mark="!", says=True,
-             why="As in Round~1: there is one try at the chest, so ask first. The inspector says ``Accepted,'' and "
-                 "\\slip{F.1} is certified.",
-             others=[("store F", "and then Open is 2 coins cheaper, and it loses 1 round in 6."),
-                     ("forget D, forget E", "then \\slip{F.1} could not be inspected."),
+             why="As in Round~1: there is only one submission, so ask first. The inspector says ``Accepted,'' and "
+                 "\\peb{F.1} is certified.",
+             others=[("store F", "and then Submit is 2 coins cheaper, and it loses 1 round in 6."),
+                     ("forget D, forget E", "then \\peb{F.1} could not be inspected."),
                      ("forget F", JUST_MADE),
                      ("load A, load B, load C", FINISHED),
                      ("store D, store E", NOT_NEEDED)]),
-    13: dict(why="The chest takes a slip from the library.",
+    13: dict(why="Only a pebble in the library can be submitted.",
              others=[("insp F", ASKED),
-                     ("forget F", "loses the certified slip before it is stored."),
+                     ("forget F", "loses the certified pebble before it is stored."),
                      ("forget D, forget E", "free and harmless, but nothing is gained."),
                      ("load A, load B, load C", FINISHED),
                      ("store D, store E", NOT_NEEDED)]),
     14: dict(mark="!",
-             why="The chest opens for 13 coins, 2 fewer than Round~1 with the very same dice. No certified win can "
+             why="The goal is reached for 13 coins, 2 fewer than Round~1 with the very same dice. No certified win can "
                  "cost less: 3 loads, 3 computes, 3 inspections, and the store for $F$.",
              others=[("load A, load B, load C, insp F, store D, store E", "coins for nothing."),
                      ("forget D, forget E, forget F", "free, and pointless.")]),
@@ -284,11 +287,11 @@ def legal_moves(seed: int, played: list) -> set:
 
 def name(command: str) -> str:
     word, _, node = command.partition(" ")
-    return "Open" if word == "open" else f"{WORDS[word]} {node}"
+    return "Submit" if word == "open" else f"{WORDS[word]} {node}"
 
 
 def tex_slip(label: str) -> str:
-    return f"\\slip{{{label}}}" if "." in label else f"${label}$"
+    return f"\\peb{{{label}}}" if "." in label else f"${label}$"
 
 
 def join_names(commands: list) -> str:
@@ -326,7 +329,7 @@ def play(seed: int, script: str) -> list:
             if record["mistake"] != (record["face"] <= (1 if record["occupied"] <= 3 else 3)):
                 fail(f"the roll of {slip.label} does not agree with the rule of the die")
     if not engine.stats.won or true["F"] != 17:
-        fail("a round does not open the chest")
+        fail("a round does not reach the goal")
     return records
 
 
@@ -345,7 +348,7 @@ def annotate(record: dict, note: dict) -> str:
     if record["word"] == "store":
         where = f"Library gains {tex_slip(record['result'].label)} \\textbar{{}} {coins}"
     if record["word"] == "open":
-        where = f"The chest opens \\textbar{{}} {coins}"
+        where = f"The goal is reached \\textbar{{}} {coins}"
     lines = [f"\\amove{{{record['number']}. {name(command)}{note.get('mark', '')}}}{{{where}}}", note["why"]]
     if record["slip"] is not None:
         verdict = "a mistake" if record["mistake"] else "no mistake"
@@ -394,28 +397,28 @@ def build() -> str:
 
     out = [BEGIN + " (made by scripts/annotated_rounds.py; do not edit by hand)\n"]
     out.append(r"""\heading{11. Three winning rounds, move by move}
-These three rounds are annotated the way chess games are. After each move come the position, the reason for the move, and \emph{every} other move that was legal in the position, with what is wrong or right with it. (A wizard may also give up at any time. That always loses, and it is not listed.) A move marked ! is a key move. A move marked ?! is a gamble. In gray is what only the inspector knows.
+These three rounds are annotated the way chess games are. After each move come the position, the reason for the move, and \emph{every} other move that was legal in the position, with what is wrong or right with it. (A pebbler may also give up at any time. That always loses, and it is not listed.) A move marked ! is a key move. A move marked ?! is a gamble. In gray is what only the inspector knows.
 
-\textbf{The plan.} In a tournament, chests come first and coins second (Section~9). So:
+\textbf{The plan.} In a tournament, wins come first and coins second (Section~9). So:
 \begin{enumerate}[label=\arabic*.]
-\item Open only with a certified $F$. That needs $D$, $E$ and $F$ each inspected and accepted.
-\item Inspect a slip as soon as it is made, while its needed slips are still in memory.
+\item Submit only a certified $F$. That needs $D$, $E$ and $F$ each inspected and accepted.
+\item Inspect a pebble as soon as it is made, while its needed pebbles are still in memory.
 \item Compute with three occupied slots, not four.
-\item Never pay for a slip you do not need.
+\item Never pay for a pebble you do not need.
 \end{enumerate}
 
 \roundtitle{Round 1: the plan, with good dice (15 coins)}
 """)
     out += [annotate(r1[i - 1], NOTES_1[i]) + "\n" for i in range(1, 18)]
     out.append(r"""\roundtitle{Round 2: a rejection, and the way back (18 coins)}
-The dice are those of the trap round of Section~8. Moves 1 to 3 are the moves of Round~1, with the same options. But behind the screen the roll for \slip{D.1} is a 1: a mistake, and $\slip{D.1}=6$. The wizard does not know.
+The dice are those of the trap round of Section~8. Moves 1 to 3 are the moves of Round~1, with the same options. But behind the screen the roll for \peb{D.1} is a 1: a mistake, and $\peb{D.1}=6$. The pebbler does not know.
 
 """)
     out += [annotate(r2[i - 1], NOTES_2[i]) + "\n" for i in range(4, 8)]
-    out.append(r"""Moves 8 to 20 are moves 5 to 17 of Round~1, with \slip{D.2} in place of \slip{D.1}, and the options are the same at every move. Behind the screen $E$ rolls a 2 and $F$ a 3: no mistakes at three occupied slots. The chest opens for 18 coins. The rejection cost 3 coins: one compute and one inspection.
+    out.append(r"""Moves 8 to 20 are moves 5 to 17 of Round~1, with \peb{D.2} in place of \peb{D.1}, and the options are the same at every move. Behind the screen $E$ rolls a 2 and $F$ a 3: no mistakes at three occupied slots. The goal is reached for 18 coins. The rejection cost 3 coins: one compute and one inspection.
 
 \roundtitle{Round 3: the gamble, with the dice of Round 1 (13 coins)}
-Moves 1 to 4 are the moves of Round~1: \slip{D.1} is certified, and 5 coins are spent.
+Moves 1 to 4 are the moves of Round~1: \peb{D.1} is certified, and 5 coins are spent.
 
 """)
     out += [annotate(r3[i - 1], NOTES_3[i]) + "\n" for i in range(5, 15)]
@@ -430,7 +433,7 @@ Round & Rolls for $D$, $E$, $F$ & Coins & What decided it \\
 \bottomrule
 \end{tabularx}
 
-Round~3 won 2 coins from Round~1. With the dice of Round~2 the gamble fails: there $E$ rolls a 2, which is a mistake at four occupied slots, and the wasted try costs 3 coins to save 2. On average the plan of Rounds 1 and 2 costs 16.8 coins, and the gamble of Round~3 costs 17.2. No plan that is certain to open the chest costs less than 16.8 on average. (The game folder has a proof, \texttt{least-cost-classic-board.md}, which has not yet been refereed.)
+Round~3 won 2 coins from Round~1. With the dice of Round~2 the gamble fails: there $E$ rolls a 2, which is a mistake at four occupied slots, and the wasted try costs 3 coins to save 2. On average the plan of Rounds 1 and 2 costs 16.8 coins, and the gamble of Round~3 costs 17.2. No plan that is certain to reach the goal costs less than 16.8 on average. (The game folder has a proof, \texttt{least-cost-classic-board.md}, which has not yet been refereed.)
 
 """)
     out.append(END + "\n")

@@ -1,5 +1,7 @@
 # Note: the two roles, and the game on a checkerboard
 
+> **Superseded the same day.** Section 10 now uses one shared chessboard, and the rulebook says Pebbler, Inspector, pebble and goal. See `claude_note_pebbler.md`. The script named below, `check_checkerboard_claims.py`, has been replaced by `check_chessboard_claims.py`. The rest of this note is kept as a record of the first layout.
+
 Claude (Anthropic), December 10, 2026. For David Joyner.
 
 This note records a change to the tabletop rulebook, `docs/rules-of-the-pebble-trouble-game.tex`, made after David read the version of December 9 and asked five questions. It is not a referee report: the changes are mine, and nobody else has read them or played from them.
