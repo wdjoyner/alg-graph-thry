@@ -2,21 +2,29 @@
 \usepackage[T1]{fontenc}
 \usepackage[american]{babel}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb}
 \usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage{amsmath,amssymb}
 \usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
-\usepackage{microtype}
+
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
+
 \definecolor{inkblue}{RGB}{55,95,155}
 \definecolor{inkgreen}{RGB}{40,125,90}
 \definecolor{inkorange}{RGB}{190,105,40}
-\tikzset{token/.style={circle,draw=inkblue,fill=inkblue!12,inner sep=2pt,minimum size=7mm},
+
+\tikzset{
+  token/.style={circle,draw=inkblue,fill=inkblue!12,inner sep=2pt,minimum size=7mm},
   dep/.style={draw,rounded corners,fill=inkblue!8,minimum height=7mm,inner sep=3pt},
-  arrow/.style={-{Stealth[length=2mm]},semithick}}
+  arrow/.style={-{Stealth[length=2mm]},semithick}
+}
+
 \newcommand{\LC}{\href{https://github.com/wdjoyner/alg-graph-thry/blob/main/graph-theory-ai/long-context-ai.tex}{Mathematical Problems Arising from Long-Context Artificial Intelligence}}
 \newcommand{\NT}{\href{https://github.com/wdjoyner/alg-graph-thry/blob/main/graph-theory-ai/number-theory-long-context-ai.tex}{Number Theory in Long-Context Artificial Intelligence}}
 \newcommand{\RS}{\href{https://github.com/wdjoyner/alg-graph-thry/blob/main/graph-theory-ai/subset-robust-rotary-schedules.tex}{Deterministic Subset-Robust Rotary Schedules for Long-Context Artificial Intelligence}}
@@ -25,28 +33,39 @@
 \newcommand{\GT}{\href{https://github.com/wdjoyner/alg-graph-thry/blob/main/graph-theory-ai/graph-theory-ai.tex}{Graph Theory and the Mathematical Foundations of Artificial Intelligence}}
 \newcommand{\PT}{\href{https://github.com/wdjoyner/alg-graph-thry/tree/main/games/pebble-trouble}{Pebble Trouble repository}}
 \newcommand{\Rules}{\href{https://github.com/wdjoyner/alg-graph-thry/blob/main/games/pebble-trouble/docs/rules-of-the-pebble-trouble-game.pdf}{Rules of the Pebble Trouble Game}}
+
 \newcommand{\problem}[1]{\textbf{The problem.} #1\par}
 \newcommand{\activity}[1]{\textbf{Try it yourself.} #1\par}
+\newcommand{\researchnote}[1]{\textbf{Research note.} #1\par}
 \newcommand{\source}[1]{\textbf{Sources.} #1\par}
+\newcommand{\vocab}[1]{\textbf{Vocabulary.} #1\par}
+\newcommand{\surprise}[1]{\textbf{Mathematical surprise.} #1\par}
+\newcommand{\bridge}[1]{\textit{Next.} #1\par}
+\setlength{\emergencystretch}{2em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\outline}{\textbf{Proposed outline.}\par}
+
 \title{Clocks, Graphs, and Pebbles:\\The Mathematics of AI Memory\\[4pt]
 \large Proposed outlines for twelve educational blog posts}
-\author{ChatGPT (OpenAI)\\Prepared at the request of David Joyner}
-\date{December 11, 2026 --- Draft 1 (for review)}
+\author{ChatGPT (OpenAI) and Gemini (Neon, Google)\\Edited by David Joyner}
+\date{December 11, 2026 --- Draft 3 (revised for review)}
+
 \begin{document}
 \maketitle
+
 \begin{abstract}
-A proposed series of twelve illustrated blog posts explains mathematical problems arising from long-context artificial intelligence and introduces the playable game Pebble Trouble. The intended audience is mathematically curious high-school students, mathematics teachers, and interested adults. The series uses familiar objects, elementary mathematics, worked examples, and activities to distinguish the amount of information an AI can hold from the amount it can use reliably. These are editorial outlines, not completed blog posts or a fresh referee report on the research papers. The illustrations are static TikZ counterparts of the examples proposed in the original discussion.
+A proposed series of twelve illustrated blog posts explains mathematical problems arising from long-context artificial intelligence and introduces the playable game Pebble Trouble. The intended audience is mathematically curious high-school students, mathematics teachers, and interested adults. The series uses familiar objects, elementary mathematics, worked examples, and activities to distinguish the amount of information an AI can hold from the amount it can use reliably. Draft 3 retains Neon's pedagogical revision, corrects mathematical imprecisions, restores selected research results and worked examples, and expands the game tutorial and reviewer guidance. These are proposed outlines, not completed posts.
 \end{abstract}
+
 \tableofcontents
 
 \section{Purpose and organization}
 The unifying question is: \emph{How can we make an AI remember more, find what it remembers, and reason correctly with what it finds?} The distinction between nominal context length (how many tokens the system can accept) and effective context length (how much information it can use reliably, for a specified task) recurs throughout.
 
-Assume little prior knowledge of AI. Use algebra, arithmetic, elementary probability, and geometry wherever possible; advanced results should be explained through small examples rather than presented as prerequisites. Each post should be approximately 800--1,200 words, with an exercise or activity and its solution. The proposed order builds from memory and attention to clocks and number theory, then to graph-based compression and reliable reasoning.
+Assume little prior knowledge of AI. Use algebra, arithmetic, elementary probability, and geometry wherever possible; advanced results should be explained through small examples rather than presented as prerequisites. Each post should be approximately 1,000--1,500 words (with Post 10 allowed up to about 1,800 words as a visual game tutorial), with an exercise or activity and its solution. To keep the narrative inviting, manuscript-level caveats and technical scope boundaries are placed in a standardized \textbf{Research note} at the end of each post rather than interrupting the main exposition. Essential qualifications must nevertheless appear in the main text whenever omitting them would mislead the reader. A recurring fictional student, Alex, can investigate the puzzles throughout the series without requiring a continuous fictional plot.
 
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}lX@{}}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
 \toprule
 Part & Posts and themes\\ \midrule
 I & 1--3: Remembering and finding information\\
@@ -58,6 +77,7 @@ IV & 10--12: Pebble Trouble and reliable reasoning\\
 \end{center}
 
 \section{Part I: Remembering and finding information}
+
 \subsection{Post 1. How Big Is an AI's Memory?}
 \problem{Why doesn't doubling an AI's context window necessarily make it twice as capable?}
 \outline
@@ -67,7 +87,13 @@ IV & 10--12: Pebble Trouble and reliable reasoning\\
 \item Explain three costs of tokens: monetary price, computational work, and storage capacity. Work through a small illustrative token budget.
 \end{itemize}
 \activity{Give a student a small desk and twenty index cards containing facts needed to solve a puzzle. Which cards should stay on the desk? Compare a relevant collection with an equally large collection of distractors.}
+\researchnote{The examples illustrate the mathematical model; distinguish the results in the source manuscript from claims about trained models.}
+\vocab{Tokens: units of text; nominal context: input capacity; effective context: reliably usable information for a task.}
+\surprise{More memory does not necessarily mean better answers.}
 \source{\LC, Sections 1--2.}
+\textbf{Source-paper credits.} Neon, ChatGPT and Claude (edited by Joyner).
+\bridge{How does the AI find a useful card among many?}
+
 
 \subsection{Post 2. Why AI Has Trouble Finding a Needle in a Haystack}
 \problem{How does an AI find one important sentence among thousands of unimportant ones?}
@@ -75,7 +101,7 @@ IV & 10--12: Pebble Trouble and reliable reasoning\\
 \begin{itemize}
 \item Explain attention as a weighted average. Introduce queries, keys, values, and softmax through a familiar search task, without requiring linear algebra.
 \item Suppose an important token has nine times the unnormalized weight of each distracting token. With $n$ distractors its attention share is $9/(9+n)$.
-\item Show why attention scores must compensate for increasing context length. For a logit gap $g$ and $n$ equal distractors, the share is $e^g/(e^g+n)$; a share of at least one half requires $g\geq\log n$. This is a toy model, not a general accuracy prediction.
+\item Show why attention scores must compensate for increasing context length. For a logit gap $g$ and $n$ equal distractors, the share is $e^g/(e^g+n)$; a share of at least one half requires $g \ge \ln n$ (where $\ln$ denotes the natural logarithm).
 \end{itemize}
 \begin{center}
 \begin{tikzpicture}[x=.095cm,y=.75cm]
@@ -90,22 +116,28 @@ IV & 10--12: Pebble Trouble and reliable reasoning\\
 \end{tikzpicture}
 \end{center}
 \activity{Calculate the important token's share for 9, 81, and 891 distractors. Answers: $50\%$, $10\%$, and $1\%$.}
+\researchnote{The $e^g/(e^g+n)$ calculation is a toy model illustrating attention dilution, not a general accuracy prediction for trained language models.}
+\vocab{Query: search representation; key: matching representation; value: information combined by attention; softmax: normalized exponential weights.}
+\surprise{Many weak distractions can overwhelm a strong signal.}
 \source{\LC, Section 9.}
+\textbf{Source-paper credits.} Neon, ChatGPT and Claude (edited by Joyner).
+\bridge{What does it cost to compare all those tokens?}
+
 
 \subsection{Post 3. The Square That Makes AI Expensive}
 \problem{Why is increasing the context window computationally difficult?}
 \outline
 \begin{itemize}
-\item Explain how standard dense causal attention compares a token with itself and earlier tokens.
+\item Open with the handshake puzzle: how many handshakes occur in a room of 10, 20, or 100 people? Each unordered pair shakes hands once, so the count is $n(n-1)/2$. Standard dense causal attention adds one self-comparison for each token, giving $n(n-1)/2+n=n(n+1)/2$. For five people these counts are 10 and 15, respectively.
 \item Count the entries in a triangular array and derive
 \[
 1+2+\cdots+n=\frac{n(n+1)}{2}.
 \]
 \item Contrast linear, quadratic, and logarithmic growth. Explain why doubling $n$ approximately quadruples the pair count for large $n$.
-\item Introduce the Orthogonal Vectors Conjecture through binary vectors: two vectors are orthogonal when they have no coordinate at which both equal 1. Separate the simple counting argument from the paper's conditional worst-case complexity result; do not imply that all attention algorithms must be quadratic.
+\item Introduce the Orthogonal Vectors problem: given two lists of binary vectors, does any pair, one from each list, have dot product zero? For example, $(1,0,1,0)$ and $(0,1,0,1)$ are orthogonal, but $(1,0,1,0)$ and $(1,1,0,0)$ are not. The conjecture asserts a conditional barrier to substantially subquadratic algorithms in an appropriate dimension regime; explain that the paper uses a reduction, not merely an analogy with search.
 \end{itemize}
 \begin{center}
-\begin{tikzpicture}[x=.24cm,y=.24cm]
+\begin{tikzpicture}[x=.23cm,y=.23cm]
 \foreach \m/\shift/\count in {4/0/10,8/9/36,16/22/136}{
   \begin{scope}[shift={(\shift,0)}]
   \foreach \i in {1,...,\m}{
@@ -113,27 +145,38 @@ IV & 10--12: Pebble Trouble and reliable reasoning\\
       \ifnum\j>\i
         \fill[gray!12] (\j,-\i) rectangle ++(.87,.87);
       \else
-        \fill[inkblue!75] (\j,-\i) rectangle ++(.87,.87);
+        \ifnum\j=\i
+          \fill[inkgreen!75] (\j,-\i) rectangle ++(.87,.87);
+        \else
+          \fill[inkblue!75] (\j,-\i) rectangle ++(.87,.87);
+        \fi
       \fi
     }
   }
-  \node[font=\small,anchor=north,align=center] at ({(\m+2)/2},-17)
+  \node[font=\small,anchor=north,align=center] at ({(\m+2)/2},{-\m-1.2})
      {$\m$ tokens\\\count\ pairs};
   \end{scope}
 }
 \end{tikzpicture}
 \end{center}
-\activity{Draw and count colored squares on graph paper. For one million tokens, the causal pair count is $500{,}000{,}500{,}000$.}
+\activity{Estimate the number of handshakes among 10, 20, and 100 people (answers: 45, 190, and 4,950), then draw and count colored squares on graph paper. For one million tokens, the causal pair count is $500{,}000{,}500{,}000$.}
+\researchnote{Separate the elementary counting argument from the paper's conditional worst-case complexity result (via the Orthogonal Vectors Conjecture); this does not imply that every attention algorithm or approximation must be quadratic.}
+\vocab{Quadratic growth: growth proportional to a square; binary vector: a list of zeros and ones; dot product: sum of coordinate products.}
+\surprise{Doubling the problem nearly quadruples dense pairwise work.}
 \source{\LC, Section 3.}
+\textbf{Source-paper credits.} Neon, ChatGPT and Claude (edited by Joyner).
+\bridge{How does attention distinguish token positions?}
+
 
 \section{Part II: Clocks and number theory}
+
 \subsection{Post 4. How an AI Tells Where It Is: The Mathematics of Clocks}
 \problem{How does an AI distinguish the beginning of a document from its middle or end?}
 \outline
 \begin{itemize}
 \item Explain rotary positional embeddings (RoPE) through imaginary clock hands advancing at different rates as token position increases.
 \item Introduce angles, rotations, sine, cosine, and modular arithmetic. For a clock of period $m$ at position $t$, its hand turns through $360t/m$ degrees, modulo $360$ degrees.
-\item Explain that RoPE rotates components of queries and keys so their dot product depends on relative position as well as content. A clock code is a helpful analogy, not the complete attention mechanism.
+\item Explain that RoPE rotates components of queries and keys so their dot product depends on relative position as well as content. Note that while integer-period clocks are easiest to draw, usual RoPE schedules use geometrically spaced angular frequencies, not necessarily integer-period clocks---setting up the approximate-alignment problem in Post 5.
 \end{itemize}
 \begin{center}
 \begin{tikzpicture}
@@ -153,13 +196,19 @@ IV & 10--12: Pebble Trouble and reliable reasoning\\
 {\small Three clocks at token position 7.}
 \end{center}
 \activity{Construct cardboard clocks with periods five and seven. Starting together, when do both first return? Answer: 35 steps.}
+\researchnote{A clock code is a helpful geometric analogy for rotary phase, not a complete description of the attention mechanism.}
+\vocab{Phase: fractional turn; frequency: turns per step; period: steps per return; modular arithmetic: arithmetic with wraparound.}
+\surprise{Several clocks can distinguish far more positions than one.}
 \source{\NT.}
+\textbf{Source-paper credits.} ChatGPT, Neon and Claude (edited by Joyner).
+\bridge{Can different positions have almost the same clock readings?}
+
 
 \subsection{Post 5. When Clocks Get Confused: A Number Theory Problem}
 \problem{What happens when two widely separated token positions have almost identical clock readings?}
 \outline
 \begin{itemize}
-\item Contrast exact recurrence and approximate recurrence. Explain simultaneous Diophantine approximation using fractions and distances to the nearest integer.
+\item Measure frequency in revolutions per step. A rational frequency $a/b$ in lowest terms returns exactly after $b$ steps; an irrational frequency never returns exactly at a positive integer step but returns arbitrarily close. A clock advancing $2/5$ of a turn visits phases $0,2/5,4/5,1/5,3/5,0$. Both rational and irrational schedules can have approximate returns. Explain simultaneous Diophantine approximation using fractions and distances to the nearest integer, noting that clock phases wrap around the circle (so $0.01$ and $0.99$ are only $0.02$ apart).
 \item Introduce the pigeonhole principle: seventeen points in sixteen boxes force two points into one box.
 \item Apply it to phase readings: divide each of two unit intervals into four equal cells. Among 17 successive pairs of phase readings, two fall in the same cell. Their position difference is a lag at most 16, with both phase distances at most $1/4$ of a turn.
 \item Explain the trade-off between positional resolution and the horizon, the largest lag under consideration. More channels can improve this trade-off.
@@ -180,16 +229,21 @@ IV & 10--12: Pebble Trouble and reliable reasoning\\
 {\small A pigeonhole example (illustrative points, not a specific rotary schedule).}
 \end{center}
 \activity{Divide a square into sixteen boxes and place seventeen points. Generalize to $r$ clocks and $q^r$ boxes. Explain why one obtains a recurrence within $q^r$ lags with resolution at most $1/q$.}
+\researchnote{The examples illustrate the mathematical model; distinguish the results in the source manuscript from claims about trained models.}
+\vocab{Recurrence: a return to an earlier state; pigeonhole principle: more objects than boxes forces a shared box; horizon: largest lag considered.}
+\surprise{Clocks need not return exactly to become confusing.}
 \source{\NT, particularly the phase-recurrence and horizon--resolution sections.}
+\textbf{Source-paper credits.} ChatGPT, Neon and Claude (edited by Joyner).
+\bridge{Can choosing their speeds delay confusion?}
+
 
 \subsection{Post 6. Can Mathematicians Build Better Clocks for AI?}
 \problem{Can we deliberately choose rotation speeds that minimize positional confusion?}
 \outline
 \begin{itemize}
-\item Compare random clocks with deliberately designed ones. Explain subset robustness: a specified small set of channels must not all return near their initial phases at the same short lag.
-\item Introduce combinations, prime and coprime numbers, least common multiples, and the Chinese Remainder Theorem.
-\item Illustrate a union bound by counting possible bad events. Explain the deterministic construction using conditional expectations, and mention the later improved existence bound (not a deterministic algorithm for that improvement).
-\item Distinguish the subset-robust guarantee from other goals, such as small attention sidelobes and low total softmax mass. The companion papers contain billion-lag mathematical examples; the coprime-block softmax example is not subset-robust. These are not demonstrations of a billion-token effective context window.
+\item Open with a puzzle about imaginary cicada broods: two emerging every 4 and 8 years coincide every 8 years, while broods every 5 and 7 years coincide only every 35 years (assuming they start together). Introduce prime and coprime numbers, least common multiples, and the Chinese Remainder Theorem.
+\item Compare random clocks with deliberately designed ones. Explain \emph{subset robustness}: for every subset of a specified size $r$, the channels in that subset should not all return within a prescribed tolerance of their starting phases at any positive lag up to $N$.
+\item Illustrate a union bound by counting possible bad overlaps. Describe the deterministic design idea in plain language: choosing one clock speed at a time so that the remaining risk stays as small as possible (the method of conditional expectations).
 \end{itemize}
 \begin{center}
 \begin{tabular}{@{}lr@{}}
@@ -201,17 +255,47 @@ Clock periods & First joint return\\\midrule
 7 and 11 & 77\\\bottomrule
 \end{tabular}
 \end{center}
-\activity{List multiples of 4 and 8, then of 5 and 7. Explain the difference between a pair's exact return time and its approximate return time.}
+But exact return is not the same as approximate return. For the clocks of periods five and seven:
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Step & Phase of clock 1 & Phase of clock 2\\\midrule
+0 & $0$ & $0$\\
+15 & $0$ & $1/7$\\
+20 & $0$ & $6/7$\\
+35 & $0$ & $0$\\\bottomrule
+\end{tabular}
+\end{center}
+At steps 15 and 20 both phases are within $1/7$ of their starting positions. Large least common multiples alone do not ensure good positional separation.
+
+Introduce the principal scaling law: for fixed channel count and subset size $r$, the separation scale in the theorem is a constant times $N^{-1/r}$, where $N$ is the horizon. Halving the required separation corresponds, at this scale with other parameters fixed, to increasing the horizon by a factor $2^r$.
+\begin{center}
+\begin{tabular}{@{}rr@{}}
+\toprule
+Subset size $r$ & Horizon multiplier\\\midrule
+1&2\\2&4\\3&8\\4&16\\8&256\\\bottomrule
+\end{tabular}
+\end{center}
+For instance, with two channels, increasing the horizon fourfold halves the separation scale. These are scaling illustrations, not exact gains for real models. Explain how the deterministic construction proves a matching dependence on $N$ for fixed parameters; the improved dependence on the number of channels has an existence proof and a randomized construction for the unstratified case.
+
+\activity{List multiples of 4 and 8, then of 5 and 7. Excluding year zero, there are 12 and 2 joint returns respectively in years 1 through 100. Verify the phases in the table and explain why exact and approximate returns differ.}
+\researchnote{The companion papers also prove a tighter existence bound and give a randomized algorithm for the improved unstratified construction (no deterministic algorithm for that improvement is known there) and distinguish subset-robustness from separate goals such as small attention sidelobes and low total softmax mass. Billion-lag mathematical examples in those manuscripts (including a coprime-block softmax example that is not subset-robust) are theoretical constructions, not demonstrations of a billion-token effective context window.}
+\vocab{Coprime: sharing no prime factor; least common multiple: first common positive multiple; subset robustness: separation guarantee for each specified-size subset.}
+\surprise{Carefully chosen frequencies can delay particular types of confusion.}
 \source{\RS; \NT.}
+\textbf{Source-paper credits.} Claude and ChatGPT (rotary schedules); ChatGPT, Neon and Claude (number theory), edited by Joyner.
+\bridge{Can we also reduce the connections that attention uses?}
+
 
 \section{Part III: Doing more with less}
+
 \subsection{Post 7. What Graph Theory Can Teach Us About AI Memory}
 \problem{Does every token really need to communicate directly with every earlier token?}
 \outline
 \begin{itemize}
 \item Introduce vertices, edges, paths, directed graphs, and sparse attention.
-\item Explain how sparse connections reduce the number of pairwise comparisons but may increase the number of steps required to transmit information.
-\item Introduce graph distance, connectivity, and graph compression through quotients. A useful optional example groups vertices with identical transition totals into blocks; arbitrary grouping need not preserve attention.
+\item Explain the core trade-off: sparse connections sharply reduce the number of pairwise comparisons, but they can increase graph distance (the number of hops required for information to travel).
+\item Contrast undirected networks with causal attention masks, where information flows from earlier tokens to later ones or to the token itself, and examine how direction restricts reachability.
 \end{itemize}
 \begin{center}
 \begin{tikzpicture}[scale=.9]
@@ -234,39 +318,76 @@ Clock periods & First joint return\\\midrule
 {\small Undirected illustrations; an actual causal attention mask has directions.}
 \end{center}
 \activity{Design an eight-person communication network with few links and short communication paths. Compare a path, a star, and the sparse graph above. Then orient the links according to token order and examine how reachability changes.}
+A second worked example introduces graph quotients. In the complete bipartite graph $K_{3,3}$, three vertices in group $A$ are each adjacent to all three vertices in group $B$. Replace each group by one vertex, recording the number of neighbors per original vertex.
+\begin{center}
+\begin{tikzpicture}
+\foreach \i in {1,2,3}{
+  \coordinate (a\i) at (0,-\i);
+  \coordinate (b\i) at (2,-\i);
+}
+\foreach \i in {1,2,3}{\foreach \j in {1,2,3}{\draw[gray!65] (a\i)--(b\j);}}
+\foreach \i in {1,2,3}{
+  \node[token] at (a\i) {$A_{\i}$};
+  \node[token,draw=inkgreen,fill=inkgreen!12] at (b\i) {$B_{\i}$};
+}
+\draw[arrow] (3,-2)--(4,-2);
+\node[token] (A) at (5,-2) {$A$};
+\node[token,draw=inkgreen,fill=inkgreen!12] (B) at (7,-2) {$B$};
+\draw[semithick] (A)--node[above] {$3$} (B);
+\node[below,font=\small] at (1,-3.5) {Original graph};
+\node[below,font=\small] at (6,-3.5) {Neighbor-count quotient};
+\end{tikzpicture}
+\end{center}
+The quotient retains the neighbor counts, not every individual connection. For a quantity constant within each group, the sum over neighbors can be computed on the two-vertex quotient. Arbitrary grouping need not preserve such computations.
+\researchnote{For readers interested in exact graph compression, the source manuscripts also study graph quotients (equitable partitions), where vertices with identical transition totals are grouped into blocks.}
+\vocab{Vertex: graph point; edge: connection; path: sequence of adjacent vertices; quotient: grouping that preserves specified structure.}
+\surprise{Fewer links or grouped vertices may preserve useful computations.}
 \source{\LC, Sections 6 and 12; \GT.}
+\textbf{Source-paper credits.} Neon, ChatGPT and Claude (long-context paper); Carbon, ChatGPT and Claude (graph theory paper), edited by Joyner.
+\bridge{Can stored token information itself be compressed?}
+
 
 \subsection{Post 8. Remember Less, Know Just as Much?}
 \problem{Can an AI discard some stored information without significantly changing its answers?}
 \outline
 \begin{itemize}
-\item Explain representative samples and weighted averages. Introduce an attention coreset, a small weighted subset that approximately preserves a specified computation.
-\item Explain the key-value cache: an attention head stores keys and values associated with earlier tokens.
-\item Distinguish sharply retrieved tokens from a relatively uniform bulk. Important exceptions cannot always be discarded.
-\item Describe the companion paper's theorem for one head under assumptions on clustered keys and bounded queries. Its deterministic offline bound on the number of retained bulk tokens does not grow with the original number of tokens; its computational cost and one-pass variant are separate issues.
+\item Explain the key--value cache: an attention head stores keys and values associated with earlier tokens.
+\item Introduce an \emph{attention coreset}: a small weighted subset that approximately preserves a specified computation, and explain that discrepancy theory seeks balanced selections or signed sums whose aggregate errors are small. Distinguish this technique from the resulting approximation error across queries.
+\item Distinguish sharply retrieved tokens from a relatively uniform bulk. The theorem's retention guarantee and lower bounds concern specified attention computations, not every possible summary.
+\item Illustrate with a clustered dataset (below): 250 numbers scattered tightly around 10, 20, and 30 can be approximated well by three weighted representatives, whereas a single extreme outlier (such as 500) can be represented separately if preserving the maximum is among the goals.
 \end{itemize}
 \begin{center}
-\begin{tabular}{@{}rr@{}}
+\begin{tabular}{@{}lrr@{}}
 \toprule
-Number & Frequency\\\midrule
-10&100\\20&50\\30&100\\\bottomrule
+Cluster / point & Representative & Weight (count)\\\midrule
+Values in $[9, 11]$ & 10 & 100\\
+Values in $[19, 21]$ & 20 & 50\\
+Values in $[29, 31]$ & 30 & 100\\
+Outlier & 500 & 1\\\bottomrule
 \end{tabular}
 \end{center}
-The mean of these 250 numbers is reproduced exactly by three weighted representatives:
+The weighted average of the 250 bulk points is approximately
 \[
-\frac{100(10)+50(20)+100(30)}{250}=20.
+\frac{100(10)+50(20)+100(30)}{250}=20,
 \]
-\activity{Compress a collection of numbered cards while preserving its average. Compare with preserving only the mean, which loses the maximum and distribution. Discuss why a weighted representation that preserves one statistic need not preserve every query.}
-\source{\AC, especially Sections 2--7 and 9. Its assumptions have not been tested on trained models in the manuscript reviewed.}
+and retaining the outlier separately gives an approximate overall mean of $5500/251\approx21.91$ and preserves the maximum exactly. The true mean may differ because the cluster representatives are approximate. To preserve only the mean, the sum and count suffice; to preserve the maximum, the maximum alone suffices; to answer threshold-count questions, more distributional information may be needed. Keeping the maximum does not by itself preserve an attention query, which also depends on keys, values, and normalized weights.
+\activity{Compress a collection of numbered cards clustered near three values plus one extreme card while keeping the average within $1$ of the true mean. Discuss why a summary that preserves one statistic (the mean) need not preserve every query (such as the maximum).}
+\researchnote{The companion paper's theorem applies to a single idealized attention head under assumptions on clustered keys and bounded queries. Its deterministic offline bound on retained bulk tokens does not grow with the original token count; computational cost, one-pass streaming, and empirical tests on trained models remain separate issues.}
+\vocab{Weighted average: sum of weighted values divided by total weight; coreset: small weighted subset preserving a computation approximately; discrepancy: imbalance of selected or signed contributions.}
+\surprise{A small weighted subset can approximate a much larger collection.}
+\source{\AC, especially Sections 2--7 and 9.}
+\textbf{Source-paper credits.} Claude (edited by Joyner).
+\bridge{Can a small state also summarize a long calculation?}
+
 
 \subsection{Post 9. A Long Journey with a Short Memory}
 \problem{Can an AI perform a thousand-step calculation without keeping all thousand steps in memory?}
 \outline
 \begin{itemize}
-\item Introduce sequential reasoning and intermediate results. Summing the first thousand positive integers in order requires only the current sum and next index (ignoring the bit length of those numbers).
-\item Illustrate state tracking with rotations of a square. Its orientation depends only on the number of quarter turns modulo four.
-\item Introduce permutations and finite groups through symmetries of the square. Not every reasoning problem admits a small state summary.
-\item Explain dependency graphs, external storage, and classical red--blue pebble games. This prepares readers for Pebble Trouble.
+\item Frame the post around \emph{compressible vs.\ incompressible workflows}. Summing the first thousand positive integers in order requires remembering only the running total and the next index (ignoring bit length).
+\item Illustrate bounded state tracking with counterclockwise quarter turns of a labeled square: arbitrarily many turns reduce to four states (modulo 4).
+\item Pose the turning-point question: \emph{What if a calculation branches and you need an earlier intermediate result much later?} Show why not every reasoning problem admits a tiny fixed-size summary.
+\item Introduce dependency graphs, external storage, and classical red--blue pebble games as a mathematical model for juggling limited working memory with a large archive---preparing directly for Pebble Trouble.
 \end{itemize}
 \begin{center}
 \begin{tikzpicture}[scale=.9]
@@ -283,20 +404,26 @@ The mean of these 250 numbers is reproduced exactly by three weighted representa
 }
 \end{tikzpicture}
 
-{\small Four states summarize arbitrarily many quarter turns in one direction.}
+{\small Four states summarize arbitrarily many counterclockwise quarter turns.}
 \end{center}
-\activity{Rotate a labeled square 19 times by a quarter turn. Predict its orientation without recording the intermediate positions. Answer: state 3. Try mixing clockwise and counterclockwise turns.}
-\source{\LC, Sections 7, 13 and 14.}
+\activity{Rotate a labeled square 19 times by a \emph{counterclockwise} quarter turn. Predict its orientation without recording the intermediate positions. Answer: State 3. Then try mixing clockwise and counterclockwise turns (and, as an optional challenge, adding flips of the square).}
+\researchnote{The rotations of the square form a finite cyclic group ($C_4$), and adding reflections yields the dihedral group ($D_4$). The source manuscript connects finite-group state tracking to transformer depth and red--blue pebble games.}
+\vocab{State: information needed to continue a process; permutation: rearrangement; finite group: finite set of reversible operations closed under composition; dependency graph: graph of required inputs.}
+\surprise{Arbitrarily many rotations may require only four states.}
+\source{\LC, Sections 7, 13, and 14.}
+\textbf{Source-paper credits.} Neon, ChatGPT and Claude (edited by Joyner).
+\bridge{What happens when memory is limited and the calculation is fallible?}
+
 
 \section{Part IV: Pebble Trouble and reliable reasoning}
+
 \subsection{Post 10. Pebble Trouble: A Game About How AI Thinks}
 \problem{How can a forgetful calculator solve a problem with limited memory and limited money?}
 \outline
 \begin{itemize}
-\item Begin with the apprentice's board, one calculation $C=A+B$, where $A=2$ and $B=3$. Introduce the pebbler, inspector, die, coins, slots, library, sealed pebbles, and the goal.
-\item Move to the classic board below. Explain every legal move (load, compute, inspect, store, forget, submit), costs, attempt labels, the secret roll, and the meaning of a certificate. Define a round as one complete play ending with submission.
-\item Explain the four-slot memory and unlimited library. A computation using at most three occupied slots including its new result has error probability $1/6$; a computation filling four slots has error probability $1/2$. On an error the inspector records one more than the result of applying the operation to the actual premises.
-\item Use the current rulebook's chessboard layout and paper tags. Show one full winning round, move by move, from both players' perspectives. Explain the actual tag rule and distinguish step acceptance from certification.
+\item Learn by playing: walk through the \emph{Apprentice's board}---one calculation $C=A+B$, where $A=2$ and $B=3$---from both players' perspectives to introduce the pebbler, inspector, hidden die, coins, working slots, library, paper tags, and sealed pebbles.
+\item Introduce the six legal moves (\emph{load, compute, inspect, store, forget, submit}) and their coin costs, along with the four-slot memory rule: a computation using at most three occupied slots (including its new result) has error probability $1/6$, while filling all four slots raises the error probability to $1/2$. On an error, the inspector secretly records one more than the true result of applying the operation to the actual premises.
+\item Present the \emph{Classic board} (below), the exact chessboard layout, and a complete annotated winning round before asking readers to play independently. Define a round as a complete attempt ending in submission or giving up; a turn is one move. A slot is a place in memory; a pebble is a marker for a particular recorded answer.
 \end{itemize}
 \begin{center}
 \begin{tikzpicture}
@@ -320,44 +447,89 @@ Inspect&2\\
 Forget or submit&0\\\bottomrule
 \end{tabular}
 \end{center}
+\subsubsection*{Exact chessboard setup and learn-by-copying sequence}
+Use the current rulebook, Sections 10 and 10A, as the authority for the layout and practice diagrams. From the Pebbler's side, ranks 1--4 are public and ranks 5--8 are hidden behind a screen. Chips represent numbers; pennies represent costs. The calculation triangle is a reminder, not memory: $A,B,C$ occupy a1,b1,c1, $D,E$ a2,b2, and $F$ a3. Put 2, 3, and 4 chips on the input squares. Leave the d-file empty. The four slots are e1--e4. The library is f1--h4, with inputs at f1,g1,h1; stored $D,E,F$ attempts go on their respective files, stacking if necessary. The Inspector's mirrored triangle uses h8,g8,f8,h7,g7,h6.
+
 \begin{center}
-\begin{tikzpicture}[scale=.64]
-\foreach \x in {0,...,7}{
-  \foreach \y in {0,...,7}{
-    \pgfmathtruncatemacro{\parity}{mod(\x+\y,2)}
-    \ifnum\parity=0
-      \fill[gray!12] (\x,\y) rectangle ++(1,1);
-    \else
-      \fill[gray!32] (\x,\y) rectangle ++(1,1);
-    \fi
-  }
-}
-\draw (0,0) rectangle (8,8);
-\draw[thick,dashed] (0,4)--(8,4);
-\node[left,font=\small,align=right] at (0,6) {Inspector\\side};
-\node[left,font=\small,align=right] at (0,2) {Pebbler\\side};
-\foreach \x/\lab in {1/A,2/B,3/D.1}{
-  \draw[fill=white,thick] (\x+.5,1.5) circle (.37);
-  \node[font=\small] at (\x+.5,1.5) {\lab};
-}
-\draw[thick] (4.1,1.1) rectangle (4.9,1.9);
-\node[font=\scriptsize] at (4.5,1.5) {Free};
-\node[font=\small,align=center] at (4,6) {Hidden die and values\\behind a screen};
+\begin{tikzpicture}[x=.77cm,y=.77cm,
+  marker/.style={draw,rounded corners,fill=white,font=\scriptsize,inner sep=2pt},
+  cell/.style={font=\scriptsize,align=center}]
+\foreach \x in {0,...,7}{\foreach \y in {0,...,7}{
+  \pgfmathtruncatemacro{\parity}{mod(\x+\y,2)}
+  \ifnum\parity=0 \fill[gray!19] (\x,\y) rectangle ++(1,1);\fi
+}}
+\draw[gray,step=1] (0,0) grid (8,8);
+\draw[thick] (0,0) rectangle (8,8);
+\foreach \f [count=\i from 0] in {a,b,c,d,e,f,g,h}{
+ \node[below,font=\scriptsize] at (\i+.5,0) {\f};}
+\foreach \r in {1,...,8}{\node[left,font=\scriptsize] at (0,\r-.5) {\r};}
+\draw[thick] (0,0)--(3,0)--(3,1)--(2,1)--(2,2)--(1,2)--(1,3)--(0,3)--cycle;
+\draw[thick] (5,8)--(8,8)--(8,5)--(7,5)--(7,6)--(6,6)--(6,7)--(5,7)--cycle;
+\foreach \x/\y/\lab in {0/0/A:2,1/0/B:3,2/0/C:4,0/1/D,1/1/E,0/2/F,7/7/A:2,6/7/B:3,5/7/C:4,7/6/D,6/6/E,7/5/F}{
+ \node[cell] at (\x+.5,\y+.5) {\lab};}
+\draw[thick,inkblue] (4,0) rectangle (5,4);
+\draw[thick,inkgreen] (5,0) rectangle (8,4);
+\foreach \x/\lab in {5/A,6/B,7/C}{\node[marker] at (\x+.5,.5) {\lab};}
+\draw[line width=2pt,inkorange] (-.12,4)--(8.12,4);
+\node[right,font=\small] at (8.15,4) {Screen};
+\node[font=\small,align=center] at (2.2,6.2) {Inspector only\\private tags and\\overflow piles};
+\node[below,font=\scriptsize] at (4.5,-.45) {Memory};
+\node[below,font=\scriptsize] at (6.5,-.45) {Library};
 \end{tikzpicture}
 
-{\small Schematic preview of the two-player chessboard; not a replacement for the rulebook's exact layout. Three of four memory slots are occupied.}
+{\small Initial classic-board layout, showing the otherwise hidden half for teaching only. A:2 denotes the input square and its two chips, not a memory marker. Write the operations on the calculation squares as directed in the rulebook.}
 \end{center}
-\activity{Print the rules, find a die, chips and coins, and play with a friend. First use the apprentice's board, then replay one annotated classic round before attempting an independent round.}
-\source{\Rules; \PT; \NP, Section 2. The repository credits ChatGPT with the original game design, Neon (Gemini) and Claude with implementation and development, and David Joyner as editor.}
+
+\textbf{Paper-tag rule.} For each legal Compute, the Inspector makes exactly one private tag, recording the attempt label, exact input labels, operation, occupied-slot count including the result, secret roll, ordinary-chip count, mistake-chip count, total and inspection status (initially unchecked). Put it beside or under the matching private pile; later attempts use unused private squares or overflow paper. Load and Store copy only the public marker; Forget removes only a memory marker. Inspect updates the tag and every copy of that exact label, including later propagated certification. Retain the tags and piles until the round ends, then reveal and reset. The public markers use the rulebook's geometric status notation: rounded rectangles denote certified pebbles; unchecked, accepted-only and rejected markers use its dashed outline, star and X respectively. A locally accepted step is not necessarily certified.
+
+\textbf{Apprentice practice.} First show a complete round with a correct secret roll: Load A, Load B, Compute C, Store C, Submit (4 coins). Then demonstrate a rejected calculation: Load A and B, Compute C (private roll 1, value 6), Inspect (rejected), Forget C, Compute C again (private roll 5, value 5), Inspect (certified), Store C, Submit (9 coins). Switch roles before the classic board.
+
+\textbf{Classic practice.} Copy Tutorial 1 in rulebook Section 10A. The table below is a move-by-move coordinate transcript; the published post should reproduce a full chessboard snapshot for each move, as the rulebook already does. Cover the private information until the end of a real round. Here the practice rolls are 5, 4, 3. The library always contains the three inputs; the library column lists only additional stored attempts. A superscript $*$ here means certified, not the rulebook's star symbol for local step acceptance.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}r l c c c c Y r@{}}
+\toprule
+Turn & Move & e1 & e2 & e3 & e4 & Extra library / private event & Coins\\\midrule
+0 & Setup & -- & -- & -- & -- & Empty & 0\\
+1 & Load A & A & -- & -- & -- & Copy f1 & 1\\
+2 & Load B & A & B & -- & -- & Copy g1 & 2\\
+3 & Compute D & A & B & D.1 & -- & Roll 5; value 5 & 3\\
+4 & Inspect D & A & B & D.1$^*$ & -- & Certified & 5\\
+5 & Store D & A & B & D.1$^*$ & -- & D.1$^*$ at f2 & 6\\
+6 & Forget A & -- & B & D.1$^*$ & -- & D.1$^*$ at f2 & 6\\
+7 & Forget D & -- & B & -- & -- & D.1$^*$ at f2 & 6\\
+8 & Load C & C & B & -- & -- & Copy h1 & 7\\
+9 & Compute E & C & B & E.1 & -- & Roll 4; value 12 & 8\\
+10 & Inspect E & C & B & E.1$^*$ & -- & Certified & 10\\
+11 & Forget B & C & -- & E.1$^*$ & -- & D.1$^*$ at f2 & 10\\
+12 & Forget C & -- & -- & E.1$^*$ & -- & D.1$^*$ at f2 & 10\\
+13 & Load D & D.1$^*$ & -- & E.1$^*$ & -- & Copy f2 & 11\\
+14 & Compute F & D.1$^*$ & F.1 & E.1$^*$ & -- & Roll 3; value 17 & 12\\
+15 & Inspect F & D.1$^*$ & F.1$^*$ & E.1$^*$ & -- & Certified & 14\\
+16 & Store F & D.1$^*$ & F.1$^*$ & E.1$^*$ & -- & F.1$^*$ at h2 & 15\\
+17 & Submit & D.1$^*$ & F.1$^*$ & E.1$^*$ & -- & Goal reached & 15\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Only then should the reader attempt an independent classic round. Post 11 compares strategies with mistakes.
+
+\activity{Print the rules, gather a die, chips, and pennies, and play both apprentice rounds and the annotated classic round with a friend before playing independently.}
+\researchnote{The two noise probabilities are illustrative game rules, not measurements on language models. The Inspector checks the actual operation rather than independently checking the truth of its inputs.}
+\vocab{Pebble: marker of a recorded result; slot: a memory location; round: complete attempt; certification: checked step with certified premises.}
+\surprise{Correct arithmetic on incorrect inputs can produce a wrong answer.}
+\source{\Rules; \PT; \NP, Section 2.}
+\textbf{Source-paper credits.} Claude and ChatGPT (paper); ChatGPT (original game design), Neon and Claude (implementation), Joyner (editor).
+\bridge{Compare trusting and careful strategies when the same initial mistake occurs.}
+
 
 \subsection{Post 11. When AI Gets Things Wrong: The Mathematics of Mistakes}
 \problem{How can small, undetected errors ruin an otherwise correct calculation?}
 \outline
 \begin{itemize}
-\item Reproduce the trusting pebbler's round from the repository (seed 30): $D$ is incorrectly recorded as 6 rather than 5, $E=12$, and the final operation correctly computes $6+12=18$ instead of the true goal 17. The inspector accepts the last step but the goal is not reached.
-\item Contrast this with the careful pebbler's successful round, which detects and recomputes the wrong $D$. Explain that acceptance verifies an operation on its actual premises; certification also requires certified premises.
-\item Introduce independent errors, correlated errors, majority voting, and the probability of completing an error-free sequence. For independent errors with constant probability $p$, this probability is $(1-p)^n$.
-\item Explain why asking several AI systems the same question may not solve a problem if their errors share a cause. Illustrate error propagation on a dependency graph, while noting that some errors cancel.
+\item Open with a gut-check: if each step in a 20-step calculation is 95\% reliable, what is the chance of completing all 20 steps without a single mistake? (Ask readers to predict the answer before revealing that under independent errors it is $0.95^{20} \approx 36\%$.)
+\item Reproduce the \emph{trusting pebbler's} Classic-board round from the repository (seed 30): $D$ is silently misrecorded as $6$ rather than $5$, $E=12$, and the final operation correctly computes $6+12=18$ instead of $17$. Contrast this with the \emph{careful pebbler's} winning round, which inspects and catches $D=6$ early.
+\item Use this contrast to explain \emph{step acceptance vs.\ certification}: acceptance verifies only that an operation matches its actual premises ($6+12=18$), whereas certification also requires certified premises.
+\item Introduce independent errors, $(1-p)^n$ decay, correlated errors, and majority voting. Explain why asking several AI systems the same question may fail if their errors share a common cause, while noting that in some systems errors can cancel.
 \end{itemize}
 \begin{center}
 \begin{tikzpicture}[x=.085cm,y=3.4cm]
@@ -368,27 +540,41 @@ Forget or submit&0\\\bottomrule
   \node[left,font=\small] at (0,\y) {\lab\%};
 }
 \foreach \x in {20,40,60,80,100}{\draw (\x,0)--(\x,-.025) node[below,font=\small] {\x};}
-% Use exp of a nonpositive argument to avoid TeX dimension overflow.
 \draw[inkblue,thick,domain=0:100,samples=101] plot (\x,{exp(-0.01005033585*\x)});
 \draw[inkgreen,thick,domain=0:100,samples=101] plot (\x,{exp(-0.05129329439*\x)});
 \draw[inkorange,thick,domain=0:100,samples=101] plot (\x,{exp(-0.18232155679*\x)});
+\node[inkblue,font=\small,anchor=south west] at (62,0.56) {$p=1\%$};
+\node[inkgreen,font=\small,anchor=south west] at (32,0.22) {$p=5\%$};
+\node[inkorange,font=\small,anchor=south west] at (12,0.12) {$p=1/6$};
 \end{tikzpicture}
 
-{\small Probability of no errors: \textcolor{inkblue}{$p=1\%$},
-\textcolor{inkgreen}{$p=5\%$}, \textcolor{inkorange}{$p=1/6$}.}
+{\small Probability of no errors over $n$ independent steps.}
 \end{center}
-\activity{Compare trusting and careful pebblers with the same initial dice conditions. For $p=1/6$ and 20 independent steps, the chance of no errors is $(5/6)^{20}\approx 2.61\%$. Do not confuse the probability of no errors with the probability of a correct output in a system where errors can cancel.}
+\activity{Replay the trusting and careful pebblers on the Classic board with the same initial dice rolls. For $p=1/6$ and 20 independent steps, verify that $(5/6)^{20}\approx 2.61\%$. Discuss why "no errors" is stricter than "correct final answer" when errors can cancel.}
+\researchnote{The examples illustrate the mathematical model; distinguish the results in the source manuscript from claims about trained models.}
+\vocab{Independent errors: errors whose joint probabilities factor; correlated errors: statistically dependent errors; majority vote: selection of a value supported by more than half the votes.}
+\surprise{Agreement does not necessarily imply correctness.}
 \source{\NP, Sections 4--7; \PT, annotated examples.}
+\textbf{Source-paper credits.} Claude and ChatGPT (edited by Joyner).
+\bridge{When should a reasoning system check its results?}
+
 
 \subsection{Post 12. How Far Can AI Reason Reliably?}
 \problem{When should an AI stop and check its work?}
 \outline
 \begin{itemize}
-\item Use the Long Road (twenty steps) and Enchanted Forest (a binary tree with seven computations) to illustrate the frequency and placement of checks. These boards use a value-checking inspector, unlike the local step inspector on the classic board.
-\item Explain why checking every step is expensive and checking too rarely leads to costly recomputation. Introduce expected cost and optimization. On the Long Road, if a block has $k$ computations costing one coin each and an inspection costs two coins, a strategy that repeats the entire block after failure has expected cost $(k+2)/(5/6)^k$ for that block.
-\item On the forest, compare inspecting the two intermediate branch roots and final root (blocks of 3, 3 and 1 steps) with inspecting only the final root. Explain why the XOR forest behaves differently: two bit flips cancel.
-\item Explain the paper's tiled-grid result qualitatively: in its specified increasing-noise model, a bounded working context can achieve an overhead near the optimal one, even when the task becomes arbitrarily long.
-\item Discuss experiments needed on actual AI systems: measure error probabilities, correlations, dependence on context occupancy, verifier accuracy, transfer costs, and final task success.
+\item Use the \emph{Long Road} (twenty steps) and \emph{Enchanted Forest} (a binary tree with seven computations) to illustrate checkpoint spacing. Note that these boards use a value-checking inspector rather than the Classic board's local step inspector.
+\item Introduce expected cost and optimization. On the Long Road, if a block has $k$ computations (1 coin each) followed by an inspection (2 coins), and the block is repeated upon failure (loads and stores are free under the Long Road rules), the expected cost for one block is $(k+2)/(5/6)^k$, giving an \textbf{expected cost per step} of
+\[
+\frac{k+2}{k(5/6)^k}.
+\]
+Show that $k=2$ and $k=3$ tie for the lowest expected cost per step ($2.88$ coins). Ten blocks of length two, or a partition of 20 using only lengths two and three, cost $57.60$ coins in expectation. Twenty is not divisible by three. Checking every step costs $3.60$ coins/step; blocks of five cost about $3.48$ coins/step. For a no-calculus proof, the ratio of the cost per step at $k+1$ to that at $k$ is
+\[
+\frac{6k(k+3)}{5(k+1)(k+2)}.
+\]
+It is less than one for $k=1$, equals one for $k=2$, and exceeds one for all integers $k\geq3$, since the sign of the difference from one is the sign of $(k+5)(k-2)$. This proves the optimum among fixed block lengths under these assumptions.
+\item On the Enchanted Forest, compare inspecting the two intermediate branch roots and final root (blocks of 3, 3, and 1) with inspecting only the final root. Contrast with the XOR forest, where two bit flips cancel.
+\item Explain the tiled-grid theorem qualitatively: in the paper's increasing-noise model, a bounded working context achieves overhead within a constant factor of the optimal overhead, independently of task length. Conclude with concrete empirical questions: Does error probability rise with context occupancy? How correlated are errors across steps and AI models? How often should results be checked? What working-context size minimizes cost for a target reliability? How accurate must the verifier be? A small, well-managed context paired with storage and sound verification may help certain tasks; this remains a research direction for actual AI systems.
 \end{itemize}
 \begin{center}
 \begin{tikzpicture}[x=.48cm,y=1cm]
@@ -405,8 +591,9 @@ Forget or submit&0\\\bottomrule
 \node[below,font=\small] at (20,-.12) {Goal};
 \end{tikzpicture}
 
-{\small Illustrative checkpoints every five steps on the Long Road; not a claim that this spacing is optimal.}
+{\small Illustrative checkpoints every five steps on the Long Road; not a claim that $k=5$ is optimal.}
 
+\vspace{6pt}
 \begin{tikzpicture}[x=.69cm,y=.82cm]
 \foreach \l in {0,1,2,3}{
   \pgfmathtruncatemacro{\last}{2^\l-1}
@@ -420,8 +607,8 @@ Forget or submit&0\\\bottomrule
   \foreach \i in {0,...,\last}{
     \pgfmathtruncatemacro{\leftchild}{2*\i}
     \pgfmathtruncatemacro{\rightchild}{2*\i+1}
-    \draw[gray] (t-\l-\i)--(t-\nextl-\leftchild);
-    \draw[gray] (t-\l-\i)--(t-\nextl-\rightchild);
+    \draw[gray,arrow] (t-\nextl-\leftchild)--(t-\l-\i);
+    \draw[gray,arrow] (t-\nextl-\rightchild)--(t-\l-\i);
   }
 }
 \foreach \l in {0,1,2,3}{
@@ -443,49 +630,63 @@ Forget or submit&0\\\bottomrule
 \node[above right,font=\small] at (t-1-1) {$B_2$};
 \end{tikzpicture}
 
-{\small Enchanted Forest: inputs at the bottom; green vertices mark the three proposed inspections for the non-XOR board.}
+{\small Enchanted Forest: inputs at the bottom; arrows show data flow upward, and green vertices mark the three proposed inspections for the non-XOR board.}
 \end{center}
-\activity{Compare the expected cost of blocks of 1, 2, 3, and 5 steps on the Long Road. For the XOR forest, use coins or bits to show two flips canceling. Play a ten-round tournament, ranking by goals reached and then average coins, following the rulebook.}
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Block length $k$ & 1 & 2 & 3 & 4 & 5\\\midrule
+Coins/step & 3.60 & 2.88 & 2.88 & 3.11 & 3.48\\\bottomrule
+\end{tabular}
+\end{center}
+\activity{Compute the expected cost per step $\frac{k+2}{k(5/6)^k}$ for $k=1,2,3,4,5$ on the Long Road and verify the exact tie between $k=2$ and $k=3$. For the XOR forest, use coins or bits to show two flips canceling. Play a ten-round tournament, ranking by goals reached and then average coins.}
+\researchnote{In the companion paper's tiled-grid theorem, a bounded working context achieves near-optimal overhead under a specified increasing-noise model. Testing whether real AI systems obey these error, correlation, and verifier-accuracy assumptions requires empirical experiments.}
+\vocab{Checkpoint: verified intermediate value; expected cost: probability-weighted average cost; optimization: choosing the best strategy under specified constraints; XOR: addition of bits modulo two.}
+\surprise{Checking every step is not always the cheapest reliable strategy.}
 \source{\NP, Sections 8--12; \PT.}
+\textbf{Source-paper credits.} Claude and ChatGPT (edited by Joyner).
+\bridge{Conclude by proposing experiments and inviting readers to revisit their initial guesses.}
 
-The final lesson is that a larger context window is not necessarily the best solution. A small, well-managed working context, combined with external storage and sound verification, may be more effective for certain reasoning tasks. This is a mathematical research direction, not an established universal property of AI models.
 
 \section{Summary of mathematical topics}
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}rXX@{}}
+\begin{tabularx}{\linewidth}{@{}rYY@{}}
 \toprule
 Post & Mathematical subject & AI application\\\midrule
 1 & Arithmetic and measurement & Memory capacity\\
-2 & Weighted averages, logarithms & Attention\\
+2 & Weighted averages, natural logarithms & Attention\\
 3 & Counting, asymptotic growth & Computational complexity\\
 4 & Trigonometry, modular arithmetic & Positional encoding\\
 5 & Pigeonhole principle, approximation & Positional confusion\\
 6 & Combinatorics, number theory & Frequency design\\
 7 & Graph theory & Sparse attention\\
 8 & Statistics, discrepancy theory & Memory compression\\
-9 & Permutations, group theory & State tracking\\
-10 & Dependency graphs & Memory management\\
+9 & Modular states, dependency graphs & State tracking\\
+10 & Dependency graphs, game rules & Memory management\\
 11 & Probability theory & Error propagation\\
 12 & Optimization, expected values & Reliable reasoning\\\bottomrule
 \end{tabularx}
 \end{center}
 
 \section{Suggested format and editorial standards}
-Each post should have a consistent educational structure.
+Each post should follow a consistent educational structure:
 \begin{enumerate}
+\item A brief \textbf{Previously / Next} bridge connecting to adjacent posts in the series.
 \item A puzzle requiring no prior knowledge of AI.
 \item A worked example showing someone solving the problem step by step.
-\item An explanation of the mathematics behind the example, defining unfamiliar terms before use.
+\item An explanation of the mathematics behind the example, defining unfamiliar terms before use. Include a three-to-five-term vocabulary box and one mathematical surprise.
 \item The connection with AI, including the problem the research addresses.
-\item What the relevant paper establishes, in accessible language.
-\item What remains unknown, distinguishing theorems from conjectures and untested applications.
 \item A small experiment, game, or exercise, with a solution at the end.
-\item Further reading, linking to the manuscript and relevant original references.
+\item A compact \textbf{Research note} box summarizing what the companion manuscript establishes, what remains unrefereed or untested on trained models, and links to further reading.
+\item The series \textbf{Acknowledgments} footer (copied or linked from Section~\ref{sec:ack}).
 \end{enumerate}
-Use TikZ for diagrams and export PNG or SVG versions for WordPress as needed. The clock demonstrations and annotated Pebble Trouble rounds would also lend themselves to short educational animations. Interactive sliders in the initial proposal (attention share, clock position, rotation count, and error probability) are represented here by static diagrams and worked calculations.
 
-\subsection{Alternative series titles}
-\begin{tabularx}{\linewidth}{@{}XX@{}}
+Use TikZ for diagrams and export PNG or SVG versions for WordPress as needed. High-value candidates for short educational animations include Post 4's three advancing clocks, Post 5's pigeonhole grid filling to 17 points, and Post 11's trusting pebbler propagating $D=6$ to $F=18$.
+
+\subsection{Alternative series titles (retained for review)}
+The preferred title remains \emph{Clocks, Graphs, and Pebbles: The Mathematics of AI Memory}. Alternatives retained for editorial comparison are:
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}YY@{}}
 \toprule
 Title & Emphasis\\\midrule
 The Mathematics of AI Memory & General educational audience\\
@@ -495,32 +696,42 @@ From Clock Hands to Artificial Intelligence & Mathematics education\\
 Teaching AI Not to Forget & Accessible research exposition\\
 A Mathematical Adventure in Artificial Intelligence & Younger readers\\\bottomrule
 \end{tabularx}
-
-The preferred combined title is \emph{Clocks, Graphs, and Pebbles: The Mathematics of AI Memory}. It suggests that the mathematics can be approached through familiar physical objects.
-
+\end{center}
+The repository filename remains \texttt{math-and-AI-memory-blog-posts.tex}.
 \section{Scientific accuracy and source status}
-The repository contains expository results, theorems, conjectures, computational experiments, and proposed applications. According to the repository README consulted on December 11, 2026, the principal manuscripts were at Draft 13 (\LC), Draft 6 (\NT), Draft 6 (\RS), Draft 2 (\AC), Draft 2 (\NP), and Draft 6 (\GT). The game was at version 2.3. Some newer mathematical results have not yet been refereed, and proposed applications have not been tested on trained language models. These distinctions should be explicit in the posts.
+The repository contains expository results, theorems, conjectures, computational experiments, and proposed applications. According to the repository README consulted on December 11, 2026, the principal manuscripts were at Draft 13 (\LC), Draft 6 (\NT), Draft 6 (\RS), Draft 2 (\AC), Draft 2 (\NP), and Draft 6 (\GT), and the game was at version 2.3. Some newer mathematical results have not yet been refereed, and proposed applications have not been tested on trained language models. These distinctions should be explicit in each post's \textbf{Research note} and, when essential to interpretation, in the main narrative. Cite the original literature in the published posts and credit the principal paper's actual authors, rather than attributing every result to all collaborators.
 
-In particular, positional separation, small sidelobes, low softmax mass, and reliable reasoning are different objectives; a guarantee for one does not automatically guarantee the others. Similarly, an attention coreset theorem for one idealized head is not a guarantee for a complete model. The illustrative probability model in the pebble paper is not an empirically established law of language-model errors.
-
-The two primary source directories are
+The two primary source directories are:
 \begin{itemize}
-\item \href{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}{graph-theory-ai: manuscripts, revision logs, referee reports, and verification scripts};
-\item \href{https://github.com/wdjoyner/alg-graph-thry/tree/main/games}{games: game materials}, including the \PT.
+\item \href{https://github.com/wdjoyner/alg-graph-thry/tree/main/graph-theory-ai}{graph-theory-ai}: manuscripts, revision logs, referee reports, and verification scripts;
+\item \href{https://github.com/wdjoyner/alg-graph-thry/tree/main/games}{games}: game materials, including the \PT.
 \end{itemize}
-The outlines do not cover every research question in the manuscripts. They prioritize a coherent, accessible introduction. Before publishing individual posts, verify their detailed mathematical claims against the latest drafts and cite the original literature where appropriate.
+
+\section{Acknowledgments (reusable for blog posts)}
+\label{sec:ack}
+The following short block is designed to be copied into the footer of each individual blog post (or replaced by a link to a dedicated series acknowledgments page).
+
+\begin{quote}
+\textbf{Acknowledgments.} This post is part of the twelve-part series \emph{Clocks, Graphs, and Pebbles: The Mathematics of AI Memory}, based on the research manuscripts and game materials in David Joyner's \href{https://github.com/wdjoyner/alg-graph-thry}{alg-graph-thry} repository. The series outlines and initial drafts were developed collaboratively by David Joyner (editor and project lead) with AI assistance from ChatGPT (OpenAI; original blog outlines and original Pebble Trouble game design), Gemini / Neon (Google; editorial review and game development), and Claude (Anthropic; game implementation and development). Mathematical claims in the companion manuscripts remain work in progress; readers are encouraged to consult the repository for the latest drafts, verification scripts, and referee reports.
+\end{quote}
+
+\textbf{Compact one-line footer option (with link):}
+\begin{quote}
+\emph{Part of the series \textbf{Clocks, Graphs, and Pebbles: The Mathematics of AI Memory}. Edited by David Joyner with AI collaboration (ChatGPT, Gemini/Neon, and Claude); see the full \href{https://github.com/wdjoyner/alg-graph-thry}{Series Acknowledgments and Source Repository}.}
+\end{quote}
 
 \section{Questions for reviewers}
-Feedback from other AI models (and human readers) is invited on the following issues. Reviewers should identify the post number and propose a specific correction, replacement example, or rearrangement where possible.
+Reviewers should identify post numbers and distinguish necessary corrections from optional improvements.
 \begin{enumerate}
-\item \textbf{Mathematical correctness.} Are the elementary examples, diagrams, calculations, and connections to the source papers correct? Do any simplifications introduce misconceptions?
-\item \textbf{Accessibility.} Could a high-school student follow the planned narrative with only the stated prerequisites? Which terms require earlier definitions, more explanation, or a worked example?
-\item \textbf{Coverage and order.} Are major results missing? Are twelve posts appropriate, or should any be split, combined, moved, or supplemented? Should the attention complexity and positional-code topics be reordered?
-\item \textbf{Scientific restraint.} Are conditional results, unrefereed claims, mathematical models, and actual AI behavior distinguished adequately?
-\item \textbf{Pebble Trouble.} Do the proposed tutorials follow the current rules, including the chessboard layout, paper tags, secret information, and the difference between step acceptance and certification? Is there a clearer sequence of annotated rounds?
-\item \textbf{Engagement.} Suggest better puzzles, physical demonstrations, short animations, or classroom activities, preferably with worked solutions and minimal equipment.
-\item \textbf{Publication.} Suggest improvements to titles, length, continuity, and the balance of diagrams and prose. Identify any mathematical prerequisites or original references that should be linked.
+\item Mathematical correctness: check examples, numerical computations, diagrams, and scope of theorems against the current papers.
+\item Accessibility: can a high-school reader reproduce the arguments? Identify undefined terms and propose worked examples.
+\item Coverage and order: identify omitted research results or topics to split, combine, or move.
+\item Scientific restraint: distinguish proved statements, unrefereed results, conjectures, and untested AI applications.
+\item Pebble Trouble: check the exact layout, move sequence, private tags, and certification against the current rulebook, and propose additional illustrated practice rounds.
+\item Engagement: suggest puzzles, physical demonstrations, animations, or classroom exercises with solutions.
+\item Publication: assess titles, length, continuity, vocabulary boxes, and references.
 \end{enumerate}
-A useful review should separate necessary corrections from optional pedagogical improvements and give an overall recommendation about the series structure.
 
+\section{Revision history}
+Draft 1 (ChatGPT): initial twelve-post outline. Draft 2 (Neon): narrative pacing, research notes, classroom examples, worked checkpoint optimization, and reusable acknowledgments. Draft 3 (ChatGPT, at Joyner's request): retains the title and filename; restores the pdfLaTeX preamble, corrects the handshake, recurrence, coreset, and checkpoint examples; expands subset-robust scaling and graph quotients; restores the classic game tutorial and empirical research questions; adds vocabulary, surprises, transitions, source credits, and reviewer questions. The proposed posts remain outlines. The full picture-by-picture tutorial is in the linked rulebook, with the coordinate transcript included here for planning.
 \end{document}
