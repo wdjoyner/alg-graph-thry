@@ -57,13 +57,13 @@ for agent in agents.get_agents_for_board(classic):
     cost, p = exact[agent.name]
     rate = wins / GAMES
     print(f"     {agent.name:<16} coins {mean:8.4f} (exact {float(cost):.4f}, standard error {se:.4f})   "
-          f"chests {rate:.4f} (exact {float(p):.4f})")
+          f"goals {rate:.4f} (exact {float(p):.4f})")
     check(f"{agent.name}: coins within 4 standard errors of {cost}", abs(mean - cost) <= 4 * se + 1e-12)
     if p == 1:
-        check(f"{agent.name}: opened every chest and never gave up", wins == GAMES and gave_up == 0)
+        check(f"{agent.name}: reached every goal and never gave up", wins == GAMES and gave_up == 0)
     else:
         sd = math.sqrt(float(p) * (1 - float(p)) / GAMES)
-        check(f"{agent.name}: chests within 4 standard errors of {p}", abs(rate - float(p)) <= 4 * sd)
+        check(f"{agent.name}: goals within 4 standard errors of {p}", abs(rate - float(p)) <= 4 * sd)
 
 print("B. The Long Road (20 steps, g = 1, C = 2, p = 1/6, free transfers)")
 check(f"block lengths that minimize the cost per step: {agents.optimal_block_lengths(1, 2, 1 / 6)}",
@@ -75,7 +75,7 @@ for agent in agents.get_agents_for_board(road):
     forecast = agents.plan_cost(agent.blocks_for(road), road)
     mean, se, wins, gave_up = simulate(road, agent)
     print(f"     {agent.name:<16} coins {mean:8.4f} (expected {forecast:.4f}, standard error {se:.4f})")
-    check(f"{agent.name}: coins within 4 standard errors of {forecast:.4f}; every chest opened",
+    check(f"{agent.name}: coins within 4 standard errors of {forecast:.4f}; every goal reached",
           abs(mean - forecast) <= 4 * se and wins == GAMES and gave_up == 0)
 plan21 = agents.plan_road(boards.long_road_board(length=21))
 check(f"21 steps: best plan costs {plan21.expected_coins:.2f}; blocks of 2 with a last block of 1 cost "
@@ -112,7 +112,7 @@ for seed in range(20_000):
     g3 += w3
     g4 += w4
     both += w3 and w4
-check(f"gamblers: the 4-slot gambler opened {g4:,} chests, all among the {g3:,} of the 3-slot gambler", both == g4)
+check(f"gamblers: the 4-slot gambler opened {g4:,} goals, all among the {g3:,} of the 3-slot gambler", both == g4)
 
 print("E. No masking on the Long Road")
 import itertools  # noqa: E402
@@ -168,10 +168,10 @@ check("both rates are within 3 standard errors of 1/6 and 1/2", abs(z6) < 3 and 
 print("H. Version 2.1: the apprentice's board, paid forgets, and a small retry limit")
 apprentice = boards.apprentice_board()
 mean, se, wins, _ = simulate(apprentice, agents.TrustingAgent())
-check(f"apprentice, trusting: {mean:.4f} coins (exact 4), chest in {wins / GAMES:.4f} of games (exact 5/6 = {5 / 6:.4f})",
+check(f"apprentice, trusting: {mean:.4f} coins (exact 4), goal in {wins / GAMES:.4f} of games (exact 5/6 = {5 / 6:.4f})",
       mean == 4 and abs(wins / GAMES - 5 / 6) <= 4 * math.sqrt(5 / 36 / GAMES))
 mean, se, wins, gave_up = simulate(apprentice, agents.VerifiedAgent())
-check(f"apprentice, step-by-step: {mean:.4f} coins (exact 6.6, standard error {se:.4f}), every chest opened",
+check(f"apprentice, step-by-step: {mean:.4f} coins (exact 6.6, standard error {se:.4f}), every goal reached",
       abs(mean - 6.6) <= 4 * se and wins == GAMES and gave_up == 0)
 costly = boards.long_road_board(forget_cost=1)
 plan = agents.plan_road(costly)
@@ -221,12 +221,12 @@ for agent in agents.get_agents_for_board(forest):
     mean, se, wins, gave_up = simulate(forest, agent, 50_000)
     if agent.name == "trusting":
         rate = wins / 50_000
-        check(f"forest, trusting: 7 coins, chest in {rate:.4f} of games (exact (5/6)^7 = {float(q**7):.4f})",
+        check(f"forest, trusting: 7 coins, goal in {rate:.4f} of games (exact (5/6)^7 = {float(q**7):.4f})",
               mean == 7 and abs(rate - float(q**7)) <= 4 * math.sqrt(float(q**7) * (1 - float(q**7)) / 50_000))
     else:
         forecast = agents.tree_plan_cost(agent.cut_for(forest), forest)
         print(f"     {agent.name:<12} coins {mean:8.4f} (expected {forecast:.4f}, standard error {se:.4f})")
-        check(f"forest, {agent.name}: coins within 4 standard errors of {forecast:.4f}; every chest opened",
+        check(f"forest, {agent.name}: coins within 4 standard errors of {forecast:.4f}; every goal reached",
               abs(mean - forecast) <= 4 * se and wins == 50_000 and gave_up == 0)
 
 xor = boards.enchanted_forest_xor_board()
@@ -245,11 +245,11 @@ for agent, exact in zip(agents.get_agents_for_board(xor),
     mean, se, wins, gave_up = simulate(xor, agent, 50_000)
     if exact is None:
         rate = wins / 50_000
-        check(f"XOR forest, trusting: chest in {rate:.4f} of games (exact (1 + (2/3)^7)/2 = {float(right(7)):.4f}, Example 5.7)",
+        check(f"XOR forest, trusting: goal in {rate:.4f} of games (exact (1 + (2/3)^7)/2 = {float(right(7)):.4f}, Example 5.7)",
               abs(rate - float(right(7))) <= 4 * math.sqrt(float(right(7)) * (1 - float(right(7))) / 50_000))
     else:
         print(f"     {agent.name:<12} coins {mean:8.4f} (exact {float(exact):.4f}, standard error {se:.4f})")
-        check(f"XOR forest, {agent.name}: coins within 4 standard errors of {float(exact):.4f}; every chest opened",
+        check(f"XOR forest, {agent.name}: coins within 4 standard errors of {float(exact):.4f}; every goal reached",
               abs(mean - float(exact)) <= 4 * se and wins == 50_000)
 
 tall = boards.enchanted_forest_board(height=4)

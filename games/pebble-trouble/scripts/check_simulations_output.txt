@@ -1,30 +1,30 @@
 A. Classic board, 200,000 games per player (seeds 0 to 199999)
-     3-slot-verified  coins  16.8100 (exact 16.8000, standard error 0.0057)   chests 1.0000 (exact 1.0000)
+     3-slot-verified  coins  16.8100 (exact 16.8000, standard error 0.0057)   goals 1.0000 (exact 1.0000)
   [ok] 3-slot-verified: coins within 4 standard errors of 84/5
-  [ok] 3-slot-verified: opened every chest and never gave up
-     4-slot-verified  coins  17.2050 (exact 17.2000, standard error 0.0105)   chests 1.0000 (exact 1.0000)
+  [ok] 3-slot-verified: reached every goal and never gave up
+     4-slot-verified  coins  17.2050 (exact 17.2000, standard error 0.0105)   goals 1.0000 (exact 1.0000)
   [ok] 4-slot-verified: coins within 4 standard errors of 86/5
-  [ok] 4-slot-verified: opened every chest and never gave up
-     step-by-step     coins  19.8100 (exact 19.8000, standard error 0.0057)   chests 1.0000 (exact 1.0000)
+  [ok] 4-slot-verified: reached every goal and never gave up
+     step-by-step     coins  19.8100 (exact 19.8000, standard error 0.0057)   goals 1.0000 (exact 1.0000)
   [ok] step-by-step: coins within 4 standard errors of 99/5
-  [ok] step-by-step: opened every chest and never gave up
-     gambler-3        coins   9.0000 (exact 9.0000, standard error 0.0000)   chests 0.5757 (exact 0.5787)
+  [ok] step-by-step: reached every goal and never gave up
+     gambler-3        coins   9.0000 (exact 9.0000, standard error 0.0000)   goals 0.5757 (exact 0.5787)
   [ok] gambler-3: coins within 4 standard errors of 9
-  [ok] gambler-3: chests within 4 standard errors of 125/216
-     gambler-4        coins   7.0000 (exact 7.0000, standard error 0.0000)   chests 0.3459 (exact 0.3472)
+  [ok] gambler-3: goals within 4 standard errors of 125/216
+     gambler-4        coins   7.0000 (exact 7.0000, standard error 0.0000)   goals 0.3459 (exact 0.3472)
   [ok] gambler-4: coins within 4 standard errors of 7
-  [ok] gambler-4: chests within 4 standard errors of 25/72
+  [ok] gambler-4: goals within 4 standard errors of 25/72
 B. The Long Road (20 steps, g = 1, C = 2, p = 1/6, free transfers)
   [ok] block lengths that minimize the cost per step: [2, 3]
   [ok] best plan (3, 3, 3, 3, 3, 3, 2): expected 57.6000 coins; 114 plans equally good
      best-plan        coins  57.5900 (expected 57.6000, standard error 0.0315)
-  [ok] best-plan: coins within 4 standard errors of 57.6000; every chest opened
+  [ok] best-plan: coins within 4 standard errors of 57.6000; every goal reached
      blocks-of-2      coins  57.5864 (expected 57.6000, standard error 0.0225)
-  [ok] blocks-of-2: coins within 4 standard errors of 57.6000; every chest opened
+  [ok] blocks-of-2: coins within 4 standard errors of 57.6000; every goal reached
      blocks-of-1      coins  71.9889 (expected 72.0000, standard error 0.0147)
-  [ok] blocks-of-1: coins within 4 standard errors of 72.0000; every chest opened
+  [ok] blocks-of-1: coins within 4 standard errors of 72.0000; every goal reached
      blocks-of-5      coins  69.6897 (expected 69.6730, standard error 0.0604)
-  [ok] blocks-of-5: coins within 4 standard errors of 69.6730; every chest opened
+  [ok] blocks-of-5: coins within 4 standard errors of 69.6730; every goal reached
   [ok] 21 steps: best plan costs 60.48; blocks of 2 with a last block of 1 cost 61.20
 C. The Long Road when a load or a store costs 1 coin (50,000 games)
      best plan (3, 3, 3, 3, 3, 3, 2): expected 70.4080; 7 plans equally good
@@ -39,7 +39,7 @@ C. The Long Road when a load or a store costs 1 coin (50,000 games)
 D. The same seed gives the same dice (20,000 seeds)
   [ok] 3-slot and 4-slot players: 71,939 of 71,939 common attempts met the same die
   [ok] every error at 3 slots is an error at 4 slots, at the same attempt of the same step
-  [ok] gamblers: the 4-slot gambler opened 6,980 chests, all among the 11,683 of the 3-slot gambler
+  [ok] gamblers: the 4-slot gambler opened 6,980 goals, all among the 11,683 of the 3-slot gambler
 E. No masking on the Long Road
   [ok] 16 steps, all 65,535 patterns of errors: 0 leave the last value right (version 1: 4)
 F. What the sigils give away (100,000 seeds)
@@ -51,8 +51,8 @@ G. The die is fair (first attempts at D, E and F for seeds 0 to 33,999,999: 102 
      below 1/6: 0.166705 (+1.05 standard errors);  below 1/2: 0.500074 (+1.50)
   [ok] both rates are within 3 standard errors of 1/6 and 1/2
 H. Version 2.1: the apprentice's board, paid forgets, and a small retry limit
-  [ok] apprentice, trusting: 4.0000 coins (exact 4), chest in 0.8328 of games (exact 5/6 = 0.8333)
-  [ok] apprentice, step-by-step: 6.6037 coins (exact 6.6, standard error 0.0033), every chest opened
+  [ok] apprentice, trusting: 4.0000 coins (exact 4), goal in 0.8328 of games (exact 5/6 = 0.8333)
+  [ok] apprentice, step-by-step: 6.6037 coins (exact 6.6, standard error 0.0033), every goal reached
      Long Road with forgets at 1 coin: best plan (2, 2, 2, 2, 2, 2, 2, 2, 2, 2), expected 90.8000
      best-plan        coins  90.7215 (expected 90.8000, standard error 0.0785)
   [ok] best-plan: the forecast counts the forgets correctly
@@ -68,22 +68,22 @@ I. Version 2.2: the Enchanted Forest (Neon), 50,000 games per player
   [ok] forest: the least cost over all 64 cuts is 522/25 = 20.88, reached by 5 cuts; plan_tree finds ('B1', 'B2', 'R') and counts 5
   [ok] forest: every step 25.20, root only 32.25, lower bound 7 x 2.88 = 20.16
      best-cut     coins  20.8825 (expected 20.8800, standard error 0.0361)
-  [ok] forest, best-cut: coins within 4 standard errors of 20.8800; every chest opened
+  [ok] forest, best-cut: coins within 4 standard errors of 20.8800; every goal reached
      greedy-L2    coins  20.8825 (expected 20.8800, standard error 0.0361)
-  [ok] forest, greedy-L2: coins within 4 standard errors of 20.8800; every chest opened
+  [ok] forest, greedy-L2: coins within 4 standard errors of 20.8800; every goal reached
      every-step   coins  25.2019 (expected 25.2000, standard error 0.0174)
-  [ok] forest, every-step: coins within 4 standard errors of 25.2000; every chest opened
+  [ok] forest, every-step: coins within 4 standard errors of 25.2000; every goal reached
      root-only    coins  32.2967 (expected 32.2486, standard error 0.1234)
-  [ok] forest, root-only: coins within 4 standard errors of 32.2486; every chest opened
-  [ok] forest, trusting: 7 coins, chest in 0.2786 of games (exact (5/6)^7 = 0.2791)
+  [ok] forest, root-only: coins within 4 standard errors of 32.2486; every goal reached
+  [ok] forest, trusting: 7 coins, goal in 0.2786 of games (exact (5/6)^7 = 0.2791)
   [ok] XOR forest: of all 64 cuts the cheapest is ['R'] at 17.005 coins; the next costs 17.735
      root-only    coins  17.0248 (exact 17.0048, standard error 0.0521)
-  [ok] XOR forest, root-only: coins within 4 standard errors of 17.0048; every chest opened
+  [ok] XOR forest, root-only: coins within 4 standard errors of 17.0048; every goal reached
      subtrees-L3  coins  18.9860 (exact 19.0286, standard error 0.0296)
-  [ok] XOR forest, subtrees-L3: coins within 4 standard errors of 19.0286; every chest opened
+  [ok] XOR forest, subtrees-L3: coins within 4 standard errors of 19.0286; every goal reached
      every-step   coins  25.1729 (exact 25.2000, standard error 0.0174)
-  [ok] XOR forest, every-step: coins within 4 standard errors of 25.2000; every chest opened
-  [ok] XOR forest, trusting: chest in 0.5294 of games (exact (1 + (2/3)^7)/2 = 0.5293, Example 5.7)
+  [ok] XOR forest, every-step: coins within 4 standard errors of 25.2000; every goal reached
+  [ok] XOR forest, trusting: goal in 0.5294 of games (exact (1 + (2/3)^7)/2 = 0.5293, Example 5.7)
   [ok] forest of height 4, root only: gives up in 0.0175 of games (exact (1 - (5/6)^15)^60 = 0.0178)
 J. The table of Example 8.7 of the paper, by Neon's planner (g = 1, C = 50, p = 0.001)
   [ok] d = 1, s = 200, n = 804: least cost per step 1.527 (paper 1.527)

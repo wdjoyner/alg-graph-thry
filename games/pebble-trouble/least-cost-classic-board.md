@@ -3,7 +3,7 @@
 Claude (Anthropic), December 9, 2026. For David Joyner. **Not yet refereed.**
 
 Both referees of version 2 asked whether 16.8 coins is the least expected cost
-among *all* plays that are certain to open the chest, including plays that
+among *all* plays that are certain to reach the goal, including plays that
 change their plan after a rejection. It is. This note gives a proof. Two
 computations support it and are described at the end.
 
@@ -12,46 +12,46 @@ computations support it and are described at the end.
 The board is the classic board of Section 2 of the paper: A = 2, B = 3, C = 4,
 D = A + B, E = B × C, F = D + E. A load, a compute and a store cost 1 coin, an
 inspection 2, a forget nothing. A compute errs with probability 1/6 when at
-most three slots are filled, counting the new slip, and with probability 1/2
-when four are. An error adds one. Slips are sealed: the wizard sees the
+most three slots are filled, counting the new pebble, and with probability 1/2
+when four are. An error adds one. Pebbles are sealed: the pebbler sees the
 inspector's answers and nothing else. The inspector checks a step against the
-slips it was computed from, which must be in memory, and never errs.
+pebbles it was computed from, which must be in memory, and never errs.
 
-**Theorem.** Every strategy that opens the chest with probability one has
+**Theorem.** Every strategy that reaches the goal with probability one has
 expected cost at least 16.8 coins. The three-slot verified play of Example 2.2
 has expected cost exactly 16.8.
 
 A strategy may be adaptive in any way: each move may depend on everything the
-wizard has seen. Retries are unlimited. (A player with a limit on retries gives
+pebbler has seen. Retries are unlimited. (A player with a limit on retries gives
 up with positive probability and is not covered.)
 
 ## Proof
 
-Write a *slip* for the result of one compute, and ε(s) ∈ {0, 1} for its hidden
-error. The errors of different slips are independent, and ε(s) = 1 with
+Write a *pebble* for the result of one compute, and ε(s) ∈ {0, 1} for its hidden
+error. The errors of different pebbles are independent, and ε(s) = 1 with
 probability r(s), where r(s) is 1/6 or 1/2 according to the slots filled when
 s was computed.
 
-**Step 1. What certainty requires.** Let F\* be the slip with which the chest
-is tried, and D\*, E\* the slips it was computed from. Then
+**Step 1. What certainty requires.** Let F\* be the pebble that is submitted,
+and D\*, E\* the pebbles it was computed from. Then
 
     F* = (5 + ε(D*)) + (12 + ε(E*)) + ε(F*),
 
 so F\* is right exactly when all three errors are 0. Errors cannot cancel,
 because each adds one.
 
-An inspection of a slip s tells whether ε(s) = 0, and tells nothing about any
-other slip. So, given all that the wizard has seen, a slip that was never
-inspected is wrong with probability r(s) ≥ 1/6, and a rejected slip is wrong.
+An inspection of a pebble s tells whether ε(s) = 0, and tells nothing about any
+other pebble. So, given all that the pebbler has seen, a pebble that was never
+inspected is wrong with probability r(s) ≥ 1/6, and a rejected pebble is wrong.
 If one of D\*, E\*, F\* had not been accepted on a set of games of positive
-probability, the chest would stay shut with positive probability. Hence, with
+probability, the goal would be missed with positive probability. Hence, with
 probability one, **D\*, E\* and F\* have each been inspected and accepted.**
 
 **Step 2. Four coins.** A and B are in memory when D\* is computed, and C when
 E\* is computed. They start in the library, so each is loaded at least once:
 3 coins. F\* is stored: 1 coin.
 
-**Step 3. The slips of F.** Let N_F be the number of slips of F that are
+**Step 3. The pebbles of F.** Let N_F be the number of pebbles of F that are
 inspected. Each costs 3 coins, one for its compute and two for its inspection.
 Each is rejected with probability at least 1/6, whatever has happened before,
 and one must be accepted. So P(N_F > n) ≥ (1/6)^n, and
@@ -60,12 +60,12 @@ and one must be accepted. So P(N_F > n) ≥ (1/6)^n, and
 
 The expected cost is at least 3.6 coins.
 
-**Step 4. The slips of D and E.** Let N be the number of slips of D and E that
-are inspected, and W the number of loads and stores of slips of D and E. These
+**Step 4. The pebbles of D and E.** Let N be the number of pebbles of D and E that
+are inspected, and W the number of loads and stores of pebbles of D and E. These
 moves cost 3N + W coins. They are different moves from those of Steps 2 and 3.
 We show that E[3N + W] ≥ 9.2.
 
-Call a slip *crowded* if four slots were filled when it was computed, and
+Call a pebble *crowded* if four slots were filled when it was computed, and
 *clean* otherwise.
 
 *Fact.* In every game, D\* or E\* is crowded, or W ≥ 2.
@@ -74,9 +74,9 @@ Call a slip *crowded* if four slots were filled when it was computed, and
 Y the other. When X is computed, memory holds the two inputs of X and X
 itself. If Y is in memory as well, four slots are filled and X is crowded. If
 not, then Y, which exists already, is out of memory now and is in memory later,
-when F\* is computed. A slip enters memory only when it is computed or loaded.
+when F\* is computed. A pebble enters memory only when it is computed or loaded.
 So Y is loaded after this moment, and was stored before that load. That is one
-store and one load of a slip of D or E. ∎
+store and one load of a pebble of D or E. ∎
 
 Now consider a simpler game, the *inspector's game*. It has no board and no
 memory.
@@ -91,12 +91,12 @@ memory.
 
 Every strategy of the real game gives a strategy of the inspector's game that
 costs no more, coin for coin, on the moves counted by 3N + W. The first
-inspection of a slip of D or E in the real game is an attempt, made at the
-moment of the inspection, clean or crowded as the slip was. Its 3 coins are the slip's
+inspection of a pebble of D or E in the real game is an attempt, made at the
+moment of the inspection, clean or crowded as the pebble was. Its 3 coins are the pebble's
 compute and its inspection. The player buys the pass when the second load or
-store of a slip of D or E occurs, if it does. The probabilities agree, and the
+store of a pebble of D or E occurs, if it does. The probabilities agree, and the
 answers arrive at the same moments, so the player of the inspector's game
-knows at each moment what the wizard knows. When the real game ends, D\* and
+knows at each moment what the pebbler knows. When the real game ends, D\* and
 E\* are accepted attempts by Step 1, and by the Fact one of them is crowded or
 the pass has been bought. So the inspector's game is over too. Hence
 E[3N + W] is at least the least expected cost of the inspector's game.
@@ -143,9 +143,9 @@ computes and inspects each of D, E, F until accepted, always at three slots
    would have V = 4.5, the last V = 8.1, and the least cost would be
    3 + 1 + 3.6 + 8.1 = 15.7, which is the figure of the paper.
 
-3. **Sealed slips are needed.** With sigils the wizard also learns when two
-   slips of a vertex are equal, and Step 1 fails as stated: a slip with the
-   same mark as a certified slip is known to be right without an inspection.
+3. **Sealed pebbles are needed.** With sigils the pebbler also learns when two
+   pebbles of a vertex are equal, and Step 1 fails as stated: a pebble with the
+   same mark as a certified pebble is known to be right without an inspection.
    I have not worked out the least cost in that game.
 
 4. **What the proof does not cover.** A limit on retries, an inspector that
@@ -156,8 +156,8 @@ computes and inspects each of D, E, F until accepted, always at three slots
 ## Computations that agree
 
 - `referee/2026-12-09-claude/check_referee_claims_v2.py`, section C, solves the
-  real game as a decision problem over what the wizard knows, with at most one
-  slip of each vertex kept alive (7,050 states). The least cost is 16.800000,
+  real game as a decision problem over what the pebbler knows, with at most one
+  pebble of each vertex kept alive (7,050 states). The least cost is 16.800000,
   and 15.700000 with a crowded error rate of 1/3.
 - `tests/test_pebble_trouble.py` solves the inspector's game by iteration and
   finds 2, 3.6, 5.6 and 9.2.

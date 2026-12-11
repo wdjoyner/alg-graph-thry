@@ -1,6 +1,6 @@
 """Boards of Pebble Trouble: the graph, the costs and the error rates.
 
-Version 2.2. A board is checked when it is built (``Board.validate``), and its
+Version 2.3. A board is checked when it is built (``Board.validate``), and its
 tables cannot be changed afterwards. The tree boards (the Enchanted Forest and
 the spine tree of Example 8.7) are Neon's.
 
@@ -42,7 +42,7 @@ class MoveCosts:
 
 
 def _add_one(value: int) -> int:
-    """The rule of the game: on an error the dungeon master adds one."""
+    """The rule of the game: on an error the inspector adds one."""
     return value + 1
 
 
@@ -199,8 +199,8 @@ class Board:
         if self.is_path():
             first = next(iter(self.inputs))
             if len(self.steps) <= 3:
-                return " -> ".join((first,) + self.steps) + " (chest)"
-            return f"{first} -> {self.steps[0]} -> ... -> {self.steps[-1]} (chest)"
+                return " -> ".join((first,) + self.steps) + " (goal)"
+            return f"{first} -> {self.steps[0]} -> ... -> {self.steps[-1]} (goal)"
         if self.is_tree() and len(self.steps) > 3:
             children = self.step_children()
             levels: Dict[str, int] = {}
@@ -214,7 +214,7 @@ class Board:
                 nodes = by_level[lvl]
                 if len(nodes) <= 4:
                     row = "   |   ".join(
-                        f"{', '.join(self.preds[s])} -> {s}" + (" (chest)" if s == self.output else "")
+                        f"{', '.join(self.preds[s])} -> {s}" + (" (goal)" if s == self.output else "")
                         for s in nodes
                     )
                 else:
@@ -226,19 +226,19 @@ class Board:
             return "\n".join(lines)
         parts = []
         for step in self.steps:
-            tag = " (chest)" if step == self.output else ""
+            tag = " (goal)" if step == self.output else ""
             parts.append(f"{', '.join(self.preds[step])} -> {step}{tag}")
         return "   |   ".join(parts)
 
 
 def apprentice_board() -> Board:
-    """Level 0: one step. Trust the slip, or pay the inspector?"""
+    """Level 0: one step. Trust the pebble, or pay the inspector?"""
     return Board(
         name="apprentice",
         description=(
             "The apprentice's board: A and B are in the library, and C = A + B opens "
-            "the chest. One compute, which goes wrong with probability 1/6. Trust the "
-            "slip, or pay the inspector?"
+            "the goal. One compute, which goes wrong with probability 1/6. Trust the "
+            "pebble, or pay the inspector?"
         ),
         inputs={"A": 2, "B": 3},
         steps=("C",),
@@ -259,7 +259,7 @@ def classic_board() -> Board:
         name="classic",
         description=(
             "The board of the paper: A, B and C are in the library; D = A + B, "
-            "E = B x C, F = D + E opens the chest. The inspector checks one step "
+            "E = B x C, F = D + E reaches the goal. The inspector checks one step "
             "against its premises, which must be in memory. A compute goes wrong "
             "with probability 1/6 when at most 3 slots are filled, counting the "
             "new one, and 1/2 when 4 are."

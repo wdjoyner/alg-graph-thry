@@ -240,7 +240,7 @@
 </main>
 
 <footer>
-  <p>Game design: ChatGPT (OpenAI). Python implementation: Neon (Gemini, Google) and Claude (Anthropic). Web version: Claude, December 2026. Editor: David Joyner. The page runs the unchanged Python package from the repository in your browser, with <a href="https://pyodide.org">Pyodide</a>, so the rules, the dice for a given seed and the autopsy are the same as on the command line. Code under the repository's BSD 2-Clause license.</p>
+  <p>Game design: ChatGPT (OpenAI). Python implementation: Neon (Gemini, Google) and Claude (Anthropic). Web version: Claude, December 2026. Editor: David Joyner. The page runs the Python package from the repository, unchanged, in your browser, with <a href="https://pyodide.org">Pyodide</a>, so the rules, the dice for a given seed and the autopsy are the same as on the command line. Code under the repository's BSD 2-Clause license.</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/pyodide@314.0.8/pyodide.js"></script>
@@ -437,7 +437,7 @@ function render() {
   }).join("");
 
   $("log").innerHTML = S.history.map((h, i) =>
-    `<tr><td class="n">${i + 1}</td><td>${esc(h.action === "open" ? "submit" : h.action)}</td><td>${esc(h.label)}</td><td class="n">${h.cost}</td><td class="n">${h.occupancy}</td><td>${esc(h.note)}</td></tr>`).join("");
+    `<tr><td class="n">${i + 1}</td><td>${esc(h.action)}</td><td>${esc(h.label)}</td><td class="n">${h.cost}</td><td class="n">${h.occupancy}</td><td>${esc(h.note)}</td></tr>`).join("");
   const lw = document.querySelector(".logwrap");
   lw.scrollTop = lw.scrollHeight;
 }

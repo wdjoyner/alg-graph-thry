@@ -3,58 +3,20 @@
 The page runs this file in Pyodide. Every move goes to the package's own
 GameEngine, so the web game and the command-line game have the same rules,
 the same dice for the same seed, and the same autopsy. This file only turns
-the engine's state into JSON for the page, and turns the program's words
-(slip, chest, dungeon master) into the rulebook's (pebble, goal, inspector).
+the engine's state into JSON for the page. The program and the page use the
+rulebook's words, so nothing needs translating.
 """
 from __future__ import annotations
 
 import contextlib
 import io
 import json
-import re
 from typing import Optional
 
 from pebble_trouble import cli
 from pebble_trouble.agents import get_agents_for_board
 from pebble_trouble.boards import BOARDS
 from pebble_trouble.engine import GameEngine, IllegalMoveError, label_of
-
-# ------------------------------------------------------------------ the words
-_PHRASES = [
-    ("WIN (the chest opened)", "WIN (the goal was reached)"),
-    ("BUST (wrong combination)", "BUST (wrong value submitted)"),
-    ("BUST (wrong output)", "BUST (wrong value submitted)"),
-    ("How the wrong value reached the chest:", "How the wrong value reached the goal:"),
-    ("the chest was tried with", "the pebbler submitted"),
-    ("It stayed shut.", "It was wrong."),
-    ("went into the chest", "was submitted"),
-    ("before opening the chest", "before submitting"),
-    ("opens the chest", "reaches the goal"),
-    ("opening the chest", "submitting"),
-    ("The chest needs", "The goal needs"),
-    ("dungeon master", "inspector"),
-]
-
-
-def _case(word: str, new: str) -> str:
-    return new[0].upper() + new[1:] if word[0].isupper() else new
-
-
-def words(text: str) -> str:
-    """The program's vocabulary, rewritten in the rulebook's."""
-    for old, new in _PHRASES:
-        text = text.replace(old, new)
-    text = re.sub(r"\b(slips|slip)\b",
-                  lambda m: _case(m.group(0), "pebbles" if m.group(0).lower() == "slips" else "pebble"),
-                  text, flags=re.I)
-    text = re.sub(r"\b(wizards|wizard)\b",
-                  lambda m: _case(m.group(0), "pebblers" if m.group(0).lower() == "wizards" else "pebbler"),
-                  text, flags=re.I)
-    text = re.sub(r"\b(chests|chest)\b",
-                  lambda m: _case(m.group(0), "goals" if m.group(0).lower() == "chests" else "goal"),
-                  text, flags=re.I)
-    return text
-
 
 # ------------------------------------------------------------------ the game
 _game = {"engine": None, "mode": "blind"}
@@ -76,12 +38,12 @@ def _engine() -> GameEngine:
     return _game["engine"]
 
 
-def _pebble(engine: GameEngine, slip) -> dict:
+def _pebble(engine: GameEngine, pebble) -> dict:
     return {
-        "label": slip.label,
-        "version": slip.version,
-        "status": engine.status(slip.id),
-        "face": engine.format_value(slip, _game["mode"]),
+        "label": pebble.label,
+        "version": pebble.version,
+        "status": engine.status(pebble.id),
+        "face": engine.format_value(pebble, _game["mode"]),
     }
 
 
@@ -122,15 +84,15 @@ def state() -> str:
     candidate = None
     if not engine.finished:
         try:
-            slip = engine.chest_candidate()
-            candidate = {"label": slip.label, "status": engine.status(slip.id)}
+            pebble = engine.submit_candidate()
+            candidate = {"label": pebble.label, "status": engine.status(pebble.id)}
         except IllegalMoveError:
             pass
     c = b.costs
     data = {
         "board": {
             "name": b.name,
-            "description": words(b.description),
+            "description": b.description,
             "inputs": list(b.inputs),
             "steps": list(b.steps),
             "preds": {k: list(v) for k, v in b.preds.items()},
@@ -154,9 +116,9 @@ def state() -> str:
         "gave_up": engine.stats.gave_up,
         "seed": engine.seed if (engine.finished or _game.get("seed_given")) else None,
         "history": [
-            {"action": rec.action, "label": label_of(rec.slip) if rec.slip else "",
+            {"action": rec.action, "label": label_of(rec.pebble) if rec.pebble else "",
              "cost": rec.cost, "occupancy": rec.occupancy_after,
-             "note": words(rec.note) if rec.action in ("inspect", "open", "give up") else ""}
+             "note": rec.note if rec.action in ("inspect", "submit", "give up") else ""}
             for rec in engine.history
         ],
     }
@@ -170,25 +132,25 @@ def act(action: str, node: str = "", version: Optional[int] = None) -> str:
         version = None   # JavaScript null or undefined
     try:
         if action == "load":
-            slip = engine.load(node, version)
-            msg = f"Loaded {slip.label}."
+            pebble = engine.load(node, version)
+            msg = f"Loaded {pebble.label}."
         elif action == "compute":
-            slip = engine.compute(node)
-            msg = f"Computed {slip.label}. The die was rolled in secret."
+            pebble = engine.compute(node)
+            msg = f"Computed {pebble.label}. The die was rolled in secret."
         elif action == "inspect":
             passed = engine.inspect(node)
             label = engine.memory[node].label
             msg = f"The inspector {'ACCEPTS' if passed else 'REJECTS'} {label}."
         elif action == "store":
-            slip = engine.store(node)
-            msg = f"Stored {slip.label} in the library."
+            pebble = engine.store(node)
+            msg = f"Stored {pebble.label} in the library."
         elif action == "forget":
-            slip = engine.forget(node)
-            msg = f"Forgot {slip.label}."
+            pebble = engine.forget(node)
+            msg = f"Forgot {pebble.label}."
         elif action == "submit":
-            slip = engine.chest_candidate(version)
-            won = engine.open_chest(version)
-            msg = f"Submitted {slip.label}. " + ("Right: the goal is reached!" if won else "Wrong: the goal is not reached.")
+            pebble = engine.submit_candidate(version)
+            won = engine.submit(version)
+            msg = f"Submitted {pebble.label}. " + ("Right: the goal is reached!" if won else "Wrong: the goal is not reached.")
         elif action == "give_up":
             engine.give_up("gave up on the web page")
             msg = "You gave up."
@@ -197,11 +159,11 @@ def act(action: str, node: str = "", version: Optional[int] = None) -> str:
         ok = True
     except IllegalMoveError as exc:
         ok, msg = False, "Illegal move, no coins spent: " + str(exc)
-    return json.dumps({"ok": ok, "message": words(msg), "state": json.loads(state())})
+    return json.dumps({"ok": ok, "message": msg, "state": json.loads(state())})
 
 
 def autopsy() -> str:
-    return words("\n".join(cli.autopsy_lines(_engine())).strip())
+    return "\n".join(cli.autopsy_lines(_engine())).strip()
 
 
 def compare() -> str:
@@ -209,4 +171,4 @@ def compare() -> str:
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         cli.compare_against_ai(engine.board, engine, get_agents_for_board(engine.board))
-    return words(buf.getvalue().strip())
+    return buf.getvalue().strip()

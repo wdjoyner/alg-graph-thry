@@ -11,7 +11,7 @@ vertex, and the count of errors caught.
 
 The classes from SigilTests on were added in version 2.1. They cover the points
 of the two referee reports on version 2, and they include two tests of
-properties over random play: that every certified slip is right, and that the
+properties over random play: that every certified pebble is right, and that the
 blind display shows nothing but the inspector's answers.
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ sys.path.insert(0, ROOT)
 from pebble_trouble import agents, boards, cli  # noqa: E402
 from pebble_trouble.boards import Board, BoardError, MoveCosts  # noqa: E402
 from pebble_trouble.engine import GameEngine, IllegalMoveError  # noqa: E402
-from pebble_trouble.player import PlayerView, SlipView  # noqa: E402
+from pebble_trouble.player import PlayerView, PebbleView  # noqa: E402
 
 TRAP_SEED = 30   # the die fails at D.1 and at no other first attempt; D.2 is right
 
@@ -112,8 +112,8 @@ class BoardTests(unittest.TestCase):
         self.assertGreater(values["X20"], 3 ** 20)
 
     def test_diagrams_come_from_the_board(self):
-        self.assertEqual(boards.classic_board().diagram(), "A, B -> D   |   B, C -> E   |   D, E -> F (chest)")
-        self.assertEqual(boards.long_road_board().diagram(), "X0 -> X1 -> ... -> X20 (chest)")
+        self.assertEqual(boards.classic_board().diagram(), "A, B -> D   |   B, C -> E   |   D, E -> F (goal)")
+        self.assertEqual(boards.long_road_board().diagram(), "X0 -> X1 -> ... -> X20 (goal)")
 
     def test_a_board_cannot_be_changed(self):
         board = boards.classic_board()
@@ -217,22 +217,22 @@ class RuleTests(unittest.TestCase):
         e.forget("A")
         self.assertEqual(e.stats.coins, 6)
         with self.assertRaises(IllegalMoveError):
-            e.store("D")                               # the same slip twice
+            e.store("D")                               # the same pebble twice
         with self.assertRaises(IllegalMoveError):
             e.compute("F")
         self.assertEqual(e.stats.coins, 6)
 
-    def test_chest_needs_a_stored_output_and_ends_the_game(self):
+    def test_goal_needs_a_stored_output_and_ends_the_game(self):
         with self.assertRaises(IllegalMoveError):
-            self.engine.open_chest()
+            self.engine.submit()
         play_example_2_1(self.engine)
         self.engine.store("F")
-        self.assertTrue(self.engine.open_chest())
+        self.assertTrue(self.engine.submit())
         with self.assertRaises(IllegalMoveError):
             self.engine.load("A")
 
 
-class SlipTests(unittest.TestCase):
+class PebbleTests(unittest.TestCase):
     """Remark 7.9 and assumption (A1): values have identities, and the library keeps them all."""
 
     def test_versions_count_the_attempts(self):
@@ -259,13 +259,13 @@ class SlipTests(unittest.TestCase):
         with self.assertRaises(IllegalMoveError):
             e.load("D", 7)
 
-    def test_chest_can_be_tried_with_a_named_record(self):
+    def test_goal_can_be_tried_with_a_named_record(self):
         e = GameEngine(with_noise(boards.classic_board(), 0.0), seed=0)
         play_example_2_1(e)
         e.store("F")
         with self.assertRaises(IllegalMoveError):
-            e.open_chest(2)
-        self.assertTrue(e.open_chest(1))
+            e.submit(2)
+        self.assertTrue(e.submit(1))
 
 
 class VerifierTests(unittest.TestCase):
@@ -273,13 +273,13 @@ class VerifierTests(unittest.TestCase):
         """Example 2.1 of the paper: D = 6, E = 12, F = 18, and the step F is accepted."""
         engine = GameEngine(boards.classic_board(), seed=TRAP_SEED)
         play_example_2_1(engine)
-        values = {node: slip.value for node, slip in engine.memory.items()}
+        values = {node: pebble.value for node, pebble in engine.memory.items()}
         self.assertEqual(values, {"E": 12, "D": 6, "F": 18})
         self.assertTrue(engine.inspect("F"))           # the step is right, the value is wrong
         self.assertEqual(engine.status(("F", 1)), "step accepted")
         self.assertFalse(engine.is_certified(("F", 1)))
         engine.store("F")
-        self.assertFalse(engine.open_chest())
+        self.assertFalse(engine.submit())
 
     def test_certified_needs_certified_premises(self):
         e = quiet()
@@ -317,7 +317,7 @@ class VerifierTests(unittest.TestCase):
         engine.inspect("D"); engine.inspect("D")
         self.assertEqual((engine.stats.silent_errors, engine.stats.errors_caught, engine.stats.rejections), (1, 1, 2))
 
-    def test_inspector_checks_only_against_the_slips_used(self):
+    def test_inspector_checks_only_against_the_pebbles_used(self):
         """Version 1 compared with whatever D was in memory. Now a new D is refused."""
         e = quiet()
         e.load("A"); e.load("B"); e.compute("D")
@@ -332,14 +332,14 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(e.status(("F", 1)), "unchecked")
         self.assertEqual(e.stats.inspections, 0)
 
-    def test_marks_belong_to_slips_and_survive_the_library(self):
+    def test_marks_belong_to_pebbles_and_survive_the_library(self):
         """Version 1 lost [ok] on store, forget, load, and kept it on F after a new D."""
         e = quiet()
         e.load("A"); e.load("B"); e.compute("D"); e.inspect("D")
         e.store("D"); e.forget("D")
         self.assertEqual(e.status(e.load("D").id), "certified")
         e.forget("D")
-        self.assertEqual(e.status(e.compute("D").id), "unchecked")   # D.2 is a new slip
+        self.assertEqual(e.status(e.compute("D").id), "unchecked")   # D.2 is a new pebble
         self.assertEqual(e.status(("D", 1)), "certified")
 
     def test_end_to_end_inspector(self):
@@ -370,10 +370,10 @@ class DiceTests(unittest.TestCase):
             agents.Classic3SlotAgent().play(three)
             agents.Classic4SlotAgent().play(four)
             r3, r4 = three.reveal(), four.reveal()
-            for slip_id in set(r3.rolls) & set(r4.rolls):
-                self.assertEqual(r3.rolls[slip_id], r4.rolls[slip_id])
-                if slip_id in r3.errors:       # the error rate at 4 slots is no smaller
-                    self.assertIn(slip_id, r4.errors)
+            for pebble_id in set(r3.rolls) & set(r4.rolls):
+                self.assertEqual(r3.rolls[pebble_id], r4.rolls[pebble_id])
+                if pebble_id in r3.errors:       # the error rate at 4 slots is no smaller
+                    self.assertIn(pebble_id, r4.errors)
 
     def test_rolls_are_spread_over_the_unit_interval(self):
         engine = quiet()
@@ -388,7 +388,7 @@ class DiceTests(unittest.TestCase):
         with self.assertRaises(IllegalMoveError):
             engine.reveal()
         self.assertFalse(any(hasattr(rec, "had_error") for rec in engine.history))
-        engine.store("F"); engine.open_chest()
+        engine.store("F"); engine.submit()
         reveal = engine.reveal()
         self.assertEqual(reveal.errors, (("D", 1),))
         self.assertEqual(reveal.seed, TRAP_SEED)
@@ -525,9 +525,9 @@ class LongRoadMaskingTests(unittest.TestCase):
 
 
 class CliTests(unittest.TestCase):
-    CARELESS = ["l A; l B; c D", "s D; f A; f D; l C; c E", "f B; f C; l D; c F", "i F", "s F", "open"]
+    CARELESS = ["l A; l B; c D", "s D; f A; f D; l C; c E", "f B; f C; l D; c F", "i F", "s F", "submit"]
     CAREFUL = ["l A; l B; c D; i D", "f D; c D; i D", "s D; f A; f D; l C; c E; i E",
-               "f B; f C; l D; c F; i F", "s F; open"]
+               "f B; f C; l D; c F; i F", "s F; submit"]
 
     def test_benchmark_mode(self):
         out = run_cli(["--board", "classic", "--benchmark", "50"])
@@ -550,8 +550,8 @@ class CliTests(unittest.TestCase):
     def test_careless_game(self):
         out = run_cli(["--seed", str(TRAP_SEED)], self.CARELESS)
         self.assertIn("The inspector ACCEPTS the step F.1. Status: step accepted.", out)
-        self.assertIn("The chest stays shut.", out)
-        self.assertIn("Your F.1 reads 18. The chest needs F = 17.", out)
+        self.assertIn("The goal is not reached.", out)
+        self.assertIn("Your F.1 reads 18. The goal needs F = 17.", out)
         self.assertIn("the die failed at D.1", out)
         self.assertIn("Its premise D.1 was never certified.", out)
 
@@ -559,10 +559,10 @@ class CliTests(unittest.TestCase):
         out = run_cli(["--seed", str(TRAP_SEED)], self.CAREFUL)
         self.assertIn("The inspector REJECTS the step D.1.", out)
         self.assertIn("The inspector ACCEPTS the step F.1. Status: certified.", out)
-        self.assertIn("The chest opens!", out)
+        self.assertIn("The goal is reached!", out)
         self.assertIn("Coins: 18", out)
 
-    def test_slips_lie_face_down_by_default(self):
+    def test_pebbles_lie_face_down_by_default(self):
         blind = run_cli(["--seed", str(TRAP_SEED)], self.CARELESS[:3] + ["q"])
         self.assertIn("D.1 (unchecked)", blind)
         self.assertNotIn("D.1=", blind)
@@ -582,7 +582,7 @@ class CliTests(unittest.TestCase):
         self.assertIn(f"(seed {TRAP_SEED})", after)
 
     def test_illegal_moves_do_not_end_the_game(self):
-        out = run_cli(["--seed", "1"], ["c D", "l Q", "i A", "c Z", "open", "l A; c D; l B", "log", "q"])
+        out = run_cli(["--seed", "1"], ["c D", "l Q", "i A", "c Z", "submit", "l A; c D; l B", "log", "q"])
         self.assertEqual(out.count("Illegal move"), 6)
         self.assertEqual(out.count("Unknown node"), 2)
         self.assertNotIn("Loaded B", out)              # the rest of a line is skipped after an illegal move
@@ -600,11 +600,11 @@ class CliTests(unittest.TestCase):
         self.assertIn("Scorecard: 10 rounds on classic, seeds 100 to 109.", out)
         lines = [line for line in out.splitlines() if line[:1].isdigit()]
         self.assertEqual(len(lines), 5)
-        chests = [int(line.split("|")[1].split()[0]) for line in lines]
-        self.assertEqual(chests, sorted(chests, reverse=True))
+        goals = [int(line.split("|")[1].split()[0]) for line in lines]
+        self.assertEqual(goals, sorted(goals, reverse=True))
         played = run_cli(["--tournament", "2", "--seed", str(TRAP_SEED)], self.CAREFUL + self.CARELESS)
         self.assertIn("You", played)
-        self.assertIn("Round 1: chest opened, 18 coins.", played)
+        self.assertIn("Round 1: goal reached, 18 coins.", played)
 
     def test_module_entry_point(self):
         done = subprocess.run([sys.executable, "-m", "pebble_trouble", "--benchmark", "5"],
@@ -628,7 +628,7 @@ def diamond_board(kind="local", p=0.3):
 
 
 def diamond_chain(n):
-    """n diamonds in a row: 2^n routes from the last slip back to the input."""
+    """n diamonds in a row: 2^n routes from the last pebble back to the input."""
     steps, preds, ops, prev = [], {}, {}, "S"
     for i in range(n):
         left, right, join = f"L{i}", f"R{i}", f"J{i}"
@@ -660,15 +660,15 @@ class SigilTests(unittest.TestCase):
 
         engine = GameEngine(boards.long_road_board(length=30, p=0.5), seed=3)
         engine.load("X0")
-        slips = []
+        pebbles = []
         for _ in range(40):
-            slips.append(engine.compute("X1"))
+            pebbles.append(engine.compute("X1"))
             engine.forget("X1")
         marks = {}
         with mock.patch("pebble_trouble.engine.hashlib.sha256", OneMarkPerCounter):
-            for slip in slips:
-                mark = engine.format_value(slip, "sigil")
-                self.assertEqual(marks.setdefault(slip.value, mark), mark)
+            for pebble in pebbles:
+                mark = engine.format_value(pebble, "sigil")
+                self.assertEqual(marks.setdefault(pebble.value, mark), mark)
         self.assertEqual(len(marks), 2)                    # the right value and the wrong one
         self.assertEqual(len(set(marks.values())), 2)      # and two different marks
 
@@ -699,7 +699,7 @@ class CertificationScaleTests(unittest.TestCase):
         stats = agents.VerifiedAgent().play(GameEngine(board, seed=1))
         self.assertTrue(stats.won)
 
-    def test_shared_ancestors_cost_no_more_than_the_number_of_slips(self):
+    def test_shared_ancestors_cost_no_more_than_the_number_of_pebbles(self):
         """Thirty diamonds have 2^30 routes back to the input. Version 2 walked them all."""
         board = diamond_chain(30)
         engine = GameEngine(board, seed=1)
@@ -832,26 +832,26 @@ class PlayerViewTests(unittest.TestCase):
 
         engine = GameEngine(boards.classic_board(), seed=TRAP_SEED)
         Spy().play(engine)
-        view, slip = seen
+        view, pebble = seen
         self.assertIsInstance(view, PlayerView)
-        self.assertIsInstance(slip, SlipView)
-        self.assertEqual(slip.label, "D.1")
+        self.assertIsInstance(pebble, PebbleView)
+        self.assertEqual(pebble.label, "D.1")
         for hidden in ("value", "had_error"):
-            self.assertFalse(hasattr(slip, hidden), hidden)
-        for hidden in ("seed", "reveal", "slips", "_erred", "_roll", "_true_values", "engine", "stats", "history"):
+            self.assertFalse(hasattr(pebble, hidden), hidden)
+        for hidden in ("seed", "reveal", "pebbles", "_erred", "_roll", "_true_values", "engine", "stats", "history"):
             self.assertFalse(hasattr(view, hidden), hidden)
-        self.assertEqual(view.face(slip), "")
-        self.assertEqual(view.status(slip), "unchecked")
-        self.assertEqual([s.label for s in view.premises(slip)], ["A", "B"])
+        self.assertEqual(view.face(pebble), "")
+        self.assertEqual(view.status(pebble), "unchecked")
+        self.assertEqual([s.label for s in view.premises(pebble)], ["A", "B"])
         self.assertEqual(sorted(view.memory), ["A", "B", "D"])
         self.assertEqual(view.coins, 3)
 
     def test_a_view_shows_what_its_display_shows(self):
         engine = GameEngine(boards.classic_board(), seed=TRAP_SEED)
         engine.load("A"); engine.load("B"); engine.compute("D")
-        slip = SlipView("D", 1)
-        self.assertEqual(PlayerView(engine, "plain").face(slip), "6")
-        self.assertRegex(PlayerView(engine, "sigil").face(slip), r"^#[0-9a-f]{4}$")
+        pebble = PebbleView("D", 1)
+        self.assertEqual(PlayerView(engine, "plain").face(pebble), "6")
+        self.assertRegex(PlayerView(engine, "sigil").face(pebble), r"^#[0-9a-f]{4}$")
         with self.assertRaises(ValueError):
             PlayerView(engine, "x-ray")
 
@@ -871,7 +871,7 @@ class ApprenticeTests(unittest.TestCase):
         careful = benchmark(board, agents.VerifiedAgent(), 12000)
         self.assertEqual(careful.win_rate, 1.0)
         self.assertAlmostEqual(careful.average_coins, 3 + 3.6, delta=0.06)
-        out = run_cli(["--board", "apprentice", "--seed", "1"], ["l A; l B; c C; i C; s C; open"])
+        out = run_cli(["--board", "apprentice", "--seed", "1"], ["l A; l B; c C; i C; s C; submit"])
         self.assertIn("The apprentice's board", out)
 
 
@@ -884,18 +884,18 @@ class CommandTests(unittest.TestCase):
         self.assertIn("   1. load     X0", out)
         self.assertNotIn("   2.", out)
 
-    def test_open_prefers_a_certified_slip(self):
+    def test_open_prefers_a_certified_pebble(self):
         """Version 2 took the newest stored F and lost this game."""
         pick = next(seed for seed in range(3000)
                     if all(GameEngine(boards.classic_board(), seed=seed)._roll(n, 1) >= 1 / 6 for n in "DEF")
                     and GameEngine(boards.classic_board(), seed=seed)._roll("F", 2) < 1 / 6)
         lines = ["l A; l B; c D; i D; s D; f A; f D; l C; c E; i E; f B; f C; l D; c F; i F; s F", "f F; c F; s F"]
-        out = run_cli(["--seed", str(pick)], lines + ["open"])
-        self.assertIn("The chest is tried with F.1 (certified).", out)
-        self.assertIn("The chest opens!", out)
+        out = run_cli(["--seed", str(pick)], lines + ["submit"])
+        self.assertIn("Submitted F.1 (certified).", out)
+        self.assertIn("The goal is reached!", out)
         out = run_cli(["--seed", str(pick)], lines + ["open F.2"])
-        self.assertIn("The chest is tried with F.2 (unchecked).", out)
-        self.assertIn("The chest stays shut.", out)
+        self.assertIn("Submitted F.2 (unchecked).", out)
+        self.assertIn("The goal is not reached.", out)
 
     def test_library_and_provenance(self):
         lines = ["l A; l B; c D; s D; f A; l C; c E; s E; f B; f C; c F; i F; s F", "prov F", "library", "lib D",
@@ -904,12 +904,12 @@ class CommandTests(unittest.TestCase):
         self.assertIn("  F.1 (step accepted)\n      from D.1 (unchecked)\n          from A (input)\n          from B (input)\n"
                       "      from E.1 (unchecked)\n          from B (input)\n          from C (input)", out)
         self.assertIn("  D: D.1 (unchecked)\n  E: E.1 (unchecked)\n  F: F.1 (step accepted)", out)
-        self.assertIn("No slip D.7 has been made.", out)
+        self.assertIn("No pebble D.7 has been made.", out)
         self.assertIn("Unknown node 'Q'", out)
 
     def test_the_trace_of_a_long_error_is_short(self):
-        """A rejected value is carried 16 steps to the chest: one line for the run, and the right lesson."""
-        out = run_cli(["--board", "long_road", "--seed", "11"], ["l X0; step 4; i X4; s X4", "step 16; i X20; s X20", "open"])
+        """A rejected value is carried 16 steps to the goal: one line for the run, and the right lesson."""
+        out = run_cli(["--board", "long_road", "--seed", "11"], ["l X0; step 4; i X4; s X4", "step 16; i X20; s X20", "submit"])
         trace = [line for line in out.splitlines() if line.startswith("  Move")]
         self.assertLess(len(trace), 16)
         self.assertTrue(any(line.startswith("  Moves ") and "were each computed without error" in line for line in trace))
@@ -946,19 +946,19 @@ class PropertyTests(unittest.TestCase):
                 self.assertLessEqual(len(e.memory), board.capacity)
                 self.assertEqual(e.stats.coins, sum(r.cost for r in e.history))
                 self.assertLessEqual(e.stats.errors_caught, e.stats.silent_errors)
-            for sid, slip in e.slips.items():
+            for sid, pebble in e.pebbles.items():
                 status = e.status(sid)
                 if status in ("certified", "input"):
                     certified += status == "certified"
-                    self.assertEqual(slip.value, truth[sid[0]], f"{sid} is certified and wrong")
+                    self.assertEqual(pebble.value, truth[sid[0]], f"{sid} is certified and wrong")
                 self.assertFalse(sid in e._accepted and sid in e._erred, "the inspector accepted a wrong step")
                 if status == "rejected" and board.verifier_type == "local":
                     self.assertIn(sid, e._erred, "the inspector rejected a right step")
                 if status == "rejected" and board.verifier_type == "e2e":
-                    self.assertNotEqual(slip.value, truth[sid[0]], "the inspector rejected a right value")
+                    self.assertNotEqual(pebble.value, truth[sid[0]], "the inspector rejected a right value")
         return certified
 
-    def test_every_certified_slip_is_right(self):
+    def test_every_certified_pebble_is_right(self):
         rng = random.Random(46)
         certified = 0
         for board in (boards.classic_board(), diamond_board("local"), diamond_board("e2e"),
@@ -968,13 +968,13 @@ class PropertyTests(unittest.TestCase):
 
     def test_the_blind_display_shows_only_the_inspectors_answers(self):
         lines = ["l A; l B; c D; i D", "f D; c D; s D; i D", "f A; l C; c E; i E; s E", "f B; f C; c F; i F; log 30",
-                 "f D; l A; l B; c D; i D", "f A; f B; f D; l D.1; i F; s F; prov F; library", "open F.1"]
+                 "f D; l A; l B; c D; i D", "f A; f B; f D; l D.1; i F; s F; prov F; library", "submit F.1"]
         screens = collections.defaultdict(set)
         for seed in range(60):
             text = run_cli(["--seed", str(seed), "--show", "blind"], lines).split("--- Autopsy")[0]
             text = re.sub(r"The dice are those of seed \d+\.", "", text)
             public = (tuple(re.findall(r"inspector (ACCEPTS|REJECTS)", text)) + tuple(re.findall(r"Illegal move: [^\n]*", text))
-                      + tuple(re.findall(r"chest (opens|stays shut)", text)))
+                      + tuple(re.findall(r"goal is (reached|not reached)", text)))
             screens[public].add(text)
         self.assertGreater(len(screens), 5)
         self.assertEqual(max(len(v) for v in screens.values()), 1)
