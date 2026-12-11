@@ -73,7 +73,7 @@ Adam looked at his table for a long time. "I have no idea. The first row could b
 
 "Why not fold the 500 into the last cluster?" asked Adam.
 
-"Remember Part 2," said Eve. "The astronomy book was one card among ninety, but it was the one I was looking for. In attention, a query sometimes looks for one specific token: a name, a date, a number. That token is the needle. If you blur it into a cluster, you've lost it."
+"Remember Part 2," said Eve. "The astronomy book was one book among ninety, but it was the one I was looking for. In attention, a query sometimes looks for one specific token: a name, a date, a number. That token is the needle. If you blur it into a cluster, you've lost it."
 
 In the coreset paper, tokens that some query might pick out sharply are kept exactly, like the 500 card. The rest, the **bulk**, are summarized.
 
