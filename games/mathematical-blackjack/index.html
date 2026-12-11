@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathematical Blackjack on the MINIMOG</title>
+<meta name="claude:search" content="A playable card game, mathematical blackjack, laid out on a green felt table as a 3 by 4 grid of numbered cards called the MINIMOG. Players take turns swapping a card in a six-card hand for a smaller card while keeping the total at least 21. Play a friend or a computer that uses the hexad strategy from the Steiner system S(5,6,12), with hints and a tetracode test.">
+
+<meta name="description" content="Play Conway's mathematical blackjack on the shuffle MINIMOG, against a friend or against the Conway-Ryba hexad strategy.">
+<style>
+  :root {
+    --felt: #1f5a43;
+    --felt-dark: #17463a;
+    --ink: #1d2327;
+    --muted: #5b6770;
+    --paper: #faf8f3;
+    --card: #fffdf8;
+    --accent: #c0392b;
+    --gold: #e0b341;
+    --hint: #2e86de;
+    --line: #d9d4c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.5;
+  }
+  header, main, footer { max-width: 920px; margin: 0 auto; padding: 0 18px; }
+  header { padding-top: 22px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 14px; }
+  .sub a, footer a, .links a { color: #1a5f9e; }
+  .links { font-size: .95rem; margin-bottom: 16px; }
+  .links a { margin-right: 14px; white-space: nowrap; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: .92rem;
+    margin-bottom: 12px;
+  }
+  .controls label { display: inline-flex; gap: 6px; align-items: center; }
+  select, button {
+    font: inherit; padding: 5px 10px; border-radius: 6px;
+    border: 1px solid #b9b2a2; background: #fff; color: var(--ink);
+  }
+  button { cursor: pointer; }
+  button.primary { background: var(--felt); color: #fff; border-color: var(--felt-dark); }
+  button:disabled { opacity: .5; cursor: default; }
+
+  .table {
+    background: radial-gradient(ellipse at center, var(--felt) 0%, var(--felt-dark) 100%);
+    border-radius: 18px; padding: 18px 18px 14px; color: #f4f1e8;
+    box-shadow: inset 0 0 0 6px #6b4a2b, inset 0 0 0 8px #3d2a18, 0 6px 18px rgba(0,0,0,.18);
+  }
+  .status {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    margin: 4px 6px 14px; font-size: 1rem;
+  }
+  .status .turn { font-weight: 600; }
+  .status .total b { font-size: 1.35rem; color: var(--gold); }
+  .message {
+    min-height: 1.6em; text-align: center; margin: 0 0 10px;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1rem;
+  }
+  .message.win { color: var(--gold); font-weight: 700; font-size: 1.15rem; }
+
+  .grid-wrap { display: flex; justify-content: center; }
+  table.mog { border-collapse: separate; border-spacing: 10px; }
+  table.mog th {
+    font-family: system-ui, sans-serif; font-weight: 600; color: #cfe3d8;
+    font-size: .95rem; padding: 0 4px;
+  }
+  table.mog td { padding: 0; }
+  .card {
+    width: 74px; height: 100px; border-radius: 9px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 5px 7px; cursor: default; user-select: none;
+    border: 2px solid transparent; transition: transform .12s, box-shadow .12s, opacity .12s;
+    font-family: Georgia, serif;
+  }
+  .card .corner { font-size: .85rem; line-height: 1; }
+  .card .val { font-size: 2.1rem; text-align: center; font-weight: 700; line-height: 1; }
+  .card.hand { background: var(--card); color: var(--ink); box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+  .card.hand.red { color: var(--accent); }
+  .card.pile {
+    background: rgba(255,255,255,.07); color: rgba(244,241,232,.55);
+    border: 2px dashed rgba(244,241,232,.3);
+  }
+  .card.clickable { cursor: pointer; }
+  .card.hand.clickable:hover { transform: translateY(-3px); }
+  .card.selected { border-color: var(--gold); transform: translateY(-5px); box-shadow: 0 0 0 3px var(--gold), 0 6px 14px rgba(0,0,0,.4); }
+  .card.target { border: 2px solid var(--gold); color: #fff6d8; background: rgba(224,179,65,.18); }
+  .card.target:hover { background: rgba(224,179,65,.35); }
+  .card.hintwin { box-shadow: 0 0 0 3px var(--hint), 0 3px 8px rgba(0,0,0,.35); }
+  .card.target.hintwin { box-shadow: 0 0 0 3px var(--hint); }
+  .card.justmoved { animation: pop .5s ease-out; }
+  @keyframes pop { 0% { transform: scale(.85); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
+
+  table.mog tr.oddman td {
+    text-align: center; font-family: system-ui, sans-serif; color: #cfe3d8; font-size: .9rem;
+  }
+  .legend {
+    font-family: system-ui, sans-serif; font-size: .85rem; color: #cfe3d8;
+    text-align: center; margin-top: 4px;
+  }
+  .legend span { display: inline-block; margin: 0 8px; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 18px 0; }
+  @media (max-width: 720px) {
+    .panels { grid-template-columns: 1fr; }
+    .card { width: 58px; height: 80px; }
+    .card .val { font-size: 1.6rem; }
+    table.mog { border-spacing: 6px; }
+  }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+  .panel h2 { font-size: 1.15rem; margin: 2px 0 8px; }
+  .panel p, .panel li { font-size: .96rem; }
+  table.log { width: 100%; border-collapse: collapse; font-family: system-ui, sans-serif; font-size: .88rem; }
+  table.log th, table.log td { text-align: left; padding: 3px 6px; border-bottom: 1px solid #eee; }
+  table.log th { color: var(--muted); font-weight: 600; }
+  .P { color: var(--accent); font-weight: 600; }
+  .N { color: var(--felt); font-weight: 600; }
+  .mathbox {
+    font-family: system-ui, sans-serif; font-size: .9rem; background: #f6f4ee;
+    border-radius: 8px; padding: 8px 10px; margin-top: 8px;
+  }
+  details summary { cursor: pointer; font-weight: 600; }
+  footer { color: var(--muted); font-size: .88rem; padding-bottom: 28px; }
+  code { font-family: Menlo, Consolas, monospace; font-size: .9em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mathematical Blackjack</h1>
+  <p class="sub">Conway's card game on the MINIMOG. It goes with the blog post
+    <a href="https://yetanothermathblog.com/2026/11/27/kittens-mogs-and-mathematical-blackjack-revisited/">Kittens, MOGs, and mathematical blackjack, revisited</a>.</p>
+  <div class="links">
+    <a href="https://github.com/wdjoyner/alg-graph-thry/blob/main/mog/mog.pdf">The paper (PDF)</a>
+    <a href="https://github.com/wdjoyner/alg-graph-thry/tree/main/mog">Source and verification script</a>
+    <a href="https://yetanothermathblog.com/2017/09/30/minimogs-and-mathematical-blackjack/">The 2017 post</a>
+  </div>
+</header>
+
+<main>
+  <div class="controls">
+    <label>Opponent
+      <select id="mode">
+        <option value="cpu">Computer</option>
+        <option value="two">A friend (same screen)</option>
+      </select>
+    </label>
+    <label id="firstWrap">First move
+      <select id="first">
+        <option value="human">You</option>
+        <option value="cpu">Computer</option>
+      </select>
+    </label>
+    <label id="levelWrap">Computer plays
+      <select id="level">
+        <option value="perfect">Perfectly (hexad strategy)</option>
+        <option value="casual">Casually</option>
+      </select>
+    </label>
+    <button class="primary" id="newGame">New deal</button>
+    <button id="example" title="The worked game in the paper starts here">Paper's example</button>
+    <label><input type="checkbox" id="showMath"> Show the MINIMOG test</label>
+    <button id="hint">Hint</button>
+  </div>
+
+  <div class="table">
+    <div class="status">
+      <span class="turn" id="turn"></span>
+      <span class="total">Total: <b id="total"></b> <span style="opacity:.75">(must stay at least 21)</span></span>
+    </div>
+    <div class="message" id="msg"></div>
+    <div class="grid-wrap"><table class="mog" id="mog" aria-label="MINIMOG"></table></div>
+    <div class="legend">
+      <span><span class="swatch" style="background:#fffdf8"></span>in the hand</span>
+      <span><span class="swatch" style="background:transparent;border:1px dashed #cfe3d8"></span>in the pile</span>
+      <span><span class="swatch" style="background:var(--gold)"></span>legal swap</span>
+      <span id="hintLegend" hidden><span class="swatch" style="background:var(--hint)"></span>winning swap</span>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h2>How to play</h2>
+      <p>There are twelve cards, 0 to 11, laid out on the MINIMOG. Six of them, face up, are the <em>hand</em>, and the other six are the <em>pile</em>. Both players play the same hand.</p>
+      <p>On your turn, swap a card in the hand for a <em>smaller</em> card from the pile, but the hand's total must stay at least 21. Click a card in the hand, then one of the highlighted cards in the pile.</p>
+      <p>If you can't make a legal swap, you lose. A hand totaling exactly 21 has no legal swap, so whoever makes it wins.</p>
+      <details>
+        <summary>The winning strategy (spoiler)</summary>
+        <p>The losing hands are exactly the 132 <em>hexads</em> of the Steiner system S(5,6,12), in Conway's shuffle labeling of the MINIMOG. This is the Conway–Ryba theorem, proved in Section 6 of the paper. If the hand isn't a hexad, some swap makes it one. Hand your opponent a hexad every time and you win.</p>
+        <p>To test whether six cards form a hexad, look at the columns. A column with one card names that card's row, a column with two cards names the empty row, and a full or empty column names nothing. The six cards form a hexad if the column counts aren't 0, 1, 2, 3 in some order and the named rows fit a tetracode word. Turn on <em>Show the MINIMOG test</em> to see this for the current hand.</p>
+      </details>
+    </div>
+    <div class="panel">
+      <h2>Moves</h2>
+      <table class="log">
+        <thead><tr><th>#</th><th>Player</th><th>Swap</th><th>Hand</th><th>Total</th><th title="P: losing for the player to move. N: winning for the player to move.">Class</th></tr></thead>
+        <tbody id="log"></tbody>
+      </table>
+      <div class="mathbox" id="mathbox" hidden></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>The game is John Conway's. The strategy is due to Conway and Ryba. The shuffle MINIMOG, the hexad test and the rules follow D. Joyner, <em>Kittens, MOGs, and mathematical blackjack</em> (Draft 4). The page checks itself when it loads: it counts 132 hexads and confirms by backward induction over all 905 legal hands that the hexads are exactly the losing positions.</p>
+  <p>Written by Claude (Anthropic) for David Joyner, December 2026. Code under the repository's BSD 2-Clause license. Source: <a href="https://github.com/wdjoyner/alg-graph-thry/tree/main/games/mathematical-blackjack">games/mathematical-blackjack</a>.</p>
+</footer>
+
+<script>
+"use strict";
+// ---------- Mathematics (follows mog.tex, Sections 3 and 6) ----------
+const ROWS = [[6, 3, 0, 9], [5, 2, 7, 10], [4, 1, 8, 11]];   // shuffle MINIMOG
+const ROW_LABELS = ["0", "+", "−"];
+const POS = {};                                             // card -> [row, col]
+ROWS.forEach((r, i) => r.forEach((c, j) => { POS[c] = [i, j]; }));
+const TETRACODE = [];
+for (let u = 0; u < 3; u++) for (let v = 0; v < 3; v++)
+  TETRACODE.push([u, v, (u + v) % 3, (2 * u + v) % 3]);
+
+const bits = m => { const a = []; for (let i = 0; i < 12; i++) if (m >> i & 1) a.push(i); return a; };
+const total = m => bits(m).reduce((s, x) => s + x, 0);
+const popcount = m => bits(m).length;
+
+function minimogTest(m) {
+  const cols = [0, 1, 2, 3].map(c => [0, 1, 2].filter(r => m >> ROWS[r][c] & 1));
+  const counts = cols.map(s => s.length);
+  const forbidden = [...counts].sort().join() === "0,1,2,3";
+  const pattern = cols.map(s => s.length === 1 ? s[0] :
+                               s.length === 2 ? [0, 1, 2].find(r => !s.includes(r)) : null);
+  const word = forbidden ? null :
+    TETRACODE.find(w => pattern.every((p, i) => p === null || p === w[i])) || null;
+  return { counts, forbidden, pattern, word, hexad: !!word };
+}
+const isHexad = m => popcount(m) === 6 && minimogTest(m).hexad;
+
+// All six-subsets, the hexads, and a self-check against the paper's theorems.
+const SIXES = [];
+for (let m = 0; m < 4096; m++) if (popcount(m) === 6) SIXES.push(m);
+const HEXADS = new Set(SIXES.filter(isHexad));
+
+function legalMoves(m) {
+  const t = total(m), out = [];
+  for (const a of bits(m)) for (let b = 0; b < a; b++)
+    if (!(m >> b & 1) && t - a + b >= 21) out.push([a, b, m & ~(1 << a) | (1 << b)]);
+  return out;
+}
+const winningMoves = m => legalMoves(m).filter(([, , n]) => HEXADS.has(n));
+
+(function selfCheck() {
+  const problems = [];
+  if (HEXADS.size !== 132) problems.push("expected 132 hexads, found " + HEXADS.size);
+  const legal = SIXES.filter(m => total(m) >= 21).sort((x, y) => total(x) - total(y));
+  if (legal.length !== 905) problems.push("expected 905 legal hands, found " + legal.length);
+  const losing = new Set();                  // backward induction, increasing total
+  for (const m of legal)
+    if (!legalMoves(m).some(([, , n]) => losing.has(n))) losing.add(m);
+  const same = losing.size === HEXADS.size && [...losing].every(m => HEXADS.has(m));
+  if (!same) problems.push("losing positions differ from hexads");
+  const ex = 1 << 0 | 1 << 2 | 1 << 4 | 1 << 6 | 1 << 7 | 1 << 11;
+  const exMoves = winningMoves(ex).map(([a, b]) => a + "→" + b).join(" ");
+  if (exMoves !== "4→3 7→5 11→9") problems.push("paper's example gives " + exMoves);
+  if (problems.length) console.error("Self-check failed:", problems);
+  else console.log("Self-check passed: 132 hexads = the 132 losing hands among 905 legal hands.");
+})();
+
+// ---------- Game state ----------
+const $ = id => document.getElementById(id);
+let state = null;
+
+function randomDeal() {
+  let m;
+  do { m = SIXES[Math.floor(Math.random() * SIXES.length)]; } while (total(m) <= 21);
+  return m;
+}
+
+function playerName(p) {
+  if (state.mode === "two") return "Player " + (p + 1);
+  return p === state.humanSeat ? "You" : "Computer";
+}
+const isCpuTurn = () => state.mode === "cpu" && state.turn !== state.humanSeat && !state.over;
+
+function newGame(hand) {
+  const mode = $("mode").value;
+  state = {
+    mode,
+    hand: hand ?? randomDeal(),
+    turn: 0,
+    humanSeat: mode === "cpu" && $("first").value === "cpu" ? 1 : 0,
+    level: $("level").value,
+    selected: null,
+    over: false,
+    hints: false,
+    history: [],
+    lastMoved: null,
+  };
+  logRow(null);
+  render();
+  maybeCpu();
+}
+
+function play(a, b) {
+  const n = state.hand & ~(1 << a) | (1 << b);
+  state.hand = n;
+  state.selected = null;
+  state.hints = false;
+  state.lastMoved = b;
+  logRow([state.turn, a, b]);
+  state.turn ^= 1;
+  if (legalMoves(n).length === 0) state.over = true;
+  render();
+  maybeCpu();
+}
+
+function cpuChoose() {
+  const legal = legalMoves(state.hand);
+  const wins = winningMoves(state.hand);
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  if (wins.length && (state.level === "perfect" || Math.random() < 0.5)) return pick(wins);
+  if (state.level === "perfect") {
+    // A lost position: stall by making the smallest drop in the total.
+    const drop = mv => mv[0] - mv[1];
+    const least = Math.min(...legal.map(drop));
+    return pick(legal.filter(mv => drop(mv) === least));
+  }
+  return pick(legal);
+}
+
+function maybeCpu() {
+  if (!isCpuTurn()) return;
+  setTimeout(() => {
+    if (!isCpuTurn()) return;
+    const [a, b] = cpuChoose();
+    play(a, b);
+  }, 900);
+}
+
+// ---------- Rendering ----------
+const fmtHand = m => bits(m).join(", ");
+
+function logRow(move) {
+  const tr = document.createElement("tr");
+  const cls = HEXADS.has(state.hand) ? '<span class="P">P</span>' : '<span class="N">N</span>';
+  if (!move) {
+    $("log").innerHTML = "";
+    tr.innerHTML = `<td></td><td>Deal</td><td></td><td>${fmtHand(state.hand)}</td><td>${total(state.hand)}</td><td>${cls}</td>`;
+  } else {
+    const [p, a, b] = move;
+    tr.innerHTML = `<td>${state.history.length + 1}</td><td>${playerName(p)}</td><td>${a}→${b}</td><td>${fmtHand(state.hand)}</td><td>${total(state.hand)}</td><td>${cls}</td>`;
+    state.history.push(move);
+  }
+  $("log").appendChild(tr);
+}
+
+function render() {
+  const m = state.hand;
+  const humanTurn = !state.over && !isCpuTurn();
+  const legal = humanTurn ? legalMoves(m) : [];
+  const wins = state.hints ? winningMoves(m) : [];
+  const selectable = new Set(legal.map(mv => mv[0]));
+  const targets = new Set(legal.filter(mv => mv[0] === state.selected).map(mv => mv[1]));
+  const winFrom = new Set(wins.map(mv => mv[0]));
+  const winTo = new Set(wins.filter(mv => state.selected === null || mv[0] === state.selected).map(mv => mv[1]));
+  const test = minimogTest(m);
+  const showMath = $("showMath").checked;
+
+  // Grid
+  const tbl = $("mog");
+  tbl.innerHTML = "";
+  ROWS.forEach((row, r) => {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.textContent = ROW_LABELS[r];
+    tr.appendChild(th);
+    row.forEach(c => {
+      const td = document.createElement("td");
+      const d = document.createElement("div");
+      const inHand = m >> c & 1;
+      d.className = "card " + (inHand ? "hand" : "pile");
+      d.innerHTML = `<span class="corner">${c}</span><span class="val">${c}</span><span class="corner"></span>`;
+      d.setAttribute("role", "button");
+      d.setAttribute("aria-label", (inHand ? "hand card " : "pile card ") + c);
+      if (inHand && selectable.has(c)) d.classList.add("clickable");
+      if (inHand && state.selected === c) d.classList.add("selected");
+      if (!inHand && targets.has(c)) d.classList.add("target", "clickable");
+      if (inHand && winFrom.has(c) && state.selected === null) d.classList.add("hintwin");
+      if (!inHand && state.selected !== null && winTo.has(c) && targets.has(c)) d.classList.add("hintwin");
+      if (c === state.lastMoved && inHand) d.classList.add("justmoved");
+      d.addEventListener("click", () => onCard(c));
+      td.appendChild(d);
+      tr.appendChild(td);
+    });
+    tbl.appendChild(tr);
+  });
+  if (showMath) {
+    const tr = document.createElement("tr");
+    tr.className = "oddman";
+    tr.innerHTML = "<th></th>" + test.pattern.map((p, i) =>
+      `<td>${test.counts[i]} card${test.counts[i] === 1 ? "" : "s"}<br>names ${p === null ? "?" : ROW_LABELS[p]}</td>`).join("");
+    tbl.appendChild(tr);
+  }
+  state.lastMoved = null;
+
+  // Status line
+  $("total").textContent = total(m);
+  const msg = $("msg");
+  msg.className = "message";
+  if (state.over) {
+    const loser = state.turn, winner = loser ^ 1;
+    $("turn").textContent = "Game over";
+    msg.classList.add("win");
+    msg.textContent = state.mode === "cpu"
+      ? (winner === state.humanSeat ? "You win! The computer has no legal swap." : "The computer wins. You have no legal swap.")
+      : `${playerName(winner)} wins! ${playerName(loser)} has no legal swap.`;
+  } else {
+    $("turn").textContent = (state.mode === "cpu" ? (isCpuTurn() ? "Computer to move" : "Your move")
+                                                 : playerName(state.turn) + " to move");
+    if (isCpuTurn()) msg.textContent = "The computer is thinking…";
+    else if (state.selected !== null) msg.textContent = `Swap ${state.selected} for which smaller card? (Click it again to cancel.)`;
+    else if (state.hints) {
+      const w = winningMoves(m);
+      msg.textContent = w.length
+        ? "Winning swaps (they make a hexad): " + w.map(([a, b]) => a + "→" + b).join(", ")
+        : "This hand is a hexad, so every swap loses against perfect play. Make the computer work for it.";
+    } else msg.textContent = "Pick a card in the hand to swap out.";
+  }
+  $("hintLegend").hidden = !state.hints;
+  $("hint").disabled = state.over || isCpuTurn();
+
+  // Mode-dependent controls
+  $("firstWrap").style.display = $("mode").value === "cpu" ? "" : "none";
+  $("levelWrap").style.display = $("mode").value === "cpu" ? "" : "none";
+
+  // MINIMOG test panel
+  const box = $("mathbox");
+  box.hidden = !showMath;
+  if (showMath) {
+    const pat = "(" + test.pattern.map(p => p === null ? "?" : ROW_LABELS[p]).join(", ") + ")";
+    let verdict;
+    if (test.forbidden) verdict = "The column counts are 0, 1, 2, 3 in some order, so this hand is <b>not a hexad</b>.";
+    else if (test.word) verdict = `The named rows ${pat} extend to the tetracode word (${test.word.map(x => ROW_LABELS[x]).join(", ")}), so this hand <b>is a hexad</b>: a losing hand for the player to move.`;
+    else verdict = `No tetracode word matches the named rows ${pat}, so this hand is <b>not a hexad</b>: a winning hand for the player to move.`;
+    box.innerHTML = `<b>MINIMOG test.</b> Column counts (${test.counts.join(", ")}). ${verdict}`;
+  }
+}
+
+function onCard(c) {
+  if (state.over || isCpuTurn()) return;
+  const inHand = state.hand >> c & 1;
+  const legal = legalMoves(state.hand);
+  if (inHand) {
+    if (state.selected === c) state.selected = null;
+    else if (legal.some(mv => mv[0] === c)) state.selected = c;
+    render();
+  } else if (state.selected !== null && legal.some(mv => mv[0] === state.selected && mv[1] === c)) {
+    play(state.selected, c);
+  }
+}
+
+// ---------- Wiring ----------
+$("newGame").addEventListener("click", () => newGame());
+$("example").addEventListener("click", () => newGame(1 << 0 | 1 << 2 | 1 << 4 | 1 << 6 | 1 << 7 | 1 << 11));
+$("mode").addEventListener("change", () => newGame());
+$("first").addEventListener("change", () => newGame(state.hand));
+$("level").addEventListener("change", () => { state.level = $("level").value; });
+$("showMath").addEventListener("change", render);
+$("hint").addEventListener("click", () => { state.hints = !state.hints; render(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && state.selected !== null) { state.selected = null; render(); } });
+
+newGame();
+</script>
+</body>
+</html>
