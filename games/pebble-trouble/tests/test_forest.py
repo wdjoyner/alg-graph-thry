@@ -292,25 +292,25 @@ class XorForestTests(unittest.TestCase):
         self.assertGreater(cancelled, 20)              # games won with two or more errors inside the tree
 
     @staticmethod
-    def ancestry(engine, slip_id):
-        seen, stack = set(), [slip_id]
+    def ancestry(engine, pebble_id):
+        seen, stack = set(), [pebble_id]
         while stack:
             sid = stack.pop()
             if sid not in seen:
                 seen.add(sid)
-                stack.extend(engine.slips[sid].premises)
+                stack.extend(engine.pebbles[sid].premises)
         return seen
 
 
 class ForestPlayTests(unittest.TestCase):
-    GAME = ["b B1; i B1", "f B1; b B1; i B1", "s B1; f B1; b B2; i B2; s B2; f B2", "b R; i R", "prov R", "s R; open"]
+    GAME = ["b B1; i B1", "f B1; b B1; i B1", "s B1; f B1; b B2; i B2; s B2; f B2", "b R; i R", "prov R", "s R; submit"]
 
     def test_a_game_with_the_block_command(self):
         out = run_cli(["--board", "forest", "--seed", "4"], self.GAME)
         self.assertIn("Computed block of 3 step(s): A1.1, A2.1, B1.1. B1.1 (unchecked) is in memory.", out)
         self.assertIn("  I1, I2 -> A1   |   I3, I4 -> A2   |   I5, I6 -> A3   |   I7, I8 -> A4\n"
-                      "  A1, A2 -> B1   |   A3, A4 -> B2\n  B1, B2 -> R (chest)", out)
-        self.assertIn("The chest opens!", out)
+                      "  A1, A2 -> B1   |   A3, A4 -> B2\n  B1, B2 -> R (goal)", out)
+        self.assertIn("The goal is reached!", out)
 
     def test_block_is_for_trees_with_an_inspector_of_values(self):
         """On the classic board 'block F' computed E at four slots and left an F that cannot be inspected."""
@@ -332,7 +332,7 @@ class ForestPlayTests(unittest.TestCase):
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             run_cli(["--board", "classic", "--height", "4"])
 
-    def test_every_certified_slip_is_right_on_the_forests(self):
+    def test_every_certified_pebble_is_right_on_the_forests(self):
         rng = random.Random(22)
         certified = 0
         for board in (enchanted_forest_board(p=0.3), enchanted_forest_xor_board(p=0.3)):
@@ -349,23 +349,23 @@ class ForestPlayTests(unittest.TestCase):
                             break
                         except IllegalMoveError:
                             pass
-                for sid, slip in e.slips.items():
+                for sid, pebble in e.pebbles.items():
                     if e.status(sid) == "certified":
                         certified += 1
-                        self.assertEqual(slip.value, truth[sid[0]], f"{board.name}: {sid} is certified and wrong")
+                        self.assertEqual(pebble.value, truth[sid[0]], f"{board.name}: {sid} is certified and wrong")
                     if e.status(sid) == "rejected":
-                        self.assertNotEqual(slip.value, truth[sid[0]], f"{board.name}: {sid} is rejected and right")
+                        self.assertNotEqual(pebble.value, truth[sid[0]], f"{board.name}: {sid} is rejected and right")
         self.assertGreater(certified, 300)
 
     def test_the_blind_display_shows_only_the_inspectors_answers(self):
         for name in ("forest", "forest_xor"):
             screens = collections.defaultdict(set)
             for seed in range(50):
-                # the game is abandoned before the chest, so that no autopsy and no benchmark follow
+                # the game is abandoned before submitting, so that no autopsy and no benchmark follow
                 text = run_cli(["--board", name, "--seed", str(seed)], self.GAME[:-1] + ["s R; log 40", "q"])
                 text = re.sub(r"The dice are those of seed \d+\.", "", text)
                 public = (tuple(re.findall(r"inspector (ACCEPTS|REJECTS)", text))
-                          + tuple(re.findall(r"Illegal move: [^\n]*", text)) + tuple(re.findall(r"chest (opens|stays shut)", text)))
+                          + tuple(re.findall(r"Illegal move: [^\n]*", text)) + tuple(re.findall(r"goal is (reached|not reached)", text)))
                 screens[public].add(text)
             self.assertGreater(len(screens), 3, name)
             self.assertEqual(max(len(v) for v in screens.values()), 1, name)

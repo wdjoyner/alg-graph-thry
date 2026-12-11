@@ -1,9 +1,9 @@
-"""What a player may know: the wizard's side of the table.
+"""What a player may know: the pebbler's side of the table.
 
 An automatic player is handed a ``PlayerView`` and not the engine. The view
-offers the moves and whatever the screen shows: which slips are where, what
+offers the moves and whatever the screen shows: which pebbles are where, what
 the inspector has said about them, the coins, and the board with its rules.
-It offers no number on a slip (unless the display is not blind), no seed and
+It offers no number on a pebble (unless the display is not blind), no seed and
 no die.
 
 The view keeps the players honest at the level of the interface. It is not a
@@ -15,18 +15,18 @@ from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
 from .boards import Board
-from .engine import DISPLAY_MODES, GameEngine, Slip, SlipId
+from .engine import DISPLAY_MODES, GameEngine, Pebble, PebbleId
 
 
 @dataclass(frozen=True)
-class SlipView:
-    """The back of a slip: its vertex and the attempt that made it."""
+class PebbleView:
+    """The back of a pebble: its vertex and the attempt that made it."""
 
     node: str
     version: int
 
     @property
-    def id(self) -> SlipId:
+    def id(self) -> PebbleId:
         return (self.node, self.version)
 
     @property
@@ -34,8 +34,8 @@ class SlipView:
         return self.node if self.version == 0 else f"{self.node}.{self.version}"
 
 
-def _back(slip: Slip) -> SlipView:
-    return SlipView(slip.node, slip.version)
+def _back(pebble: Pebble) -> PebbleView:
+    return PebbleView(pebble.node, pebble.version)
 
 
 class PlayerView:
@@ -59,52 +59,52 @@ class PlayerView:
         return self.__engine.finished
 
     @property
-    def memory(self) -> Dict[str, SlipView]:
-        return {node: _back(slip) for node, slip in self.__engine.memory.items()}
+    def memory(self) -> Dict[str, PebbleView]:
+        return {node: _back(pebble) for node, pebble in self.__engine.memory.items()}
 
     @property
-    def library(self) -> Dict[str, Tuple[SlipView, ...]]:
-        return {node: tuple(_back(s) for s in slips) for node, slips in self.__engine.library.items()}
+    def library(self) -> Dict[str, Tuple[PebbleView, ...]]:
+        return {node: tuple(_back(s) for s in pebbles) for node, pebbles in self.__engine.library.items()}
 
-    def status(self, slip: SlipView) -> str:
-        return self.__engine.status(slip.id)
+    def status(self, pebble: PebbleView) -> str:
+        return self.__engine.status(pebble.id)
 
-    def is_certified(self, slip: SlipView) -> bool:
-        return self.__engine.is_certified(slip.id)
+    def is_certified(self, pebble: PebbleView) -> bool:
+        return self.__engine.is_certified(pebble.id)
 
-    def certified_record(self, node: str) -> Optional[SlipView]:
-        slip = self.__engine.certified_record(node)
-        return _back(slip) if slip else None
+    def certified_record(self, node: str) -> Optional[PebbleView]:
+        pebble = self.__engine.certified_record(node)
+        return _back(pebble) if pebble else None
 
-    def premises(self, slip: SlipView) -> Tuple[SlipView, ...]:
-        """The slips that `slip` was computed from. The wizard watched the compute."""
-        return tuple(SlipView(*p) for p in self.__engine.slips[slip.id].premises)
+    def premises(self, pebble: PebbleView) -> Tuple[PebbleView, ...]:
+        """The pebbles that `pebble` was computed from. The pebbler watched the compute."""
+        return tuple(PebbleView(*p) for p in self.__engine.pebbles[pebble.id].premises)
 
-    def face(self, slip: SlipView) -> str:
-        """What the display shows of the slip: nothing when blind, a sigil, or the number."""
-        return self.__engine.format_value(self.__engine.slips[slip.id], self.show)
+    def face(self, pebble: PebbleView) -> str:
+        """What the display shows of the pebble: nothing when blind, a sigil, or the number."""
+        return self.__engine.format_value(self.__engine.pebbles[pebble.id], self.show)
 
     def next_compute_error_rate(self) -> float:
         return self.__engine.next_compute_error_rate()
 
     # --------------------------------------------------------------- the moves
-    def load(self, node: str, version: Optional[int] = None) -> SlipView:
+    def load(self, node: str, version: Optional[int] = None) -> PebbleView:
         return _back(self.__engine.load(node, version))
 
-    def compute(self, node: str) -> SlipView:
+    def compute(self, node: str) -> PebbleView:
         return _back(self.__engine.compute(node))
 
     def inspect(self, node: str) -> bool:
         return self.__engine.inspect(node)
 
-    def store(self, node: str) -> SlipView:
+    def store(self, node: str) -> PebbleView:
         return _back(self.__engine.store(node))
 
-    def forget(self, node: str) -> SlipView:
+    def forget(self, node: str) -> PebbleView:
         return _back(self.__engine.forget(node))
 
-    def open_chest(self, version: Optional[int] = None) -> bool:
-        return self.__engine.open_chest(version)
+    def submit(self, version: Optional[int] = None) -> bool:
+        return self.__engine.submit(version)
 
     def give_up(self, reason: str = "") -> None:
         self.__engine.give_up(reason)

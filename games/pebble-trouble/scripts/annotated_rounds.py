@@ -13,8 +13,8 @@ that the engine does not do, or if the options named at a move are not
 exactly the legal moves of the position. ("Give up" is always legal and is
 not listed.)
 
-The rulebook says pebbler, pebble, goal and Submit where the program says
-wizard, slip, chest and open.
+The rulebook and the program use the same words: pebbler, pebble, goal and
+Submit, which the program types as submit.
 
 The section sits in docs/rules-of-the-pebble-trouble-game.tex between the two
 lines that begin "% BEGIN annotated rounds" and "% END annotated rounds".
@@ -35,7 +35,7 @@ RULEBOOK = os.path.join(HERE, "..", "docs", "rules-of-the-pebble-trouble-game.te
 BEGIN, END = "% BEGIN annotated rounds", "% END annotated rounds"
 
 WORDS = {"load": "Load", "comp": "Compute", "insp": "Inspect", "store": "Store", "forget": "Forget"}
-ALL_MOVES = [f"{w} {n}" for w in WORDS for n in "ABCDEF"] + ["open"]
+ALL_MOVES = [f"{w} {n}" for w in WORDS for n in "ABCDEF"] + ["submit"]
 
 # Comments that are used at more than one move.
 FINISHED = "a coin for a pebble that is finished."
@@ -48,11 +48,11 @@ JUST_MADE = "throws away the pebble just made."
 SEED_GOOD, SEED_TRAP = 18, 30
 
 ROUND_1 = "load A, load B, comp D, insp D, store D, forget A, forget D, load C, comp E, insp E, " \
-          "forget B, forget C, load D, comp F, insp F, store F, open"
+          "forget B, forget C, load D, comp F, insp F, store F, submit"
 ROUND_2 = "load A, load B, comp D, insp D, forget D, comp D, insp D, store D, forget A, forget D, load C, " \
-          "comp E, insp E, forget B, forget C, load D, comp F, insp F, store F, open"
+          "comp E, insp E, forget B, forget C, load D, comp F, insp F, store F, submit"
 ROUND_3 = "load A, load B, comp D, insp D, forget A, load C, comp E, insp E, forget B, forget C, " \
-          "comp F, insp F, store F, open"
+          "comp F, insp F, store F, submit"
 
 # Each note: mark, reason, extra words behind the screen, and the other options
 # as (moves, comment) pairs. "says" is the inspector's answer, where there is one.
@@ -264,8 +264,8 @@ def fail(message: str) -> None:
 
 def do(engine: GameEngine, command: str):
     word, _, node = command.partition(" ")
-    if word == "open":
-        return engine.open_chest()
+    if word == "submit":
+        return engine.submit()
     return {"load": engine.load, "comp": engine.compute, "insp": engine.inspect,
             "store": engine.store, "forget": engine.forget}[word](node)
 
@@ -287,10 +287,10 @@ def legal_moves(seed: int, played: list) -> set:
 
 def name(command: str) -> str:
     word, _, node = command.partition(" ")
-    return "Submit" if word == "open" else f"{WORDS[word]} {node}"
+    return "Submit" if word == "submit" else f"{WORDS[word]} {node}"
 
 
-def tex_slip(label: str) -> str:
+def tex_pebble(label: str) -> str:
     return f"\\peb{{{label}}}" if "." in label else f"${label}$"
 
 
@@ -314,20 +314,20 @@ def play(seed: int, script: str) -> list:
         result = do(engine, command)
         played.append(command)
         records.append(dict(number=number, command=command, options=options, word=word, result=result,
-                            slip=result if word == "comp" else None, occupied=slots_before + 1,
+                            pebble=result if word == "comp" else None, occupied=slots_before + 1,
                             memory=[s.label for s in engine.memory.values()], coins=engine.stats.coins))
     reveal = engine.reveal()
     true = reveal.true_values
     for record in records:
-        if record["slip"] is not None:
-            slip = record["slip"]
-            record["face"] = int(6 * reveal.rolls[slip.id]) + 1
-            record["mistake"] = slip.id in reveal.errors
-            record["value"] = slip.value
-            record["label"] = slip.label
+        if record["pebble"] is not None:
+            pebble = record["pebble"]
+            record["face"] = int(6 * reveal.rolls[pebble.id]) + 1
+            record["mistake"] = pebble.id in reveal.errors
+            record["value"] = pebble.value
+            record["label"] = pebble.label
             # The die of the rulebook: a mistake on 1 at three occupied slots, on 1, 2, 3 at four.
             if record["mistake"] != (record["face"] <= (1 if record["occupied"] <= 3 else 3)):
-                fail(f"the roll of {slip.label} does not agree with the rule of the die")
+                fail(f"the roll of {pebble.label} does not agree with the rule of the die")
     if not engine.stats.won or true["F"] != 17:
         fail("a round does not reach the goal")
     return records
@@ -342,17 +342,17 @@ def annotate(record: dict, note: dict) -> str:
              f"the legal moves are {sorted(options - {command})}")
     if record["word"] == "insp" and note.get("says") is not record["result"]:
         fail(f"move {record['number']}: the inspector's answer is not the one in the note")
-    memory = ", ".join(tex_slip(label) for label in record["memory"])
+    memory = ", ".join(tex_pebble(label) for label in record["memory"])
     coins = f"{record['coins']} coin" + ("" if record["coins"] == 1 else "s")
     where = f"Memory: {memory} \\textbar{{}} {coins}"
     if record["word"] == "store":
-        where = f"Library gains {tex_slip(record['result'].label)} \\textbar{{}} {coins}"
-    if record["word"] == "open":
+        where = f"Library gains {tex_pebble(record['result'].label)} \\textbar{{}} {coins}"
+    if record["word"] == "submit":
         where = f"The goal is reached \\textbar{{}} {coins}"
     lines = [f"\\amove{{{record['number']}. {name(command)}{note.get('mark', '')}}}{{{where}}}", note["why"]]
-    if record["slip"] is not None:
+    if record["pebble"] is not None:
         verdict = "a mistake" if record["mistake"] else "no mistake"
-        behind = f"roll {record['face']}, {verdict}, {tex_slip(record['label'])} $= {record['value']}$."
+        behind = f"roll {record['face']}, {verdict}, {tex_pebble(record['label'])} $= {record['value']}$."
         if note.get("screen"):
             behind += " " + note["screen"]
         lines[-1] += f" \\behind{{{behind}}}"
@@ -373,7 +373,7 @@ def build() -> str:
     # What the text between the rounds says, checked against the engine.
     same_options(r2, r1, [(i, i) for i in (1, 2, 3)] + [(i, i - 3) for i in range(8, 21)])
     same_options(r3, r1, [(i, i) for i in (1, 2, 3, 4)])
-    faces = lambda records: {r["label"]: r["face"] for r in records if r["slip"] is not None}  # noqa: E731
+    faces = lambda records: {r["label"]: r["face"] for r in records if r["pebble"] is not None}  # noqa: E731
     if faces(r1) != {"D.1": 5, "E.1": 4, "F.1": 3} or faces(r3) != faces(r1):
         fail(f"the dice of Rounds 1 and 3 are {faces(r1)} and {faces(r3)}")
     if faces(r2) != {"D.1": 1, "D.2": 5, "E.1": 2, "F.1": 3}:

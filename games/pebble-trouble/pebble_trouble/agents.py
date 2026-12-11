@@ -1,7 +1,7 @@
 """Automatic players of Pebble Trouble, and the plans they follow.
 
-Version 2.2. A player is handed a ``PlayerView``: the moves, and what the
-screen shows. It cannot read a number on a slip, the seed or the die.
+Version 2.3. A player is handed a ``PlayerView``: the moves, and what the
+screen shows. It cannot read a number on a pebble, the seed or the die.
 
 The planner and the players for tree boards (the Enchanted Forest) are Neon's:
 ``plan_tree`` is the dynamic program of Proposition 8.5(c), ``greedy_tree_cut``
@@ -28,7 +28,7 @@ from typing import Dict, Iterable, List, NamedTuple, Optional, Set, Tuple, Union
 
 from .boards import Board
 from .engine import GameEngine, GameStats
-from .player import PlayerView, SlipView
+from .player import PlayerView, PebbleView
 
 DEFAULT_MAX_ATTEMPTS = 60
 _TIE = 1e-12  # relative tolerance for "equally good" in the path and tree planners
@@ -68,7 +68,7 @@ def compute_verified(view: PlayerView, node: str, max_attempts: int = DEFAULT_MA
     return False
 
 
-_SURE = "Opens the chest with probability one under unlimited retries; gives up if one step is rejected 60 times."
+_SURE = "Reaches the goal with probability one under unlimited retries; gives up if one step is rejected 60 times."
 
 
 # ----------------------------------------------------------------- classic board
@@ -99,7 +99,7 @@ class Classic3SlotAgent(Agent):
         if not compute_verified(view, "F", cap):
             return
         view.store("F")
-        view.open_chest()
+        view.submit()
 
 
 class Classic4SlotAgent(Agent):
@@ -129,12 +129,12 @@ class Classic4SlotAgent(Agent):
         if not compute_verified(view, "F", cap):
             return
         view.store("F")
-        view.open_chest()
+        view.submit()
 
 
 class ClassicGamblerAgent(Agent):
     name = "gambler-3"
-    description = "Example 2.3: 3 slots and no inspections. Always 9 coins, opens the chest 125/216 = 57.9% of the time."
+    description = "Example 2.3: 3 slots and no inspections. Always 9 coins, reaches the goal 125/216 = 57.9% of the time."
 
     def run(self, view: PlayerView) -> None:
         view.load("A")
@@ -152,12 +152,12 @@ class ClassicGamblerAgent(Agent):
         view.load("D")
         view.compute("F")
         view.store("F")
-        view.open_chest()
+        view.submit()
 
 
 class Classic4SlotGamblerAgent(Agent):
     name = "gambler-4"
-    description = "Example 2.3: 4 slots and no inspections. Always 7 coins, opens the chest 25/72 = 34.7% of the time."
+    description = "Example 2.3: 4 slots and no inspections. Always 7 coins, reaches the goal 25/72 = 34.7% of the time."
 
     def run(self, view: PlayerView) -> None:
         view.load("A")
@@ -172,7 +172,7 @@ class Classic4SlotGamblerAgent(Agent):
 
         view.compute("F")
         view.store("F")
-        view.open_chest()
+        view.submit()
 
 
 # ------------------------------------------------------------------- any board
@@ -202,14 +202,14 @@ class VerifiedAgent(Agent):
                 return
             view.store(step)
         final = view.certified_record(board.output)
-        view.open_chest(final.version if final else None)
+        view.submit(final.version if final else None)
 
 
 class TrustingAgent(Agent):
-    """The same play without the inspector: every slip is trusted. For any board."""
+    """The same play without the inspector: every pebble is trusted. For any board."""
 
     name = "trusting"
-    description = "For each step, load its premises, compute, store. No inspections: every slip is trusted."
+    description = "For each step, load its premises, compute, store. No inspections: every pebble is trusted."
 
     def run(self, view: PlayerView) -> None:
         board = view.board
@@ -220,7 +220,7 @@ class TrustingAgent(Agent):
                 view.load(pred)
             view.compute(step)
             view.store(step)
-        view.open_chest()
+        view.submit()
 
 
 # ------------------------------------------------------------------ path boards
@@ -419,7 +419,7 @@ class RoadAgent(Agent):
                 view.give_up(f"the block ending at {nodes[target]} was rejected {self.max_attempts} times")
                 return
             pos = target
-        view.open_chest(view.certified_record(board.output).version)
+        view.submit(view.certified_record(board.output).version)
 
 
 # ------------------------------------------------------------------ tree boards
@@ -689,8 +689,8 @@ def plan_tree(board: Board) -> TreePlan:
     )
 
 
-def evaluate_block(view: PlayerView, root: str, block_nodes: Set[str]) -> SlipView:
-    """Evaluate a tree block ending at `root` from certified boundary slips in the library.
+def evaluate_block(view: PlayerView, root: str, block_nodes: Set[str]) -> PebbleView:
+    """Evaluate a tree block ending at `root` from certified boundary pebbles in the library.
 
     Expects `view.memory` to be empty on entry and leaves only `root` in memory.
     The premises of a step are evaluated in the order of Sethi and Ullman, the
@@ -698,7 +698,7 @@ def evaluate_block(view: PlayerView, root: str, block_nodes: Set[str]) -> SlipVi
     whenever it fits in `board.capacity` (Example 3.2: h + 2 slots for a
     complete binary tree of height h). Where it does not fit, the premises of a
     step are finished one at a time, stored, forgotten and loaded again by
-    version. These slips in the library are not certified, and they are not
+    version. These pebbles in the library are not certified, and they are not
     used again after the block.
 
     The work is done with a list of pending actions and not by recursion, so
@@ -721,10 +721,10 @@ def evaluate_block(view: PlayerView, root: str, block_nodes: Set[str]) -> SlipVi
     def load_certified(node: str) -> None:
         rec = view.certified_record(node)
         if rec is None:
-            raise ValueError(f"Boundary vertex '{node}' has no certified slip in the library.")
+            raise ValueError(f"Boundary vertex '{node}' has no certified pebble in the library.")
         view.load(node, rec.version)
 
-    saved: Dict[str, int] = {}          # step stored during this block -> version of its slip
+    saved: Dict[str, int] = {}          # step stored during this block -> version of its pebble
     pending: List[Tuple[str, str]] = [("visit", root)]
     while pending:
         action, node = pending.pop()
@@ -830,7 +830,7 @@ class TreeAgent(Agent):
             else:
                 view.give_up(f"the block ending at {root} was rejected {self.max_attempts} times")
                 return
-        view.open_chest(view.certified_record(board.output).version)
+        view.submit(view.certified_record(board.output).version)
 
 
 def _greedy_threshold_hint(board: Board) -> int:

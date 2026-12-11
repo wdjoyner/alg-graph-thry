@@ -12,13 +12,15 @@ full, and only a paid inspector can tell.
 - **Referees of version 2:** ChatGPT, and Claude (a self-review), December 9, 2026.
 - **Editor:** David Joyner.
 
-**Current version: version 2.2 (December 9, 2026).** Version 2 made the
+**Current version: version 2.3 (December 11, 2026).** Version 2 made the
 changes that the three referee reports on version 1 asked for
 ([`revision-log-v2.md`](revision-log-v2.md)). Version 2.1 made the minor
 revisions that the two reports on version 2 asked for
 ([`revision-log-v2.1.md`](revision-log-v2.1.md)). Version 2.2 adds Neon's
-Enchanted Forest ([`revision-log-v2.2.md`](revision-log-v2.2.md)). Versions
-2.1 and 2.2 have not been refereed. Versions 1 and 2 are kept unchanged in
+Enchanted Forest ([`revision-log-v2.2.md`](revision-log-v2.2.md)). Version
+2.3 changes no rule: the program now speaks the rulebook's words
+([`revision-log-v2.3.md`](revision-log-v2.3.md)). Versions 2.1 to 2.3 have
+not been refereed. Versions 1 and 2 are kept unchanged in
 `original/`.
 
 ## Play in a browser
@@ -29,8 +31,7 @@ https://wdjoyner.github.io/alg-graph-thry/games/pebble-trouble/web/
 package, unchanged, in the browser with [Pyodide](https://pyodide.org), so
 the rules, the dice for a given seed and the autopsy after the game are the
 same as on the command line. Only [`web/pebble_web.py`](web/pebble_web.py),
-a thin layer between the page and the engine, is new. It also turns the
-program's words into the rulebook's: pebble, goal, Submit. All five boards
+a thin layer between the page and the engine, is new. All five boards
 are there, with the three ways of showing pebbles, a seed for repeatable
 dice, and the comparison with the computer players at the end. To try it
 locally, run `python3 -m http.server` at the top of the repository and open
@@ -42,12 +43,12 @@ does not work, because the page fetches the package's files.
 ### A first game: the apprentice's board
 
 Before the real board, one step. A = 2 and B = 3 are in the library, and
-C = A + B opens the chest. The apprentice loads A and B (2 coins) and computes
+C = A + B reaches the goal. The apprentice loads A and B (2 coins) and computes
 C (1 coin). The pebble lies face down, and one time in six it is wrong. Now the
-only decision of the game: store the pebble and try the chest (4 coins in all,
-and the chest opens 5 times in 6), or pay the inspector 2 coins first, and
-compute again if he rejects it (6.6 coins on average, and the chest is sure
-to open). Everything below is this decision, made several times, with a memory
+only decision of the game: store the pebble and submit it (4 coins in all,
+and the goal is reached 5 times in 6), or pay the inspector 2 coins first, and
+compute again if he rejects it (6.6 coins on average, and the goal is sure
+to be reached). Everything below is this decision, made several times, with a memory
 that gets crowded.
 
 ```bash
@@ -57,7 +58,7 @@ python3 -m pebble_trouble --board apprentice
 ### The board
 
 ```
-        F = D + E          the chest opens with F
+        F = D + E          F is the goal
        /         \
    D = A + B   E = B x C
    /     \     /     \
@@ -66,7 +67,7 @@ python3 -m pebble_trouble --board apprentice
 
 The pebbler knows A = 2, B = 3 and C = 4 and must work out D, then E, then F.
 So D = 5, E = 12 and F = 17. The pebbler wins by storing the right F and
-opening the chest.
+submitting it.
 
 ### Memory and library
 
@@ -79,23 +80,23 @@ opening the chest.
 | Move | Coins | What it does |
 |---|---|---|
 | `load`   | 1 | Copies a pebble from the library into a free slot. |
-| `comp`   | 1 | Works out a step. Its premises must be in memory, and a slot must be free for the result. The dungeon master rolls a die in secret. |
+| `comp`   | 1 | Works out a step. Its premises must be in memory, and a slot must be free for the result. The inspector rolls a die in secret. |
 | `insp`   | 2 | Asks the inspector whether a step was worked out correctly. The pebbles it was worked out from must still be in memory. The inspector always tells the truth. |
 | `store`  | 1 | Copies a pebble from memory into the library. |
 | `forget` | 0 | Empties a slot. |
-| `open`   | 0 | Tries the chest with the stored F. This ends the game. |
+| `submit` | 0 | Submits the stored F. This ends the game. |
 
 An illegal move costs nothing and changes nothing.
 
 ### The forgetful pebbler rule
 
-At each `comp` the dungeon master rolls a die. Count the filled slots,
+At each `comp` the inspector rolls a die. Count the filled slots,
 including the one the new pebble will take.
 
 - **3 slots or fewer:** a roll of 1 is an error (probability 1/6).
 - **4 slots:** a roll of 1, 2 or 3 is an error (probability 1/2).
 
-On an error the dungeon master writes one more than the right result. Nobody
+On an error the inspector writes one more than the right result. Nobody
 tells the pebbler.
 
 ### The sealed pebble rule
@@ -127,9 +128,9 @@ the difference between the last two rows.
 
 ### Scoring
 
-The chest opens if the stored F is right. In a single game the pebbler who
+The goal is reached if the stored F is right. In a single game the pebbler who
 opens it with the fewest coins wins. A careless pebbler can win a single game
-by luck, so the paper proposes a tournament of ten rounds, ranked by chests
+by luck, so the paper proposes a tournament of ten rounds, ranked by goals
 opened and then by average coins (Example 2.3).
 
 ### At a table
@@ -137,18 +138,10 @@ opened and then by average coins (Example 2.3).
 The classic board can be played with a die, labeled tokens and a notebook, by
 two players.
 [`docs/rules-of-the-pebble-trouble-game.pdf`](docs/rules-of-the-pebble-trouble-game.pdf)
-is the rulebook for that, thirteen pages to print. It tells the game without
-the story, in the words of pebble games. The differences that remain:
-
-| This README and the program | The rulebook |
-|---|---|
-| dungeon master and inspector | Inspector (one player does both) |
-| treasure chest | the goal, F |
-| `open` | Submit |
-
-This README uses the rulebook's words pebbler and pebble. The program's
-own messages say slip for pebble. The web version (`web/`) uses the
-rulebook's words throughout.
+is the rulebook for that, thirteen pages to print. The rulebook, this
+README, the program and the web version all use the same words: the
+pebbler, the inspector (who also rolls the die), pebbles, the goal, and
+Submit.
 
 The rulebook's Section 10 sets the game on one chessboard, shared by the two players:
 the white half is the pebbler's, and the black half is the inspector's, behind
@@ -175,7 +168,7 @@ and the root R from B1 and B2. That is seven steps.
 ```
   I1, I2 -> A1   |   I3, I4 -> A2   |   I5, I6 -> A3   |   I7, I8 -> A4
   A1, A2 -> B1   |   A3, A4 -> B2
-  B1, B2 -> R (chest)
+  B1, B2 -> R (goal)
 ```
 
 Every compute fails with probability 1/6, loads and stores are free, and the
@@ -201,7 +194,7 @@ There are two forests.
 
 Two pebblers play the classic board with the same dice (seed 30). Every
 column of the tables but the last is what a pebbler sees. The last column is
-what only the dungeon master knows. To play these
+what only the inspector knows. To play these
 games yourself, add `--seed 30` and type the moves. The tables come from real
 play: `python3 scripts/readme_example.py` prints them.
 
@@ -210,7 +203,7 @@ play: `python3 scripts/readme_example.py` prints them.
 The plan: compute D and store it, compute E, bring D back, compute F, and have
 only the last step inspected.
 
-| # | Move | Cost | Coins | Memory after the move | The dungeon master says | Behind the screen |
+| # | Move | Cost | Coins | Memory after the move | The inspector says | Behind the screen |
 |---|---|---|---|---|---|---|
 | 1 | `load A` | 1 | 1 | A |  |  |
 | 2 | `load B` | 1 | 2 | A, B |  |  |
@@ -226,7 +219,7 @@ only the last step inspected.
 | 12 | `comp F` | 1 | 8 | E.1 (unchecked), D.1 (unchecked), F.1 (unchecked) | F.1 lies face down | die shows 3: no error. F.1 = 18 (should be 17) |
 | 13 | `insp F` | 2 | 10 | E.1 (unchecked), D.1 (unchecked), F.1 (step accepted) | **accepts** the step F.1 |  |
 | 14 | `store F` | 1 | 11 | E.1 (unchecked), D.1 (unchecked), F.1 (step accepted) |  |  |
-| 15 | `open` | 0 | 11 | E.1 (unchecked), D.1 (unchecked), F.1 (step accepted) | the chest **stays shut** | F.1 = 18; the chest needs 17 |
+| 15 | `submit` | 0 | 11 | E.1 (unchecked), D.1 (unchecked), F.1 (step accepted) | the goal is **not reached** | F.1 = 18; the goal needs 17 |
 
 What happened, move by move:
 
@@ -241,8 +234,8 @@ What happened, move by move:
 - **Move 13.** The inspector is asked about F and truthfully accepts the step.
   The screen says "step accepted", not "certified", because D.1 and E.1 were
   never checked.
-- **Moves 14 and 15.** The pebbler stores F.1 and tries the chest. 11 coins, no
-  chest.
+- **Moves 14 and 15.** The pebbler stores F.1 and submits it. 11 coins, and
+  the goal is not reached.
 
 The inspection at move 13 was wasted. Only an inspection of D at move 4,
 while A and B were still in memory, could have caught the error. This is
@@ -253,7 +246,7 @@ Example 2.1 of the paper.
 The plan: inspect every step as soon as it is computed, and build only on
 certified pebbles.
 
-| # | Move | Cost | Coins | Memory after the move | The dungeon master says | Behind the screen |
+| # | Move | Cost | Coins | Memory after the move | The inspector says | Behind the screen |
 |---|---|---|---|---|---|---|
 | 1 | `load A` | 1 | 1 | A |  |  |
 | 2 | `load B` | 1 | 2 | A, B |  |  |
@@ -274,7 +267,7 @@ certified pebbles.
 | 17 | `comp F` | 1 | 15 | E.1 (certified), D.2 (certified), F.1 (unchecked) | F.1 lies face down | die shows 3: no error. F.1 = 17 |
 | 18 | `insp F` | 2 | 17 | E.1 (certified), D.2 (certified), F.1 (certified) | **accepts** the step F.1 |  |
 | 19 | `store F` | 1 | 18 | E.1 (certified), D.2 (certified), F.1 (certified) |  |  |
-| 20 | `open` | 0 | 18 | E.1 (certified), D.2 (certified), F.1 (certified) | the chest **opens** | F.1 = 17; the chest needs 17 |
+| 20 | `submit` | 0 | 18 | E.1 (certified), D.2 (certified), F.1 (certified) | the goal is **reached** | F.1 = 17; the goal needs 17 |
 
 What happened:
 
@@ -287,10 +280,10 @@ What happened:
 - **Moves 8 to 15.** D.2 is stored, and E is computed at three slots and
   certified. The die for E.1 is the 2 of Game 1.
 - **Moves 16 to 20.** D.2 comes back, F is computed and accepted, and now both
-  of its premises are certified, so F.1 is certified. The chest opens for 18
+  of its premises are certified, so F.1 is certified. The goal is reached for 18
   coins.
 
-The careful pebbler paid 7 coins more and opened the chest. Without the
+The careful pebbler paid 7 coins more and reached the goal. Without the
 rejection the same play costs 15 coins. On average it costs 16.8 coins,
 because each step with its inspection costs 3 coins and succeeds with
 probability 5/6, which is 3.6 coins a step (Example 2.2).
@@ -324,7 +317,7 @@ Commands during a game. Several can go on one line, separated by `;`.
 | `insp D` | `i D` | ask the inspector about the D in memory |
 | `store D` | `s D` | store the D in memory |
 | `forget D` | `f D` | empty the slot of D |
-| `open` | `o` | try the chest with a certified F if one is stored, otherwise the newest; `open F.2` names a pebble |
+| `submit` | `o` | submit a certified F if one is stored, otherwise the newest; `submit F.2` names a pebble; `open` works too |
 | `step 3` | | on the Long Road: three times, compute the next step and forget the one before |
 | `block B1` | `b B1` | in the forest: with an empty memory, work out B1 from the certified values below it, and leave it in memory |
 | `library` | `lib` | every pebble in the library; `library D` for the stored pebbles of D |
@@ -342,7 +335,7 @@ l A; l B; c D; i D
 f D; c D; i D
 s D; f A; f D; l C; c E; i E
 f B; f C; l D; c F; i F
-s F; open
+s F; submit
 ```
 
 The best play in the forest, if the inspector accepts everything:
@@ -350,13 +343,13 @@ The best play in the forest, if the inspector accepts everything:
 ```
 b B1; i B1; s B1; f B1
 b B2; i B2; s B2; f B2
-b R; i R; s R; open
+b R; i R; s R; submit
 ```
 
 After a rejection, forget the value and type the same `block` again.
 
 After a game the program turns the pebbles over: where the die failed, how a
-wrong value reached the chest, and how the automatic players fared with the
+wrong value reached the goal, and how the automatic players fared with the
 same dice.
 
 **What a pebble shows** (`--show`):
@@ -380,7 +373,7 @@ two games above show.
 
 ## The automatic players
 
-| Board | Player | Expected coins | Chests opened |
+| Board | Player | Expected coins | Goals reached |
 |---|---|---|---|
 | apprentice | `trusting`: no inspection | 4 | 5/6 = 83.3% |
 | apprentice | `step-by-step`: inspect, and compute again after a rejection | 6.6 | sure |
@@ -428,7 +421,7 @@ on the first three boards and 50,000 on the forests
   of the paper. In the XOR forest the planner does not apply, because errors mask one
   another, and the costs come from the exact chance that a block has an even
   number of errors.
-- On the classic board no play that is certain to open the chest with sealed
+- On the classic board no play that is certain to reach the goal with sealed
   pebbles has expected cost below 16.8, whatever it does after a rejection.
   [`least-cost-classic-board.md`](least-cost-classic-board.md) has a proof,
   which has not been refereed, and two computations that agree with it.
@@ -471,8 +464,9 @@ blind display shows nothing but the inspector's answers.
 
 Version 2.1 answers the two referee reports on version 2. Version 2.2 adds
 the Enchanted Forest, written by Neon and integrated by Claude, who checked it
-and changed it in the ways listed in `revision-log-v2.2.md`. Neither version
-has been refereed.
+and changed it in the ways listed in `revision-log-v2.2.md`. Version 2.3
+renames the program's words to the rulebook's (`revision-log-v2.3.md`). None
+of these versions has been refereed.
 
 One agreed change lies outside this folder. Both referees of version 2 would
 widen Remark 7.9 of the paper, so that a pebble accepted before its premises

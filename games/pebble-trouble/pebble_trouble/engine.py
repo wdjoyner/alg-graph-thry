@@ -1,15 +1,15 @@
-"""The dungeon master of Pebble Trouble: the rules, the die and the inspector.
+"""The engine of Pebble Trouble: the rules, the die and the inspector.
 
 Version 2.1. What changed from version 1 is in revision-log-v2.md, and what
 changed from version 2 in revision-log-v2.1.md. The main points:
 
-* Every value is a *slip* with an identity, such as ``D.2`` for the second
-  compute of D. A slip remembers which slips it was computed from. This is the
+* Every value is a *pebble* with an identity, such as ``D.2`` for the second
+  compute of D. A pebble remembers which pebbles it was computed from. This is the
   record of Remark 7.9 of the paper.
-* The library keeps every slip stored in it and overwrites nothing
+* The library keeps every pebble stored in it and overwrites nothing
   (assumption (A1)).
-* The inspector's word belongs to a slip, not to a vertex. A slip is
-  *certified* if it is an input, or if its step was accepted and all the slips
+* The inspector's word belongs to a pebble, not to a vertex. A pebble is
+  *certified* if it is an input, or if its step was accepted and all the pebbles
   it was computed from are certified. An accepted step with an uncertified
   premise is only "step accepted".
 * The die for a compute depends on the seed, the vertex and the number of the
@@ -26,7 +26,7 @@ from typing import Dict, List, Optional, Set, Tuple
 
 from .boards import Board
 
-SlipId = Tuple[str, int]  # (vertex, version); version 0 is an input
+PebbleId = Tuple[str, int]  # (vertex, version); version 0 is an input
 
 DISPLAY_MODES = ("blind", "sigil", "plain")
 
@@ -36,16 +36,16 @@ class IllegalMoveError(ValueError):
 
 
 @dataclass(frozen=True)
-class Slip:
+class Pebble:
     """A value with an identity. The number lies face down unless the display shows it."""
 
     node: str
     version: int
     value: int
-    premises: Tuple[SlipId, ...] = ()
+    premises: Tuple[PebbleId, ...] = ()
 
     @property
-    def id(self) -> SlipId:
+    def id(self) -> PebbleId:
         return (self.node, self.version)
 
     @property
@@ -53,8 +53,8 @@ class Slip:
         return self.node if self.version == 0 else f"{self.node}.{self.version}"
 
 
-def label_of(slip_id: SlipId) -> str:
-    node, version = slip_id
+def label_of(pebble_id: PebbleId) -> str:
+    node, version = pebble_id
     return node if version == 0 else f"{node}.{version}"
 
 
@@ -63,7 +63,7 @@ class MoveRecord:
     """One move, as the player saw it. It holds nothing that was hidden."""
 
     action: str
-    slip: Optional[SlipId]
+    pebble: Optional[PebbleId]
     cost: int
     occupancy_after: int
     note: str = ""
@@ -71,7 +71,7 @@ class MoveRecord:
 
     @property
     def node(self) -> Optional[str]:
-        return self.slip[0] if self.slip else None
+        return self.pebble[0] if self.pebble else None
 
 
 @dataclass
@@ -96,13 +96,13 @@ class GameStats:
 
 @dataclass(frozen=True)
 class Reveal:
-    """What the dungeon master knew. Available only when the game is over."""
+    """What the inspector knew. Available only when the game is over."""
 
     seed: int
     true_values: Dict[str, int]
-    errors: Tuple[SlipId, ...]          # slips at whose compute the die failed
-    error_rates: Dict[SlipId, float]    # the error rate at each compute
-    rolls: Dict[SlipId, float]          # the die at each compute, a number in [0, 1)
+    errors: Tuple[PebbleId, ...]          # pebbles at whose compute the die failed
+    error_rates: Dict[PebbleId, float]    # the error rate at each compute
+    rolls: Dict[PebbleId, float]          # the die at each compute, a number in [0, 1)
 
 
 class GameEngine:
@@ -116,26 +116,26 @@ class GameEngine:
         self._marks: Dict[Tuple[str, int], str] = {}
         self._marks_used: Dict[str, Set[str]] = {}
 
-        # Every slip ever made, by identity.
-        self.slips: Dict[SlipId, Slip] = {}
-        # The library (blue pebbles): for each vertex, every slip stored, oldest first.
-        self.library: Dict[str, List[Slip]] = {}
-        # The memory (red pebbles): at most one slip per vertex.
-        self.memory: Dict[str, Slip] = {}
+        # Every pebble ever made, by identity.
+        self.pebbles: Dict[PebbleId, Pebble] = {}
+        # The library (blue pebbles): for each vertex, every pebble stored, oldest first.
+        self.library: Dict[str, List[Pebble]] = {}
+        # The memory (red pebbles): at most one pebble per vertex.
+        self.memory: Dict[str, Pebble] = {}
         for node, value in board.inputs.items():
-            slip = Slip(node, 0, value)
-            self.slips[slip.id] = slip
-            self.library[node] = [slip]
+            pebble = Pebble(node, 0, value)
+            self.pebbles[pebble.id] = pebble
+            self.library[node] = [pebble]
 
         self._attempts: Dict[str, int] = {}
-        self._accepted: Set[SlipId] = set()     # local inspector accepted the step
-        self._verified: Set[SlipId] = set()     # end-to-end inspector accepted the value
-        self._rejected: Set[SlipId] = set()
-        self._erred: Set[SlipId] = set()        # hidden until the game is over
-        self._caught: Set[SlipId] = set()
-        self._certified: Set[SlipId] = set()    # a slip, once certified, stays certified
-        self._rates: Dict[SlipId, float] = {}
-        self._rolls: Dict[SlipId, float] = {}
+        self._accepted: Set[PebbleId] = set()     # local inspector accepted the step
+        self._verified: Set[PebbleId] = set()     # end-to-end inspector accepted the value
+        self._rejected: Set[PebbleId] = set()
+        self._erred: Set[PebbleId] = set()        # hidden until the game is over
+        self._caught: Set[PebbleId] = set()
+        self._certified: Set[PebbleId] = set()    # a pebble, once certified, stays certified
+        self._rates: Dict[PebbleId, float] = {}
+        self._rolls: Dict[PebbleId, float] = {}
 
         self.stats = GameStats()
         self.history: List[MoveRecord] = []
@@ -153,24 +153,24 @@ class GameEngine:
         return (int.from_bytes(hashlib.sha256(key).digest()[:7], "big") >> 3) / 2**53
 
     # ---------------------------------------------------------------- display
-    def format_value(self, slip: Slip, mode: str = "blind") -> str:
-        """The face of a slip: nothing, a sigil, or the number.
+    def format_value(self, pebble: Pebble, mode: str = "blind") -> str:
+        """The face of a pebble: nothing, a sigil, or the number.
 
-        Two slips of the same vertex have the same sigil exactly when their
+        Two pebbles of the same vertex have the same sigil exactly when their
         values are equal. This is exact: the engine keeps a table of the marks
         it has given out at each vertex and never gives one mark to two
         values. Sigils of different vertices tell nothing about each other,
         and no sigil tells anything about the dice.
         """
         if mode == "plain":
-            return str(slip.value)
+            return str(pebble.value)
         if mode == "sigil":
-            key = (slip.node, slip.value)
+            key = (pebble.node, pebble.value)
             if key not in self._marks:
-                used = self._marks_used.setdefault(slip.node, set())
+                used = self._marks_used.setdefault(pebble.node, set())
                 counter = 0
                 while True:
-                    text = f"{self._mark_salt}:{slip.node}:{slip.value}:{counter}"
+                    text = f"{self._mark_salt}:{pebble.node}:{pebble.value}:{counter}"
                     mark = "#" + hashlib.sha256(text.encode()).hexdigest()[:4]
                     if mark not in used:
                         break
@@ -186,7 +186,7 @@ class GameEngine:
         return self.board.noise_fn(len(self.memory) + 1)
 
     # ----------------------------------------------------------------- status
-    def is_certified(self, slip_id: SlipId) -> bool:
+    def is_certified(self, pebble_id: PebbleId) -> bool:
         """An input, or an accepted step all of whose premises are certified.
 
         Remark 7.9 of the paper asks that the premises be certified when the
@@ -194,14 +194,14 @@ class GameEngine:
         certified as soon as its premises are. With an inspector that never
         errs this is sound, because a right step from right premises is right.
 
-        A certified slip stays certified, so positive answers are kept. A
+        A certified pebble stays certified, so positive answers are kept. A
         negative answer may change later and is remembered only within one
-        call. The search is a loop, not a recursion, and visits each slip once.
+        call. The search is a loop, not a recursion, and visits each pebble once.
         """
-        if slip_id in self._certified:
+        if pebble_id in self._certified:
             return True
-        not_now: Set[SlipId] = set()
-        stack = [slip_id]
+        not_now: Set[PebbleId] = set()
+        stack = [pebble_id]
         while stack:
             sid = stack[-1]
             if sid in self._certified or sid in not_now:
@@ -213,7 +213,7 @@ class GameEngine:
                 not_now.add(sid)
                 stack.pop()
             else:
-                premises = self.slips[sid].premises
+                premises = self.pebbles[sid].premises
                 if any(p in not_now for p in premises):
                     not_now.add(sid)
                     stack.pop()
@@ -224,25 +224,25 @@ class GameEngine:
                     else:
                         self._certified.add(sid)
                         stack.pop()
-        return slip_id in self._certified
+        return pebble_id in self._certified
 
-    def status(self, slip_id: SlipId) -> str:
+    def status(self, pebble_id: PebbleId) -> str:
         """One of: input, certified, step accepted, rejected, unchecked."""
-        if slip_id[1] == 0:
+        if pebble_id[1] == 0:
             return "input"
-        if slip_id in self._rejected:
+        if pebble_id in self._rejected:
             return "rejected"
-        if self.is_certified(slip_id):
+        if self.is_certified(pebble_id):
             return "certified"
-        if slip_id in self._accepted:
+        if pebble_id in self._accepted:
             return "step accepted"
         return "unchecked"
 
-    def certified_record(self, node: str) -> Optional[Slip]:
-        """The newest certified slip of `node` in the library, if there is one."""
-        for slip in reversed(self.library.get(node, [])):
-            if self.is_certified(slip.id):
-                return slip
+    def certified_record(self, node: str) -> Optional[Pebble]:
+        """The newest certified pebble of `node` in the library, if there is one."""
+        for pebble in reversed(self.library.get(node, [])):
+            if self.is_certified(pebble.id):
+                return pebble
         return None
 
     # ------------------------------------------------------------------ guards
@@ -254,63 +254,63 @@ class GameEngine:
         if node not in self._true_values:
             raise IllegalMoveError(f"Unknown node '{node}'.")
 
-    def _record(self, action: str, slip: Optional[Slip], cost: int, note: str = "",
+    def _record(self, action: str, pebble: Optional[Pebble], cost: int, note: str = "",
                 passed: Optional[bool] = None) -> None:
         self.stats.coins += cost
         self.stats.max_occupancy = max(self.stats.max_occupancy, len(self.memory))
-        self.history.append(MoveRecord(action, slip.id if slip else None, cost, len(self.memory), note, passed))
+        self.history.append(MoveRecord(action, pebble.id if pebble else None, cost, len(self.memory), note, passed))
 
     # ------------------------------------------------------------------- moves
-    def load(self, node: str, version: Optional[int] = None) -> Slip:
-        """Copy a slip from the library into memory: the newest, or the one named."""
+    def load(self, node: str, version: Optional[int] = None) -> Pebble:
+        """Copy a pebble from the library into memory: the newest, or the one named."""
         self._check_active()
         self._validate_node(node)
         records = self.library.get(node, [])
         if not records:
             raise IllegalMoveError(f"'{node}' is not in the library (no blue pebble).")
         if version is None:
-            slip = records[-1]
+            pebble = records[-1]
         else:
             matches = [s for s in records if s.version == version]
             if not matches:
                 have = ", ".join(s.label for s in records)
                 raise IllegalMoveError(f"The library has no {label_of((node, version))}. It has: {have}.")
-            slip = matches[0]
+            pebble = matches[0]
         if node in self.memory:
             raise IllegalMoveError(f"'{node}' is already in memory ({self.memory[node].label}). Forget it first.")
         if len(self.memory) >= self.board.capacity:
             raise IllegalMoveError(f"Memory is full ({self.board.capacity} slots). Forget a pebble first.")
-        self.memory[node] = slip
+        self.memory[node] = pebble
         self.stats.loads += 1
-        self._record("load", slip, self.board.costs.load)
-        return slip
+        self._record("load", pebble, self.board.costs.load)
+        return pebble
 
-    def store(self, node: str) -> Slip:
-        """Add the slip of `node` in memory to the library. Nothing is overwritten."""
+    def store(self, node: str) -> Pebble:
+        """Add the pebble of `node` in memory to the library. Nothing is overwritten."""
         self._check_active()
         self._validate_node(node)
         if node not in self.memory:
             raise IllegalMoveError(f"'{node}' is not in memory (no red pebble).")
-        slip = self.memory[node]
+        pebble = self.memory[node]
         records = self.library.setdefault(node, [])
-        if slip in records:
-            raise IllegalMoveError(f"{slip.label} is already in the library.")
-        records.append(slip)
+        if pebble in records:
+            raise IllegalMoveError(f"{pebble.label} is already in the library.")
+        records.append(pebble)
         self.stats.stores += 1
-        self._record("store", slip, self.board.costs.store)
-        return slip
+        self._record("store", pebble, self.board.costs.store)
+        return pebble
 
-    def forget(self, node: str) -> Slip:
+    def forget(self, node: str) -> Pebble:
         self._check_active()
         self._validate_node(node)
         if node not in self.memory:
             raise IllegalMoveError(f"'{node}' is not in memory.")
-        slip = self.memory.pop(node)
+        pebble = self.memory.pop(node)
         self.stats.forgets += 1
-        self._record("forget", slip, self.board.costs.forget)
-        return slip
+        self._record("forget", pebble, self.board.costs.forget)
+        return pebble
 
-    def compute(self, node: str) -> Slip:
+    def compute(self, node: str) -> Pebble:
         """Work out `node` from its premises in memory. The die is rolled in secret."""
         self._check_active()
         self._validate_node(node)
@@ -334,23 +334,23 @@ class GameEngine:
         right = self.board.ops[node]([self.memory[u].value for u in preds])
         value = self.board.error_perturbation(right) if had_error else right
 
-        slip = Slip(node, attempt, value, tuple(self.memory[u].id for u in preds))
-        self.slips[slip.id] = slip
-        self.memory[node] = slip
-        self._rates[slip.id] = rate
-        self._rolls[slip.id] = roll
+        pebble = Pebble(node, attempt, value, tuple(self.memory[u].id for u in preds))
+        self.pebbles[pebble.id] = pebble
+        self.memory[node] = pebble
+        self._rates[pebble.id] = rate
+        self._rolls[pebble.id] = roll
         if had_error:
-            self._erred.add(slip.id)
+            self._erred.add(pebble.id)
             self.stats.silent_errors += 1
         self.stats.computes += 1
-        self._record("compute", slip, self.board.costs.compute, note=f"p={rate:.3f}")
-        return slip
+        self._record("compute", pebble, self.board.costs.compute, note=f"p={rate:.3f}")
+        return pebble
 
     def inspect(self, node: str) -> bool:
-        """Ask the inspector about the slip of `node` in memory.
+        """Ask the inspector about the pebble of `node` in memory.
 
         The local inspector says whether the step was done correctly. It checks
-        the slip against the very slips it was computed from, and these must
+        the pebble against the very pebbles it was computed from, and these must
         still be in memory. The end-to-end inspector says whether the value is
         correct, and needs nothing else.
         """
@@ -360,43 +360,43 @@ class GameEngine:
             raise IllegalMoveError(f"'{node}' is an input (already trusted).")
         if node not in self.memory:
             raise IllegalMoveError(f"'{node}' must be in memory to inspect it.")
-        slip = self.memory[node]
+        pebble = self.memory[node]
 
         if self.board.verifier_type == "local":
-            for pnode, pversion in slip.premises:
+            for pnode, pversion in pebble.premises:
                 held = self.memory.get(pnode)
                 if held is None:
                     raise IllegalMoveError(
-                        f"The inspector needs the premises of {slip.label} in memory: "
-                        f"{', '.join(label_of(p) for p in slip.premises)}."
+                        f"The inspector needs the premises of {pebble.label} in memory: "
+                        f"{', '.join(label_of(p) for p in pebble.premises)}."
                     )
                 if held.version != pversion:
                     raise IllegalMoveError(
-                        f"{slip.label} was computed from {label_of((pnode, pversion))}, and memory holds "
-                        f"{held.label}. The inspector checks a step only against the slips it was computed from."
+                        f"{pebble.label} was computed from {label_of((pnode, pversion))}, and memory holds "
+                        f"{held.label}. The inspector checks a step only against the pebbles it was computed from."
                     )
-            expected = self.board.ops[node]([self.slips[p].value for p in slip.premises])
-            passed = slip.value == expected
-            newly_caught = {slip.id} if not passed else set()
+            expected = self.board.ops[node]([self.pebbles[p].value for p in pebble.premises])
+            passed = pebble.value == expected
+            newly_caught = {pebble.id} if not passed else set()
         else:
-            passed = slip.value == self._true_values[node]
-            newly_caught = self._erroneous_ancestors(slip.id) if not passed else set()
+            passed = pebble.value == self._true_values[node]
+            newly_caught = self._erroneous_ancestors(pebble.id) if not passed else set()
 
         self.stats.inspections += 1
         if passed:
-            (self._accepted if self.board.verifier_type == "local" else self._verified).add(slip.id)
+            (self._accepted if self.board.verifier_type == "local" else self._verified).add(pebble.id)
         else:
-            self._rejected.add(slip.id)
+            self._rejected.add(pebble.id)
             self.stats.rejections += 1
             self._caught |= newly_caught & self._erred
             self.stats.errors_caught = len(self._caught)
-        self._record("inspect", slip, self.board.costs.inspect, note="ACCEPTED" if passed else "REJECTED", passed=passed)
+        self._record("inspect", pebble, self.board.costs.inspect, note="ACCEPTED" if passed else "REJECTED", passed=passed)
         return passed
 
-    def _erroneous_ancestors(self, slip_id: SlipId) -> Set[SlipId]:
-        found: Set[SlipId] = set()
-        stack = [slip_id]
-        seen: Set[SlipId] = set()
+    def _erroneous_ancestors(self, pebble_id: PebbleId) -> Set[PebbleId]:
+        found: Set[PebbleId] = set()
+        stack = [pebble_id]
+        seen: Set[PebbleId] = set()
         while stack:
             sid = stack.pop()
             if sid in seen:
@@ -404,12 +404,12 @@ class GameEngine:
             seen.add(sid)
             if sid in self._erred:
                 found.add(sid)
-            stack.extend(self.slips[sid].premises)
+            stack.extend(self.pebbles[sid].premises)
         return found
 
     # --------------------------------------------------------------- the end
-    def chest_candidate(self, version: Optional[int] = None) -> Slip:
-        """The stored output that `open_chest` would try.
+    def submit_candidate(self, version: Optional[int] = None) -> Pebble:
+        """The stored output that `submit` would try.
 
         The one named, if a version is given. Otherwise the newest certified
         one, and if none is certified, the newest.
@@ -418,26 +418,26 @@ class GameEngine:
         records = [s for s in self.library.get(out, []) if version is None or s.version == version]
         if not records:
             what = out if version is None else label_of((out, version))
-            raise IllegalMoveError(f"Store '{what}' in the library before opening the chest.")
+            raise IllegalMoveError(f"Store '{what}' in the library before submitting.")
         if version is None:
             certified = [s for s in records if self.is_certified(s.id)]
             if certified:
                 return certified[-1]
         return records[-1]
 
-    def open_chest(self, version: Optional[int] = None) -> bool:
-        """Try the chest with a stored output (see `chest_candidate`). This ends the game."""
+    def submit(self, version: Optional[int] = None) -> bool:
+        """Try the goal with a stored output (see `submit_candidate`). This ends the game."""
         self._check_active()
         out = self.board.output
-        slip = self.chest_candidate(version)
-        won = slip.value == self._true_values[out]
+        pebble = self.submit_candidate(version)
+        won = pebble.value == self._true_values[out]
         self.finished = True
         self.stats.won = won
-        self._record("open", slip, 0, note="WIN" if won else "BUST (wrong output)")
+        self._record("submit", pebble, 0, note="WIN" if won else "BUST (wrong value submitted)")
         return won
 
     def give_up(self, reason: str = "") -> None:
-        """End the game without opening the chest. It counts as a loss, and says so."""
+        """End the game without submitting. It counts as a loss, and says so."""
         self._check_active()
         self.finished = True
         self.stats.won = False
@@ -445,9 +445,9 @@ class GameEngine:
         self._record("give up", None, 0, note=reason)
 
     def reveal(self) -> Reveal:
-        """Turn the slips over. Only after the game."""
+        """Turn the pebbles over. Only after the game."""
         if not self.finished:
-            raise IllegalMoveError("The slips stay face down until the game is over.")
+            raise IllegalMoveError("The pebbles stay face down until the game is over.")
         return Reveal(
             seed=self.seed,
             true_values=dict(self._true_values),
@@ -456,8 +456,8 @@ class GameEngine:
             rolls=dict(self._rolls),
         )
 
-    def _attempt_order(self, slip_id: SlipId) -> int:
+    def _attempt_order(self, pebble_id: PebbleId) -> int:
         for index, record in enumerate(self.history):
-            if record.action == "compute" and record.slip == slip_id:
+            if record.action == "compute" and record.pebble == pebble_id:
                 return index
         return len(self.history)
