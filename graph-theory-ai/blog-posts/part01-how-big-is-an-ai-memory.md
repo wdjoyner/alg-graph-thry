@@ -231,7 +231,7 @@ Adam and Eve will return to this idea when they investigate attention, graph the
 
 **Cost 3: Computation.** This is where the mathematics gets interesting.
 
-In the most common design, an AI's *attention* step compares each token with itself and with every earlier token. So token 1 makes 1 comparison, token 2 makes 2, and so on. With $n$ tokens, the total is
+In the standard design of today's language models, an AI's *attention* step compares each token with itself and with every earlier token. So token 1 makes 1 comparison, token 2 makes 2, and so on. With $n$ tokens, the total is
 
 $$1 + 2 + 3 + \cdots + n.$$
 
