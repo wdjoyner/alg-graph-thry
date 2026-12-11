@@ -242,7 +242,7 @@ $$g\geq\ln n.$$
 
 *Figure 4. Keeping half the weight requires a score advantage that grows like the logarithm of the number of distractions.*
 
-Every tenfold increase in distractions requires about 2.3 more units of score advantage, because $\ln 10 \approx 2.3$. This is logarithmic growth, which is very slow. That is encouraging, but it raises a new question: how can an AI produce such strong, reliable matches efficiently? Part 3 will show that this question is tied to how much computation attention needs.
+Every tenfold increase in distractions requires about 2.3 more units of score advantage, because $\ln 10 \approx 2.3$. This is logarithmic growth, which is very slow. That is encouraging, but it raises a new question: how can an AI produce such strong, reliable matches efficiently? Later posts in the series return to it.
 
 ## 8. Adam and Eve's mathematical notebook
 
