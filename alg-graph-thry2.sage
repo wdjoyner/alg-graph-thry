@@ -186,6 +186,54 @@ modified 2024-06-28: Added convolve_function_with_filter
 
 modified 2024-07-29 to 2025-07-31: Expanded on an example in numerous docstrings, eg, for convolve_function_with_filter
 
+modified 2026-12-11 (bug fixes that keep the calling syntax unchanged; docstring examples
+                     re-run with SageMath 10.8):
+   - is_graph_morphism: with verbose=True, a non-edge image was treated as a vertical
+     edge (False == 0 in Python), so non-morphisms could be reported as morphisms;
+     also checks that f has one value per vertex of Gamma2.
+   - image_of_edge_under_graph_morphism: indexed V1 by vertex labels (failed for
+     graphs not in standard form); image_of_vertex_under_graph_morphism now uses f[0].
+   - weight_at_edge: looked the weight up in Gamma.edges(sort=True) instead of in the
+     edge list w0[0]; wrong weights whenever w0[0] was not sorted (this affected all the
+     weighted functions).
+   - laplacian_vertex/laplacian_edge (and the _matrix aliases) were interchanged.
+   - laplacian_reduced_punctured: deleted the wrong row/column when p or q came after s
+     (so det was not Biggs's (pq||s)); this also affected potential_induced.
+   - zeta_polynomial_graph: degrees were in degree_sequence() (sorted) order, not vertex
+     order, giving wrong answers for non-regular graphs.
+   - potential_induced, number_of_2_trees used an undefined name eo (instead of e0);
+     fund_cycle used an undefined name L; fund_cut_char_fcn used an undefined name U;
+     table_of_local_horizontal_multiplicities used an undefined name V2;
+     smooth_graph_morphism and delete_vertex_graph_morphism used an undefined name f21_0.
+   - smooth_graph modified its input graph and swapped the wrong vertex; rewritten.
+   - Edge-orientation arguments eo may now be given either as [E, e0] or as the plain
+     list e0 (the docstrings used both); tree_component_plus/minus, incidence_matrix_tree,
+     fund_vertex_cut_char_fcn, fund_cycle_char_fcn failed on Sage's EdgesView.
+   - cut_oriented_matrix passed an extra argument to cut_matrix_oriented.
+   - compactify_list: the ordered set S was list(Set(L)), whose order is arbitrary.
+   - plot_walk_in_graph: GraphPlot was not imported.
+   - edge_set_is_a_walk: error-message formatting bug.
+   - quotient_graph_morphism returned a graph (not a list) when there is one orbit.
+   - CL_of_join_of_morphisms took the vertices of Gamma3 from Gamma4.
+   - LC_multipartite_graph(cyclic=True) added the wrap-around edges repeatedly.
+   - find_all_harmonic_graph_morphism: used V2 as the domain list and crashed when
+     out_filename = ""; now prints and returns the list of harmonic maps.
+   - find_cover_graph: now joins fibers by random permutations, so the result is
+     always an r-fold covering.
+   - convolve_function_with_filter dropped the leading term of the filter h.
+   - random_trek called random.random (not defined in Sage); now random().
+   Changes requested by D. Joyner on 2026-12-11 (these change the output):
+   - Covering graphs: lifted_vertex_to_cover, lifted_vertices_to_cover,
+     lifted_edges_to_cover, lifted_graph_to_cover rewritten consistently for the
+     cover with vertex set G x V in which every edge is lifted by one fixed g0 in G
+     (new optional argument g0, default G.gens()[0]); the old inconsistent
+     construction was removed.
+   - potential_induced now returns phi(s), where phi is the potential of the
+     current j entering at p and leaving at q, with phi(q) = 0 (as its docstring
+     says); phi(s) = j*(ps||q)/kappa. It used to return (pq||s)/(j*kappa).
+   - lower_upper_bound_sgon now returns (LB, UB), with UB = floor((g+3)/2),
+     instead of printing rounded values.
+
 List of Functions (in order of occurrence):
 
  * compactify_list(L)
@@ -381,7 +429,7 @@ def compactify_list(L):
         sage: compactify_list( [5, 7, 5, 9] ) 
          [0, 1, 0, 2]
     """
-    S = list(Set(L))
+    S = sorted(set(L))   # the ordered set S (was list(Set(L)), whose order is not guaranteed)
     k = len(S)
     S0 = srange(k)
     L0 = []
@@ -522,12 +570,16 @@ def plot_walk_in_graph(Gamma, W):
         sage: Gamma = graphs.ButterflyGraph()
         sage: W = [(0,4),(4,1)]
         sage: P = plot_walk_in_graph(Gamma, W)
+        sage: type(P)
+        <class 'sage.plot.graphics.Graphics'>
+        sage: plot_walk_in_graph(Gamma, [(0,1),(2,3)])   # not a walk
+        False
 
-    Type P.show() to view.
     """
     V = Gamma.vertices(sort=True)
     E = Gamma.edges(labels=None,sort=True)
     #print(V, E, edge_set_is_a_walk(Gamma, W))
+    from sage.graphs.graph_plot import GraphPlot
     if edge_set_is_a_walk(Gamma, W):
         options1 = {"layout":"circular","axes":False}
         P1 = GraphPlot(Gamma,options=options1).plot()
@@ -546,30 +598,30 @@ def edges_in_cycle_basis(Gamma):
     EXAMPLES:
         sage: V2 = [0, 1, 2, 3, 4, 5, 6, 7, 8]
         sage: E2 = [(0,1),(0,2),(0,7),(0,8),(1,2),(1,3),(1,7),(2,3),(2,8),
-        ....: (3, 4), (3, 5), (4, 5), (4, 6), (4, 8), (5, 6), (5, 7), (6, 7), (6, 8)]
+        ....:       (3,4),(3,5),(4,5),(4,6),(4,8),(5,6),(5,7),(6,7),(6,8)]
         sage: Gamma2 = Graph([V2,E2])
         sage: Gamma2.cycle_basis()
-        [[2, 8, 0],
-         [4, 6, 8],
-         [7, 6, 8, 0],
+        [[4, 6, 8],
+         [0, 7, 6, 8],
+         [5, 7, 6],
+         [0, 1, 7],
+         [2, 1, 7, 6, 8],
+         [2, 3, 1],
+         [4, 3, 1, 7, 6],
+         [5, 3, 1, 7],
          [4, 5, 6],
-         [7, 5, 6],
-         [1, 3, 5, 6, 8, 0],
-         [2, 3, 5, 6, 8],
-         [4, 3, 5],
-         [1, 7, 0],
-         [1, 2, 0]]
+         [0, 2, 8]]
         sage: edges_in_cycle_basis(Gamma2)
-        [[(2, 8), (8, 0), (0, 2)],
-         [(4, 6), (6, 8), (8, 4)],
-         [(7, 6), (6, 8), (8, 0), (0, 7)],
+        [[(4, 6), (6, 8), (8, 4)],
+         [(0, 7), (7, 6), (6, 8), (8, 0)],
+         [(5, 7), (7, 6), (6, 5)],
+         [(0, 1), (1, 7), (7, 0)],
+         [(2, 1), (1, 7), (7, 6), (6, 8), (8, 2)],
+         [(2, 3), (3, 1), (1, 2)],
+         [(4, 3), (3, 1), (1, 7), (7, 6), (6, 4)],
+         [(5, 3), (3, 1), (1, 7), (7, 5)],
          [(4, 5), (5, 6), (6, 4)],
-         [(7, 5), (5, 6), (6, 7)],
-         [(1, 3), (3, 5), (5, 6), (6, 8), (8, 0), (0, 1)],
-         [(2, 3), (3, 5), (5, 6), (6, 8), (8, 2)],
-         [(4, 3), (3, 5), (5, 4)],
-         [(1, 7), (7, 0), (0, 1)],
-         [(1, 2), (2, 0), (0, 1)]]
+         [(0, 2), (2, 8), (8, 0)]]
 
     """
     L = Gamma.cycle_basis()
@@ -583,6 +635,65 @@ def edges_in_cycle_basis(Gamma):
         edges.append(r_edges)
     return edges
     
+def _eo_pair(Gamma, eo):
+    r"""
+    Internal helper (added 2026-12). An edge orientation may be given either as
+      * a pair [E, e0], where E is a list of edges and e0 a list of 1's and -1's
+        of the same length, or
+      * a plain list e0 of 1's and -1's of length |E|, indexed by
+        Gamma.edges(labels=None, sort=True).
+    Returns the pair [E, e0], with the edges of E as unlabeled 2-tuples.
+    """
+    if len(eo) == 2 and hasattr(eo[0], '__iter__'):
+        E = [(x[0], x[1]) for x in eo[0]]
+        return [E, list(eo[1])]
+    E = [(x[0], x[1]) for x in Gamma.edges(labels=None, sort=True)]
+    if len(eo) != len(E):
+        raise ValueError("the orientation vector must have length %s"%len(E))
+    return [E, list(eo)]
+
+def _edge_index(E, e):
+    r"""
+    Internal helper (added 2026-12). Returns the index of the (undirected) edge e
+    in the list E of edges, ignoring edge labels; returns None if e is not in E.
+    """
+    x, y = e[0], e[1]
+    for i in range(len(E)):
+        if (E[i][0], E[i][1]) == (x, y) or (E[i][0], E[i][1]) == (y, x):
+            return i
+    return None
+
+def _tree_edges(T):
+    r"""
+    Internal helper (added 2026-12). T is a spanning tree, given either as a list of
+    edges (as returned by Gamma.min_spanning_tree()) or as a graph. Returns its
+    edges as unlabeled 2-tuples.
+    """
+    if hasattr(T, "edges"):
+        T = T.edges(labels=False, sort=True)
+    return [(t[0], t[1]) for t in T]
+
+def _tree_component(Gamma, e, T, eo, sign):
+    E, e0 = _eo_pair(Gamma, eo)
+    TE = _tree_edges(T)
+    if _edge_index(TE, e) is None:
+        return T
+    k = _edge_index(E, e)
+    GammaT = Graph([Gamma.vertices(sort=True), TE])
+    GammaT.delete_edge(TE[_edge_index(TE, e)])
+    GammaTcc = GammaT.connected_components_subgraphs()
+    GammaT1 = GammaTcc[0]
+    GammaT2 = GammaTcc[1]
+    V1 = GammaT1.vertices(sort=True)
+    if e0[k] == sign:
+        v = E[k][0]
+    else:
+        v = E[k][1]
+    if v in V1:
+        return GammaT1
+    else:
+        return GammaT2
+
 def tree_component_plus(Gamma, e, T, eo):
     r"""
     This computes the positive component T_e^+ of a 
@@ -598,38 +709,18 @@ def tree_component_plus(Gamma, e, T, eo):
     EXAMPLES:
         sage: Gamma = graphs.PaleyGraph(9)
         sage: T = Gamma.min_spanning_tree()
-        sage: E = Gamma.edges(sort=True)
-        sage: e = E[5]
-        sage: e in T
-        True
+        sage: e = T[2]; e
+        (2*a + 1, 2*a, None)
         sage: eo = [1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1]
-        sage: tree_component_plus(Gamma, e, T, eo)
-        Subgraph of (): Graph on 1 vertex
-        sage: tree_component_plus(Gamma, e, T, eo).vertices(sort=True)
-        [a + 2]
-        sage: tree_component_minus(Gamma, e, T, eo)
+        sage: Tplus = tree_component_plus(Gamma, e, T, eo); Tplus
         Subgraph of (): Graph on 8 vertices
+        sage: Tplus.vertices(sort=True)
+        [0, 1, 2, a, a + 1, a + 2, 2*a, 2*a + 2]
+        sage: tree_component_minus(Gamma, e, T, eo).vertices(sort=True)
+        [2*a + 1]
 
     """
-    E = Gamma.edges(sort=True)
-    GammaT = Graph(T)
-    if not(e in T):
-        return T
-    k = E.index(e)
-    GammaT.delete_edge(E[k])
-    GammaTcc = GammaT.connected_components_subgraphs()
-    GammaT1 =  GammaTcc[0]
-    GammaT2 =  GammaTcc[1]
-    V1 = GammaT1.vertices(sort=True)
-    V2 = GammaT2.vertices(sort=True)
-    if eo[k] == 1:
-        v = e[0]
-    else:
-        v = e[1]
-    if v in V1:
-        return GammaT1
-    else:
-        return GammaT2
+    return _tree_component(Gamma, e, T, eo, 1)
 
 def tree_component_minus(Gamma, e, T, eo):
     r"""
@@ -646,38 +737,18 @@ def tree_component_minus(Gamma, e, T, eo):
     EXAMPLES:
         sage: Gamma = graphs.PaleyGraph(9)
         sage: T = Gamma.min_spanning_tree()
-        sage: E = Gamma.edges(sort=True)
-        sage: e = E[5]
-        sage: e in T
-        True
+        sage: e = T[2]; e
+        (2*a + 1, 2*a, None)
         sage: eo = [1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1]
-        sage: tree_component_plus(Gamma, e, T, eo)
+        sage: tree_component_minus(Gamma, e, T, eo)
         Subgraph of (): Graph on 1 vertex
-        sage: tree_component_plus(Gamma, e, T, eo).vertices(sort=True)
-        [a + 2]
         sage: tree_component_minus(Gamma, e, T, eo).vertices(sort=True)
-        [0, 1, 2, a, a + 1, 2*a, 2*a + 1, 2*a + 2]
+        [2*a + 1]
+        sage: tree_component_plus(Gamma, e, T, eo).vertices(sort=True)
+        [0, 1, 2, a, a + 1, a + 2, 2*a, 2*a + 2]
 
     """
-    E = Gamma.edges(sort=True)
-    GammaT = Graph(T)
-    if not(e in T):
-        return T
-    k = E.index(e)
-    GammaT.delete_edge(E[k])
-    GammaTcc = GammaT.connected_components_subgraphs()
-    GammaT1 =  GammaTcc[0]
-    GammaT2 =  GammaTcc[1]
-    V1 = GammaT1.vertices(sort=True)
-    V2 = GammaT2.vertices(sort=True)
-    if eo[k] == -1:
-        v = e[0]
-    else:
-        v = e[1]
-    if v in V1:
-        return GammaT1
-    else:
-        return GammaT2
+    return _tree_component(Gamma, e, T, eo, -1)
 
 def is_incident_to(Gamma, e, v):
     r"""
@@ -727,26 +798,21 @@ def incidence_value(Gamma, v, e, eo):
         -1
 
     """
-    E = list(eo[0])
-    e0 = eo[1]
-    if not(e in E):
+    E, e0 = _eo_pair(Gamma, eo)
+    k = _edge_index(E, e)
+    if k is None:
        print("%s must be an edge"%str(e))
        return 0
-    if v in e:
-        if v == e[0]:
-            k = E.index(e)
-            return e0[k]
-        elif v == e[1]:
-            k = E.index(e)
-            return -e0[k]
-        else:
-            return 0
+    if v == E[k][0]:
+        return e0[k]
+    elif v == E[k][1]:
+        return -e0[k]
     return 0
 
 def incidence_matrix(Gamma, eo):
     r"""
-    This computes the incidence matrix (whose rows are indexed by edges
-    and whose columns are indexed by vertices) of a graph Gamma with 
+    This computes the incidence matrix (whose rows are indexed by vertices
+    and whose columns are indexed by edges) of a graph Gamma with 
     edge-orientation vector eo. The ordering of the edges and of the vertices is the same 
     as Sage's vertices and edges methods.
 
@@ -760,7 +826,7 @@ def incidence_matrix(Gamma, eo):
         sage: E = list(Gamma.edges(labels=None,sort=True))
         sage: V = Gamma.vertices(sort=True)
         sage: eo = [E, [1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1]]
-        sage: incidence_matrix(Gamma, eo)
+        sage: B = incidence_matrix(Gamma, eo); B
         [ 1 -1  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0]
         [-1  0  0  0 -1 -1  1  0  0  0  0  0  0  0  0  0  0  0]
         [ 0  1  0  0  1  0  0 -1  1  0  0  0  0  0  0  0  0  0]
@@ -770,41 +836,19 @@ def incidence_matrix(Gamma, eo):
         [ 0  0  0  0  0  0 -1  0  0  0  0  0  0  0 -1  1 -1  0]
         [ 0  0  0  0  0  0  0  0 -1  0  0  1  0  0  0 -1  0 -1]
         [ 0  0  0 -1  0  0  0  0  0  0  0  0  0  1  0  0  1  1]
-
-        sage: IM = incidence_matrix(Gamma, eo)
-        sage: IM1 = IM.delete_rows([0])
-        sage: Proj1 = IM1.transpose()*(IM1*IM1.transpose())^(-1)*IM1
-        sage: Proj1.image() # row space
-        Vector space of degree 18 and dimension 8 over Rational Field
-        Basis matrix:
-        [ 1  0  0  0  1  0  0  0  0  0 -1  0  1  0  0 -1  1  0]
-        [ 0  1  0  0  1  0  0  0  0  1 -1  0  0  0  0 -1  0 -1]
-        [ 0  0  1  0  0  0  0  0  0  1  0  0 -1  1  0  0  0  0]
-        [ 0  0  0  1  0  0  0  0  0  0  0  0  0 -1  0  0 -1 -1]
-        [ 0  0  0  0  0  1  0  0  0  0  1  0 -1  0  1  0  0  0]
-        [ 0  0  0  0  0  0  1  0  0  0  0  0  0  0  1 -1  1  0]
-        [ 0  0  0  0  0  0  0  1  0  1 -1 -1  0  0  0  0  0  0]
-        [ 0  0  0  0  0  0  0  0  1  0  0 -1  0  0  0  1  0  1]
-        sage: cut_space(Gamma, eo)
-        Vector space of degree 18 and dimension 8 over Rational Field
-        Basis matrix:
-        [ 1  0  0  0  1  0  0  0  0  0 -1  0  1  0  0 -1  1  0]
-        [ 0  1  0  0  1  0  0  0  0  1 -1  0  0  0  0 -1  0 -1]
-        [ 0  0  1  0  0  0  0  0  0  1  0  0 -1  1  0  0  0  0]
-        [ 0  0  0  1  0  0  0  0  0  0  0  0  0 -1  0  0 -1 -1]
-        [ 0  0  0  0  0  1  0  0  0  0  1  0 -1  0  1  0  0  0]
-        [ 0  0  0  0  0  0  1  0  0  0  0  0  0  0  1 -1  1  0]
-        [ 0  0  0  0  0  0  0  1  0  1 -1 -1  0  0  0  0  0  0]
-        [ 0  0  0  0  0  0  0  0  1  0  0 -1  0  0  0  1  0  1]
-        sage: B = incidence_matrix(Gamma, eo) 
+        sage: B.dimensions()     # (number of vertices, number of edges)
+        (9, 18)
         sage: B*B.transpose() == Gamma.laplacian_matrix()
         True
-
-        sage: V = range(10)
-        sage: E = [(0,1),(0,2),(0,5),(1,2),(1,3),(1,5),(2,4),(2,5),(3,4),(3,5),(3,6),\
-        ....: (4,5),(4,7),(5,6),(5,7),(5,8),(6,7),(6,8),(7,8),(8,9)]
-        sage: Gamma = Graph([V,E]) # Seifrot graph of Kaballah mysticism
-        sage: eo = [E,20*[1]]
+        sage: IM1 = B.delete_rows([0])
+        sage: Proj1 = IM1.transpose()*(IM1*IM1.transpose())^(-1)*IM1
+        sage: Proj1.image() == cut_space(Gamma, eo)    # the row space of B is the cut space
+        True
+        sage: V = list(range(10))
+        sage: E = [(0,1),(0,2),(0,5),(1,2),(1,3),(1,5),(2,4),(2,5),(3,4),(3,5),(3,6),
+        ....:      (4,5),(4,7),(5,6),(5,7),(5,8),(6,7),(6,8),(7,8),(8,9)]
+        sage: Gamma = Graph([V,E])   # Sefirot graph of Kabbalah mysticism
+        sage: eo = [E, 20*[1]]
         sage: incidence_matrix(Gamma, eo)
         [ 1  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0]
         [-1  0  0  1  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0]
@@ -818,8 +862,8 @@ def incidence_matrix(Gamma, eo):
         [ 0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0 -1]
 
     """
+    eo = _eo_pair(Gamma, eo)
     E = eo[0]
-    e0 = eo[1]
     V = Gamma.vertices(sort=True)
     IG = [[incidence_value(Gamma, v, e, eo) for v in V] for e in E]
     return matrix(QQ, IG).transpose()
@@ -829,7 +873,8 @@ def weight_at_edge(Gamma, w0, e):
     """
     returns the edge weight of e on an edge-weighted graph Gamma
     (the value is independent of edge orientation)
-    returns -1 if w0 is not a legal set of edge-weights
+    returns the string "the edge e is not an edge" if e is not in w0[0]
+    (the weights wt0 are listed in the order of the edge list w0[0])
 
     eo - a pair [E, e0] where e0 is a vector of 1's and -1's of length |E|
     w0 - a pair [E, wt0] where wt0 is a vector of length |E| whose entries are > 0
@@ -852,19 +897,15 @@ def weight_at_edge(Gamma, w0, e):
          [4/3   0   0   0]
 
     """
-    E = list(Gamma.edges(sort=True, labels=None))
+    # Fixed 2026-12: the weights wt0 are listed in the order of the edge list
+    # w0[0]; the old code looked the edge up in Gamma.edges(sort=True)
+    # instead, which gave wrong weights whenever w0[0] was not sorted.
+    E = [(x[0], x[1]) for x in w0[0]]
     wt0 = w0[1]
-    x = e[0]
-    y = e[1]
-    #if not((x,y) in E or (y,x) in E):
-    #    return 0
-    if (x,y) in E:
-        i0 = E.index((x,y))
-        return wt0[i0]
-    if (y,x) in E:
-        i0 = E.index((y,x))
-        return wt0[i0]
-    return "the edge e is not an edge"
+    i0 = _edge_index(E, e)
+    if i0 is None:
+        return "the edge e is not an edge"
+    return wt0[i0]
     
 def weighted_degree(Gamma, w0, v):
     """
@@ -925,8 +966,8 @@ def weighted_degree_matrix(Gamma, w0):
     
 def weighted_incidence_matrix(Gamma, eo, w0):
     r"""
-    This computes the incidence matrix (whose rows are indexed by edges
-    and whose columns are indexed by vertices) of an edge-weighted
+    This computes the incidence matrix (whose rows are indexed by vertices
+    and whose columns are indexed by edges) of an edge-weighted
     graph Gamma with 
     eo - a pair [E1,e0], where e0 an edge-orientation vector of length |E1|
                with entries in {-1, 1}
@@ -945,27 +986,24 @@ def weighted_incidence_matrix(Gamma, eo, w0):
         sage: eo = [E,[1, 1, 1, 1]]
         sage: w0 = [E, [1/2, 3/5, 4/3, 2/3]]
         sage: B_w = weighted_incidence_matrix(Gamma, eo, w0); B_w
-         [   sqrt(1/2)    sqrt(3/5)  2*sqrt(1/3)            0]
-         [  -sqrt(1/2)            0            0    sqrt(2/3)]
-         [           0   -sqrt(3/5)            0   -sqrt(2/3)]
-         [           0            0 -2*sqrt(1/3)            0]
+        [   sqrt(1/2)    sqrt(3/5)  2*sqrt(1/3)            0]
+        [  -sqrt(1/2)            0            0    sqrt(2/3)]
+        [           0   -sqrt(3/5)            0   -sqrt(2/3)]
+        [           0            0 -2*sqrt(1/3)            0]
         sage: B_w*B_w.transpose()
-         [73/30  -1/2  -3/5  -4/3]
-         [ -1/2   7/6  -2/3     0]
-         [ -3/5  -2/3 19/15     0]
-         [ -4/3     0     0   4/3]
+        [73/30  -1/2  -3/5  -4/3]
+        [ -1/2   7/6  -2/3     0]
+        [ -3/5  -2/3 19/15     0]
+        [ -4/3     0     0   4/3]
         sage: Ew = [(0, 1, 1/2), (0, 2, 3/5), (0, 3, 4/3), (1, 2, 2/3)]
         sage: Gamma_w = Graph([V,Ew], weighted = True)
-        sage: Gamma_w.laplacian_matrix()
-         [73/30  -1/2  -3/5  -4/3]
-         [ -1/2   7/6  -2/3     0]
-         [ -3/5  -2/3 19/15     0]
-         [ -4/3     0     0   4/3]
-        sage: weighted_degree_matrix(Gamma, e0, w0)
-         [73/30     0     0     0]
-         [    0   7/6     0     0]
-         [    0     0 19/15     0]
-         [    0     0     0   4/3]
+        sage: Gamma_w.laplacian_matrix() == B_w*B_w.transpose()
+        True
+        sage: weighted_degree_matrix(Gamma, w0)
+        [73/30     0     0     0]
+        [    0   7/6     0     0]
+        [    0     0 19/15     0]
+        [    0     0     0   4/3]
 
     """
     E = w0[0]
@@ -987,8 +1025,8 @@ def oriented_edge_matrix(Gamma, eo):
     EXAMPLES:
         sage: Gamma = graphs.CycleGraph(4)
         sage: E = list(Gamma.edges(labels=None,sort=True))
-        sage: eo = [E, len(E)*[1]]
-        sage: I2m = diagonal_matrix(2*m*[1])
+        sage: m = len(E)
+        sage: eo = [E, m*[1]]
         sage: W = oriented_edge_matrix(Gamma, eo); W
         [0 0 1 0 0 0 0 0]
         [0 0 0 0 0 0 0 1]
@@ -998,15 +1036,16 @@ def oriented_edge_matrix(Gamma, eo):
         [1 0 0 0 0 0 0 0]
         [0 0 0 0 1 0 0 0]
         [0 0 0 0 0 0 1 0]
+        sage: x = var('x')
+        sage: I2m = identity_matrix(2*m)
         sage: det(I2m-x*W)
         x^8 - 2*x^4 + 1
         sage: expand(zeta_polynomial_graph(Gamma))
         x^8 - 2*x^4 + 1
 
     """
-    E = Gamma.edges(sort=True, key=lambda x: ZZ(x[2]))
+    E, e0 = _eo_pair(Gamma, eo)
     m = len(E)
-    e0 = eo[1]
     entry = [[0 for i in range(2*m)] for j in range(2*m)]
     for i in range(2*m):
         for j in range(2*m):
@@ -1126,6 +1165,17 @@ def cocycle_space(Gamma, eo):
     This computes the cocycle=cut space B of Gamma.
     eo - a pair [E1,e0], where e0 an edge-orientation vector of length |E1|
                with entries in {-1, 1}
+
+    EXAMPLES:
+        sage: Gamma = graphs.PaleyGraph(9)
+        sage: E = list(Gamma.edges(labels=None,sort=True))
+        sage: eo = [E, [1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1]]
+        sage: B = cocycle_space(Gamma, eo); B.dimension()
+        8
+        sage: B == cut_space(Gamma, eo)
+        True
+        sage: B.dimension() + cycle_space(Gamma, eo).dimension() == len(E)
+        True
 
     """
     return cut_space(Gamma, eo)
@@ -1274,8 +1324,25 @@ def cut_matrix(Gamma):
     CM = matrix(L)
     return CM
 
-def cut_oriented_matrix(Gamma, e0):
-    return cut_matrix_oriented(Gamma, e0)
+def cut_oriented_matrix(Gamma, e0=None):
+    # alias of cut_matrix_oriented; the (optional) argument e0 is ignored,
+    # since the oriented cut matrix does not depend on an orientation vector
+    r"""
+    EXAMPLES:
+        sage: Gamma = graphs.CompleteGraph(4)
+        sage: cut_oriented_matrix(Gamma)
+        [ 1  1  1  0  0  0]
+        [-1  0  0  1  1  0]
+        [ 0  1  1  1  1  0]
+        [ 0 -1  0 -1  0  1]
+        [ 1  0  1 -1  0  1]
+        [-1 -1  0  0  1  1]
+        [ 0  0  1  0  1  1]
+        sage: cut_oriented_matrix(Gamma) == cut_matrix_oriented(Gamma)
+        True
+
+    """
+    return cut_matrix_oriented(Gamma)
 
 def cut_matrix_oriented(Gamma):
     r"""
@@ -1284,8 +1351,9 @@ def cut_matrix_oriented(Gamma):
 
     EXAMPLES:
         sage: Gamma = graphs.CompleteGraph(4)
+        sage: Gamma.edges(labels=None, sort=True)
+        [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
         sage: cut_matrix_oriented(Gamma)
-
         [ 1  1  1  0  0  0]
         [-1  0  0  1  1  0]
         [ 0  1  1  1  1  0]
@@ -1293,6 +1361,14 @@ def cut_matrix_oriented(Gamma):
         [ 1  0  1 -1  0  1]
         [-1 -1  0  0  1  1]
         [ 0  0  1  0  1  1]
+        sage: cuts_list(Gamma)
+        [[(0, 1), (0, 2), (0, 3)],
+         [(1, 0), (1, 2), (1, 3)],
+         [(0, 2), (0, 3), (1, 2), (1, 3)],
+         [(2, 0), (2, 1), (2, 3)],
+         [(0, 1), (0, 3), (2, 1), (2, 3)],
+         [(1, 0), (1, 3), (2, 0), (2, 3)],
+         [(0, 3), (1, 3), (2, 3)]]
 
     """
     E = Gamma.edges(labels=None,sort=True)
@@ -1327,20 +1403,26 @@ def incidence_matrix_tree_inverse_value(Gamma, eo, x, T, e, v):
 
     EXAMPLES:
         sage: Gamma = graphs.PaleyGraph(9)
-        sage: E = Gamma.edges(sort=True)
         sage: V = Gamma.vertices(sort=True)
         sage: eo = [1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1]
         sage: T = Gamma.min_spanning_tree()
         sage: x = V[2]
+        sage: e = T[0]; e
+        (a, a + 1, None)
         sage: [incidence_matrix_tree_inverse_value(Gamma, eo, x, T, e, v) for v in V if v != x]
-        [0, 0, 0, 0, 1, 0, 0, 0]
-        sage: e = E[0]
-        sage: e in T
+        [0, 0, 1, 0, 0, 0, 0, 0]
+        sage: e = T[3]; e
+        (2, 0, None)
+        sage: [incidence_matrix_tree_inverse_value(Gamma, eo, x, T, e, v) for v in V if v != x]
+        [-1, -1, -1, -1, -1, -1, -1, -1]
+        sage: DxT = incidence_matrix_tree(Gamma, eo, x, T)
+        sage: TE = [(t[0],t[1]) for t in T]
+        sage: TE_sorted = [t for t in Gamma.edges(labels=None, sort=True) if t in TE or (t[1],t[0]) in TE]
+        sage: Vx = [v for v in V if v != x]
+        sage: M = matrix(QQ, [[incidence_matrix_tree_inverse_value(Gamma, eo, x, T, t, v) for t in TE_sorted]
+        ....:                for v in Vx])
+        sage: M == DxT^(-1)
         True
-        sage: [incidence_matrix_tree_inverse_value(Gamma, eo, x, T, e, v) for v in V if v != x]
-        [0, -1, 0, 0, -1, -1, 0, 0]
-
-    This is consistent with the inverse matrix example for incidence_matrix_tree(Gamma, eo, x, T).
 
     """
     VT_e_plus = tree_component_plus(Gamma, e, T, eo).vertices(sort=True)
@@ -1352,6 +1434,35 @@ def incidence_matrix_tree_inverse_value(Gamma, eo, x, T, e, v):
     return 0
 
 def incidence_tree_matrix(Gamma, eo, x, T):
+    r"""
+    EXAMPLES:
+        sage: Gamma = graphs.PaleyGraph(9)
+        sage: V = Gamma.vertices(sort=True)
+        sage: eo = [1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1]
+        sage: T = Gamma.min_spanning_tree()
+        sage: v = V[2]
+        sage: DvT = incidence_tree_matrix(Gamma, eo, v, T); DvT
+        [ 1 -1  0  0  0  0  0  0]
+        [-1  0  0  0  0  0  0  0]
+        [ 1  0  0 -1  0  0  0  0]
+        [ 1  0  0  0  0  0  0 -1]
+        [ 0  1  0  0  0 -1  0  0]
+        [ 0  0  1 -1  0  0  0  0]
+        [ 0  0  0  1 -1  0  0  0]
+        [ 0  0  0  0  0  1 -1  0]
+        sage: DvT.det()
+        -1
+        sage: DvT^(-1)
+        [ 0 -1  0  0  0  0  0  0]
+        [-1 -1  0  0  0  0  0  0]
+        [ 0 -1 -1  0  0  1  0  0]
+        [ 0 -1 -1  0  0  0  0  0]
+        [ 0 -1 -1  0  0  0 -1  0]
+        [-1 -1  0  0 -1  0  0  0]
+        [-1 -1  0  0 -1  0  0 -1]
+        [ 0 -1  0 -1  0  0  0  0]
+
+    """
     return incidence_matrix_tree(Gamma, eo, x, T)
 
 def incidence_matrix_tree(Gamma, eo, x, T):
@@ -1368,41 +1479,24 @@ def incidence_matrix_tree(Gamma, eo, x, T):
              (ie, the size of Gamma, M)
 
     EXAMPLES:
-        sage: Gamma = graphs.PaleyGraph(9)
-        sage: E = Gamma.edges(sort=True)
-        sage: V = Gamma.vertices(sort=True)
-        sage: eo = [1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1]
-        sage: T = Gamma.min_spanning_tree()
-        sage: v = V[2]
-        sage: incidence_matrix_tree(Gamma, eo, v, T)
-        [ 1 -1  0  0  0  0  0  0]
-        [-1  0  0  0  0  0  0  0]
-        [ 1  0  0 -1  0  0  0  0]
-        [ 1  0  0  0  0  0  0 -1]
-        [ 0 -1  0  0  1  0  0  0]
-        [ 0  1  0  0  0 -1  0  0]
-        [ 0  0  1  0  0  0  0  0]
-        [ 0  0  0  0  0  0 -1  0]
-        sage: DvT^(-1)
-        [ 0 -1  0  0  0  0  0  0]
-        [-1 -1  0  0  0  0  0  0]
-        [ 0  0  0  0  0  0  1  0]
-        [ 0 -1 -1  0  0  0  0  0]
-        [-1 -1  0  0  1  0  0  0]
-        [-1 -1  0  0  0 -1  0  0]
-        [ 0  0  0  0  0  0  0 -1]
-        [ 0 -1  0 -1  0  0  0  0]
+        sage: Gamma = graphs.CycleGraph(4)
+        sage: eo = [1, 1, 1, 1]
+        sage: T = [(0,1), (1,2), (2,3)]        # a spanning tree
+        sage: incidence_matrix_tree(Gamma, eo, 0, T)
+        [-1  0  0]
+        [ 1 -1  0]
+        [ 0  1 -1]
+        sage: incidence_matrix_tree(Gamma, eo, 0, T) == incidence_tree_matrix(Gamma, eo, 0, T)
+        True
 
     """
-    L = []
-    E = Gamma.edges(sort=True)
+    E, e0 = _eo_pair(Gamma, eo)
+    TE = _tree_edges(T)
     V = Gamma.vertices(sort=True)
-    IM = incidence_matrix(Gamma, eo).transpose()
+    IM = incidence_matrix(Gamma, [E, e0]).transpose()
     i = V.index(x)
     DvT = IM.delete_columns([i])
-    EnotT = [e for e in E if not(e in T)]
-    for e in EnotT:
-        L.append(E.index(e))
+    L = [k for k in range(len(E)) if _edge_index(TE, E[k]) is None]
     DvT = DvT.delete_rows(L)
     return DvT
 
@@ -1441,15 +1535,15 @@ def fund_vertex_cut_char_fcn(Gamma, v, e, eo):
         # 2nd row of incidence_matrix(Gamma, eo)
 
     """
-    E = Gamma.edges(sort=True)
+    E, e0 = _eo_pair(Gamma, eo)
     V = Gamma.vertices(sort=True)
-    k = E.index(e)
-    IG = incidence_matrix(Gamma, eo).transpose()
+    k = _edge_index(E, e)
+    IG = incidence_matrix(Gamma, [E, e0]).transpose()
     char_fcn = IG.rows()[k]
     j = V.index(v)
     return char_fcn[j]
 
-def fund_cut_char_fcn(Gamma, v, e, eo):
+def fund_cut_char_fcn(Gamma, U, e, eo):
     r"""
     This computes the characteristic function of the fundamental 
     cut defined by a subset U of vertices, evaluated at an edge e of a graph Gamma with 
@@ -1505,19 +1599,22 @@ def fund_cycle_char_fcn(Gamma, q, e, eo):
     EXAMPLES:
         sage: Gamma = graphs.PaleyGraph(9)
         sage: Q = Gamma.cycle_basis()
-        sage: V = Gamma.vertices(sort=True)
+        sage: E = Gamma.edges(labels=None, sort=True)
         sage: eo = [1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1]
-        sage: e = E[1]
+        sage: e = E[1]; e
+        (0, 2)
         sage: [fund_cycle_char_fcn(Gamma, q, e, eo) for q in Q]
-        [0, 0, 0, 0, 0, 0, -1, 0, -1, -1]
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
 
     """
     Q = Gamma.cycle_basis()
     Qset = [Set(qq) for qq in Q]
     if Set(q) in Qset:
-        E = Gamma.edges(sort=True)
+        E, e0 = _eo_pair(Gamma, eo)
         V = Gamma.vertices(sort=True)
-        sgn = eo[E.index(e)]
+        k = _edge_index(E, e)
+        sgn = e0[k]
+        e = E[k]
         if e[0] in q and e[1] in q:
             i = q.index(e[0])
             j = q.index(e[1])
@@ -1546,50 +1643,34 @@ def fund_cycle(Gamma, T, e, eo):
 
     EXAMPLES:
         sage: Gamma = graphs.PaleyGraph(9)
-        sage: Q = Gamma.cycle_basis()
-        sage: V = Gamma.vertices(sort=True)
         sage: E = Gamma.edges(sort=True)
         sage: eo = [1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1, 1, -1, 1, 1, -1, -1]
-        sage: e = E[9]
         sage: T = Gamma.min_spanning_tree()
-        sage: e in T
+        sage: TG = Graph(T)
+        sage: e = [x for x in E if not TG.has_edge(x[0], x[1])][0]; e
+        (1, 2, None)
+        sage: TG.has_edge(e[0], e[1])
         False
         sage: fund_cycle(Gamma, T, e, eo)
-        [(a, 2, None), (2, 0, None), (0, a + 1, None), (a + 1, a, None)]
+        [(1, 0, None), (0, 2, None), (2, 1, None)]
 
     """
     V = Gamma.vertices(sort=True)
     i = V.index(e[0])
     j = V.index(e[1])
-    P1 = Graph(T).shortest_path(V[i],V[j])
+    L = Graph(_tree_edges(T)).shortest_path(V[i],V[j])
     N = len(L)
     P2 = [(L[i],L[i+1],None) for i in range(N-1)]+[(L[N-1],L[0],None)]
     return P2
 
 def laplacian_reduced_matrix(Gamma, eo, s):
-    return laplacian_reduced(Gamma, eo, s)
-
-def laplacian_reduced(Gamma, eo, s):
     r"""
-    This computes the reduced (vertex) Laplacian of a graph Gamma with 
-    edge-orientation vector eo, where the row column associated to s has been removed.
-
-    INPUT:
-        Gamma - graph having N vertices
-        s - a (source) vertex of Gamma
-        eo - a vector of 1's and -1's whose length is the number of edges in Gamma
-             (ie, the size of Gamma, M)
-
-    OUTPUT:
-        (N-1)x(N-1) matrix of integers which agrees with the usual adjacency 
-        matrix Laplacian except for the entries associated to the vertex s.
-
     EXAMPLES:
         sage: Gamma = graphs.PaleyGraph(9)
+        sage: V = Gamma.vertices(sort=True)
         sage: eo = [1, 1, -1, 1, 1, -1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, -1]
         sage: s = V[2]
-        sage: LR = laplacian_reduced(Gamma, eo, s)
-        sage: LR
+        sage: LR = laplacian_reduced_matrix(Gamma, eo, s); LR
         [ 4 -1  0 -1  0  0  0 -1]
         [-1  4  0  0 -1 -1  0  0]
         [ 0  0  4 -1 -1  0 -1  0]
@@ -1611,6 +1692,33 @@ def laplacian_reduced(Gamma, eo, s):
         2^4 * 3^6
 
     """
+    return laplacian_reduced(Gamma, eo, s)
+
+def laplacian_reduced(Gamma, eo, s):
+    r"""
+    This computes the reduced (vertex) Laplacian of a graph Gamma with 
+    edge-orientation vector eo, where the row column associated to s has been removed.
+
+    INPUT:
+        Gamma - graph having N vertices
+        s - a (source) vertex of Gamma
+        eo - a vector of 1's and -1's whose length is the number of edges in Gamma
+             (ie, the size of Gamma, M)
+
+    OUTPUT:
+        (N-1)x(N-1) matrix of integers which agrees with the usual adjacency 
+        matrix Laplacian except for the entries associated to the vertex s.
+
+    EXAMPLES:
+        sage: Gamma = graphs.CycleGraph(4)
+        sage: laplacian_reduced(Gamma, [1,1,1,1], 0)
+        [ 2 -1  0]
+        [-1  2 -1]
+        [ 0 -1  2]
+        sage: det(laplacian_reduced(Gamma, [1,1,1,1], 0)) == Gamma.spanning_trees_count()
+        True
+
+    """
     L = Gamma.laplacian_matrix()
     V = Gamma.vertices(sort=True)
     i = V.index(s)
@@ -1619,6 +1727,26 @@ def laplacian_reduced(Gamma, eo, s):
     return matrix(ZZ, L2)
 
 def laplacian_reduced_punctured_matrix(Gamma, eo, s, p, q):
+    r"""
+    EXAMPLES:
+        sage: Gamma = graphs.PaleyGraph(9)
+        sage: eo = [1, 1, -1, 1, 1, -1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, -1]
+        sage: V = Gamma.vertices(sort=True)
+        sage: s = V[2]; p = V[4]; q = V[6]
+        sage: LRP = laplacian_reduced_punctured_matrix(Gamma, eo, s, p, q); LRP
+        [ 4 -1  0 -1  0  0 -1]
+        [-1  4  0  0 -1  0  0]
+        [ 0  0  4 -1 -1 -1  0]
+        [ 0 -1 -1 -1  4  0  0]
+        [ 0 -1  0  0 -1 -1 -1]
+        [ 0  0 -1  0  0  4 -1]
+        [-1  0  0 -1  0 -1  4]
+        sage: LRP.dimensions()
+        (7, 7)
+        sage: det(LRP)
+        3240
+
+    """
     return laplacian_reduced_punctured(Gamma, eo, s, p, q)
 
 def laplacian_reduced_punctured(Gamma, eo, s, p, q):
@@ -1641,46 +1769,55 @@ def laplacian_reduced_punctured(Gamma, eo, s, p, q):
         vertex s.
 
     EXAMPLES:
-        sage: Gamma = graphs.PaleyGraph(9)
-        sage: eo = [1, 1, -1, 1, 1, -1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, -1]
-        sage: V = Gamma.vertices(sort=True)
-        sage: s = V[2]; p = V[4]; q = V[6]
-        sage: LRP = laplacian_reduced_punctured(Gamma, eo, s, p, q)
-        sage: LRP
-        [ 4 -1  0 -1  0  0 -1]
-        [-1  4  0  0 -1 -1  0]
-        [ 0  0  4 -1 -1  0  0]
-        [-1  0 -1  4 -1  0 -1]
-        [ 0 -1  0  0 -1  4 -1]
-        [ 0  0 -1  0  0 -1 -1]
-        [-1  0  0 -1  0 -1  4]
-        sage: LRP.dimensions()
-        (7, 7)
-        sage: det(LRP)
-        2592
+        sage: Gamma = graphs.CycleGraph(4)
+        sage: laplacian_reduced_punctured(Gamma, [1,1,1,1], 0, 1, 1)
+        [ 2 -1]
+        [-1  2]
+        sage: det(laplacian_reduced_punctured(Gamma, [1,1,1,1], 0, 2, 2))
+        4
 
     REFERENCES:
         Biggs, Norman, "Algebraic potential theory on graphs", BLMS, 1997.
 
     """
-    LR = laplacian_reduced(Gamma, eo, s)
+    # Delete the rows of s and p and the columns of s and q from the
+    # Laplacian. (Before 2026-12 the indices of p and q were taken in the full
+    # vertex list but applied to the already-reduced matrix, which deleted
+    # the wrong row/column whenever p or q came after s.)
+    L = Gamma.laplacian_matrix()
     V = Gamma.vertices(sort=True)
+    i_s = V.index(s)
     i = V.index(p)
     j = V.index(q)
-    L1 = LR.delete_rows([i])
-    L2 = L1.delete_columns([j])
+    L1 = L.delete_rows(sorted(set([i_s, i])))
+    L2 = L1.delete_columns(sorted(set([i_s, j])))
     return matrix(ZZ, L2)
     
 def potential_induced(Gamma, e0, j, s, p, q):
     r"""
-    Returns the potential function phi:V -> QQ which is induced by a source
-    s having magnitude j, with input p and output q and satisfies phi(q)=0.
-    Such a phi satisfies the "differential equation" 
+    Returns phi(s), where phi:V -> QQ is the potential function induced by
+    the source of magnitude j with input p and output q (ie, a current j
+    enters the graph at p and leaves it at q), normalized by phi(q)=0.
+
+    Such a phi satisfies the "differential equation"
                             D^t*phi = Pc,
-    where 
-      * D is the incidence matrix, and
-      * P is the orthogonal projection from the space, C^1(Gamma, RR), 
+    where
+      * D is the incidence matrix,
+      * c is the current flow on the edges, and
+      * P is the orthogonal projection from the space, C^1(Gamma, RR),
         of functions on E (the edges of Gamma) to the cut space B.
+    Equivalently (Kirchhoff), L*phi = j*(delta_p - delta_q), where L = D*D^t
+    is the Laplacian, and so (Biggs [B])
+        phi(s) = j*(ps||q)/kappa,
+    where (ps||q) is the number of spanning forests with two trees, one
+    containing p and s and the other containing q, and kappa is the number
+    of spanning trees. The whole potential function is
+        [potential_induced(Gamma, e0, j, v, p, q) for v in Gamma.vertices(sort=True)].
+    The orientation e0 does not affect the answer.
+
+    (Rewritten 2026-12. The old version returned (pq||s)/(j*kappa), which
+    divided by j and did not follow the description above.)
+
     EXAMPLES:
         sage: Gamma = graphs.PaleyGraph(9)
         sage: e0 = [1, 1, -1, 1, 1, -1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, -1]
@@ -1688,12 +1825,33 @@ def potential_induced(Gamma, e0, j, s, p, q):
         sage: s = V[2]; p = V[4]; q = V[6]
         sage: j = 5
         sage: potential_induced(Gamma, e0, j, s, p, q)
-        2/45
+        25/18
+        sage: phi = vector([potential_induced(Gamma, e0, j, v, p, q) for v in V]); phi
+        (5/3, 10/9, 25/18, 5/3, 25/9, 25/18, 0, 10/9, 25/18)
+        sage: Gamma.laplacian_matrix()*phi      # = j*(delta_p - delta_q)
+        (0, 0, 0, 0, 5, 0, -5, 0, 0)
+        sage: D = incidence_matrix(Gamma, e0)
+        sage: c = D.transpose()*phi             # the current on the edges
+        sage: c in cut_space(Gamma, e0)         # so Pc = c = D^t*phi
+        True
+
+    REFERENCES:
+        [B] Biggs, Norman, "Algebraic potential theory on graphs", BLMS, 1997.
 
     """
-    LR = laplacian_reduced(Gamma, eo, s)
-    LRP = laplacian_reduced_punctured(Gamma, eo, s, p, q)
-    return det(LRP)/(det(LR)*j)
+    V = Gamma.vertices(sort=True)
+    n = len(V)
+    iq = V.index(q)
+    if s == q:
+        return 0*j
+    L = matrix(QQ, Gamma.laplacian_matrix())
+    b = vector(QQ, n)
+    b[V.index(p)] += 1
+    b[iq] -= 1
+    keep = [i for i in range(n) if i != iq]
+    LR = L.matrix_from_rows_and_columns(keep, keep)
+    x = LR.solve_right(vector(QQ, [b[i] for i in keep]))  # unit current
+    return j*x[keep.index(V.index(s))]
 
 def number_of_2_trees(Gamma, e0, v, w):
     r"""
@@ -1702,14 +1860,17 @@ def number_of_2_trees(Gamma, e0, v, w):
 
     EXAMPLES:
         sage: Gamma = graphs.PaleyGraph(9)
-        sage: eo = [1, 1, -1, 1, 1, -1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, -1]
+        sage: e0 = [1, 1, -1, 1, 1, -1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, -1]
         sage: V = Gamma.vertices(sort=True)
         sage: v = V[4]; w = V[6]
         sage: number_of_2_trees(Gamma, e0, v, w)
         6480
+        sage: Gamma = graphs.CycleGraph(5)
+        sage: number_of_2_trees(Gamma, [1]*5, 0, 2)
+        6
 
     """
-    LRP = laplacian_reduced_punctured(Gamma, eo, w, v, v)
+    LRP = laplacian_reduced_punctured(Gamma, e0, w, v, v)
     return det(LRP)
 
 def critical_group(Gamma):
@@ -1740,13 +1901,10 @@ def critical_group(Gamma):
         sage: WG4 = graphs.WheelGraph(4)
         sage: critical_group(WG4)
         Finitely generated module V/W over Integer Ring with invariants (4, 4)
-
         sage: G = DihedralGroup(4)
-        sage: G.gens()
-        [(1,2,3,4), (1,4)(2,3)]
-        sage: S = G.gens()+[G.gens()[0]^(-1)]; S
+        sage: S = list(G.gens()) + [G.gens()[0]^(-1)]; S
         [(1,2,3,4), (1,4)(2,3), (1,4,3,2)]
-        sage: A = G.cayley_graph(generators=S,simple=True).adjacency_matrix()
+        sage: A = G.cayley_graph(generators=S, simple=True).adjacency_matrix()
         sage: Gamma = Graph(A)
         sage: critical_group(Gamma)
         Finitely generated module V/W over Integer Ring with invariants (2, 8, 24)
@@ -1778,35 +1936,14 @@ def laplacian_vertex(Gamma, eo):
     EXAMPLES:
         sage: Gamma = graphs.PaleyGraph(9)
         sage: eo = [1, 1, -1, 1, 1, -1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, -1]
-        sage: laplacian_vertex(Gamma, eo)
-        [ 4 -1 -1  0 -1  0  0  0 -1]
-        [-1  4 -1  0  0 -1 -1  0  0]
-        [-1 -1  4 -1  0  0  0 -1  0]
-        [ 0  0 -1  4 -1 -1  0 -1  0]
-        [-1  0  0 -1  4 -1  0  0 -1]
-        [ 0 -1  0 -1 -1  4 -1  0  0]
-        [ 0 -1  0  0  0 -1  4 -1 -1]
-        [ 0  0 -1 -1  0  0 -1  4 -1]
-        [-1  0  0  0 -1  0 -1 -1  4]
-        sage: Gamma.laplacian_matrix()
-        [ 4 -1 -1  0 -1  0  0  0 -1]
-        [-1  4 -1  0  0 -1 -1  0  0]
-        [-1 -1  4 -1  0  0  0 -1  0]
-        [ 0  0 -1  4 -1 -1  0 -1  0]
-        [-1  0  0 -1  4 -1  0  0 -1]
-        [ 0 -1  0 -1 -1  4 -1  0  0]
-        [ 0 -1  0  0  0 -1  4 -1 -1]
-        [ 0  0 -1 -1  0  0 -1  4 -1]
-        [-1  0  0  0 -1  0 -1 -1  4]
-        sage: laplacian_vertex(Gamma, eo).kernel()
-        Vector space of degree 9 and dimension 1 over Rational Field
-        Basis matrix:
-        [1 1 1 1 1 1 1 1 1]
-
+        sage: laplacian_vertex(Gamma, eo) == Gamma.laplacian_matrix()
+        True
+        sage: laplacian_vertex(Gamma, eo) == laplacian_vertex_matrix(Gamma, eo)
+        True
 
     """
-    D = incidence_matrix(Gamma, eo)
-    return D.transpose()*D
+    D = incidence_matrix(Gamma, eo)   # rows indexed by vertices
+    return D*D.transpose()
 
 def laplacian_edge_matrix(Gamma, eo):
     return laplacian_edge(Gamma, eo)
@@ -1826,33 +1963,31 @@ def laplacian_edge(Gamma, eo):
         adjacency matrix Laplacian 
 
     EXAMPLES:
-        sage: Gamma = graphs.PaleyGraph(9)
-        sage: eo = [1, 1, -1, 1, 1, -1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, -1]
+        sage: Gamma = graphs.CycleGraph(4)
+        sage: eo = [1, 1, 1, 1]
+        sage: Gamma.edges(labels=None, sort=True)
+        [(0, 1), (0, 3), (1, 2), (2, 3)]
         sage: laplacian_edge(Gamma, eo)
-        [ 2  1 -1  1 -1  1  1  0  0  0  0  0  0  0  0  0  0  0]
-        [ 1  2 -1  1  1  0  0  1 -1  0  0  0  0  0  0  0  0  0]
-        [-1 -1  2 -1  0  0  0  0  0 -1  0  0  1 -1  0  0  0  0]
-        [ 1  1 -1  2  0  0  0  0  0  0  0  0  0 -1  0  0  1 -1]
-        [-1  1  0  0  2 -1 -1  1 -1  0  0  0  0  0  0  0  0  0]
-        [ 1  0  0  0 -1  2  1  0  0  0  1  0 -1  0 -1  0  0  0]
-        [ 1  0  0  0 -1  1  2  0  0  0  0  0  0  0  1 -1  1  0]
-        [ 0  1  0  0  1  0  0  2 -1  1 -1 -1  0  0  0  0  0  0]
-        [ 0 -1  0  0 -1  0  0 -1  2  0  0 -1  0  0  0 -1  0  1]
-        [ 0  0 -1  0  0  0  0  1  0  2 -1 -1 -1  1  0  0  0  0]
-        [ 0  0  0  0  0  1  0 -1  0 -1  2  1 -1  0 -1  0  0  0]
-        [ 0  0  0  0  0  0  0 -1 -1 -1  1  2  0  0  0  1  0 -1]
-        [ 0  0  1  0  0 -1  0  0  0 -1 -1  0  2 -1  1  0  0  0]
-        [ 0  0 -1 -1  0  0  0  0  0  1  0  0 -1  2  0  0 -1  1]
-        [ 0  0  0  0  0 -1  1  0  0  0 -1  0  1  0  2 -1  1  0]
-        [ 0  0  0  0  0  0 -1  0 -1  0  0  1  0  0 -1  2 -1 -1]
-        [ 0  0  0  1  0  0  1  0  0  0  0  0  0 -1  1 -1  2 -1]
-        [ 0  0  0 -1  0  0  0  0  1  0  0 -1  0  1  0 -1 -1  2]
+        [ 2  1 -1  0]
+        [ 1  2  0  1]
+        [-1  0  2 -1]
+        [ 0  1 -1  2]
+        sage: laplacian_edge(Gamma, eo) == laplacian_edge_matrix(Gamma, eo)
+        True
 
     """
-    D = incidence_matrix(Gamma, eo)
-    return D*D.transpose()
+    D = incidence_matrix(Gamma, eo)   # rows indexed by vertices
+    return D.transpose()*D
     
 def quotient_adjacent(orbits, VG, EG, i, j):
+    r"""
+    EXAMPLES:
+        sage: orbits = [Set([0, 2]), Set([1, 3])]
+        sage: EG = [(orbits[0], orbits[1])]
+        sage: [[quotient_adjacent(orbits, [0,1], EG, i, j) for j in [0,1]] for i in [0,1]]
+        [[0, 1], [1, 0]]
+
+    """
     if (orbits[i],orbits[j]) in EG or (orbits[j],orbits[i]) in EG:
         return 1
     else:
@@ -1902,18 +2037,17 @@ def quotient_graph(Gamma, G, verbose=False, morphism=False):
         3
         sage: quotient_graph(Gamma, G3)
         Graph on 5 vertices
-        sage: quotient_graph(Gamma, G3, verbose=True)
-        (Graph on 5 vertices,
-         [0, 1, 2, 3, 4],
-         [({8, 11, 7}, {2, 5, 6}),
-          ({8, 11, 7}, {1, 3, 9}),
-          ({2, 5, 6}, {1, 3, 9}),
-          ({0}, {1, 3, 9}),
-          ({4, 10, 12}, {8, 11, 7}),
-          ({4, 10, 12}, {1, 3, 9}),
-          ({4, 10, 12}, {2, 5, 6}),
-          ({4, 10, 12}, {0})],
-         [{4, 10, 12}, {8, 11, 7}, {2, 5, 6}, {0}, {1, 3, 9}])
+        sage: Gamma3, VG, EG, orbs = quotient_graph(Gamma, G3, verbose=True)
+        sage: Gamma3; VG
+        Graph on 5 vertices
+        [0, 1, 2, 3, 4]
+        sage: len(EG)
+        8
+        sage: sorted(sorted(O) for O in orbs)
+        [[0], [1, 3, 9], [2, 5, 6], [4, 10, 12], [7, 8, 11]]
+        sage: Gamma3, f0 = quotient_graph(Gamma, G3, morphism=True)
+        sage: is_harmonic_graph_morphism(Gamma3, Gamma, [Gamma.vertices(sort=True), f0])
+        False
 
     """
     V = Gamma.vertices(sort=True)
@@ -1929,7 +2063,7 @@ def quotient_graph(Gamma, G, verbose=False, morphism=False):
     if len(orbits) == 1:
         return Graph(matrix([[0]]))
     n = len(orbits)
-    VG = range(n)
+    VG = list(range(n))
     EG = []
     for v in orbits:
         for w in orbits:
@@ -2030,7 +2164,7 @@ def quotient_graph_morphism(Gamma, G):
                print("Group", G, " is not faithful on Gamma.")
                return Gamma
     if len(orbits) == 1:
-        return Graph(matrix([[0]]))
+        return [0]*len(V)
     n = len(orbits)
     orbs = [list(x) for x in orbits]
     orbit_number = []
@@ -2057,11 +2191,14 @@ def zeta_polynomial_graph(Gamma):
 
     """
     x = var("x")
-    A = Gamma.adjacency_matrix()
-    r = len(Gamma.edges(sort=True)) - len(Gamma.vertices(sort=True))
-    n = len(Gamma.vertices(sort=True))
+    V = Gamma.vertices(sort=True)
+    A = Gamma.adjacency_matrix(vertices=V)
+    r = len(Gamma.edges(sort=True)) - len(V)
+    n = len(V)
     In = identity_matrix(n)
-    Q = diagonal_matrix(Gamma.degree_sequence())-In
+    # degrees listed in the same vertex order as A (degree_sequence() is
+    # sorted by size, which gave a wrong answer for non-regular graphs)
+    Q = diagonal_matrix([Gamma.degree(v) for v in V])-In
     return (1-x^2)^r*(In - A*x + Q*x^2).determinant().factor()
 
 def star_subgraph(Gamma, v):
@@ -2108,19 +2245,19 @@ def is_graph_homomorphism(Gamma1, Gamma2, f, verbose=False):
     EXAMPLES:
         sage: Gamma2 = graphs.WheelGraph(5)
         sage: Gamma1 = graphs.WheelGraph(2)
-        sage: f = [[0,1,2,3,4],[0,1,1,1,1]]
-	sage: L = [vertical_multiplicity_of_graph_morphism(Gamma1, Gamma2, f, v2) for v2 in V2]; L
-        [0, 2, 2]
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0,1,1,1,1]]
+        sage: [vertical_multiplicity_of_graph_morphism(Gamma1, Gamma2, f, v2) for v2 in V2]
+        [0, 2, 2, 2, 2]
         sage: is_graph_homomorphism(Gamma1, Gamma2, f)
         False
         sage: Gamma1 = graphs.CycleGraph(4)
-        sage: Gamma2 = graphs.PathGraph(3)
-        sage: V2 = Gamma2.vertices(sort=True) 
-        sage: f0 = [0,1,2,1]  
-        sage: f = [V2, f0]
-	sage: L = [vertical_multiplicity_of_graph_morphism(Gamma1, Gamma2, f, v2) for v2 in V2]; L
-        [0, 0, 0]
-        sage: is_graph_homomorphism(Gamma1, Gamma2, f) 
+        sage: Gamma2 = graphs.PathGraph(4)
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0,1,2,1]]
+        sage: [vertical_multiplicity_of_graph_morphism(Gamma1, Gamma2, f, v2) for v2 in V2]
+        [0, 0, 0, 0]
+        sage: is_graph_homomorphism(Gamma1, Gamma2, f)
         True
 
     """
@@ -2169,19 +2306,24 @@ def is_graph_morphism(Gamma1, Gamma2, f, verbose=False):
         True
         sage: Gamma1 = graphs.WheelGraph(5)
         sage: Gamma2 = graphs.WheelGraph(6)
-        sage: V2 = Gamma2.vertices(sort=True) 
-        sage: f0 = [0,1,2,3,4,4]  
-        sage: f = [V2, f0]   
-        sage: is_graph_morphism(Gamma1, Gamma2, f) 
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f0 = [0,1,2,3,4,4]
+        sage: f = [V2, f0]
+        sage: is_graph_morphism(Gamma1, Gamma2, f)
         True
-        sage: f0 = [0,1,4, 2,3,4] 
-        sage: f = [V2, f0]   
-        sage: is_graph_morphism(Gamma1, Gamma2, f, verbose=True) 
-        Gamma1 = (V1, E1) =  [0, 1, 2, 3, 4]
-          [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 4), (2, 3), (3, 4)]
-        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5]
-          [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 5),
-           (2, 3), (3, 4), (4, 5)]
+        sage: is_graph_morphism(Gamma1, Gamma2, f, verbose=True)
+        Gamma1 = (V1, E1) =  [0, 1, 2, 3, 4] [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 4), (2, 3), (3, 4)]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5] [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 5), (2, 3), (3, 4), (4, 5)]
+        f = [V2, f0], where f0 =  [0, 1, 2, 3, 4, 4]
+        The edge e =  (4, 5)  is vertical under f.
+        True
+        sage: f0 = [0,1,4,2,3,4]
+        sage: f = [V2, f0]
+        sage: is_graph_morphism(Gamma1, Gamma2, f)
+        False
+        sage: is_graph_morphism(Gamma1, Gamma2, f, verbose=True)
+        Gamma1 = (V1, E1) =  [0, 1, 2, 3, 4] [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 4), (2, 3), (3, 4)]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5] [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 5), (2, 3), (3, 4), (4, 5)]
         f = [V2, f0], where f0 =  [0, 1, 4, 2, 3, 4]
         The edge e =  (2, 3)  has no image in Gamma1 under f.
         False
@@ -2194,27 +2336,13 @@ def is_graph_morphism(Gamma1, Gamma2, f, verbose=False):
     E2 = list(Gamma2.edges(labels=None,sort=True))
     domainfV = f[0]
     imagefV = f[1]
-    if verbose:
-        print("Gamma1 = (V1, E1) = ", V1, E1)
-        print("Gamma2 = (V2, E2) = ", V2, E2)
-        print("f = [V2, f0], where f0 = ", f[1])
-        for e in E2:
-            ans = image_of_edge_under_graph_morphism(Gamma1, Gamma2, f, e)
-            #print(e, ans)	    
-            if ans in ZZ:
-                print("The edge e = ", e, " is vertical under f.")
-                #return True
-            elif ans == False:
-                print("The edge e = ", e, " has no image in Gamma1 under f.")
-                return False
-    else:
-        for e in E2:
-            ans = image_of_edge_under_graph_morphism(Gamma1, Gamma2, f, e)
-            #print(e, ans)	    
-            #if ans in ZZ:
-            #    return ans
-            if (type(ans) is bool) and ans == False:
-                return False
+    # Bug fixes (2026-12): (a) the image of a vertical edge is a vertex,
+    # which may be the vertex 0, and 0 == False in Python, so the tests
+    # below use "is False"; (b) the final loop used to return True as soon
+    # as it met the first vertical edge, without checking the other edges.
+    if len(domainfV) != len(V2) or len(imagefV) != len(V2):
+        print( "f must assign a vertex of Gamma1 to each of the %s vertices of Gamma2"%len(V2))
+        return False
     for i in domainfV:
         if not(i in V2):
             print( "Not a function on all of Gamma2")
@@ -2223,22 +2351,18 @@ def is_graph_morphism(Gamma1, Gamma2, f, verbose=False):
         if not(i in V1):
             print( "Not a function whose image is in Gamma1")
             return False
+    if verbose:
+        print("Gamma1 = (V1, E1) = ", V1, E1)
+        print("Gamma2 = (V2, E2) = ", V2, E2)
+        print("f = [V2, f0], where f0 = ", f[1])
     for e in E2:
-        s = image_of_edge_under_graph_morphism(Gamma1, Gamma2, f, e)
-        if s in V1:
-            return True
-        if s == False:
+        ans = image_of_edge_under_graph_morphism(Gamma1, Gamma2, f, e)
+        if ans is False:
             if verbose:
-                print("The Gamma2 edge", e, " does not map to Gamma1 edge set ", E1, " or vertex set ", V1)
-                print( "Error: Does not send edges to {edges} union {vertices}")
+                print("The edge e = ", e, " has no image in Gamma1 under f.")
             return False
-        x0 = s[0]
-        x1 = s[1]
-        if x0 != x1 and not((x0,x1) in E1) and not((x1,x0) in E1):
-            if verbose:
-                print("The Gamma2 edge", e, " does not map to Gamma1 edge set ", E1, " or vertex set ", V1)
-                print( "Error: Does not send edges to {edges} union {vertices}")
-            return False
+        if verbose and not(isinstance(ans, tuple)):
+            print("The edge e = ", e, " is vertical under f.")
     return True
 
 def edge_image_list(Gamma1, Gamma2, f):
@@ -2344,7 +2468,7 @@ def edge_set_is_a_walk(Gamma, W, verbose = False):
         y2 = W[i+1][1]
         if y1 != x2:
             if verbose == True:
-                print("Edges %s[0] and %s[1] are not incident"%(str(W[i]).str(W[i+1])))
+                print("Edges %s and %s are not incident"%(str(W[i]), str(W[i+1])))
             return False
     return True
 
@@ -2408,10 +2532,22 @@ def index_of_graph_morphism_edges(Gamma1, Gamma2, f, e0, s0, iota2, iota1):
     If f does not send e0 to s0 then the index is 0.
     If f sends e0 to s0 and sends the head of e0 (wrt iota2)
     to the head of s0 (wrt iota1) then the index is +1.
-    If f sends e0 to s0 and sends head to tail then the index is +1.
+    If f sends e0 to s0 and sends head to tail then the index is -1.
 
     For examples, see matrix_of_graph_morphism_edges.
     
+    EXAMPLES:
+        sage: Gamma1 = graphs.PathGraph(2)
+        sage: Gamma2 = graphs.CycleGraph(4)
+        sage: f = [[0,1,2,3], [0,1,0,1]]
+        sage: iota1 = [1]
+        sage: iota2 = [1, 1, 1, 1]
+        sage: Gamma2.edges(labels=None, sort=True)
+        [(0, 1), (0, 3), (1, 2), (2, 3)]
+        sage: [index_of_graph_morphism_edges(Gamma1, Gamma2, f, e2, (0,1), iota2, iota1)
+        ....:    for e2 in Gamma2.edges(labels=None, sort=True)]
+        [1, 1, -1, 1]
+
     """
     E1 = list(Gamma1.edges(sort=True,labels=None))
     E2 = list(Gamma2.edges(sort=True,labels=None))
@@ -2458,6 +2594,17 @@ def index_of_graph_morphism_edges_unsigned(Gamma1, Gamma2, f, e2, e1):
 
     Called the unsigned edge incidence — it doesn't care about direction, just whether the edge gets mapped or not.
 
+    EXAMPLES:
+        sage: Gamma1 = graphs.PathGraph(3)
+        sage: Gamma2 = graphs.CycleGraph(4)
+        sage: f = [[0,1,2,3], [0,1,2,1]]
+        sage: E2 = Gamma2.edges(labels=None, sort=True); E2
+        [(0, 1), (0, 3), (1, 2), (2, 3)]
+        sage: [index_of_graph_morphism_edges_unsigned(Gamma1, Gamma2, f, e2, (0,1)) for e2 in E2]
+        [1, 1, 0, 0]
+        sage: [index_of_graph_morphism_edges_unsigned(Gamma1, Gamma2, f, e2, (1,2)) for e2 in E2]
+        [0, 0, 1, 1]
+
     """
     Ef = edge_image_list(Gamma1, Gamma2, f)
     V1 = Gamma1.vertices(sort=True)
@@ -2479,6 +2626,16 @@ def index_of_graph_morphism_edges_unsigned(Gamma1, Gamma2, f, e2, e1):
         return 0
 
 def index_of_graph_morphism_vertices(Gamma1, Gamma2, f, v2, v1):
+    r"""
+    EXAMPLES:
+        sage: Gamma1 = graphs.PathGraph(3)
+        sage: Gamma2 = graphs.CycleGraph(4)
+        sage: f = [[0,1,2,3], [0,1,2,1]]
+        sage: [[index_of_graph_morphism_vertices(Gamma1, Gamma2, f, v2, v1) for v1 in [0,1,2]]
+        ....:    for v2 in [0,1,2,3]]
+        [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 1, 0]]
+
+    """
     i =f[0].index(v2)
     if v1 == f[1][i]:
         return 1
@@ -2486,14 +2643,26 @@ def index_of_graph_morphism_vertices(Gamma1, Gamma2, f, v2, v1):
         return 0
 
 def graph_morphism_vertices_matrix(Gamma1, Gamma2, f):
+    r"""
+    EXAMPLES:
+        sage: Gamma1 = graphs.PathGraph(3)
+        sage: Gamma2 = graphs.CycleGraph(4)
+        sage: f = [[0,1,2,3], [0,1,2,1]]
+        sage: graph_morphism_vertices_matrix(Gamma1, Gamma2, f)
+        [1 0 0]
+        [0 1 0]
+        [0 0 1]
+        [0 1 0]
+
+    """
     return matrix_of_graph_morphism_vertices(Gamma1, Gamma2, f)
 
 def matrix_of_graph_morphism_vertices(Gamma1, Gamma2, f, verbose = False):
     r"""
-    Returns an n2 x n1 (0,1)-matrix representing Phi_V 
-    if f defines a graph-theoretic morphism
-    from Gamma2 to Gamma 1 (ie, vertices to vertices, 
-    edges to edges), and False otherwise. 
+    Returns the n2 x n1 (0,1)-matrix Phi_V of the map f from the
+    vertices of Gamma2 to those of Gamma 1: the entry in row v2 and
+    column v1 is 1 if f(v2) = v1 and 0 otherwise. (The map need not be a
+    morphism; with verbose=True a message says whether it is.)
 
     Suppose Gamma2 has n vertices and m edges. A morphism 
     f: Gamma2 -> Gamma1
@@ -2514,95 +2683,93 @@ def matrix_of_graph_morphism_vertices(Gamma1, Gamma2, f, verbose = False):
         sage: is_graph_morphism(Gamma1, Gamma2, f)
         True
         sage: Phi = matrix_of_graph_morphism_vertices(Gamma1, Gamma2, f); Phi
-        [1 0 1 0]
-        [0 1 0 1]
+        [1 0]
+        [0 1]
+        [1 0]
+        [0 1]
         sage: Phi.transpose()*Phi
-        [1 0 1 0]
-        [0 1 0 1]
-        [1 0 1 0]
-        [0 1 0 1]
-        sage: Phi*Phi.transpose()
         [2 0]
         [0 2]
+        sage: Phi*Phi.transpose()
+        [1 0 1 0]
+        [0 1 0 1]
+        [1 0 1 0]
+        [0 1 0 1]
         sage: Gamma2 = graphs.CubeGraph(3)
         sage: Gamma1 = graphs.TetrahedralGraph()
         sage: f = [['000', '001', '010', '011', '100', '101', '110', '111'], [0, 1, 2, 3, 3, 2, 1, 0]]
         sage: Phi = matrix_of_graph_morphism_vertices(Gamma1, Gamma2, f); Phi
-        [1 0 0 0 0 0 0 1]
-        [0 1 0 0 0 0 1 0]
-        [0 0 1 0 0 1 0 0]
-        [0 0 0 1 1 0 0 0]
+        [1 0 0 0]
+        [0 1 0 0]
+        [0 0 1 0]
+        [0 0 0 1]
+        [0 0 0 1]
+        [0 0 1 0]
+        [0 1 0 0]
+        [1 0 0 0]
         sage: D = vector([-1,0,1,2,2,1,0,-1])
-        sage: Phi*D
+        sage: Phi.transpose()*D       # push forward of the function D on the vertices of Gamma2
         (-2, 0, 2, 4)
-        sage: Phi*Phi.transpose()
+        sage: Phi.transpose()*Phi
         [2 0 0 0]
         [0 2 0 0]
         [0 0 2 0]
         [0 0 0 2]
-        sage: Phi.transpose()*Phi
-        [1 0 0 0 0 0 0 1]
-        [0 1 0 0 0 0 1 0]
-        [0 0 1 0 0 1 0 0]
-        [0 0 0 1 1 0 0 0]
-        [0 0 0 1 1 0 0 0]
-        [0 0 1 0 0 1 0 0]
-        [0 1 0 0 0 0 1 0]
-        [1 0 0 0 0 0 0 1]
         sage: Gamma2 = graphs.WheelGraph(5)
         sage: Gamma1 = graphs.WheelGraph(2)
         sage: f = [[0,1,2,3,4],[0,1,1,1,1]]
         sage: Phi = matrix_of_graph_morphism_vertices(Gamma1, Gamma2, f); Phi
-        [1 0 0 0 0]
-        [0 1 1 1 1]
+        [1 0]
+        [0 1]
+        [0 1]
+        [0 1]
+        [0 1]
         sage: Phi.transpose()*Phi
-        [1 0 0 0 0]
-        [0 1 1 1 1]
-        [0 1 1 1 1]
-        [0 1 1 1 1]
-        [0 1 1 1 1]
-        sage: Phi*Phi.transpose()
         [1 0]
         [0 4]
         sage: Q1 = Gamma1.laplacian_matrix()
         sage: Q2 = Gamma2.laplacian_matrix()
-        sage: Q1*Phi
-        [ 1 -1 -1 -1 -1]
-        [-1  1  1  1  1]
-        sage: Phi*Q2
-        [ 4 -1 -1 -1 -1]
-        [-4  1  1  1  1]
+        sage: Phi*Q1
+        [ 1 -1]
+        [-1  1]
+        [-1  1]
+        [-1  1]
+        [-1  1]
+        sage: Q2*Phi
+        [ 4 -4]
+        [-1  1]
+        [-1  1]
+        [-1  1]
+        [-1  1]
         sage: Gamma3 = graphs.CycleGraph(4)
         sage: Gamma3.add_edge([0,2])
         sage: f2 = [[0,1,2,3,4],[0,2,1,2,3]]
+        sage: is_harmonic_graph_morphism(Gamma3, Gamma2, f2)
+        False
         sage: Phi2 = matrix_of_graph_morphism_vertices(Gamma3, Gamma2, f2); Phi2
-        [1 0 0 0 0]
-        [0 0 1 0 0]
-        [0 1 0 1 0]
-        [0 0 0 0 1]
+        [1 0 0 0]
+        [0 0 1 0]
+        [0 1 0 0]
+        [0 0 1 0]
+        [0 0 0 1]
         sage: Phi2.transpose()*Phi2
-        [1 0 0 0 0]
-        [0 1 0 1 0]
-        [0 0 1 0 0]
-        [0 1 0 1 0]
-        [0 0 0 0 1]
-        sage: Phi2*Phi2.transpose()
         [1 0 0 0]
         [0 1 0 0]
         [0 0 2 0]
         [0 0 0 1]
+        sage: Q3 = Gamma3.laplacian_matrix()
         sage: v = Q3.right_eigenspaces()[0][1].basis()[0]; v
         (0, 1, 0, -1)
-        sage: Q3*v ## Does Phi2 send eigenspaces to eigenspaces?
+        sage: Q3*v      # Does Phi2 send eigenspaces to eigenspaces?
         (0, 2, 0, -2)
-        sage: Phi2.transpose()*Phi2*Q2*Phi2.transpose()*v
+        sage: Q2*Phi2*v
         (0, 0, 3, 0, -3)
         sage: w = Q3.right_eigenspaces()[2][1].basis()[0]; w
         (1, 0, -1, 0)
-        sage: Q3*w # A: No.
+        sage: Q3*w
         (4, 0, -4, 0)
-        sage: Phi2.transpose()*Phi2*Q2*Phi2.transpose()*w
-        (6, -8, 1, -8, 1)
+        sage: Q2*Phi2*w     # No.
+        (6, -4, 1, -4, 1)
 
     """
     if verbose and not(is_graph_morphism(Gamma1, Gamma2, f)):
@@ -2618,14 +2785,26 @@ def matrix_of_graph_morphism_vertices(Gamma1, Gamma2, f, verbose = False):
     return MS(L).transpose()
 
 def matrix_of_graph_morphism_edges(Gamma1, Gamma2, f, iota2, iota1):
+    r"""
+    EXAMPLES:
+        sage: Gamma1 = graphs.PathGraph(2)
+        sage: Gamma2 = graphs.CycleGraph(4)
+        sage: f = [[0,1,2,3], [0,1,0,1]]
+        sage: matrix_of_graph_morphism_edges(Gamma1, Gamma2, f, [1,1,1,1], [1])
+        [ 1]
+        [ 1]
+        [-1]
+        [ 1]
+
+    """
     return graph_morphism_edges_matrix(Gamma1, Gamma2, f, iota2, iota1)
     
 def graph_morphism_edges_matrix(Gamma1, Gamma2, f, iota2, iota1):
     r"""
-    Returns an m2 x m1 (0,1, -1)-matrix representing Phi_E 
-    if f defines a graph-theoretic mapping
-    from Gamma2 to Gamma 1 (ie, vertices to vertices, 
-    edges to edges), and False otherwise. 
+    Returns the m2 x m1 (0,1, -1)-matrix Phi_E of the graph
+    morphism f from Gamma2 to Gamma 1, with entries given by
+    index_of_graph_morphism_edges. Raises a ValueError if f is not
+    a graph morphism.
 
     Here iota1 is an orientation on Gamma1,
          iota2 is an orientation on Gamma2. 
@@ -2687,16 +2866,26 @@ def graph_morphism_edges_matrix(Gamma1, Gamma2, f, iota2, iota1):
     return MS(L).transpose()
 
 def matrix_of_graph_morphism_edges_unsigned(Gamma1, Gamma2, f):
+    r"""
+    EXAMPLES:
+        sage: Gamma1 = graphs.PathGraph(3)
+        sage: Gamma2 = graphs.CycleGraph(4)
+        sage: f = [[0,1,2,3], [0,1,2,1]]
+        sage: matrix_of_graph_morphism_edges_unsigned(Gamma1, Gamma2, f)
+        [1 0]
+        [1 0]
+        [0 1]
+        [0 1]
+
+    """
     return graph_morphism_edges_matrix_unsigned(Gamma1, Gamma2, f)
     
 def graph_morphism_edges_matrix_unsigned(Gamma1, Gamma2, f):
     r"""
-    Returns an m2 x m1 (0,1)-matrix representing Phi_E 
-    if f defines a graph-theoretic mapping
-    from Gamma2 to Gamma 1 (ie, vertices to vertices, 
-    edges to edges), and False otherwise. 
-
-    Here e0 is an orientation on Gamma1. 
+    Returns the m2 x m1 (0,1)-matrix Phi_E of the graph morphism f
+    from Gamma2 to Gamma 1: the entry in row e2 and column e1 is 1 if f
+    sends the edge e2 to the edge e1, and 0 otherwise. Raises a
+    ValueError if f is not a graph morphism.
 
     EXAMPLES:
         sage: Gamma3 = graphs.CycleGraph(4)
@@ -2741,7 +2930,7 @@ def preimage_of_vertex_under_graph_morphism(Gamma1, Gamma2, f, v):
         sage: Gamma1 = Gamma2.subgraph(vertices = ['00', '01'], edges = [('00', '01')])
         sage: f = [['00', '01', '10', '11'], ['00', '01', '00', '01']]
         sage: Gamma1.vertices(sort=True)
-        [('00', '01', None)]
+        ['00', '01']
         sage: v = Gamma1.vertices(sort=True)[0]
         sage: preimage_of_vertex_under_graph_morphism(Gamma1, Gamma2, f, v)
         ['00', '10']
@@ -2837,26 +3026,23 @@ def preimage_of_edges_under_graph_morphism(Gamma1, Gamma2, f, S):
 
     EXAMPLES:
         sage: Gamma2 = graphs.CubeGraph(3)
-        sage: V2 = Gamma2.vertices(sort=True); V2  
+        sage: V2 = Gamma2.vertices(sort=True); V2
         ['000', '001', '010', '011', '100', '101', '110', '111']
-        sage: E2 = Gamma2.edges(labels=None,sort=True); E2 
-        [('000', '001'), ('000', '010'), ('000', '100'), ('001', '011'),
-         ('001', '101'), ('010', '011'), ('010', '110'), ('011', '111'),
-         ('100', '101'), ('100', '110'), ('101', '111'), ('110', '111')]
-        sage: Gamma1 = graphs.TetrahedralGraph() 
-        sage: E1 = Gamma1.edges(labels=None,sort=True); E1       
+        sage: Gamma1 = graphs.TetrahedralGraph()
+        sage: E1 = Gamma1.edges(labels=None,sort=True); E1
         [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
-        sage: f  = [['000', '001', '010', '011', '100', '101', '110', '111'], [0, 1, 2, 3, 3, 2, 1, 0]] 
-        sage: S = [(0, 2), (0, 3), (1, 2), (1, 3)]         
-        sage: preimage_of_edges_under_graph_morphism(Gamma1, Gamma2, f, S) 
-        [('100', '110'),
-         ('000', '010'),
-         ('001', '101'),
-         ('011', '111'),
-         ('101', '111'),
-         ('010', '110'),
+        sage: f  = [V2, [0, 1, 2, 3, 3, 2, 1, 0]]
+        sage: S = [(0, 2), (0, 3), (1, 2), (1, 3)]
+        sage: sorted(preimage_of_edges_under_graph_morphism(Gamma1, Gamma2, f, S))
+        [('000', '010'),
+         ('000', '100'),
          ('001', '011'),
-         ('000', '100')]
+         ('001', '101'),
+         ('010', '110'),
+         ('011', '111'),
+         ('100', '110'),
+         ('101', '111')]
+
     """
     L = []
     for e in S:
@@ -2894,7 +3080,11 @@ def graph_preimage_of_edges_under_graph_morphism(Gamma1, Gamma2, f, S):
 def image_of_edge_under_graph_morphism(Gamma1, Gamma2, f, e, verbose=False):
     r"""
     Returns the image of e under f:Gamma2 -> Gamma 1,
-    where e is an edge in Gamma2.
+    where e is an edge in Gamma2: the edge (f(x), f(y)) of Gamma1 if
+    e = (x, y) and f(x) != f(y), the vertex f(x) if f(x) = f(y) (a
+    vertical edge), and False if (f(x), f(y)) is not an edge of Gamma1.
+    (Since the vertex 0 == False in Python, test the result with
+    "is False".)
 
     A morphism  f: Gamma2 -> Gamma1
     is represented by a pair of lists [L2, L1],
@@ -2907,17 +3097,16 @@ def image_of_edge_under_graph_morphism(Gamma1, Gamma2, f, e, verbose=False):
         sage: Gamma2 = graphs.CubeGraph(2)
         sage: Gamma1 = Gamma2.subgraph(vertices = ['00', '01'], edges = [('00', '01')])
         sage: f = [['00', '01', '10', '11'], ['00', '01', '00', '01']]
-        sage: Gamma2 = graphs.CubeGraph(2)
-        sage: Gamma1.edges(sort=True)
-        [('00', '01', None)]
-        sage: e = Gamma1.edges(sort=True)[0]; e
-        ('00', '01', None)
+        sage: Gamma2.edges(labels=None, sort=True)
+        [('00', '01'), ('00', '10'), ('01', '11'), ('10', '11')]
+        sage: e = Gamma2.edges(labels=None, sort=True)[0]; e
+        ('00', '01')
         sage: image_of_edge_under_graph_morphism(Gamma1, Gamma2, f, e)
-        ('00', '01', None)
-        sage: e = Gamma2.edges(sort=True)[1]; e
-        ('00', '10', None)
+        ('00', '01')
+        sage: e = Gamma2.edges(labels=None, sort=True)[1]; e
+        ('00', '10')
         sage: image_of_edge_under_graph_morphism(Gamma1, Gamma2, f, e)
-        ('00', '00')
+        '00'
 
     """
     V1 = Gamma1.vertices(sort=True)
@@ -2931,10 +3120,10 @@ def image_of_edge_under_graph_morphism(Gamma1, Gamma2, f, e, verbose=False):
     #print(x0,x1,V1[x0],V1[x1],E1)
     if x0==x1:
         return x0
-    if (V1[x0],V1[x1]) in E1:
-        return (V1[x0],V1[x1])
-    elif (V1[x1],V1[x0]) in E1:
-        return (V1[x1],V1[x0])
+    if (x0,x1) in E1:
+        return (x0,x1)
+    elif (x1,x0) in E1:
+        return (x1,x0)
     else:
         if verbose:
             print("This edge e = ", e, " has no image in Gamma1 under f.")
@@ -2965,9 +3154,9 @@ def image_of_vertex_under_graph_morphism(Gamma1, Gamma2, f, v):
     """
     V1 = Gamma1.vertices(sort=True)
     V2 = Gamma2.vertices(sort=True)
-    domainf = f[0]
+    domainf = list(f[0])
     imagef = f[1]
-    i = V2.index(v)
+    i = domainf.index(v)
     j = imagef[i]
     return j
 
@@ -3235,62 +3424,49 @@ def is_weighted_harmonic_graph_morphism(woGamma1, woGamma2, f, verbose = False):
         sage: eps1 = [E1, [1,1,1]]
         sage: wt1 = [E1, [1/2, 2/3, 3/5]]
         sage: woGamma1 = [Gamma1, eps1, wt1]
-        sage: f = [[0,1,2,3], [0, 1, 2, 0]]       
+        sage: f = [[0,1,2,3], [0, 1, 2, 0]]
         sage: is_weighted_harmonic_graph_morphism(woGamma1, woGamma2, f, verbose = False)
-         False
-        sage: is_weighted_harmonic_graph_morphism(woGamma1, woGamma2, f, verbose = True)
-         morphism phi has a non-constant local horizontal mult at 1
-         False
-
-    
+        True
+        sage: [weighted_horizontal_multiplicity_of_harmonic_map(woGamma1, woGamma2, f, v) for v in V2]
+        [(True, 1), (True, 1), (True, 1), (True, 0)]
         sage: V2 = [0,1,2,3]
         sage: E2 = [(0, 1), (0, 2), (0, 3), (1, 2), (2, 3)]
         sage: Gamma2 = Graph([V2,E2])
         sage: eps2 = [E2, [1,1,1,1,1]]
-        sage: wt2 = [E2, [1/2, 2/3, 1/2, 1/3, 2/3]]       
+        sage: wt2 = [E2, [1/2, 2/3, 1/2, 1/3, 2/3]]
         sage: woGamma2 = [Gamma2, eps2, wt2]
         sage: V1 = [0,1,2]
         sage: E1 = [(0, 1), (1, 2)]
         sage: Gamma1 = Graph([V1,E1])
         sage: eps1 = [E1, [1,1]]
-        sage: wt1 = [E1, [1/2, 1/3]]     
+        sage: wt1 = [E1, [1/2, 1/3]]
         sage: woGamma1 = [Gamma1, eps1, wt1]
-        sage: f = [[0,1,2,3], [1, 0, 1, 2]]       
+        sage: f = [[0,1,2,3], [1, 0, 1, 2]]
         sage: is_weighted_harmonic_graph_morphism(woGamma1, woGamma2, f, verbose = True)
-          morphism phi has a non-constant local horizontal mult at 0
-          False
+         morphism phi has a non-constant local horizontal mult at 0
+        False
         sage: weighted_horizontal_multiplicity_of_harmonic_map(woGamma1, woGamma2, f, 0)
-         (False, [1, 3/2])
+        (False, [1, 3/2])
         sage: weighted_horizontal_multiplicity_of_harmonic_map(woGamma1, woGamma2, f, 1)
-         (True, 5/3)
+        (True, 5/3)
         sage: weighted_horizontal_multiplicity_of_harmonic_map(woGamma1, woGamma2, f, 2)
-         (False, [2/3, 2])
+        (False, [2/3, 2])
         sage: weighted_horizontal_multiplicity_of_harmonic_map(woGamma1, woGamma2, f, 3)
-         (True, 7/2)
-
-        sage: V2 = [0,1,2,3]
-        sage: E2 = [(0, 1), (0, 2), (0, 3), (1, 2), (2, 3)]
-        sage: Gamma2 = Graph([V2,E2])
-        sage: eps2 = [E2, [1,1,1,1,1]]
-        sage: wt2 = [E2, [1/2, 2/3, 1/2, 1/3, 1/3]]  ## slightly different than above
+        (True, 7/2)
+        sage: wt2 = [E2, [1/2, 2/3, 1/2, 1/3, 1/3]]  # slightly different than above
         sage: woGamma2 = [Gamma2, eps2, wt2]
-        sage: V1 = [0,1,2]
-        sage: E1 = [(0, 1), (1, 2)]
-        sage: Gamma1 = Graph([V1,E1])
-        sage: eps1 = [E1, [1,1]]
-        sage: wt1 = [E1, [1/3, 1/3]]     ## slightly different than above
+        sage: wt1 = [E1, [1/3, 1/3]]                 # slightly different than above
         sage: woGamma1 = [Gamma1, eps1, wt1]
-        sage: f = [[0,1,2,3], [1, 0, 1, 2]]       
         sage: is_weighted_harmonic_graph_morphism(woGamma1, woGamma2, f, verbose = False)
-         True
-        sage: weighted_horizontal_multiplicity_of_harmonic_map(woGamma1, woGamma2, f, 0)   
-         (True, 3/2)
-        sage: weighted_horizontal_multiplicity_of_harmonic_map(woGamma1, woGamma2, f, 1)   
-         (True, 5/2)
-        sage: weighted_horizontal_multiplicity_of_harmonic_map(woGamma1, woGamma2, f, 2)    
-         (True, 1)
-        sage: weighted_horizontal_multiplicity_of_harmonic_map(woGamma1, woGamma2, f, 3)  
-         (True, 5/2)
+        True
+        sage: weighted_horizontal_multiplicity_of_harmonic_map(woGamma1, woGamma2, f, 0)
+        (True, 3/2)
+        sage: weighted_horizontal_multiplicity_of_harmonic_map(woGamma1, woGamma2, f, 1)
+        (True, 5/2)
+        sage: weighted_horizontal_multiplicity_of_harmonic_map(woGamma1, woGamma2, f, 2)
+        (True, 1)
+        sage: weighted_horizontal_multiplicity_of_harmonic_map(woGamma1, woGamma2, f, 3)
+        (True, 5/2)
 
     """
     Gamma1 = woGamma1[0]
@@ -3355,9 +3531,14 @@ def is_harmonic_graph_morphism(Gamma1, Gamma2, f, verbose = False):
         sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)
         False
         sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f, verbose=True)
+        Gamma1 = (V1, E1) =  [0, 1, 2] [(0, 1), (0, 2), (1, 2)]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3] [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+        f = [V2, f0], where f0 =  [0, 1, 2, 0]
+        The edge e =  (0, 3)  is vertical under f.
         This [<vertex>, <intersection sizes>]] passes the check: [0, [1, 1]]
         This [<vertex>, <intersection sizes>]] fails the check: [1, [2, 1]]
         This [<vertex>, <intersection sizes>]] fails the check: [2, [2, 1]]
+        This [<vertex>, <intersection sizes>]] passes the check: [3, [1, 1]]
         False
         sage: V1 = [0,1,2]
         sage: V2 = [0,1,2,3]
@@ -3365,17 +3546,25 @@ def is_harmonic_graph_morphism(Gamma1, Gamma2, f, verbose = False):
         sage: E1 = [(0,1),(1,2),(2,0)]
         sage: Gamma2 = Graph([V2,E2],format='vertices_and_edges')
         sage: Gamma1 = Graph([V1,E1],format='vertices_and_edges')
-        sage: f = [V2, [0,1,2,2]]    # thi is a retract
+        sage: f = [V2, [0,1,2,2]]    # this is a retract
         sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f, verbose=True)
+        Gamma1 = (V1, E1) =  [0, 1, 2] [(0, 1), (0, 2), (1, 2)]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3] [(0, 1), (0, 2), (1, 2), (2, 3)]
+        f = [V2, f0], where f0 =  [0, 1, 2, 2]
+        The edge e =  (2, 3)  is vertical under f.
         This [<vertex>, <intersection sizes>]] passes the check: [0, [1, 1]]
         This [<vertex>, <intersection sizes>]] passes the check: [1, [1, 1]]
         This [<vertex>, <intersection sizes>]] passes the check: [2, [1, 1]]
         This [<vertex>, <intersection sizes>]] passes the check: [3, [0, 0]]
         True
-        sage: Gamma1 = graphs.TetrahedralGraph() 
+        sage: Gamma1 = graphs.TetrahedralGraph()
         sage: Gamma2 = graphs.CubeGraph(3)
-        sage: is_harmonic_graph_morphism(Gamma1,Gamma2,f)
-         'Error! -- Gamma2 must be in standard form.'
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)
+        'Error! -- Gamma2 must be in standard form.'
+        sage: Gamma2 = graph_convert_to_standard(graphs.CubeGraph(3))
+        sage: f = [Gamma2.vertices(sort=True), [0, 1, 2, 3, 3, 2, 1, 0]]
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)
+        True
 
     """
     V1 = Gamma1.vertices(sort=True)
@@ -3412,39 +3601,57 @@ def is_harmonic_graph_morphism(Gamma1, Gamma2, f, verbose = False):
             ans = False
             if verbose:
                 print( "This [<vertex>, <intersection sizes>]] fails the check:", x)
-        if verbose and ans==True:
+        elif verbose:
             print( "This [<vertex>, <intersection sizes>]] passes the check:", x)
     return ans
     
 def find_all_harmonic_graph_morphism(Gamma1, Gamma2, out_filename = ""):
     r"""
-    Runs over all possible f:V1 -> V2 and checks if
-    is_harmonic_graph_morphism(Gamma1, Gamma2, f) is true.
-    If so, writes f to filename (unless out_filename = "", in
-    which case it prints it), 
+    Runs over all possible maps f: V1 -> V2 (given as lists of length |V1|
+    of vertices of Gamma2) and checks whether f is a harmonic morphism
+    Gamma1 -> Gamma2, ie, whether
+    is_harmonic_graph_morphism(Gamma2, Gamma1, [V1, f]) is True.
+    (Note the order: here Gamma1 is the domain.)
+    If out_filename = "" (the default), the harmonic f are printed and
+    returned as a list; otherwise they are appended to the file out_filename.
+    This checks |V2|^|V1| maps, so use it only for small graphs.
 
     EXAMPLES:
+        sage: Gamma1 = graphs.CycleGraph(4)
+        sage: Gamma2 = graphs.PathGraph(3)
+        sage: L = find_all_harmonic_graph_morphism(Gamma1, Gamma2)
+        f =  [0, 0, 0, 0]
+        f =  [0, 1, 2, 1]
+        f =  [1, 0, 1, 2]
+        f =  [1, 1, 1, 1]
+        f =  [1, 2, 1, 0]
+        f =  [2, 1, 0, 1]
+        f =  [2, 2, 2, 2]
+        sage: len(L)
+        7
 
     """
     V1 = Gamma1.vertices(sort=True)
     n1 = len(V1)
     V2 = Gamma2.vertices(sort=True)
     n2 = len(V2)
-    f_vals = IntegerModRing(len(V2))^len(V1)
-    if out_filename  !=  "":
-        r = open(out_filename,"a")
-    for f in f_vals:
-        if out_filename == "":
-            print( is_harmonic_graph_morphism(Gamma2, Gamma1, [V2,f]), f)
-        else:
-            r.write("is harmonic:  %s \n "%str(is_harmonic_graph_morphism(Gamma2, Gamma1, [V2,f])))
-            r.write("f = %s \n "%str(f))
-            r.write("Gamma1 = %s \n "%str(Gamma1))
-            r.write("Gamma2 = %s \n\n "%str(Gamma2))            
-        #if is_harmonic_graph_morphism(Gamma2, Gamma1, [V2,f]):
-        #   print( "Gamma2 =", Gamma2, "Gamma1 = ", Gamma1, "f = ", f)
+    harmonic_maps = []
+    for f in cartesian_product([V2]*n1):
+        f = list(f)
+        if is_harmonic_graph_morphism(Gamma2, Gamma1, [V1,f]) is True:
+            harmonic_maps.append(f)
+    if out_filename == "":
+        for f in harmonic_maps:
+            print("f = ", f)
+        return harmonic_maps
+    r = open(out_filename,"a")
+    for f in harmonic_maps:
+        r.write("is harmonic:  True \n ")
+        r.write("f = %s \n "%str(f))
+        r.write("Gamma1 = %s \n "%str(Gamma1))
+        r.write("Gamma2 = %s \n\n "%str(Gamma2))
     r.close()
-    return "finished writing file of even functions: %s"%out_filename
+    return "finished writing file of harmonic functions: %s"%out_filename
 
 
 def vertical_multiplicity_of_graph_morphism(Gamma1, Gamma2, f, v2):
@@ -3473,7 +3680,8 @@ def vertical_multiplicity_of_graph_morphism(Gamma1, Gamma2, f, v2):
         sage: Gamma2 = graphs.CycleGraph(6)
         sage: Gamma1 = graphs.PathGraph(3)
         sage: f = [[0,1,2,3,4,5],[2, 2, 1, 0, 0, 1]]
-        sage: [vertical_multiplicity_of_graph_morphism(Gamma1, Gamma2, f, v) for v in Gamma2.vertices(sort=True)]
+        sage: [vertical_multiplicity_of_graph_morphism(Gamma1, Gamma2, f, v)
+        ....:    for v in Gamma2.vertices(sort=True)]
         [1, 1, 0, 1, 1, 0]
 
     """
@@ -3506,7 +3714,7 @@ def vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v2):
         sage: Gamma2 = Graph([V2,E2])
         sage: Gamma1 = graphs.PathGraph(3)
         sage: f = [[0,1,2,3],[2, 1, 1, 0]]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V1]
+        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]
         [0, 1, 1, 0]
         sage: Gamma2 = graphs.CycleGraph(6)
         sage: Gamma1 = graphs.PathGraph(3)
@@ -3543,13 +3751,13 @@ def horizonal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v2):
     Returns m_phi(v)
 
     EXAMPLES:
-        sage: V2 = [0,1,2,3]
-        sage: E2 = [(0, 1), (1, 2), (1, 3)]
-        sage: Gamma2 = Graph([V2,E2])
-        sage: Gamma1 = graphs.PathGraph(3)
-        sage: f = [[0,1,2,3],[2, 1, 1, 0]]
+        sage: Gamma1 = graphs.CycleGraph(3)
+        sage: Gamma2 = graphs.CycleGraph(6)
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0, 1, 2, 0, 1, 2]]
         sage: [horizonal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]
-        [1, 1, 0, 1]
+        [1, 1, 1, 1, 1, 1]
+
     """
     V1 = Gamma1.vertices(sort=True)
     V2 = Gamma2.vertices(sort=True)
@@ -3578,168 +3786,176 @@ def perm_number_action(G, g0):
     by right multiplication by g0.
 
     EXAMPLES:
-        sage: attach("/home/david/sage+sagedays/alg-graph-thry2.sage")
         sage: G = SymmetricGroup(3)
-        sage: g0 = G.random_element(); g0
+        sage: G.list()
+        [(), (1,3,2), (1,2,3), (2,3), (1,3), (1,2)]
+        sage: g0 = G("(1,2,3)"); g0
         (1,2,3)
         sage: perm_number_action(G, g0)
         [(0, 2), (1, 0), (2, 1), (3, 5), (4, 3), (5, 4)]
-   
+
     """
     Glist = G.list()
     #N = len(Glist)
     L = [(Glist.index(x),Glist.index(x*g0)) for x in G]
     return L
 
+def _cover_vertex_index(G, Gamma, h, v):
+    # Internal helper (added 2026-12): the index in the cover G x V of the
+    # vertex (h, v), namely  (position of h in G.list())*|V| + (position of v in V).
+    V1 = Gamma.vertices(sort=True)
+    Glist = G.list()
+    return Glist.index(G(h))*len(V1) + V1.index(v)
+
+def _cover_g0(G, g0):
+    # Internal helper (added 2026-12): the group element used to lift edges.
+    if g0 is None:
+        return G.gens()[0]
+    if g0 == 1:
+        return G.one()
+    return G(g0)
+
 def lifted_vertex_to_cover(G, Gamma, v, g0):
     r"""
-    In a (to be constructed) G-covering of Gamma, 
-    call it Gamma' = (V', E'), this function 
-    returns the vertex in V' that v lifts to associated to
-    g0 under the inverse of the projection map 
-    phi: Gamma' -> Gamma.
+    The G-covering Gamma' = (V', E') of Gamma = (V, E) constructed by
+    lifted_graph_to_cover has vertex set V' = G x V, where the vertex (h, v)
+    is numbered  i*|V| + k  if h = G.list()[i] and v = V[k]. The projection
+    Gamma' -> Gamma sends (h, v) to v.
+
+    This function returns the number of the vertex (g0, v) of Gamma' lying
+    over v.
 
     INPUT:
-        G - a non-trivial subgroup of a symmetric group,
+        G - a finite (permutation) group,
         Gamma - a graph with vertices V and edges E
         v - a vertex in V
-        g0 - a non-trivial element of G
+        g0 - an element of G
+
+    (Rewritten 2026-12; the old version was not consistent with the
+    other covering functions.)
 
     EXAMPLES:
         sage: Gamma = graphs.PathGraph(3)
-        sage: V = Gamma.vertices(sort=True); V
-         [0, 1, 2]
-        sage: G = PermutationGroup([[(0,1)]])  # order 2 group: identity and (0 1)
+        sage: G = PermutationGroup([[(0,1)]])
         sage: G.list()
-         [(), (0,1)]
-        sage: g0 = G.list()[1]  # the nontrivial permutation (0 1)
-        sage: lifted_vertex_to_cover(G, Gamma, 0, g0)
-         1
-        sage: lifted_vertex_to_cover(G, Gamma, 1, g0)
-         0
-        sage: lifted_vertex_to_cover(G, Gamma, 2, g0)
-         2
-
-    EXPLANATION:
-
-        - The group G = {(), (0 1)} acts on the vertex set [0, 1, 2].
-        - The cover has 2 × 3 = 6 vertices (one copy of [0,1,2] for each group element).
-        - The lifted vertex (g0, v) is assigned an index in range(6) corresponding to 
-          the action of g0 on v, computed via perm_number_action.
+        [(), (0,1)]
+        sage: g0 = G.list()[1]
+        sage: [lifted_vertex_to_cover(G, Gamma, v, G.one()) for v in Gamma.vertices(sort=True)]
+        [0, 1, 2]
+        sage: [lifted_vertex_to_cover(G, Gamma, v, g0) for v in Gamma.vertices(sort=True)]
+        [3, 4, 5]
 
     """
-    V1 = Gamma.vertices(sort=True)
-    Glist = G.list()
-    n = G.cardinality()
-    V2 = range(n*len(V1))
-    iv = V1.index(v)
-    j = perm_number_action(G, g0)[iv][1]
-    return iv+j
-
+    return _cover_vertex_index(G, Gamma, g0, v)
 
 def lifted_vertices_to_cover(G, Gamma, v, g0 = 1):
     r"""
-    Returns the fiber over a vertex v in the G-covering of Gamma.
-
-    Suppose Gamma is a graph with vertex set V and G is a finite
-    group acting on V (or on indices of V). The G-covering graph
-    has vertex set V' = G × V. This function returns the list of
-    vertices in V' that map down to v under the projection 
-    phi: Gamma' → Gamma. These are the "lifted vertices" of v.
-
-    If a group element g0 ≠ 1 is provided, the fiber is rotated
-    by applying g0 to the index of v before lifting.
+    Returns the fiber over the vertex v in the G-covering Gamma' of Gamma
+    constructed by lifted_graph_to_cover (vertex set G x V, see
+    lifted_vertex_to_cover): the list of the numbers of the vertices
+    (h*g0, v), for h in G.list(). With the default g0 = 1 this is
+    [k, k+|V|, k+2|V|, ...], where v = V[k]; another g0 lists the same
+    fiber in a different order.
 
     INPUT:
-        G   - a nontrivial subgroup of a symmetric group
+        G   - a finite (permutation) group
         Gamma - a graph
-        v   - a vertex in Gamma
-        g0  - optional group element (defaults to identity)
+        v   - a vertex of Gamma
+        g0  - optional group element (defaults to the identity)
 
-    OUTPUT:
-        A list of length |G| giving the indices of the lifted vertices
-        in the flat vertex list of the cover graph.
+    (Rewritten 2026-12.)
 
     EXAMPLES:
         sage: Gamma = graphs.PathGraph(3)
-        sage: V = Gamma.vertices(sort=True); V
-        [0, 1, 2]
-        sage: G = PermutationGroup([[(0,1)]])  # group of order 2
+        sage: G = CyclicPermutationGroup(3)
         sage: G.list()
-        [(), (0,1)]
+        [(), (1,2,3), (1,3,2)]
         sage: lifted_vertices_to_cover(G, Gamma, 0)
-        [0, 3]
+        [0, 3, 6]
         sage: lifted_vertices_to_cover(G, Gamma, 1)
-        [1, 4]
-        sage: lifted_vertices_to_cover(G, Gamma, 2)
-        [2, 5]
-        sage: g0 = G.list()[1]  # (0 1)
-        sage: lifted_vertices_to_cover(G, Gamma, 0, g0)
-        [1, 4]
-
-    The total cover has 2 × 3 = 6 vertices. Each call returns
-    the indices of the 2 vertices in the fiber over v.
+        [1, 4, 7]
+        sage: lifted_vertices_to_cover(G, Gamma, 1, G.list()[1])
+        [4, 7, 1]
 
     """
-    V1 = Gamma.vertices(sort=True)
-    Glist = G.list()
-    n = G.cardinality()
-    n1 = len(V1)
-    V2 = range(n*n1)
-    iv = V1.index(v)
-    if g0 != 1:
-        iv = g0(iv)
-    return [(iv+j*n1)%(n*n1) for j in range(n)]
+    g0 = _cover_g0(G, g0)
+    return [_cover_vertex_index(G, Gamma, h*g0, v) for h in G.list()]
 
-def lifted_edges_to_cover(G, Gamma, e):
+def lifted_edges_to_cover(G, Gamma, e, g0 = None):
     r"""
-    In a (to be constructed) G-covering of Gamma, 
-    call it Gamma' = (V', E'), this function 
-    returns the edges in E' that e lifts to associated to
-    the inverse of the projection map 
-    phi: Gamma' -> Gamma.
+    In the G-covering Gamma' of Gamma constructed by lifted_graph_to_cover
+    (vertex set G x V, see lifted_vertex_to_cover), every edge is lifted by
+    the same fixed element g0 of G: the edge e = (v, w) of Gamma (with v, w
+    in the order given) lifts to the |G| edges
+               ((h, v), (h*g0, w)),   h in G.
+    These edges join the fiber over v to the fiber over w bijectively.
+    By default g0 = G.gens()[0].
 
     INPUT:
-        G - a non-trivial subgroup of a symmetric group,
+        G - a finite (permutation) group,
         Gamma - a graph with vertices V and edges E
-        e - a vertex in E
+        e - an edge in E
+        g0 - (optional) an element of G
+
+    (Rewritten 2026-12; the old version lifted e once for every element of G,
+    so the result was not a covering.)
 
     EXAMPLES:
+        sage: Gamma = graphs.PathGraph(3)
+        sage: G = CyclicPermutationGroup(3)
+        sage: G.gens()
+        ((1,2,3),)
+        sage: lifted_edges_to_cover(G, Gamma, (0, 1))   # g0 = G.gens()[0]
+        [[0, 4], [3, 7], [6, 1]]
+        sage: lifted_edges_to_cover(G, Gamma, (0, 1), G.one())
+        [[0, 1], [3, 4], [6, 7]]
 
     """
-    v, w = e
-    V1 = Gamma.vertices(sort=True)
-    n1 = len(V1)
-    n = G.cardinality()
-    E2 = []
-    for g in G:
-        Lv = lifted_vertices_to_cover(G, Gamma, v, g)
-        Lw = lifted_vertices_to_cover(G, Gamma, w)
-        for i in range(n):
-            u = Lv[i]
-            z = Lw[i]
-            if u != z and not([u, z] in E2 or [z, u] in E2):
-                E2.append([u, z])
-    return E2
+    g0 = _cover_g0(G, g0)
+    v, w = e[0], e[1]
+    return [[_cover_vertex_index(G, Gamma, h, v), _cover_vertex_index(G, Gamma, h*g0, w)]
+            for h in G.list()]
 
-
-def lifted_graph_to_cover(G, Gamma):
+def lifted_graph_to_cover(G, Gamma, g0 = None):
     r"""
-    Constructs a G-covering of Gamma.
+    Constructs the G-covering Gamma' of Gamma with vertex set G x V
+    (numbered as in lifted_vertex_to_cover) in which every edge (v, w) of
+    Gamma, as listed in Gamma.edges(labels=None, sort=True), is lifted by
+    the same fixed element g0 of G (by default g0 = G.gens()[0]) to the edges
+    ((h, v), (h*g0, w)), h in G. (This is the derived graph of the voltage
+    assignment that gives every edge the voltage g0.) The covering map
+    Gamma' -> Gamma sends vertex i of Gamma' to V[i mod |V|]; it is a harmonic
+    morphism of degree |G| with all horizontal multiplicities equal to 1.
+    Gamma' need not be connected.
 
     INPUT:
-        G - a non-trivial subgroup of a symmetric group,
+        G - a finite (permutation) group,
         Gamma - a graph with vertices V and edges E
+        g0 - (optional) an element of G
+
+    (Rewritten 2026-12.)
 
     EXAMPLES:
         sage: Gamma = graphs.CycleGraph(3)
-        sage: S3 = SymmetricGroup(3)
-        sage: Gamma2 = lifted_graph_to_cover(S3, Gamma)
-        sage: Gamma2.show()
-        sage: Gamma2.automorphism_group().cardinality()
-        768
-        sage: quotient_graph(Gamma2, AG.sylow_subgroup(3))
-        Graph on 6 vertices
+        sage: G = CyclicPermutationGroup(3)
+        sage: Gamma2 = lifted_graph_to_cover(G, Gamma); Gamma2
+        Graph on 9 vertices
+        sage: Gamma2.is_isomorphic(graphs.CycleGraph(9))
+        True
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [i % 3 for i in V2]]       # the covering map
+        sage: is_harmonic_graph_morphism(Gamma, Gamma2, f)
+        True
+        sage: degree_of_harmonic_morphism(Gamma, Gamma2, f)
+        3
+        sage: Gamma2 = lifted_graph_to_cover(SymmetricGroup(3), graphs.CycleGraph(3)); Gamma2
+        Graph on 18 vertices
+        sage: Gamma2.connected_components_sizes()
+        [9, 9]
+        sage: Gamma = graphs.PetersenGraph()
+        sage: Gamma2 = lifted_graph_to_cover(CyclicPermutationGroup(4), Gamma)
+        sage: Gamma2.is_connected(), Gamma2.is_regular(3)
+        (True, True)
 
     """
     V1 = Gamma.vertices(sort=True)
@@ -3747,14 +3963,10 @@ def lifted_graph_to_cover(G, Gamma):
     n1 = len(V1)
     Gamma2 = Graph(n*n1)
     E2 = []
-    for e in Gamma.edges(sort=True):
-        e = [e[0],e[1]]
-        es = lifted_edges_to_cover(G, Gamma, e)
-        E2 = E2+es
+    for e in Gamma.edges(labels=None, sort=True):
+        E2 = E2 + lifted_edges_to_cover(G, Gamma, e, g0)
     Gamma2.add_edges(E2)
     return Gamma2
-
-
 
 ###################################################
 ####### Cayley graph for linear codes
@@ -3778,8 +3990,8 @@ def cayley_expander_graph_from_gen_mat(G):
       Cay(G) = (V, E)
 
     EXAMPLES:
-        sage: C = codes.HammingCode(3, GF(2)); C
-        Linear code of length 7, dimension 4 over Finite Field of size 2
+        sage: C = codes.HammingCode(GF(2), 3); C
+        [7, 4] Hamming Code over GF(2)
         sage: G = C.generator_matrix()
         sage: cayley_expander_graph_from_gen_mat(G)
         Graph on 16 vertices
@@ -3805,8 +4017,9 @@ def cayley_expander_graph_from_code(C):
     Let G be the generator matrix returned by SageMath's 
     generator_matrix method for the LinearCode class C belongs to.
 
-    The vertices V of the graph Cay(C) correspond to all vectors in C. 
-    Two vertices u and v are connected if u + v is a row of G.
+    The vertices V of the graph Cay(C) correspond to the 2^k vectors in GF(2)^k
+    (equivalently, to the codewords of C). 
+    Two vertices u and v (vectors in GF(2)^k) are connected if u + v is a column of G.
 
     INPUT:
         C -- a linear code over GF(2)
@@ -3815,11 +4028,15 @@ def cayley_expander_graph_from_code(C):
         A undirected graph Gamma with 2^k vertices
 
     EXAMPLES:
-       sage: C = codes.HammingCode(3, GF(2)); C
-       Linear code of length 7, dimension 4 over Finite Field of size 2
-       sage: Gamma = cayley_expander_graph_from_code(C)
-       sage: Gamma.show(layout="circular")
-       Launched png viewer for Graphics object consisting of 73 graphics primitives
+        sage: C = codes.HammingCode(GF(2), 3); C
+        [7, 4] Hamming Code over GF(2)
+        sage: G = C.generator_matrix()
+        sage: C1 = cayley_expander_graph_from_gen_mat(G); C1
+        Graph on 16 vertices
+        sage: C2 = cayley_expander_graph_from_code(C); C2
+        Graph on 16 vertices
+        sage: C1 == C2
+        True
 
 
     """
@@ -3846,11 +4063,14 @@ def edge_expansion_old(Gamma):
     REFERENCES:
         [0] https://en.wikipedia.org/wiki/Expander_graph#Edge_expansion
 
+    This older version minimizes over the subsets S with 0 < |S| < 5 only
+    (without the condition |S| <= |V|/2); use edge_expansion instead.
+
     EXAMPLE:
 
         sage: G = graphs.CycleGraph(6)
-        sage: edge_expansion(G)
-        1
+        sage: edge_expansion_old(G)
+        1/2
 
     """
     V = Gamma.vertices(sort=True)
@@ -3862,27 +4082,35 @@ def edge_expansion(Gamma, max_subset_size=5):
     Returns the edge expansion (Cheeger constant) h(G) of the graph Gamma.
 
     For a graph G = (V, E), the edge expansion is defined as:
-        h(G) = min_{S ⊂ V, 0 < |S| < k} |∂S| / |S|
+        h(G) = min_{S ⊂ V, 0 < |S| <= |V|/2} |∂S| / |S|
 
     where ∂S is the edge boundary of S — the set of edges with one endpoint in S 
     and one endpoint outside S.
 
-    This function checks all subsets of vertices up to size max_subset_size 
-    (default 5) and returns the minimum ratio.
+    To keep the computation small, this function only checks the subsets S
+    with 0 < |S| <= |V|/2 and |S| < max_subset_size (default 5), so for
+    graphs with more than 2*(max_subset_size-1) vertices it returns an upper
+    bound for h(G). (Fixed 2026-12: the condition |S| <= |V|/2 was missing,
+    so, eg, S = V gave h(G) = 0 for graphs with fewer than max_subset_size
+    vertices.)
 
     REFERENCES:
         [0] https://en.wikipedia.org/wiki/Expander_graph#Edge_expansion
 
-    EXAMPLE:
+    EXAMPLES:
         sage: G = graphs.CycleGraph(6)
         sage: edge_expansion(G)
+        2/3
+        sage: edge_expansion(graphs.CycleGraph(4))
         1
+        sage: edge_expansion(graphs.PetersenGraph())
+        3/2
 
     """
     V = Gamma.vertices(sort=True)
     min_ratio = +Infinity
     for S in Subsets(V):
-        if 0 < len(S) < max_subset_size:
+        if 0 < len(S) < max_subset_size and 2*len(S) <= len(V):
             boundary_size = len(Gamma.edge_boundary(S))
             ratio = QQ(boundary_size) / QQ(len(S))
             min_ratio = min(min_ratio, ratio)
@@ -3946,26 +4174,20 @@ def hamiltonian_paths(Gamma, signed_adjacency_matrix = []):
         sage: HP = hamiltonian_paths(Gamma)
         sage: len(HP)
         20
-        sage: A = matrix(QQ,[
-        [0 , -1 , 1  , -1 , -1 , -1 ],
-        [1,   0 ,  -1,  1,  1,   -1  ],
-        [-1 , 1 ,  0 ,  1 , 1  , -1  ],
-        [1 , -1 , -1,  0 ,  -1 , -1  ],
-        [1 , - 1 , - 1 , 1 , 0 , - 1  ],
-        [1 ,  1  ,  1  , 1  , 1  , 0 ]
-        ])
-        sage: Gamma = Graph(A, format='weighted_adjacency_matrix')
+        sage: A = matrix(QQ,[[0, -1, 1, -1, -1, -1], [1, 0, -1, 1, 1, -1], [-1, 1, 0, 1, 1, -1],
+        ....:          [1, -1, -1, 0, -1, -1], [1, -1, -1, 1, 0, -1], [1, 1, 1, 1, 1, 0]])
+        sage: Gamma = Graph(A.apply_map(abs), format='adjacency_matrix')
         sage: HP = hamiltonian_paths(Gamma, signed_adjacency_matrix = A)
+        sage: len(HP)
+        360
         sage: L = [sum(x[2]) for x in HP]; max(L)
         5
-        sage: L.index(5)
-        21
-        sage: HP[21]                                 
+        sage: L.count(max(L))
+        1
+        sage: HP[L.index(max(L))]
         [Graph on 6 vertices,
          [0, 5, 2, 1, 3, 4],
          [-1, 1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1]]
-        sage: L.count(5)
-        1
 
     """
     ST = Gamma.spanning_trees()
@@ -4001,8 +4223,12 @@ def random_walk(Gamma, m):
 
     EXAMPLES:
         sage: Gamma = graphs.HouseGraph()
-        sage: random_walk(Gamma, 3)
-        [1, 3, 2, 3]
+        sage: W = random_walk(Gamma, 3); W     # random
+        [3, 2, 4, 3]
+        sage: len(W)
+        4
+        sage: all(Gamma.has_edge(W[i], W[i+1]) for i in range(3))
+        True
 
     """
     V = Gamma.vertices(sort=True)
@@ -4024,27 +4250,27 @@ def random_trek(Gamma, m):
 
     EXAMPLES:
         sage: Gamma = graphs.HouseGraph()
-        sage: random_trek(Gamma, 10)
-         [4, 2, 0, 1, 3, 2, 4, 3, 1, 0, 2]
+        sage: W = random_trek(Gamma, 10); W     # random
+        [2, 3, 4, 2, 3, 1, 0, 2, 4, 3, 2]
 
     """
     V = Gamma.vertices(sort=True)
     E = Gamma.edges(sort=True)
     n = len(V)
-    v0 = V[int(random.random()*n)]
+    v0 = V[int(random()*n)]
     W = [v0]
     for i in range(m):
         if len(W)>1:
             N0 = Gamma.neighbors(v0)
             N0.remove(W[-2])
             if len(N0)==0:
-                v0 = V[int(random.random()*n)]
+                v0 = V[int(random()*n)]
                 W = W+[v0]
                 break
         else:
             N0 = Gamma.neighbors(v0)
         #print( N0 )
-        v1 = N0[int(random.random()*len(N0))]
+        v1 = N0[int(random()*len(N0))]
         if v1 != W[len(W)-1]:
             W = W+[v1]
             v0 = v1
@@ -4052,7 +4278,7 @@ def random_trek(Gamma, m):
             i = i-1
         if Gamma.degree(v0)>1 and Gamma.degree(v1)==1:
             #print( W, N0 )
-            v0 = V[int(random.random()*n)]
+            v0 = V[int(random()*n)]
             i = i-1
             #break
     return W
@@ -4281,18 +4507,17 @@ def blowup_balanced_graph(Gamma, r):
     This function returns the r-blowup of Gamma.
 
     EXAMPLES:
-        sage: Gamma = graphs.DiamondGraph()  
-        sage: Gamma.degree_sequence()        
-         [3, 3, 2, 2]
-        sage: Gammabu = blowup_balance_graph(Gamma, 2)
-        sage: Gammabu.degree_sequence()      
-         [6, 6, 6, 6, 4, 4, 4, 4]
-
-        sage: Gamma = graphs.CycleGraph(4)   
-        sage: Gammabu = blowup_balance_graph(Gamma, 2)
+        sage: Gamma = graphs.DiamondGraph()
+        sage: Gamma.degree_sequence()
+        [3, 3, 2, 2]
+        sage: Gammabu = blowup_balanced_graph(Gamma, 2)
+        sage: Gammabu.degree_sequence()
+        [6, 6, 6, 6, 4, 4, 4, 4]
+        sage: Gamma = graphs.CycleGraph(4)
+        sage: Gammabu = blowup_balanced_graph(Gamma, 2)
         sage: K44 = graphs.CompleteBipartiteGraph(4,4)
-        sage: Gammabu.is_isomorphic(K44)      
-         True
+        sage: Gammabu.is_isomorphic(K44)
+        True
 
     """
     V = Gamma.vertices(sort=True)
@@ -4372,30 +4597,31 @@ def blowup_weighted_graph(wGamma, r):
 
 def find_cover_graph(Gamma, r, verbose=False):
     """
-    Returns a degree r covering graph pi: Gammar -> Gamma,
-    found by random search over possible edge sets, and the 
-    morphism f returned as an rn-tuple if entries from V,
-    where V = [0, ..., n-1].
+    Returns a random degree r covering graph pi: Gammar -> Gamma (the
+    edges over each edge of Gamma are given by a random permutation of
+    the fibers), and the morphism pi, returned as the rn-tuple f0 of its
+    values (vertex i of Gammar goes to i mod n).
 
     Warning: Gammar can be disconnected.
 
     Assumes that Gamma is connected and in standard form.
 
     EXAMPLES:
-        sage: Gamma1 = graphs.CycleGraph(4)   
-        sage: Gamma2, f0 = find_cover_graph(Gamma1, 3)  
-        sage: Gamma2.is_connected()                   
-         True
-        sage: V2 = Gamma2.vertices(sort=True); V2               
-         [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]  
-        sage: is_graph_morphism(Gamma1, Gamma2, f)   
-         True
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f) 
-         False
-        sage: Gamma2.degree_sequence() 
-         [4, 3, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2] 
-         [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        sage: Gamma1 = graphs.CycleGraph(4)
+        sage: Gamma2, f0 = find_cover_graph(Gamma1, 3)
+        sage: V2 = Gamma2.vertices(sort=True); V2
+        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        sage: f0
+        [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3]
+        sage: f = [V2, f0]
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)
+        True
+        sage: [horizontal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+        sage: Gamma2.degree_sequence()
+        [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+        sage: Gamma2.connected_components_sizes()     # random
+        [12]
 
     """
     V = Gamma.vertices(sort=True)
@@ -4411,9 +4637,14 @@ def find_cover_graph(Gamma, r, verbose=False):
     for e in E: # construct a fiber over each edge e
         u = e[0]
         v = e[1]
-        for x in fibers[u]:
-             a = int(Zr.random_element())
-             Er = Er+[(x, fibers[v][a])]
+        # Fixed 2026-12: join the fiber over u to the fiber over v by a random
+        # bijection (a random permutation), so that every vertex has exactly
+        # one lift of each edge at it and the result really is an r-fold
+        # covering. (Before, each x over u picked a random endpoint over v
+        # independently, so vertices over v could get 0 or several edges.)
+        perm = Permutations(r).random_element()
+        for i in range(r):
+            Er = Er+[(fibers[u][i], fibers[v][perm[i]-1])]
     Gammar = Graph([Vr, Er])
     if verbose:
         for x in V:
@@ -4432,6 +4663,13 @@ def find_random_incidence_matrix(m,n):
 
     
     EXAMPLES:
+        sage: M = find_random_incidence_matrix(4, 3); M    # random
+        [0 1 1]
+        [0 0 1]
+        [1 1 0]
+        [1 0 0]
+        sage: [sum(c) for c in M.columns()]
+        [2, 2, 2]
 
     """
     MS = MatrixSpace(GF(2), m, n)
@@ -4789,16 +5027,16 @@ def barycentric_subdivision_graph(Gamma):
     but leaves Gamma itself unchanged. This always returns a bipartite graph.
 
     EXAMPLES:
-        sage: Gamma = graphs.ButterflyGraph()            
-        sage: subdivision_graph(Gamma).vertices(sort=True)              
-         [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-        sage: Gamma.vertices(sort=True) # to show Gamma is unchanged    
-         [0, 1, 2, 3, 4]
+        sage: Gamma = graphs.ButterflyGraph()
+        sage: barycentric_subdivision_graph(Gamma).vertices(sort=True)
+        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        sage: Gamma.vertices(sort=True) # to show Gamma is unchanged
+        [0, 1, 2, 3, 4]
         sage: Gamma = graphs.CycleGraph(3)
         sage: Gamma.is_bipartite()
-         False
-        sage: subdivision_graph(Gamma).is_bipartite()
-         True
+        False
+        sage: barycentric_subdivision_graph(Gamma).is_bipartite()
+        True
 
     """
     Gamma0 = Gamma.copy()
@@ -4995,115 +5233,53 @@ def CL_of_join_of_morphisms(Gamma1, Gamma2, f, Gamma3, Gamma4, g):
     #### add gamma2=P4->Gamma1=P2 example as well.
 
     EXAMPLES:
-        sage: Gamma1 = graphs.PathGraph(3)    
-        sage: Gamma2 = graphs.PathGraph(4)     
-        sage: f0 = [0,1,2,2]     
-        sage: V2 = Gamma2.vertices(sort=True)  
-        sage: f = [V2, f0]         
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)    
+        sage: Gamma1 = graphs.PathGraph(3)
+        sage: Gamma2 = graphs.PathGraph(4)
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0,1,2,2]]
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)
         True
-        sage: [horizontal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2] 
-        [1, 1, 1, 0]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]  
-        [0, 0, 1, 1]
-        sage: Gamma3 = graphs.PathGraph(2)   
-        sage: Gamma4 = graphs.CycleGraph(4) 
-        sage: g0 = [0,1,1,0]   
-        sage: V4 = Gamma4.vertices(sort=True) 
-        sage: g = [V4, g0]   
-        sage: is_harmonic_graph_morphism(Gamma3, Gamma4, g)  
+        sage: Gamma3 = graphs.PathGraph(2)
+        sage: Gamma4 = graphs.CycleGraph(4)
+        sage: V4 = Gamma4.vertices(sort=True)
+        sage: g = [V4, [0,1,1,0]]
+        sage: is_harmonic_graph_morphism(Gamma3, Gamma4, g)
         True
-        sage: [horizontal_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]  
-        [1, 1, 1, 1]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]  
-        [1, 1, 1, 1]
-        sage: CL_of_join_of_morphisms(Gamma1, Gamma2, f, Gamma3, Gamma4, g)  
-         [0, 1, 2, 2, 3, 4, 4, 3]
-        sage: Gamma_2join4 = graph_convert_to_standard(Gamma2.join(Gamma4))    
-        sage: Gamma_1join3 = graph_convert_to_standard(Gamma1.join(Gamma3))   
-        sage: V_2join4 = Gamma_2join4.vertices(sort=True)    
-        sage: f_join_g_0 = CL_of_join_of_morphisms(Gamma1, Gamma2, f, Gamma3, Gamma4, g) 
-        sage: f_join_g = [V_2join4, f_join_g_0]    
-        sage: is_harmonic_graph_morphism(Gamma_1join3, Gamma_2join4, f_join_g, verbose=True)   
-        Gamma1 = (V1, E1) =  [0, 1, 2, 3, 4] [(0, 1), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)]
-        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5, 6, 7] [(0, 1), (0, 4), (0, 5), (0, 6), (0, 7), (1, 2), (1, 4), (1, 5), 
-                                                       (1, 6), (1, 7), (2, 3), (2, 4), (2, 5), (2, 6), (2, 7), (3, 4), 
-                                                       (3, 5), (3, 6), (3, 7), (4, 5), (4, 7), (5, 6), (6, 7)]
-        f = [V2, f0], where f0 =  [0, 1, 2, 2, 3, 4, 4, 3]
-        The edge e =  (2, 3)  is vertical under f.
-        The edge e =  (4, 7)  is vertical under f.
-        The edge e =  (5, 6)  is vertical under f.
-        This [<vertex>, <intersection sizes>]] fails the check: [0, [1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [1, [1, 1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [2, [1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [3, [0, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [4, [1, 1, 2, 1]]
-        This [<vertex>, <intersection sizes>]] fails the check: [5, [1, 1, 2, 1]]
-        This [<vertex>, <intersection sizes>]] fails the check: [6, [1, 1, 2, 1]]
-        This [<vertex>, <intersection sizes>]] fails the check: [7, [1, 1, 2, 1]]
+        sage: CL_of_join_of_morphisms(Gamma1, Gamma2, f, Gamma3, Gamma4, g)
+        [0, 1, 2, 2, 3, 4, 4, 3]
+        sage: Gamma_2join4 = graph_convert_to_standard(Gamma2.join(Gamma4))
+        sage: Gamma_1join3 = graph_convert_to_standard(Gamma1.join(Gamma3))
+        sage: V_2join4 = Gamma_2join4.vertices(sort=True)
+        sage: f_join_g = [V_2join4, CL_of_join_of_morphisms(Gamma1, Gamma2, f, Gamma3, Gamma4, g)]
+        sage: is_harmonic_graph_morphism(Gamma_1join3, Gamma_2join4, f_join_g)
         False
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma_1join3, Gamma_2join4, f_join_g, v) for v in V_2join4]   
-        [0, 0, 1, 1, 1, 1, 1, 1]
-        sage: table_of_local_horizontal_multiplicities(Gamma_1join3, Gamma_2join4, f_join_g)                                                       
+        sage: table_of_local_horizontal_multiplicities(Gamma_1join3, Gamma_2join4, f_join_g)
         [[(0, (0, 1), 1), (0, (0, 3), 2), (0, (0, 4), 2)],
          [(1, (0, 1), 1), (1, (1, 2), 1), (1, (1, 3), 2), (1, (1, 4), 2)],
          [(2, (1, 2), 1), (2, (2, 3), 2), (2, (2, 4), 2)],
-         [(3, (1, 2), 0), (3, (2, 3), 2), (3, (2, 4), 2)]]
-        sage: Gamma1 = graphs.PathGraph(2)                                                                                                         
-        sage: Gamma2 = graphs.CycleGraph(6)                                                                                                        
-        sage: V2 = Gamma2.vertices(sort=True)                                                                                                               
-        sage: f21_0 = [0,0,0,1,1,1]                                                                                                                
-        sage: f21 = [V2, f21_0]                                                                                                                    
-        sage: Gamma3 = graphs.PathGraph(2)                                                                                                         
-        sage: Gamma4 = graphs.CycleGraph(4)                                                                                                        
-        sage: f43_0 = [0,1,1,0]                                                                                                                    
-        sage: f43 = [V4, f43_0]                                                                                                                    
-        sage: V4 = Gamma4.vertices(sort=True)                                                                                                               
-        sage: f43 = [V4, f43_0]                                                                                                                    
-        sage: [horizontal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f21, v) for v in V2]                                                        
+         [(3, (1, 2), 0), (3, (2, 3), 2), (3, (2, 4), 2)],
+         [(4, (0, 3), 1), (4, (1, 3), 1), (4, (2, 3), 2), (4, (3, 4), 1)],
+         [(5, (0, 4), 1), (5, (1, 4), 1), (5, (2, 4), 2), (5, (3, 4), 1)],
+         [(6, (0, 4), 1), (6, (1, 4), 1), (6, (2, 4), 2), (6, (3, 4), 1)],
+         [(7, (0, 3), 1), (7, (1, 3), 1), (7, (2, 3), 2), (7, (3, 4), 1)]]
+        sage: Gamma1 = graphs.PathGraph(2)
+        sage: Gamma2 = graphs.CycleGraph(6)
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f21 = [V2, [0,0,0,1,1,1]]
+        sage: f43 = [V4, [0,1,1,0]]
+        sage: [horizontal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f21, v) for v in V2]
         [1, 0, 1, 1, 0, 1]
-        sage: [horizontal_multiplicity_of_harmonic_map(Gamma3, Gamma4, f43, v) for v in V4]                                                        
+        sage: [horizontal_multiplicity_of_harmonic_map(Gamma3, Gamma4, f43, v) for v in V4]
         [1, 1, 1, 1]
-        sage: Gamma_2join4 = graph_convert_to_standard(Gamma2.join(Gamma4))                                                                        
-        sage: Gamma_1join3 = graph_convert_to_standard(Gamma1.join(Gamma3))                                                                        
-        sage: V_2join4 = Gamma_2join4.vertices(sort=True)                                                                                                   
-        sage: f21_join_f43_0 = CL_of_join_of_morphisms(Gamma1, Gamma2, f21, Gamma3, Gamma4, f43)                                                   
-        sage: f21_join_f43 = [V_2join4, f21_join_f43_0]; f21_join_f43                                                                              
+        sage: Gamma_2join4 = graph_convert_to_standard(Gamma2.join(Gamma4))
+        sage: Gamma_1join3 = graph_convert_to_standard(Gamma1.join(Gamma3))
+        sage: V_2join4 = Gamma_2join4.vertices(sort=True)
+        sage: f21_join_f43 = [V_2join4, CL_of_join_of_morphisms(Gamma1, Gamma2, f21, Gamma3, Gamma4, f43)]
+        sage: f21_join_f43
         [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [0, 0, 0, 1, 1, 1, 2, 3, 3, 2]]
-        sage: is_harmonic_graph_morphism(Gamma_1join3, Gamma_2join4, f21_join_f43, verbose=True)                                                   
-        Gamma1 = (V1, E1) =  [0, 1, 2, 3] [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
-        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] [(0, 1), (0, 5), (0, 6), (0, 7), (0, 8), (0, 9), (1, 2),
-                                                             (1, 6), (1, 7), (1, 8), (1, 9), (2, 3), (2, 6), (2, 7),
-                                                              (2, 8), (2, 9), (3, 4), (3, 6), (3, 7), (3, 8), (3, 9), (4, 5),
-                                                              (4, 6), (4, 7), (4, 8), (4, 9), (5, 6), (5, 7), (5, 8), (5, 9),
-                                                              (6, 7), (6, 9), (7, 8), (8, 9)]
-        f = [V2, f0], where f0 =  [0, 0, 0, 1, 1, 1, 2, 3, 3, 2]
-        The edge e =  (0, 1)  is vertical under f.
-        The edge e =  (1, 2)  is vertical under f.
-        The edge e =  (3, 4)  is vertical under f.
-        The edge e =  (4, 5)  is vertical under f.
-        The edge e =  (6, 9)  is vertical under f.
-        The edge e =  (7, 8)  is vertical under f.
-        This [<vertex>, <intersection sizes>]] fails the check: [0, [1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [1, [0, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [2, [1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [3, [1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [4, [0, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [5, [1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [6, [3, 3, 1]]
-        This [<vertex>, <intersection sizes>]] fails the check: [7, [3, 3, 1]]
-        This [<vertex>, <intersection sizes>]] fails the check: [8, [3, 3, 1]]
-        This [<vertex>, <intersection sizes>]] fails the check: [9, [3, 3, 1]]
+        sage: is_harmonic_graph_morphism(Gamma_1join3, Gamma_2join4, f21_join_f43)
         False
-        sage: table_of_local_horizontal_multiplicities(Gamma_1join3, Gamma_2join4, f21_join_f43)                                                   
-        [[(0, (0, 1), 1), (0, (0, 2), 2), (0, (0, 3), 2)],
-         [(1, (0, 1), 0), (1, (0, 2), 2), (1, (0, 3), 2)],
-         [(2, (0, 1), 1), (2, (0, 2), 2), (2, (0, 3), 2)],
-         [(3, (0, 1), 1), (3, (1, 2), 2), (3, (1, 3), 2)],
-         [(4, (0, 1), 0), (4, (1, 2), 2), (4, (1, 3), 2)],
-         [(5, (0, 1), 1), (5, (1, 2), 2), (5, (1, 3), 2)]]
 
- 
     """
     f0 = f[1]
     g0 = g[1]
@@ -5124,7 +5300,7 @@ def CL_of_join_of_morphisms(Gamma1, Gamma2, f, Gamma3, Gamma4, g):
     ##    join(Gamma2,Gamma4) = Graph([V_2join4,E_2join4])
     V1 = Gamma1.vertices(sort=True)
     V01 = [(0,v) for v in V1]
-    V3 = Gamma4.vertices(sort=True)
+    V3 = Gamma3.vertices(sort=True)   # was Gamma4 (bug fixed 2026-12)
     V13 = [(1,v) for v in V3]
     V_1join3 = V01+V13                   # join(Gamma1,Gamma3) vertices
     #print(V_1join3)
@@ -5223,36 +5399,26 @@ def matrix_of_graph_of_product_of_morphisms_vertices(Gamma1, Gamma2, f, Gamma3, 
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: f0 = [0,1,1]       
-        sage: V2 = Gamma2.vertices(sort=True) 
-        sage: f = [V2, f0]     
-        sage: Phi = matrix_of_graph_morphism_vertices(Gamma1, Gamma2, f)
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0,1,1]]
+        sage: matrix_of_graph_morphism_vertices(Gamma1, Gamma2, f)
         [1 0]
         [0 1]
         [0 1]
-        sage: Gamma3 = graphs.PathGraph(2) 
-        sage: Gamma4 = graphs.CycleGraph(4) 
-        sage: V4 = Gamma4.vertices(sort=True) 
-        sage: g0 = [0,1,1,0]     
-        sage: g = [V4, g0]  
-        sage: Phi_g = matrix_of_graph_morphism_vertices(Gamma3, Gamma4, g)
+        sage: Gamma3 = graphs.PathGraph(2)
+        sage: Gamma4 = graphs.CycleGraph(4)
+        sage: V4 = Gamma4.vertices(sort=True)
+        sage: g = [V4, [0,1,1,0]]
+        sage: matrix_of_graph_morphism_vertices(Gamma3, Gamma4, g)
         [1 0]
         [0 1]
         [0 1]
         [1 0]
-        sage: matrix_of_graph_of_product_of_morphisms_vertices(Gamma1, Gamma2, f, Gamma3, Gamma4, g)              
-        [1 0 0 0]
-        [0 1 0 0]
-        [0 1 0 0]
-        [1 0 0 0]
-        [0 0 1 0]
-        [0 0 0 1]
-        [0 0 0 1]
-        [0 0 1 0]
-        [0 0 1 0]
-        [0 0 0 1]
-        [0 0 0 1]
-        [0 0 1 0]
+        sage: Phi = matrix_of_graph_of_product_of_morphisms_vertices(Gamma1, Gamma2, f, Gamma3, Gamma4, g)
+        sage: Phi.dimensions()
+        (12, 4)
+        sage: Phi == matrix_of_graph_morphism_vertices(Gamma1, Gamma2, f).tensor_product(matrix_of_graph_morphism_vertices(Gamma3, Gamma4, g))
+        True
 
     """
     Gamma13 = Gamma1.cartesian_product(Gamma3)
@@ -5281,24 +5447,18 @@ def CL_product_projection1_harmonic(Gamma1, Gamma2):
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: CL_product_projection1_harmonic(Gamma1, Gamma2) 
+        sage: f = CL_product_projection1_harmonic(Gamma1, Gamma2); f
         [[0, 1, 2, 3, 4, 5], [0, 0, 0, 1, 1, 1]]
-	sage: f = CL_product_projection1_harmonic(Gamma1, Gamma2)
-	sage: Gamma12 = Gamma1.cartesian_product(Gamma2)
-	sage: Gamma12_0 = graph_convert_to_standard(Gamma12)  
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma12_0, f) 
+        sage: Gamma12_0 = graph_convert_to_standard(Gamma1.cartesian_product(Gamma2))
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma12_0, f)
         True
-
-        sage: is_cartesian_product_projection1_harmonic(Gamma1, Gamma2, f) 
-
-        sage: Gamma1 = graphs.PathGraph(2) 
+        sage: is_cartesian_product_projection1_harmonic(Gamma1, Gamma2)
+        True
         sage: Gamma2 = graphs.CycleGraph(4)
-	sage: CL_product_projection1_harmonic(Gamma1, Gamma2) 
+        sage: f = CL_product_projection1_harmonic(Gamma1, Gamma2); f
         [[0, 1, 2, 3, 4, 5, 6, 7], [0, 0, 0, 0, 1, 1, 1, 1]]
-	sage: f = CL_product_projection1_harmonic(Gamma1, Gamma2)
-	sage: Gamma12 = Gamma1.cartesian_product(Gamma2)
-	sage: Gamma12_0 = graph_convert_to_standard(Gamma12)  
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma12_0, f) 
+        sage: Gamma12_0 = graph_convert_to_standard(Gamma1.cartesian_product(Gamma2))
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma12_0, f)
         True
 
     """
@@ -5376,9 +5536,16 @@ def is_cartesian_product_projection1_harmonic(Gamma1, Gamma2, verbose=False):
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: is_cartesian_product_projection1_harmonic(Gamma1, Gamma2) 
+        sage: is_cartesian_product_projection1_harmonic(Gamma1, Gamma2)
         True
-        sage: is_cartesian_product_projection1_harmonic(Gamma1, Gamma2, verbose=True) 
+        sage: is_cartesian_product_projection1_harmonic(Gamma1, Gamma2, verbose=True)
+        Gamma1 = (V1, E1) =  [0, 1] [(0, 1)]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5] [(0, 1), (0, 3), (1, 2), (1, 4), (2, 5), (3, 4), (4, 5)]
+        f = [V2, f0], where f0 =  [0, 0, 0, 1, 1, 1]
+        The edge e =  (0, 1)  is vertical under f.
+        The edge e =  (1, 2)  is vertical under f.
+        The edge e =  (3, 4)  is vertical under f.
+        The edge e =  (4, 5)  is vertical under f.
         This [<vertex>, <intersection sizes>]] passes the check: [0, [1]]
         This [<vertex>, <intersection sizes>]] passes the check: [1, [1]]
         This [<vertex>, <intersection sizes>]] passes the check: [2, [1]]
@@ -5465,28 +5632,14 @@ def is_cartesian_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: f0 = [0,1,1]       
-        sage: V2 = Gamma2.vertices(sort=True) 
-        sage: f = [V2, f0]     
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2] 
-        [0, 1, 1]
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]
-        [1, 1, 0]
-        sage: Gamma3 = graphs.PathGraph(2) 
-        sage: Gamma4 = graphs.CycleGraph(4) 
-        sage: V4 = Gamma4.vertices(sort=True) 
-        sage: g0 = [0,1,1,0]     
-        sage: g = [V4, g0]  
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4] 
-        [1, 1, 1, 1]
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]  
-        [1, 1, 1, 1]
-        sage: is_cartesian_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g, verbose=True)  
-        (0, 2) [(0, 1), (0, 3), (1, 2), (1, 4), (2, 5), (3, 4), (4, 5)]
-        Does not send edges to {edges} union {vertices}
-        False
-        sage: is_cartesian_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g) 
-        False
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0,1,1]]
+        sage: Gamma3 = graphs.PathGraph(2)
+        sage: Gamma4 = graphs.CycleGraph(4)
+        sage: V4 = Gamma4.vertices(sort=True)
+        sage: g = [V4, [0,1,1,0]]
+        sage: is_cartesian_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g)
+        True
 
     """
     Gamma13 = Gamma1.cartesian_product(Gamma3)
@@ -5513,9 +5666,12 @@ def is_tensor_product_projection1_harmonic(Gamma1, Gamma2, verbose=False):
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: is_tensor_product_projection1_harmonic(Gamma1, Gamma2) 
+        sage: is_tensor_product_projection1_harmonic(Gamma1, Gamma2)
         True
-        sage: is_tensor_product_projection1_harmonic(Gamma1, Gamma2, verbose=True) 
+        sage: is_tensor_product_projection1_harmonic(Gamma1, Gamma2, verbose=True)
+        Gamma1 = (V1, E1) =  [0, 1] [(0, 1)]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5] [(0, 4), (1, 3), (1, 5), (2, 4)]
+        f = [V2, f0], where f0 =  [0, 0, 0, 1, 1, 1]
         This [<vertex>, <intersection sizes>]] passes the check: [0, [1]]
         This [<vertex>, <intersection sizes>]] passes the check: [1, [2]]
         This [<vertex>, <intersection sizes>]] passes the check: [2, [1]]
@@ -5596,28 +5752,19 @@ def is_tensor_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, G
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: f0 = [0,1,1]       
-        sage: V2 = Gamma2.vertices(sort=True) 
-        sage: f = [V2, f0]     
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2] 
-        [0, 1, 1]
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]
-        [1, 1, 0]
-        sage: Gamma3 = graphs.PathGraph(2) 
-        sage: Gamma4 = graphs.CycleGraph(4) 
-        sage: V4 = Gamma4.vertices(sort=True) 
-        sage: g0 = [0,1,1,0]     
-        sage: g = [V4, g0]  
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4] 
-        [1, 1, 1, 1]
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]  
-        [1, 1, 1, 1]
-        sage: is_tensor_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g, verbose=True)  
-        The Gamma2 edge (0, 2)  does not map to Gamma1 edge set 
-          [(0, 1), (0, 3), (1, 2), (1, 4), (2, 5), (3, 4), (4, 5)]  or vertex set  [0, 1, 2, 3, 4, 5]
-        Error: Does not send edges to {edges} union {vertices}
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0,1,1]]
+        sage: Gamma3 = graphs.PathGraph(2)
+        sage: Gamma4 = graphs.CycleGraph(4)
+        sage: V4 = Gamma4.vertices(sort=True)
+        sage: g = [V4, [0,1,1,0]]
+        sage: is_tensor_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g)
         False
-        sage: is_tensor_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g) 
+        sage: is_tensor_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g, verbose=True)
+        Gamma1 = (V1, E1) =  [0, 1, 2, 3] [(0, 3), (1, 2)]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] [(0, 5), (0, 7), (1, 4), (1, 6), (2, 5), (2, 7), (3, 4), (3, 6), (4, 9), (4, 11), (5, 8), (5, 10), (6, 9), (6, 11), (7, 8), (7, 10)]
+        f = [V2, f0], where f0 =  [0, 1, 1, 0, 2, 3, 3, 2, 2, 3, 3, 2]
+        The edge e =  (0, 7)  has no image in Gamma1 under f.
         False
 
     """
@@ -5646,9 +5793,16 @@ def is_strong_product_projection1_harmonic(Gamma1, Gamma2, verbose=False):
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: is_strong_product_projection1_harmonic(Gamma1, Gamma2) 
+        sage: is_strong_product_projection1_harmonic(Gamma1, Gamma2)
         True
-        sage: is_strong_product_projection1_harmonic(Gamma1, Gamma2, verbose=True) 
+        sage: is_strong_product_projection1_harmonic(Gamma1, Gamma2, verbose=True)
+        Gamma1 = (V1, E1) =  [0, 1] [(0, 1)]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5] [(0, 1), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (4, 5)]
+        f = [V2, f0], where f0 =  [0, 0, 0, 1, 1, 1]
+        The edge e =  (0, 1)  is vertical under f.
+        The edge e =  (1, 2)  is vertical under f.
+        The edge e =  (3, 4)  is vertical under f.
+        The edge e =  (4, 5)  is vertical under f.
         This [<vertex>, <intersection sizes>]] passes the check: [0, [2]]
         This [<vertex>, <intersection sizes>]] passes the check: [1, [3]]
         This [<vertex>, <intersection sizes>]] passes the check: [2, [2]]
@@ -5679,68 +5833,31 @@ def is_strong_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamma3, Gam
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
         sage: Gamma3 = graphs.CycleGraph(4)
-        sage: Gamma4 = graphs.CycleGraph(4) 
+        sage: Gamma4 = graphs.CycleGraph(4)
         sage: V2 = Gamma2.vertices(sort=True)
         sage: V4 = Gamma4.vertices(sort=True)
-        sage: f0 = [0, 1, 1]
-        sage: g0 = [0,1,2,3] 
-        sage: f = [V2, f0] 
-        sage: g = [V4, g0]
+        sage: f = [V2, [0, 1, 1]]
+        sage: g = [V4, [0, 1, 2, 3]]
         sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)
         True
         sage: is_harmonic_graph_morphism(Gamma3, Gamma4, g)
         True
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]
-        [1, 1, 0]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]
-        [0, 1, 1]
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]
-        [1, 1, 1, 1]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]
-        [0, 0, 0, 0]
-        sage: is_strong_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamma3, Gamma4, g, verbose=False)  
+        sage: is_strong_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamma3, Gamma4, g)
         False
-        sage: is_strong_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamma3, Gamma4, g, verbose=True)   
-        This [<vertex>, <intersection sizes>]] passes the check: [0, [1, 1, 1, 1, 1]]
-        This [<vertex>, <intersection sizes>]] passes the check: [1, [1, 1, 1, 1, 1]]
-        This [<vertex>, <intersection sizes>]] passes the check: [2, [1, 1, 1, 1, 1]]
-        This [<vertex>, <intersection sizes>]] passes the check: [3, [1, 1, 1, 1, 1]]
-        This [<vertex>, <intersection sizes>]] fails the check: [4, [1, 1, 1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [5, [1, 1, 1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [6, [1, 1, 1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [7, [1, 1, 1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [8, [0, 0, 0, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [9, [0, 0, 0, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [10, [0, 0, 0, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [11, [0, 0, 0, 2, 2]]
-        False
-        sage: is_strong_product_of_graph_morphisms_harmonic(Gamma3, Gamma4, g, Gamma3, Gamma4, g)                 
+        sage: is_strong_product_of_graph_morphisms_harmonic(Gamma3, Gamma4, g, Gamma3, Gamma4, g)
         True
-        sage: Gamma1 = graphs.CycleGraph(3)                                                                       
-        sage: Gamma2 = graphs.CycleGraph(6)                                                                       
-        sage: V2 = Gamma2.vertices(sort=True)                                                                              
-        sage: f0 = [0, 1, 2, 0, 1, 2]                                                                             
-        sage: f = [V2, f0]                                                                                        
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)                                                       
+        sage: Gamma1 = graphs.CycleGraph(3)
+        sage: Gamma2 = graphs.CycleGraph(6)
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0, 1, 2, 0, 1, 2]]
+        sage: Gamma4 = graphs.CycleGraph(8)
+        sage: V4 = Gamma4.vertices(sort=True)
+        sage: g = [V4, [0,1,2,3,0,1,2,3]]
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f), is_harmonic_graph_morphism(Gamma3, Gamma4, g)
+        (True, True)
+        sage: is_strong_product_of_graph_morphisms_harmonic(Gamma3, Gamma4, g, Gamma3, Gamma4, g)
         True
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2] 
-        [1, 1, 1, 1, 1, 1]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]   
-        [0, 0, 0, 0, 0, 0]
-        sage: Gamma3 = graphs.CycleGraph(4)                                                                       
-        sage: Gamma4 = graphs.CycleGraph(8)                                                                       
-        sage: V4 = Gamma4.vertices(sort=True)                                                                              
-        sage: g0 = [0,1,2,3,0,1,2,3]                                                                              
-        sage: g = [V4, g0]                                                                                        
-        sage: is_harmonic_graph_morphism(Gamma3, Gamma4, g)                                                       
-        True
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]                          
-        [1, 1, 1, 1, 1, 1]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]                           
-        [0, 0, 0, 0, 0, 0]
-        sage: is_strong_product_of_graph_morphisms_harmonic(Gamma3, Gamma4, g, Gamma3, Gamma4, g)                 
-        True
-        sage: is_strong_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamma3, Gamma4, g)   
+        sage: is_strong_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamma3, Gamma4, g)
         True
 
     """
@@ -5767,27 +5884,14 @@ def is_strong_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, G
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: f0 = [0,1,1]       
-        sage: V2 = Gamma2.vertices(sort=True) 
-        sage: f = [V2, f0]     
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2] 
-        [0, 1, 1]
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]
-        [1, 1, 0]
-        sage: Gamma3 = graphs.PathGraph(2) 
-        sage: Gamma4 = graphs.CycleGraph(4) 
-        sage: V4 = Gamma4.vertices(sort=True) 
-        sage: g0 = [0,1,1,0]     
-        sage: g = [V4, g0]  
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4] 
-        [1, 1, 1, 1]
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]  
-        [1, 1, 1, 1]
-        sage: is_strong_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g) 
-        False
-        sage: is_strong_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g, verbose=True)
-        The edge e =  (0, 3)  has no image in Gamma1 under f.
-        False
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0,1,1]]
+        sage: Gamma3 = graphs.PathGraph(2)
+        sage: Gamma4 = graphs.CycleGraph(4)
+        sage: V4 = Gamma4.vertices(sort=True)
+        sage: g = [V4, [0,1,1,0]]
+        sage: is_strong_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g)
+        True
 
     """
     Gamma13 = Gamma1.strong_product(Gamma3)
@@ -5814,88 +5918,41 @@ def is_lexicographic_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamm
     Assumes Gamma1, Gamma2, Gamma3, Gamma4 are in standard form.
 
     EXAMPLES:
-        sage: Gamma1 = graphs.PathGraph(2)                                                                        
-        sage: Gamma2 = graphs.PathGraph(3)                                                                        
-        sage: Gamma3 = graphs.CycleGraph(4)                                                                       
-        sage: Gamma4 = graphs.CycleGraph(4)                                                                       
-        sage: V2 = Gamma2.vertices(sort=True)                                                                              
-        sage: V4 = Gamma4.vertices(sort=True)                                                                              
-        sage: f0 = [0, 1, 1]                                                                                      
-        sage: g0 = [0,1,2,3]                                                                                      
-        sage: f = [V2, f0]                                                                                        
-        sage: g = [V4, g0]                                                                                        
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)                                                       
-        True
-        sage: is_harmonic_graph_morphism(Gamma3, Gamma4, g)                                                       
-        True
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]                          
-        [1, 1, 0]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]                           
-        [0, 1, 1]
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]                          
-        [1, 1, 1, 1]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]                           
-        [0, 0, 0, 0]
-        sage: is_lexicographic_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamma3, Gamma4, g, verbose=False)  
+        sage: Gamma1 = graphs.PathGraph(2)
+        sage: Gamma2 = graphs.PathGraph(3)
+        sage: Gamma3 = graphs.CycleGraph(4)
+        sage: Gamma4 = graphs.CycleGraph(4)
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: V4 = Gamma4.vertices(sort=True)
+        sage: f = [V2, [0, 1, 1]]
+        sage: g = [V4, [0, 1, 2, 3]]
+        sage: is_lexicographic_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamma3, Gamma4, g)
         False
-        sage: is_lexicographic_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamma3, Gamma4, g, verbose=True)   
-        This [<vertex>, <intersection sizes>]] passes the check: [0, [1, 1, 1, 1, 1, 1]]
-        This [<vertex>, <intersection sizes>]] passes the check: [1, [1, 1, 1, 1, 1, 1]]
-        This [<vertex>, <intersection sizes>]] passes the check: [2, [1, 1, 1, 1, 1, 1]]
-        This [<vertex>, <intersection sizes>]] passes the check: [3, [1, 1, 1, 1, 1, 1]]
-        This [<vertex>, <intersection sizes>]] fails the check: [4, [1, 1, 1, 1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [5, [1, 1, 1, 1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [6, [1, 1, 1, 1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [7, [1, 1, 1, 1, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [8, [0, 0, 0, 0, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [9, [0, 0, 0, 0, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [10, [0, 0, 0, 0, 2, 2]]
-        This [<vertex>, <intersection sizes>]] fails the check: [11, [0, 0, 0, 0, 2, 2]]
+        sage: is_lexicographic_product_of_graph_morphisms_harmonic(Gamma3, Gamma4, g, Gamma3, Gamma4, g)
+        True
+        sage: Gamma1 = graphs.CycleGraph(3)
+        sage: Gamma2 = graphs.CycleGraph(6)
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0, 1, 2, 0, 1, 2]]
+        sage: Gamma4 = graphs.CycleGraph(8)
+        sage: V4 = Gamma4.vertices(sort=True)
+        sage: g = [V4, [0,1,2,3,0,1,2,3]]
+        sage: is_lexicographic_product_of_graph_morphisms_harmonic(Gamma3, Gamma4, g, Gamma3, Gamma4, g)
         False
-        sage: is_lexicographic_product_of_graph_morphisms_harmonic(Gamma3, Gamma4, g, Gamma3, Gamma4, g)                 
-        True
-        sage: Gamma1 = graphs.CycleGraph(3)                                                                       
-        sage: Gamma2 = graphs.CycleGraph(6)                                                                       
-        sage: V2 = Gamma2.vertices(sort=True)                                                                              
-        sage: f0 = [0, 1, 2, 0, 1, 2]                                                                             
-        sage: f = [V2, f0]                                                                                        
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)                                                       
-        True
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2] 
-        [1, 1, 1, 1, 1, 1]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]   
-        [0, 0, 0, 0, 0, 0]
-        sage: Gamma3 = graphs.CycleGraph(4)                                                                       
-        sage: Gamma4 = graphs.CycleGraph(8)                                                                       
-        sage: V4 = Gamma4.vertices(sort=True)                                                                              
-        sage: g0 = [0,1,2,3,0,1,2,3]                                                                              
-        sage: g = [V4, g0]                                                                                        
-        sage: is_harmonic_graph_morphism(Gamma3, Gamma4, g)                                                       
-        True
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]                          
-        [1, 1, 1, 1, 1, 1]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]                           
-        [0, 0, 0, 0, 0, 0]
-        sage: is_lexicographic_product_of_graph_morphisms_harmonic(Gamma3, Gamma4, g, Gamma3, Gamma4, g)                 
-        False
-        sage: is_lexicographic_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamma3, Gamma4, g)   
+        sage: is_lexicographic_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamma3, Gamma4, g)
         False
         sage: Gamma1 = graphs.CompleteGraph(4)
-        sage: V2 = [0, 1, 2, 3, 4, 5, 6, 7] 
+        sage: V2 = [0, 1, 2, 3, 4, 5, 6, 7]
         sage: E2 = [(0, 1), (0, 2), (0, 7), (1, 2), (1, 3), (2, 3), (3, 4), (4, 5), (4, 6), (5, 6), (5, 7), (6, 7)]
-        sage: Gamma2 = Graph([V2,E2]) # d3reg8a
+        sage: Gamma2 = Graph([V2,E2])
         sage: Gamma3 = graphs.WheelGraph(4)
         sage: V3 = Gamma3.vertices(sort=True)
-        sage: g0 = [1,2,3,0]
-        sage: g = [V3,g0]
-        sage: f0 = [0,1,2,3,0,2,1,3]
-        sage: f = [V2, f0]
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)
+        sage: g = [V3, [1,2,3,0]]
+        sage: f = [V2, [0,1,2,3,0,2,1,3]]
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f), is_harmonic_graph_morphism(Gamma1, Gamma3, g)
+        (True, True)
+        sage: is_lexicographic_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamma1, Gamma3, g)
         True
-        sage: is_harmonic_graph_morphism(Gamma3, Gamma1, g)
-        True                   
-        sage: is_lexicographic_product_of_graph_morphisms_harmonic(Gamma1, Gamma2, f, Gamma1, Gamma3, g, verbose = False)
-        True 
 
     """
     Gamma13 = Gamma1.lexicographic_product(Gamma3)
@@ -5921,9 +5978,16 @@ def is_lexicographic_product_projection1_harmonic(Gamma1, Gamma2, verbose=False)
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: is_lexicographic_product_projection1_harmonic(Gamma1, Gamma2) 
+        sage: is_lexicographic_product_projection1_harmonic(Gamma1, Gamma2)
         True
-        sage: is_lexicographic_product_projection1_harmonic(Gamma1, Gamma2, verbose=True) 
+        sage: is_lexicographic_product_projection1_harmonic(Gamma1, Gamma2, verbose=True)
+        Gamma1 = (V1, E1) =  [0, 1] [(0, 1)]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5] [(0, 1), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 3), (2, 4), (2, 5), (3, 4), (4, 5)]
+        f = [V2, f0], where f0 =  [0, 0, 0, 1, 1, 1]
+        The edge e =  (0, 1)  is vertical under f.
+        The edge e =  (1, 2)  is vertical under f.
+        The edge e =  (3, 4)  is vertical under f.
+        The edge e =  (4, 5)  is vertical under f.
         This [<vertex>, <intersection sizes>]] passes the check: [0, [3]]
         This [<vertex>, <intersection sizes>]] passes the check: [1, [3]]
         This [<vertex>, <intersection sizes>]] passes the check: [2, [3]]
@@ -5953,16 +6017,15 @@ def is_lexicographic_product_projection2_harmonic(Gamma1, Gamma2, verbose=False)
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: is_lexicographic_product_projection2_harmonic(Gamma1, Gamma2) 
-        True
-        sage: is_lexicographic_product_projection2_harmonic(Gamma1, Gamma2, verbose=True) 
-        This [<vertex>, <intersection sizes>]] passes the check: [0, [2]]
-        This [<vertex>, <intersection sizes>]] passes the check: [1, [2, 2]]
-        This [<vertex>, <intersection sizes>]] passes the check: [2, [2]]
-        This [<vertex>, <intersection sizes>]] passes the check: [3, [2]]
-        This [<vertex>, <intersection sizes>]] passes the check: [4, [2, 2]]
-        This [<vertex>, <intersection sizes>]] passes the check: [5, [2]]
-        True
+        sage: is_lexicographic_product_projection2_harmonic(Gamma1, Gamma2)
+        False
+        sage: is_lexicographic_product_projection2_harmonic(Gamma1, Gamma2, verbose=True)
+        Gamma1 = (V1, E1) =  [0, 1, 2] [(0, 1), (1, 2)]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5] [(0, 1), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 3), (2, 4), (2, 5), (3, 4), (4, 5)]
+        f = [V2, f0], where f0 =  [0, 1, 2, 0, 1, 2]
+        The edge e =  (0, 3)  is vertical under f.
+        The edge e =  (0, 5)  has no image in Gamma1 under f.
+        False
 
     """
     ## build the CL of pr_1
@@ -5986,42 +6049,27 @@ def is_disjunctive_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamm
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: f0 = [0,1,1]       
-        sage: V2 = Gamma2.vertices(sort=True) 
-        sage: f = [V2, f0]     
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2] 
-        [0, 1, 1]
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]
-        [1, 1, 0]
-        sage: Gamma3 = graphs.PathGraph(2) 
-        sage: Gamma4 = graphs.CycleGraph(4) 
-        sage: V4 = Gamma4.vertices(sort=True) 
-        sage: g0 = [0,1,1,0]     
-        sage: g = [V4, g0]  
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4] 
-        [1, 1, 1, 1]
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]  
-        [1, 1, 1, 1]
-        sage: is_disjunctive_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g) 
-        False
-        sage: is_disjunctive_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g, verbose = True) 
-        The edge e =  (0, 3)  has no image in Gamma1 under f.
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0,1,1]]
+        sage: Gamma3 = graphs.PathGraph(2)
+        sage: Gamma4 = graphs.CycleGraph(4)
+        sage: V4 = Gamma4.vertices(sort=True)
+        sage: g = [V4, [0,1,1,0]]
+        sage: is_disjunctive_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g)
+        True
+        sage: Gamma3 = graphs.PathGraph(3)
+        sage: g = [V4, [0,1,2,1]]
+        sage: is_disjunctive_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma3, Gamma4, g)
         False
         sage: Gamma1 = graphs.CompleteGraph(4)
-        sage: V2 = [0, 1, 2, 3, 4, 5, 6, 7] 
+        sage: V2 = [0, 1, 2, 3, 4, 5, 6, 7]
         sage: E2 = [(0, 1), (0, 2), (0, 7), (1, 2), (1, 3), (2, 3), (3, 4), (4, 5), (4, 6), (5, 6), (5, 7), (6, 7)]
-        sage: Gamma2 = Graph([V2,E2]) # d3reg8a
+        sage: Gamma2 = Graph([V2,E2])
         sage: Gamma3 = graphs.WheelGraph(4)
         sage: V3 = Gamma3.vertices(sort=True)
-        sage: g0 = [1,2,3,0]
-        sage: g = [V3,g0]
-        sage: f0 = [0,1,2,3,0,2,1,3]
-        sage: f = [V2, f0]
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)
-        True
-        sage: is_harmonic_graph_morphism(Gamma3, Gamma1, g)
-        True
-        sage: is_disjunctive_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma1, Gamma3, g, verbose = False)
+        sage: g = [V3, [1,2,3,0]]
+        sage: f = [V2, [0,1,2,3,0,2,1,3]]
+        sage: is_disjunctive_product_of_graph_morphisms_a_morphism(Gamma1, Gamma2, f, Gamma1, Gamma3, g)
         True
 
     """
@@ -6052,10 +6100,9 @@ def is_disjunctive_product_projection1_morphism(Gamma1, Gamma2, verbose=False):
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: is_disjunctive_product_projection1_morphism(Gamma1, Gamma2) 
-        False
-        sage: is_disjunctive_product_projection1_morphism(Gamma1, Gamma2, verbose=True) 
-        The edge e =  (0, 1)  has no image in Gamma1 under f.
+        sage: is_disjunctive_product_projection1_morphism(Gamma1, Gamma2)
+        True
+        sage: is_disjunctive_product_projection1_morphism(graphs.PathGraph(3), Gamma2)
         False
 
     """
@@ -6081,10 +6128,14 @@ def is_disjunctive_product_projection2_morphism(Gamma1, Gamma2, verbose=False):
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: is_disjunctive_product_projection2_morphism(Gamma1, Gamma2) 
+        sage: is_disjunctive_product_projection2_morphism(Gamma1, Gamma2)
         False
-        sage: is_disjunctive_product_projection2_morphism(Gamma1, Gamma2, verbose=True) 
-        The edge e =  (0, 3)  has no image in Gamma1 under f.
+        sage: is_disjunctive_product_projection2_morphism(Gamma1, Gamma2, verbose=True)
+        Gamma1 = (V1, E1) =  [0, 1, 2] [(0, 1), (1, 2)]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5] [(0, 1), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 3), (2, 4), (2, 5), (3, 4), (4, 5)]
+        f = [V2, f0], where f0 =  [0, 1, 2, 0, 1, 2]
+        The edge e =  (0, 3)  is vertical under f.
+        The edge e =  (0, 5)  has no image in Gamma1 under f.
         False
 
     """
@@ -6110,9 +6161,9 @@ def is_disjunctive_product_projection1_harmonic(Gamma1, Gamma2, verbose=False):
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: is_disjunctive_product_projection1_harmonic(Gamma1, Gamma2) 
-        False
-        sage: is_disjunctive_product_projection1_harmonic(Gamma1, Gamma2, verbose=True) 
+        sage: is_disjunctive_product_projection1_harmonic(Gamma1, Gamma2)
+        True
+        sage: is_disjunctive_product_projection1_harmonic(graphs.PathGraph(3), Gamma2)
         False
 
     """
@@ -6138,10 +6189,10 @@ def is_disjunctive_product_projection2_harmonic(Gamma1, Gamma2, verbose=False):
     EXAMPLES:
         sage: Gamma1 = graphs.PathGraph(2)
         sage: Gamma2 = graphs.PathGraph(3)
-        sage: is_disjunctive_product_projection2_harmonic(Gamma1, Gamma2) 
+        sage: is_disjunctive_product_projection2_harmonic(Gamma1, Gamma2)
         False
-        sage: is_disjunctive_product_projection2_harmonic(Gamma1, Gamma2, verbose=True) 
-        False
+        sage: is_disjunctive_product_projection2_harmonic(Gamma1, graphs.CompleteGraph(3))
+        True
 
     """
     ## build the CL of pr_2
@@ -6167,63 +6218,36 @@ def morphism_of_line_graphs(Gamma1, Gamma2, f, verbose=False):
     Gamma1, Gamma2 must be in standard form.
 
     EXAMPLES:
-        sage: Gamma1 = graphs.PathGraph(2)
-        sage: Gamma2 = graphs.PathGraph(3) 
-        sage: f0 = [0,1,1]  
-        sage: V2 = Gamma2.vertices(sort=True) 
-        sage: f = [V2, f0]    
-        sage: morphism_of_line_graphs(Gamma1, Gamma2, f, verbose=True)  
-        ([[0, 1], [0, 0]], Graph on 1 vertex, Graph on 2 vertices)
-        sage: morphism_of_line_graphs(Gamma1, Gamma2, f)  
-        [[0, 1], [0, 0]]
-        sage: Gamma1 = graphs.PathGraph(3)   
-        sage: Gamma2 = graphs.CycleGraph(4)  
-        sage: f0 = [0, 1, 2, 1]    
-        sage: V2 = Gamma2.vertices(sort=True)   
-        sage: f = [V2, f0]          
+        sage: Gamma1 = graphs.PathGraph(3)
+        sage: Gamma2 = graphs.CycleGraph(4)
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0, 1, 2, 1]]
         sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)
         True
-        sage: morphism_of_line_graphs(Gamma1, Gamma2, f, verbose=True) 
-        ([[0, 1, 2, 3], [0, 0, 1, 0]], Graph on 2 vertices, Graph on 4 vertices)
-        sage: Gamma1 = graphs.CycleGraph(3) 
-        sage: Gamma2 = graphs.CycleGraph(6) 
-        sage: f0 = [0, 1, 2, 0, 1, 2] 
-        sage: V2 = Gamma2.vertices(sort=True)  
-        sage: f = [V2, f0]          
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f) 
+        sage: morphism_of_line_graphs(Gamma1, Gamma2, f)
+        [[0, 1, 2, 3], [0, 0, 1, 1]]
+        sage: morphism_of_line_graphs(Gamma1, Gamma2, f, verbose=True)
+        ([[0, 1, 2, 3], [0, 0, 1, 1]], Graph on 2 vertices, Graph on 4 vertices)
+        sage: Gamma1 = graphs.CycleGraph(3)
+        sage: Gamma2 = graphs.CycleGraph(6)
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0, 1, 2, 0, 1, 2]]
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)
         True
-        sage: [horizonal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2] 
+        sage: Lf, LGamma1_st, LGamma2_st = morphism_of_line_graphs(Gamma1, Gamma2, f, verbose=True)
+        sage: Lf
+        [[0, 1, 2, 3, 4, 5], [0, 1, 2, 1, 0, 2]]
+        sage: is_harmonic_graph_morphism(LGamma1_st, LGamma2_st, Lf)
+        True
+        sage: VLG2_st = LGamma2_st.vertices(sort=True)
+        sage: [horizontal_multiplicity_of_harmonic_map(LGamma1_st, LGamma2_st, Lf, v) for v in VLG2_st]
         [1, 1, 1, 1, 1, 1]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v) for v in V2]  
-        [0, 0, 0, 0, 0, 0]
-        sage: morphism_of_line_graphs(Gamma1, Gamma2, f, verbose=True) 
-        ([[0, 1, 2, 3, 4, 5], [0, 1, 2, 0, 0, 2]],
-         Graph on 3 vertices,
-         Graph on 6 vertices)
-        sage: ans = morphism_of_line_graphs(Gamma1, Gamma2, f, verbose=True) 
-        sage: Lf = ans[0] 
-        sage: LGamma2_st = ans[2]  
-        sage: LGamma1_st = ans[1] 
-        sage: is_graph_morphism(LGamma1_st, LGamma2_st, Lf) 
-        True
-        sage: is_harmonic_graph_morphism(LGamma1_st, LGamma2_st, Lf) 
-        True
-        sage: is_harmonic_graph_morphism(LGamma1_st, LGamma2_st, Lf, verbose=True) 
-        Gamma1 = (V1, E1) =  [0, 1, 2] [(0, 1), (0, 2), (1, 2)]
-        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5] [(0, 1), (0, 2), (1, 5), (2, 3), (3, 4), (4, 5)]
-        f = [V2, f0], where f0 =  [0, 1, 2, 1, 0, 2]
-        This [<vertex>, <intersection sizes>]] passes the check: [0, [1, 1]]
-        This [<vertex>, <intersection sizes>]] passes the check: [1, [1, 1]]
-        This [<vertex>, <intersection sizes>]] passes the check: [2, [1, 1]]
-        This [<vertex>, <intersection sizes>]] passes the check: [3, [1, 1]]
-        This [<vertex>, <intersection sizes>]] passes the check: [4, [1, 1]]
-        This [<vertex>, <intersection sizes>]] passes the check: [5, [1, 1]]
-        True
-        sage: VLG2_st = LGamma2_st.vertices(sort=True) 
-        sage: [horizonal_multiplicity_of_harmonic_map(LGamma1_st, LGamma2_st, Lf, v) for v in VLG2_st]             
-        [1, 1, 1, 1, 1, 1]
-        sage: [vertical_multiplicity_of_harmonic_map(LGamma1_st, LGamma2_st, Lf, v) for v in VLG2_st]              
-        [0, 0, 0, 0, 0, 0]
+        sage: Gamma1 = graphs.PathGraph(2)
+        sage: Gamma2 = graphs.PathGraph(3)
+        sage: f = [[0,1,2], [0,1,1]]
+        sage: morphism_of_line_graphs(Gamma1, Gamma2, f)
+        Error:  (1, 1)  has no image.
+        [[0, 1], [0, -1]]
 
     """
     ## build the CL of L(f)
@@ -6284,11 +6308,11 @@ def LC_multipartite_graph(L, cyclic=False):
     with all "long" edges removed: The vertices are
     V = {0, ..., n-1}, where V = \cup_{j=0}^{k-1} I_j is
     a disjoint partition, where n_j = |I_j| (so that
-    n = n_1 + ... + n_{k-1}). Define the edges to be
+    n = n_0 + ... + n_{k-1}). Define the edges to be
     (u,v) for u in I_{j_1} and v in I_{j_2}, where
     j_1 \not= j_2, and j_2 = j_1 \pm 1. 
 
-    Here L = [n_1, ... , n_{k-1}]. Each set I_j is
+    Here L = [n_0, ... , n_{k-1}]. Each set I_j is
     a set of consecutive integers in V:
     I_0 = [0, ..., n_0-1], ..., [n-n_{k-1}, ..., n-1].
     Each I_j i an independent set of vertices in the graph.
@@ -6371,6 +6395,7 @@ def LC_multipartite_graph(L, cyclic=False):
     else:
         for i in range(1,k-1):
             E = E+[(u,v) for u in Is[i] for v in Is[i+1]]
+        if k > 2:
             E = E + [(u,v) for u in Is[0] for v in Is[k-1]]
     return Graph([V,E])
 
@@ -6382,7 +6407,7 @@ def blowup_graph(Gamma, L):
     the path graph or the cycle graph.
  
     Here Gamma is a graph with k vertices and 
-    L = [n_1, ... , n_{k-1}] is a list of integers > 0. 
+    L = [n_0, ... , n_{k-1}] is a list of integers > 0. 
     Let n = n_0 + ... + n_{k-1}. Each set I_j is a set 
     of consecutive integers in V2: I_0 = [0, ..., n_0-1], 
     ..., I_{k-1} = [n-n_{k-1}, ..., n-1].
@@ -6394,46 +6419,39 @@ def blowup_graph(Gamma, L):
     Gamma2 = (V2, E2).
 
     EXAMPLES:
-        sage: Gamma1 = graphs.CycleGraph(4)      
-        sage: L = [2,3,2,3]                         
-        sage: Gamma2a = LC_multipartite_graph(L)    
-        sage: Gamma2b = blowup_graph(Gamma1, L)              
-        sage: Gamma2a == Gamma2b         
+        sage: Gamma1 = graphs.CycleGraph(4)
+        sage: L = [2,3,2,3]
+        sage: Gamma2a = LC_multipartite_graph(L)
+        sage: Gamma2b = blowup_graph(Gamma1, L)
+        sage: Gamma2a == Gamma2b
         False
         sage: Gamma2a = LC_multipartite_graph(L, cyclic = True)
-        sage: Gamma2a == Gamma2b 
+        sage: Gamma2a == Gamma2b
         True
-        sage: f0 = [0,0,1,1,1,2,2,3,3,3]   
-        sage: V2b = Gamma2b.vertices(sort=True)         
-        sage: f = [V2b, f0] 
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma2b, f) 
+        sage: V2b = Gamma2b.vertices(sort=True)
+        sage: f = [V2b, [0,0,1,1,1,2,2,3,3,3]]
+        sage: is_graph_morphism(Gamma1, Gamma2b, f)
+        True
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma2b, f)
+        True
+        sage: Gamma1 = graphs.DiamondGraph()
+        sage: L = [3,2,3,2]
+        sage: Gamma2 = blowup_graph(Gamma1, L)
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0,0,0,1,1,2,2,2,3,3]]
+        sage: is_graph_morphism(Gamma1, Gamma2, f)
+        True
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)
         False
-        sage: is_graph_morphism(Gamma1, Gamma2b, f)  
+        sage: L = [2,2,2,2]
+        sage: Gamma2 = blowup_graph(Gamma1, L)
+        sage: V2 = Gamma2.vertices(sort=True)
+        sage: f = [V2, [0,0,1,1,2,2,3,3]]
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)
         True
-        sage: Gamma1 = graphs.DiamondGraph()      
-        sage: L = [3,2,3,2]     
-        sage: f0 = [0,0,0,1,1,2,2,2,3,3] 
-        sage: Gamma2 = blowup_graph(Gamma1, L)                                   
-        sage: V2 = Gamma2.vertices(sort=True) 
-        sage: f = [V2, f0]    
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f) 
-        False
-        sage: is_graph_morphism(Gamma1, Gamma2, f)  
-        True
-        sage: Gamma1 = graphs.DiamondGraph() 
-        sage: L = [2,2,2,2]      
-        sage: f0 = [0,0,1,1,2,2,3,3]   
-        sage: Gamma2 = blowup_graph(Gamma1, L)                                   
-        sage: V2 = Gamma2.vertices(sort=True)    
-        sage: f = [V2, f0]   
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f) 
-        True
-        sage: L = [3,3,3,3]   
-        sage: Gamma2 = blowup_graph(Gamma1, L)                                   
-        sage: f0 = [0,0,0,1,1,1,2,2,2,3,3,3] 
-        sage: V2 = Gamma2.vertices(sort=True) 
-        sage: f = [V2, f0]  
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f) 
+        sage: f = [V2, blowdown_morphism(Gamma1, L)]; f
+        [[0, 1, 2, 3, 4, 5, 6, 7], [0, 0, 1, 1, 2, 2, 3, 3]]
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f)
         True
 
     """
@@ -6548,20 +6566,21 @@ def subdivision_graph(Gamma1, e):
         sage: Gamma = graphs.CycleGraph(3)
         sage: e = (0,1)
         sage: Gamma2, f = subdivision_graph(Gamma, e)
+        sage: f
         [[0, 1, 2, 3], [0, 1, 2, 0]]
         sage: Gamma2.is_isomorphic(graphs.CycleGraph(4))
         True
-        sage: is_harmonic_graph_morphism(Gamma, Gamma2, f, verbose=False)
+        sage: is_graph_morphism(Gamma, Gamma2, f)
+        True
+        sage: is_harmonic_graph_morphism(Gamma, Gamma2, f)
         False
-        sage: is_graph_morphism(Gamma, Gamma2, f, verbose=False)
-        True
         sage: Gamma = graphs.PathGraph(3)
-        sage: e = (0,1)
         sage: Gamma2, f = subdivision_graph(Gamma, e)
+        sage: f
         [[0, 1, 2, 3], [0, 1, 2, 0]]
-        sage: is_harmonic_graph_morphism(Gamma, Gamma2, f, verbose=False)
-        True
         sage: Gamma2.is_isomorphic(graphs.PathGraph(4))
+        True
+        sage: is_harmonic_graph_morphism(Gamma, Gamma2, f)
         True
 
     """
@@ -6580,30 +6599,40 @@ def subdivision_graph(Gamma1, e):
 
 def lower_upper_bound_sgon(Gamma):
     """
-    Returns the upper UB and lower bound LB on the sgonality of a graph, so
-    LB <= sgon(Gamma) <= UB. The bounds are mentioned on pp 2-3 of [1].
+    Returns the pair (LB, UB) of a lower bound LB and an upper bound UB on
+    the stable gonality of a graph, so LB <= sgon(Gamma) <= UB. Here
+        LB = n*lambda1/(lambda1 + 4*(D+1))   (as a real number),
+        UB = floor((g+3)/2),
+    where n is the number of vertices, lambda1 the smallest nonzero
+    eigenvalue of the Laplacian, D the maximum degree and g the genus
+    (first Betti number). These are Theorem 5.10 and Theorem B of
+    Cornelissen, Kato and Kool, as quoted on pp 2-3 of [1]. Since sgon is
+    an integer, ceil(LB) is also a lower bound.
 
+    (Changed 2026-12: the function used to print the two bounds, rounded
+    to two digits, and return None; the upper bound was not rounded down.)
 
     EXAMPLES:
         sage: Gamma = graphs.PathGraph(4)
         sage: lower_upper_bound_sgon(Gamma)
-        0.19 1.5
+        (0.186173963948925, 1)
         sage: Gamma = graphs.CycleGraph(5)
         sage: lower_upper_bound_sgon(Gamma)
-        0.41 2.0
+        (0.516353878827781, 2)
         sage: Gamma = graphs.DiamondGraph()
         sage: lower_upper_bound_sgon(Gamma)
-        0.44 2.5
+        (0.444444444444444, 2)
         sage: Gamma = graphs.CubeGraph(3)
-        sage: lower_upper_bound_sgon(Gamma)
-        0.44 4.0
+        sage: LB, UB = lower_upper_bound_sgon(Gamma); LB, UB
+        (0.888888888888889, 4)
+        sage: ceil(LB)
+        1
         sage: Gamma = flower_graph([4,5])
         sage: lower_upper_bound_sgon(Gamma)
-        0.18 2.5
-
+        (0.184096587263103, 2)
 
     REFERENCES
-        [1] Gijswijt, Smit, van der Wegen, "Computing graph gonality is hard", 
+        [1] Gijswijt, Smit, van der Wegen, "Computing graph gonality is hard",
             ArXiV preprint, 2019.
 
     """
@@ -6611,10 +6640,9 @@ def lower_upper_bound_sgon(Gamma):
     Q = Gamma.laplacian_matrix()
     lambda1 = min([x for x in Q.eigenvalues() if x != 0])
     D = max(Gamma.degree_sequence())
-    #print(lambda1, D)
-    UB = (genus(Gamma)+3)/2.0
-    LB =  1.0*len(V)*lambda1/(lambda1+4*(D+1))
-    print(LB.numerical_approx(digits=2), UB.numerical_approx(digits=2))
+    UB = floor((genus(Gamma)+3)/2)
+    LB = RR(len(V)*lambda1/(lambda1+4*(D+1)))
+    return (LB, UB)
 
 def subdivision_graph_morphism(Gamma1, Gamma2, f, s):
     """
@@ -6722,7 +6750,8 @@ def smooth_graph(Gamma, v0):
          True
 
     """
-    #Gamma.show()
+    # Rewritten 2026-12: the old version relabeled (ie, modified) the
+    # input graph Gamma and swapped the vertex 0 (not v0) with n-1.
     if not(is_smooth_vertex(Gamma, v0)):
         print("v0 is not a smooth vertex of Gamma.")
         return Gamma
@@ -6731,19 +6760,15 @@ def smooth_graph(Gamma, v0):
     if not(V == srange(n)):
         print("Gamma must be in standard form.")
         return Gamma
-    G = SymmetricGroup(V)
-    g = G([(0,n-1)])
-    V0 = [g(x) for x in V]
-    Gamma.relabel(V0) # so v0-> n-1
-    #Gamma.show()
-    v00 = n-1
-    N_v0 = Gamma.neighbors(v00) # size 2
-    #print(v0, v00, N_v0, Gamma.neighbors(v0))
-    E0 = Gamma.edges(labels=None,sort=True)
-    E0_v0 = [e for e in E0 if not(v00 in e)]
-    E2 = E0_v0+[(N_v0[0], N_v0[1])]
-    V2 = srange(n-2)
-    #print(N_v0,V2, E2)
+    return graph_convert_to_standard(_smooth_graph_keep_labels(Gamma, v0))
+
+def _smooth_graph_keep_labels(Gamma, v0):
+    # Internal helper (added 2026-12): smooths Gamma at the smooth vertex v0
+    # without relabeling the other vertices. Gamma is not modified.
+    N_v0 = Gamma.neighbors(v0) # size 2
+    E0 = list(Gamma.edges(labels=None,sort=True))
+    E2 = [e for e in E0 if not(v0 in e)]+[(N_v0[0], N_v0[1])]
+    V2 = [v for v in Gamma.vertices(sort=True) if v != v0]
     return Graph([V2, E2])
 
 
@@ -6779,23 +6804,26 @@ def smooth_graph_morphism(Gamma1, Gamma2, f, x0):
          True
 
     """
+    # Fixed 2026-12: used an undefined name f21_0 (instead of f[1]), and
+    # relabeled Gamma2 after each smoothing, so the fiber S went out of date.
+    V1 = Gamma1.vertices(sort=True)
     V2 = Gamma2.vertices(sort=True)
     if not(is_smooth_vertex(Gamma1, x0)):
         print("x0 must be a smooth vertex of Gamma1.")
         return Gamma1, Gamma2, f
-    Gamma3 = smooth_graph(Gamma1, x0)
-    Gamma4 = Gamma2.copy()
     S = preimage_of_vertex_under_graph_morphism(Gamma1, Gamma2, f, x0)
+    Gamma4 = Gamma2.copy()
     for v in S:
-        Gamma4 = smooth_graph(Gamma4, v)
-    V4 = Gamma4.vertices(sort=True)
-    V20 = copy(V2)
-    for v in S:
-        V20.remove(v)
-    #print(V20)
-    f43_0 = [f21_0[i] for i in V20]
-    g = [V4, compactify_list(f43_0)]
-    #print(f43_0, compactify_list(f43_0))
+        if not(is_smooth_vertex(Gamma4, v)):
+            print("each vertex in the fiber over x0 must be a smooth vertex of Gamma2.")
+            return Gamma1, Gamma2, f
+        Gamma4 = _smooth_graph_keep_labels(Gamma4, v)
+    Gamma3 = smooth_graph(Gamma1, x0)
+    Gamma4 = graph_convert_to_standard(Gamma4)
+    V3 = [v for v in V1 if v != x0]
+    V20 = [v for v in V2 if not(v in S)]
+    f43_0 = [V3.index(image_of_vertex_under_graph_morphism(Gamma1, Gamma2, f, v)) for v in V20]
+    g = [Gamma4.vertices(sort=True), f43_0]
     return Gamma3, Gamma4, g
 
 def delete_vertex_graph_morphism(Gamma1, Gamma2, f, x0):
@@ -6854,14 +6882,12 @@ def delete_vertex_graph_morphism(Gamma1, Gamma2, f, x0):
         if not(Gamma4.is_connected()):
             print("preimage of x0 under f must not contain a disconnecting vertex of Gamma2.")
             return Gamma1, Gamma2, f
+    # Fixed 2026-12: used an undefined name f21_0 (instead of f[1]).
+    V1 = Gamma1.vertices(sort=True)
     V4 = Gamma4.vertices(sort=True)
-    V20 = copy(V2)
-    for v in S:
-        V20.remove(v)
-    #print(V20)
-    f43_0 = [f21_0[i] for i in V20]
-    g = [compactify_list(V4), compactify_list(f43_0)]
-    #print(f43_0, compactify_list(f43_0))
+    V3 = [v for v in V1 if v != x0]
+    f43_0 = [V3.index(image_of_vertex_under_graph_morphism(Gamma1, Gamma2, f, v)) for v in V4]
+    g = [compactify_list(V4), f43_0]
     return graph_convert_to_standard(Gamma3), graph_convert_to_standard(Gamma4), g
 
 def table_of_local_horizontal_multiplicities(Gamma1, Gamma2, f):
@@ -6888,6 +6914,7 @@ def table_of_local_horizontal_multiplicities(Gamma1, Gamma2, f):
         [[(0, (0, 1), 1)], [(1, (0, 1), 1)], [(2, (0, 1), 1)], [(3, (0, 1), 1)]]
 
     """
+    V2 = Gamma2.vertices(sort=True)
     T = [[(v,e,local_horizontal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f, v, e)) for e in Gamma1.edges(labels=None,sort=True) if image_of_vertex_under_graph_morphism(Gamma1,Gamma2,f,v) in e] for v in V2]
     return T
 
@@ -6912,36 +6939,36 @@ def is_harmonic_graphWB_morphism(Gamma1, Gamma2, f, B1, B2, verbose = False):
 
     EXAMPLES:
         sage: V1 = [0,1,2,3,4]
-        sage: E1 = [(0,3),(0,1),(1,2),(2,4)] 
-        sage: B1 = [3,4]   
-        sage: Gamma1 = Graph([V1,E1]) # P3+s1+t1=P5 
-        sage: V2 = [0,1,2,3,4,5]  
-        sage: E2 = [(0,4),(0,1),(0,2),(1,3),(2,3),(3,5)] 
-        sage: B2 = [4,5]  
-        sage: Gamma2 = Graph([V2,E2]) # C4+s2+t2 
-        sage: f0_21 = [0,1,1,2,3,4] 
-        sage: f21_0 = [0,1,1,2,3,4] 
-        sage: f21 = [V2, f21_0] 
-        sage: is_harmonic_graphWB_morphism(Gamma1, Gamma2, f_21, B1, B2, verbose = True) 
-         Gamma1 = (V1, E1) =  [0, 1, 2, 3, 4] [(0, 1), (0, 3), (1, 2), (2, 4)]
-         Boundary of Gamma1 =  [3, 4]
-         Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5] [(0, 1), (0, 2), (0, 4), (1, 3), (2, 3), (3, 5)]
-         Boundary of Gamma2 =  [4, 5]
-         interior of Gamma1: Gamma3 = (V3, E3) =  [0, 1, 2] [(0, 1), (1, 2)]
-         interior of Gamma2: Gamma4 = (V4, E4) =  [0, 1, 2, 3] [(0, 1), (0, 2), (1, 3), (2, 3)]
-         Gamma1 = (V1, E1) =  [0, 1, 2, 3, 4] [(0, 1), (0, 3), (1, 2), (2, 4)]
-         Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5] [(0, 1), (0, 2), (0, 4), (1, 3), (2, 3), (3, 5)]
-         f = [V2, f0], where f0 =  [0, 1, 1, 2, 3, 4]
-         Gamma1 = (V1, E1) =  [0, 1, 2] [(0, 1), (1, 2)]
-         Gamma2 = (V2, E2) =  [0, 1, 2, 3] [(0, 1), (0, 2), (1, 3), (2, 3)]
-         f = [V2, f0], where f0 =  [0, 1, 1, 2]
-         This [<vertex>, <intersection sizes>]] passes the check: [0, [2]]
-         This [<vertex>, <intersection sizes>]] passes the check: [1, [1, 1]]
-         This [<vertex>, <intersection sizes>]] passes the check: [2, [1, 1]]
-         This [<vertex>, <intersection sizes>]] passes the check: [3, [2]]
-         True
-        sage: is_harmonic_graphWB_morphism(Gamma1, Gamma2, f_21, B1, B2, verbose = False) 
-         True
+        sage: E1 = [(0,3),(0,1),(1,2),(2,4)]
+        sage: B1 = [3,4]
+        sage: Gamma1 = Graph([V1,E1]) # P3+s1+t1=P5
+        sage: V2 = [0,1,2,3,4,5]
+        sage: E2 = [(0,4),(0,1),(0,2),(1,3),(2,3),(3,5)]
+        sage: B2 = [4,5]
+        sage: Gamma2 = Graph([V2,E2]) # C4+s2+t2
+        sage: f21 = [V2, [0,1,1,2,3,4]]
+        sage: is_harmonic_graphWB_morphism(Gamma1, Gamma2, f21, B1, B2)
+        True
+        sage: is_harmonic_graphWB_morphism(Gamma1, Gamma2, f21, B1, B2, verbose = True)
+        Gamma1 = (V1, E1) =  [0, 1, 2, 3, 4] [(0, 1), (0, 3), (1, 2), (2, 4)]
+        Boundary of Gamma1 =  [3, 4]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5] [(0, 1), (0, 2), (0, 4), (1, 3), (2, 3), (3, 5)]
+        Boundary of Gamma2 =  [4, 5]
+        interior of Gamma1: Gamma3 = (V3, E3) =  [0, 1, 2] [(0, 1), (1, 2)]
+        interior of Gamma2: Gamma4 = (V4, E4) =  [0, 1, 2, 3] [(0, 1), (0, 2), (1, 3), (2, 3)]
+        Gamma1 = (V1, E1) =  [0, 1, 2, 3, 4] [(0, 1), (0, 3), (1, 2), (2, 4)]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3, 4, 5] [(0, 1), (0, 2), (0, 4), (1, 3), (2, 3), (3, 5)]
+        f = [V2, f0], where f0 =  [0, 1, 1, 2, 3, 4]
+        Gamma1 = (V1, E1) =  [0, 1, 2] [(0, 1), (1, 2)]
+        Gamma2 = (V2, E2) =  [0, 1, 2, 3] [(0, 1), (0, 2), (1, 3), (2, 3)]
+        f = [V2, f0], where f0 =  [0, 1, 1, 2]
+        This [<vertex>, <intersection sizes>]] passes the check: [0, [2]]
+        This [<vertex>, <intersection sizes>]] passes the check: [1, [1, 1]]
+        This [<vertex>, <intersection sizes>]] passes the check: [2, [1, 1]]
+        This [<vertex>, <intersection sizes>]] passes the check: [3, [2]]
+        True
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f21)
+        False
 
     """
     V1 = Gamma1.vertices(sort=True)
@@ -7005,7 +7032,7 @@ def is_harmonic_graphWB_morphism(Gamma1, Gamma2, f, B1, B2, verbose = False):
             ans = False
             if verbose:
                 print( "This [<vertex>, <intersection sizes>]] fails the check:", x)
-        if verbose and ans==True:
+        elif verbose:
             print( "This [<vertex>, <intersection sizes>]] passes the check:", x)
     return ans
 
@@ -7064,33 +7091,27 @@ def leaf_addition_graph_morphism(Gamma1, Gamma2, f, x0):
         sage: Gamma2 = graphs.CycleGraph(4)
         sage: Gamma1 = graphs.PathGraph(3)
         sage: V2 = Gamma2.vertices(sort=True)
-        sage: f21_0 = [0,1,2,1]
-        sage: f21 = [V2, f21_0]
-        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f21, verbose=False)
-         True
+        sage: f21 = [V2, [0,1,2,1]]
+        sage: is_harmonic_graph_morphism(Gamma1, Gamma2, f21)
+        True
         sage: [horizontal_multiplicity_of_harmonic_map(Gamma1, Gamma2, f21, v) for v in V2]
-         [2, 1, 2, 1]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma1, Gamma2, f21, v) for v in V2]
-         [0, 0, 0, 0]
-        sage: Gamma3,Gamma4,g = leaf_addition_graph_morphism(Gamma1, Gamma2, f21, 1)
-        sage: is_harmonic_graph_morphism(Gamma3, Gamma4, g, verbose=False)
-         True
+        [2, 1, 2, 1]
+        sage: Gamma3, Gamma4, g = leaf_addition_graph_morphism(Gamma1, Gamma2, f21, 1)
+        sage: Gamma3.edges(labels=None, sort=True)
+        [(0, 1), (1, 2), (1, 3)]
+        sage: Gamma4.edges(labels=None, sort=True)
+        [(0, 1), (0, 3), (1, 2), (1, 4), (2, 3), (3, 5)]
+        sage: g
+        [[0, 1, 2, 3, 4, 5], [0, 1, 2, 1, 3, 3]]
+        sage: is_harmonic_graph_morphism(Gamma3, Gamma4, g)
+        True
+        sage: V4 = Gamma4.vertices(sort=True)
         sage: [horizontal_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]
-         [2, 1, 2, 1, 1, 1]
+        [2, 1, 2, 1, 1, 1]
         sage: [vertical_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]
-         [0, 0, 0, 0, 0, 0]
-        sage: degree_of_harmonic_morphism(Gamma3, Gamma4, g)
-         2
-        sage: degree_of_harmonic_morphism(Gamma1, Gamma2, f21)
-         2
-        sage: is_harmonic_graph_morphism(Gamma3, Gamma4, g, verbose=False)
-         True
-        sage: [horizontal_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]
-         [2, 1, 2, 1, 1, 1]
-        sage: [vertical_multiplicity_of_harmonic_map(Gamma3, Gamma4, g, v) for v in V4]
-         [0, 0, 0, 0, 0, 0]
-        sage: degree_of_harmonic_morphism(Gamma3, Gamma4, g)
-         2
+        [0, 0, 0, 0, 0, 0]
+        sage: degree_of_harmonic_morphism(Gamma1, Gamma2, f21), degree_of_harmonic_morphism(Gamma3, Gamma4, g)
+        (2, 2)
 
     """
     V1 = Gamma1.vertices(sort=True)
@@ -7462,14 +7483,15 @@ def associated_partition_to_morphism(Gamma1, Gamma2, f):
     Gamma1, Gamma2 must be in standard form and f must be surjective.
 
     EXAMPLES:
-        sage: Gamma1 = graphs.CycleGraph(3) 
-        sage: Gamma2 = graphs.HouseGraph()   
-        sage: V2 = Gamma2.vertices(sort=True); V2  
-         [0, 1, 2, 3, 4]
-        sage: f0 = [0,1,0,1,2]     
-        sage: f = [V2, f0]         
-        sage: associated_partition_equitable(Gamma1, Gamma2, f) 
-         [[0, 2], [1, 3], [4]]
+        sage: Gamma1 = graphs.CycleGraph(3)
+        sage: Gamma2 = graphs.HouseGraph()
+        sage: V2 = Gamma2.vertices(sort=True); V2
+        [0, 1, 2, 3, 4]
+        sage: f = [V2, [0,1,0,1,2]]
+        sage: associated_partition_to_morphism(Gamma1, Gamma2, f)
+        [[0, 2], [1, 3], [4]]
+        sage: is_associated_partition_equitable(Gamma1, Gamma2, f)
+        False
 
     """
     V1 = Gamma1.vertices(sort=True)
@@ -7655,9 +7677,14 @@ def weighted_cayley_graph(gp, symm_gp_gens, verbose=False):
 	    graph gp.cayley_graph(generators = symm_gp_gens, simple = True)
 
     EXAMPLES:
-        sage: gp = S3xC3; symm_gp_gens = [(1,2),(2,3),(4,5,6),(4,6,5)]
-        sage: weighted_cayley_graph(gp, symm_gp_gens)
-         Graph on 18 vertices
+        sage: gp = PermutationGroup([(1,2),(1,2,3),(4,5,6)])     # S_3 x C_3
+        sage: symm_gp_gens = [gp((1,2)), gp((2,3)), gp((4,5,6)), gp((4,6,5))]
+        sage: Gamma = weighted_cayley_graph(gp, symm_gp_gens); Gamma
+        Graph on 18 vertices
+        sage: Gamma.is_regular()
+        True
+        sage: sorted(Set([e[2] for e in Gamma.edges(sort=True)]))
+        [2, 3]
 
     """
     Gamma2a = gp.cayley_graph(generators = symm_gp_gens, simple = True)
@@ -7697,32 +7724,23 @@ def convolve_function_with_filter(g, h, S):
 
     EXAMPLES:
         sage: Gamma = graphs.DiamondGraph()
-        sage: V = Gamma.vertices(); n = len(V); n
-         4
-        sage: g = [2,1,0,-1]
-        sage: h(x) = 1+2*x+3*x^2+5*x^7
         sage: S = Gamma.adjacency_matrix()
+        sage: x = var('x')
+        sage: h(x) = 1+2*x+3*x^2+5*x^7
+        sage: g = [2,1,0,-1]
         sage: convolve_function_with_filter(g, h, S)
-         (13, 15, 13, 10)
-        sage: g = [1,0,0,0]; g; convolve_function_with_filter(g, h, S)
-        [1, 0, 0, 0]
-        (11, 8, 8, 10)
-        sage: g = [0,1,0,0]; g; convolve_function_with_filter(g, h, S)
-        [0, 1, 0, 0]
-        (8, 16, 13, 8)
-        sage: g = [0,0,1,0]; g; convolve_function_with_filter(g, h, S)
-        [0, 0, 1, 0]
-        (8, 13, 16, 8)
-        sage: g = [0,0,0,1]; g; convolve_function_with_filter(g, h, S)
-        [0, 0, 0, 1]
-        (10, 8, 8, 11)
-
+        (1568, 2020, 2023, 1565)
+        sage: (identity_matrix(4) + 2*S + 3*S^2 + 5*S^7)*vector(g)
+        (1568, 2020, 2023, 1565)
+        sage: g = [1,0,0,0]
+        sage: convolve_function_with_filter(g, h, S)
+        (657, 910, 910, 656)
 
     """
     n = len(S.rows())
     d = h(x).degree(x)
     h_coeffs = [ZZ(h.coefficient(x,i)) for i in range(d+1)]
-    hS = sum([h_coeffs[i]*S^i for i in range(d)])
+    hS = sum([h_coeffs[i]*S^i for i in range(d+1)])   # was range(d), which dropped the leading term
     cnv = hS*vector(g)
     return cnv
     
