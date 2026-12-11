@@ -159,6 +159,7 @@ IV & 10--12: Pebble Trouble and reliable reasoning\\
 }
 \end{tikzpicture}
 \end{center}
+The green diagonal marks the self-comparisons; the blue squares are comparisons with earlier tokens.
 \activity{Estimate the number of handshakes among 10, 20, and 100 people (answers: 45, 190, and 4,950), then draw and count colored squares on graph paper. For one million tokens, the causal pair count is $500{,}000{,}500{,}000$.}
 \researchnote{Separate the elementary counting argument from the paper's conditional worst-case complexity result (via the Orthogonal Vectors Conjecture); this does not imply that every attention algorithm or approximation must be quadratic.}
 \vocab{Quadratic growth: growth proportional to a square; binary vector: a list of zeros and ones; dot product: sum of coordinate products.}
@@ -480,11 +481,11 @@ Use the current rulebook, Sections 10 and 10A, as the authority for the layout a
 {\small Initial classic-board layout, showing the otherwise hidden half for teaching only. A:2 denotes the input square and its two chips, not a memory marker. Write the operations on the calculation squares as directed in the rulebook.}
 \end{center}
 
-\textbf{Paper-tag rule.} For each legal Compute, the Inspector makes exactly one private tag, recording the attempt label, exact input labels, operation, occupied-slot count including the result, secret roll, ordinary-chip count, mistake-chip count, total and inspection status (initially unchecked). Put it beside or under the matching private pile; later attempts use unused private squares or overflow paper. Load and Store copy only the public marker; Forget removes only a memory marker. Inspect updates the tag and every copy of that exact label, including later propagated certification. Retain the tags and piles until the round ends, then reveal and reset. The public markers use the rulebook's geometric status notation: rounded rectangles denote certified pebbles; unchecked, accepted-only and rejected markers use its dashed outline, star and X respectively. A locally accepted step is not necessarily certified.
+\textbf{Paper-tag rule.} For each legal Compute, the Inspector makes exactly one private tag, recording the attempt label, exact input labels, operation, occupied-slot count including the result, secret roll, ordinary-chip count, mistake-chip count, total and inspection status (initially unchecked). Put it beside or under the matching private pile; later attempts use unused private squares or overflow paper. Load and Store copy only the public marker; Forget removes only a memory marker. Inspect updates the tag and every copy of that exact label, including later propagated certification. Retain the tags and piles until the round ends, then reveal and reset. The public markers use the rulebook's geometric status notation: rounded rectangles denote certified pebbles, a star denotes a trusted starting pebble, a plain rectangle denotes an unchecked pebble, a dashed rectangle denotes a step-accepted pebble, and an X denotes a rejected pebble. A locally accepted step is not necessarily certified.
 
 \textbf{Apprentice practice.} First show a complete round with a correct secret roll: Load A, Load B, Compute C, Store C, Submit (4 coins). Then demonstrate a rejected calculation: Load A and B, Compute C (private roll 1, value 6), Inspect (rejected), Forget C, Compute C again (private roll 5, value 5), Inspect (certified), Store C, Submit (9 coins). Switch roles before the classic board.
 
-\textbf{Classic practice.} Copy Tutorial 1 in rulebook Section 10A. The table below is a move-by-move coordinate transcript; the published post should reproduce a full chessboard snapshot for each move, as the rulebook already does. Cover the private information until the end of a real round. Here the practice rolls are 5, 4, 3. The library always contains the three inputs; the library column lists only additional stored attempts. A superscript $*$ here means certified, not the rulebook's star symbol for local step acceptance.
+\textbf{Classic practice.} Copy Tutorial 1 in rulebook Section 10A. The table below is a move-by-move coordinate transcript; the published post should reproduce a full chessboard snapshot for each move, as the rulebook already does. Cover the private information until the end of a real round. Here the practice rolls are 5, 4, 3. The library always contains the three inputs; the library column lists only additional stored attempts. A superscript $\dagger$ in this transcript means certified; the rulebook instead uses rounded rectangles. Its star denotes trusted starting inputs.
 \begin{center}
 \small
 \begin{tabularx}{\linewidth}{@{}r l c c c c Y r@{}}
@@ -494,20 +495,20 @@ Turn & Move & e1 & e2 & e3 & e4 & Extra library / private event & Coins\\\midrul
 1 & Load A & A & -- & -- & -- & Copy f1 & 1\\
 2 & Load B & A & B & -- & -- & Copy g1 & 2\\
 3 & Compute D & A & B & D.1 & -- & Roll 5; value 5 & 3\\
-4 & Inspect D & A & B & D.1$^*$ & -- & Certified & 5\\
-5 & Store D & A & B & D.1$^*$ & -- & D.1$^*$ at f2 & 6\\
-6 & Forget A & -- & B & D.1$^*$ & -- & D.1$^*$ at f2 & 6\\
-7 & Forget D & -- & B & -- & -- & D.1$^*$ at f2 & 6\\
+4 & Inspect D & A & B & D.1$^{\dagger}$ & -- & Certified & 5\\
+5 & Store D & A & B & D.1$^{\dagger}$ & -- & D.1$^{\dagger}$ at f2 & 6\\
+6 & Forget A & -- & B & D.1$^{\dagger}$ & -- & D.1$^{\dagger}$ at f2 & 6\\
+7 & Forget D & -- & B & -- & -- & D.1$^{\dagger}$ at f2 & 6\\
 8 & Load C & C & B & -- & -- & Copy h1 & 7\\
 9 & Compute E & C & B & E.1 & -- & Roll 4; value 12 & 8\\
-10 & Inspect E & C & B & E.1$^*$ & -- & Certified & 10\\
-11 & Forget B & C & -- & E.1$^*$ & -- & D.1$^*$ at f2 & 10\\
-12 & Forget C & -- & -- & E.1$^*$ & -- & D.1$^*$ at f2 & 10\\
-13 & Load D & D.1$^*$ & -- & E.1$^*$ & -- & Copy f2 & 11\\
-14 & Compute F & D.1$^*$ & F.1 & E.1$^*$ & -- & Roll 3; value 17 & 12\\
-15 & Inspect F & D.1$^*$ & F.1$^*$ & E.1$^*$ & -- & Certified & 14\\
-16 & Store F & D.1$^*$ & F.1$^*$ & E.1$^*$ & -- & F.1$^*$ at h2 & 15\\
-17 & Submit & D.1$^*$ & F.1$^*$ & E.1$^*$ & -- & Goal reached & 15\\
+10 & Inspect E & C & B & E.1$^{\dagger}$ & -- & Certified & 10\\
+11 & Forget B & C & -- & E.1$^{\dagger}$ & -- & D.1$^{\dagger}$ at f2 & 10\\
+12 & Forget C & -- & -- & E.1$^{\dagger}$ & -- & D.1$^{\dagger}$ at f2 & 10\\
+13 & Load D & D.1$^{\dagger}$ & -- & E.1$^{\dagger}$ & -- & Copy f2 & 11\\
+14 & Compute F & D.1$^{\dagger}$ & F.1 & E.1$^{\dagger}$ & -- & Roll 3; value 17 & 12\\
+15 & Inspect F & D.1$^{\dagger}$ & F.1$^{\dagger}$ & E.1$^{\dagger}$ & -- & Certified & 14\\
+16 & Store F & D.1$^{\dagger}$ & F.1$^{\dagger}$ & E.1$^{\dagger}$ & -- & F.1$^{\dagger}$ at h2 & 15\\
+17 & Submit & D.1$^{\dagger}$ & F.1$^{\dagger}$ & E.1$^{\dagger}$ & -- & Goal reached & 15\\
 \bottomrule
 \end{tabularx}
 \end{center}
