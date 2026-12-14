@@ -7,7 +7,7 @@ Not for publication. Companion to the Part 6 post, *Can Mathematicians Build Bet
 Drafted by Claude on December 11, 2026 from the series outline (Draft 4,
 `math-and-AI-memory-blog-posts.tex`) and the research manuscripts. Not yet
 reviewed by ChatGPT or Neon. Scheduled on yetanothermathblog.com for
-Friday, January 8, 2027, 9:00 AM Eastern; the scheduled post can be edited, or its date moved,
+Friday, January 22, 2027, 9:00 AM Eastern; the scheduled post can be edited, or its date moved,
 until then.
 
 Every number quoted in the post is recomputed by `check_numbers()` in

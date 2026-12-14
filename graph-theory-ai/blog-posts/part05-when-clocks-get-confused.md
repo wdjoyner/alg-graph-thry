@@ -14,7 +14,7 @@
 
 ## 1. Socks in drawers
 
-In [Part 4](https://yetanothermathblog.com/2026/12/25/how-an-ai-tells-where-it-is/), Adam and Eve used clocks to label positions. Adam noticed that at step 15, clocks with periods 5 and 7 read 0 and $1/7$: not an exact return, but close.
+In [Part 4](https://yetanothermathblog.com/2027/01/08/how-an-ai-tells-where-it-is/), Adam and Eve used clocks to label positions. Adam noticed that at step 15, clocks with periods 5 and 7 read 0 and $1/7$: not an exact return, but close.
 
 The next morning Adam was putting away laundry. He had five socks and four drawers.
 

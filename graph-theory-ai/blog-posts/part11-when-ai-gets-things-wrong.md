@@ -14,7 +14,7 @@
 
 ## 1. Twenty careful steps
 
-In [Part 10](https://yetanothermathblog.com/2027/02/05/pebble-trouble-a-game-about-how-ai-thinks/), Adam and Eve learned to play Pebble Trouble. Today Eve started with a prediction game.
+In [Part 10](https://yetanothermathblog.com/2027/02/19/pebble-trouble-a-game-about-how-ai-thinks/), Adam and Eve learned to play Pebble Trouble. Today Eve started with a prediction game.
 
 "Suppose each step of a calculation is right 95% of the time, independently of the others. What's the chance that all 20 steps are right?"
 

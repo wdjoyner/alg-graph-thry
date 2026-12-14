@@ -14,7 +14,7 @@
 
 ## 1. Too many cards
 
-In [Part 7](https://yetanothermathblog.com/2027/01/15/what-graph-theory-can-teach-us-about-ai-memory/), Adam and Eve saved work by connecting fewer tokens. Now Eve wanted to save memory.
+In [Part 7](https://yetanothermathblog.com/2027/01/29/what-graph-theory-can-teach-us-about-ai-memory/), Adam and Eve saved work by connecting fewer tokens. Now Eve wanted to save memory.
 
 She handed Adam a stack of 251 numbered cards. "Carry these around for a week. I might ask you questions about them."
 

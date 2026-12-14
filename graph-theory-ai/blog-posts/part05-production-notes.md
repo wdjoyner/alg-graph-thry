@@ -7,7 +7,7 @@ Not for publication. Companion to the Part 5 post, *When Clocks Get Confused: A 
 Drafted by Claude on December 11, 2026 from the series outline (Draft 4,
 `math-and-AI-memory-blog-posts.tex`) and the research manuscripts. Not yet
 reviewed by ChatGPT or Neon. Scheduled on yetanothermathblog.com for
-Friday, January 1, 2027, 9:00 AM Eastern; the scheduled post can be edited, or its date moved,
+Friday, January 15, 2027, 9:00 AM Eastern; the scheduled post can be edited, or its date moved,
 until then.
 
 Every number quoted in the post is recomputed by `check_numbers()` in
@@ -19,7 +19,7 @@ Every number quoted in the post is recomputed by `check_numbers()` in
 - The outline's schematic dots are replaced by a real two-clock example (speeds √2−1 ≈ 0.414 and (√5−1)/2 ≈ 0.618). Positions 0, 5 and 10 share the bottom-left box; at lag 5 the readings are 0.071 and 0.090 of a turn.
 - Adam states the sock version of the pigeonhole principle; Eve applies it to clocks.
 - Activity and Going further follow the outline (26 dots in 25 boxes; q^r boxes; 2/5 cycling; simultaneous Diophantine approximation).
-- Publication date is New Year's Day; consider moving it.
+- Rescheduled from New Year's Day to January 15, 2027 (Parts 4–12 moved back two weeks on December 14, 2026).
 
 ## Figures
 

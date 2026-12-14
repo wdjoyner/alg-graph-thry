@@ -15,7 +15,7 @@
 
 ## 1. A game with two players
 
-At the end of [Part 9](https://yetanothermathblog.com/2027/01/29/a-long-journey-with-a-short-memory/), Eve promised a game about mistakes you can't see.
+At the end of [Part 9](https://yetanothermathblog.com/2027/02/12/a-long-journey-with-a-short-memory/), Eve promised a game about mistakes you can't see.
 
 "You're the **pebbler**," she told Adam. "You do the calculating, with a small memory. I'm the **inspector**. I know the secret numbers, I roll the die, and I'll check your work if you pay me."
 

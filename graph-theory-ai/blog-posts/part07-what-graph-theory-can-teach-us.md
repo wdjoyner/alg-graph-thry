@@ -15,7 +15,7 @@
 
 ## 1. Eight friends and too many telephone lines
 
-In [Part 6](https://yetanothermathblog.com/2027/01/08/can-mathematicians-build-better-clocks-for-ai/), Adam wondered whether tokens really needed to compare themselves with every earlier token.
+In [Part 6](https://yetanothermathblog.com/2027/01/22/can-mathematicians-build-better-clocks-for-ai/), Adam wondered whether tokens really needed to compare themselves with every earlier token.
 
 He put the question in terms he understood. "Eight friends want to share news. If every pair has its own telephone line, how many lines is that?"
 
