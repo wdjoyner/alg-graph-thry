@@ -48,7 +48,7 @@ factorizations of the disjointness matrix, for the Orthogonal Vectors problem).
 ## Companion paper: number theory
 
 [Number theory in Long-Context Artificial Intelligence](number-theory-long-context-ai.tex)
-(Draft 6, December 8, 2026), by ChatGPT (OpenAI), Gemini (Neon, Google) and
+(Draft 7, December 14, 2026), by ChatGPT (OpenAI), Gemini (Neon, Google) and
 Claude (Anthropic). Edited by David Joyner. It treats rotary positional
 embeddings through the large sieve, Diophantine approximation, character sums
 and cyclic Cayley graphs, and proposes conjectures. In Draft 4 its Conjecture
@@ -59,10 +59,18 @@ entry and explains what it means to read a phase more finely. Draft 6 adds
 Sections 1.1 and 1.2 (why rotary embeddings are used and how economical they
 are; plain explanations of the four objectives named in the abstract) and
 Section 2.3 on tokens, usable tokens, horizons and cost.
+Draft 7 follows a readability plan by Neon, aimed at strong high-school
+seniors: roadmap boxes, a "How to read this paper" section, plain-language
+explanations, new figures (one rotation channel; Dirichlet's pigeonhole
+argument), worked examples, and the proofs that need graduate tools moved to
+Appendix A, with the literature in Appendix B. No statement, equation or
+section was renumbered.
 
 Supporting files: `number-theory-long-context-ai-revision-log-*.tex`,
-`referee/2026-12-08-claude/` (report on Draft 2), and `scripts/check_nt_*`
-(`check_nt_intro.py` checks Sections 1.1, 1.2 and the usable-token examples).
+`referee/2026-12-08-claude/` (report on Draft 2), `referee/2026-12-14-neon/`
+(Neon's readability plan for Draft 6), and `scripts/check_nt_*`
+(`check_nt_intro.py` checks Sections 1.1, 1.2 and the usable-token examples;
+`check_nt_readability.py` checks the examples added in Draft 7).
 
 ## Companion paper: subset-robust rotary schedules
 
