@@ -37,7 +37,7 @@ Their abilities are comparable. Both are sometimes surprised, both correct each 
 
 ## Proposed animated episode
 
-**Episode 1: The Incredible Shrinking Desk** (about 7–9 minutes). Playful educational style: dialogue, physical comedy, animated diagrams, moving index cards.
+**Episode 1: The Desk That Wouldn't Stop Growing** (about 7–9 minutes). Playful educational style: dialogue, physical comedy, animated diagrams, moving index cards.
 
 | Scene | Action | Purpose |
 |---|---|---|
