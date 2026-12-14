@@ -7,7 +7,7 @@ Not for publication. Companion to the Part 4 post, *How an AI Tells Where It Is:
 Drafted by Claude on December 11, 2026 from the series outline (Draft 4,
 `math-and-AI-memory-blog-posts.tex`) and the research manuscripts. Not yet
 reviewed by ChatGPT or Neon. Scheduled on yetanothermathblog.com for
-Friday, December 25, 2026, 9:00 AM Eastern; the scheduled post can be edited, or its date moved,
+Friday, January 8, 2027, 9:00 AM Eastern; the scheduled post can be edited, or its date moved,
 until then.
 
 Every number quoted in the post is recomputed by `check_numbers()` in
@@ -20,7 +20,7 @@ Every number quoted in the post is recomputed by `check_numbers()` in
 - Adam proposes the clocks; Eve spots that one clock confuses positions 0 and 5; Adam adds clocks.
 - Adds the three-clock joint return 5 × 7 × 11 = 385 (not in the outline) and the 144° example in Going further.
 - RoPE described as rotating pairs of query/key coordinates so the dot product depends on relative position and content; no model-specific claims.
-- Publication date is Christmas Day; consider moving it.
+- Rescheduled from Christmas Day to January 8, 2027 (Parts 4–12 moved back two weeks on December 14, 2026).
 
 ## Figures
 

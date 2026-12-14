@@ -14,7 +14,7 @@
 
 ## 1. The Long Road
 
-At the end of [Part 11](https://yetanothermathblog.com/2027/02/12/when-ai-gets-things-wrong/), Adam asked how often a long calculation should be checked. Eve set up the **Long Road**, a Pebble Trouble board of 20 steps in a row:
+At the end of [Part 11](https://yetanothermathblog.com/2027/02/26/when-ai-gets-things-wrong/), Adam asked how often a long calculation should be checked. Eve set up the **Long Road**, a Pebble Trouble board of 20 steps in a row:
 
 $$X_0\to X_1\to X_2\to\cdots\to X_{20}.$$
 
@@ -140,14 +140,14 @@ Readers are invited to play a ten-round Pebble Trouble tournament, ranked first 
 1. [How Big Is an AI's Memory?](https://yetanothermathblog.com/2026/12/11/how-big-is-an-ais-memory/)
 2. [Why AI Has Trouble Finding a Needle in a Haystack](https://yetanothermathblog.com/2026/12/11/why-ai-has-trouble-finding-a-needle-in-a-haystack/)
 3. [The Square That Makes AI Expensive](https://yetanothermathblog.com/2026/12/18/the-square-that-makes-ai-expensive/)
-4. [How an AI Tells Where It Is: The Mathematics of Clocks](https://yetanothermathblog.com/2026/12/25/how-an-ai-tells-where-it-is/)
-5. [When Clocks Get Confused: A Number Theory Problem](https://yetanothermathblog.com/2027/01/01/when-clocks-get-confused/)
-6. [Can Mathematicians Build Better Clocks for AI?](https://yetanothermathblog.com/2027/01/08/can-mathematicians-build-better-clocks-for-ai/)
-7. [What Graph Theory Can Teach Us About AI Memory](https://yetanothermathblog.com/2027/01/15/what-graph-theory-can-teach-us-about-ai-memory/)
-8. [Remember Less, Know Just as Much?](https://yetanothermathblog.com/2027/01/22/remember-less-know-just-as-much/)
-9. [A Long Journey with a Short Memory](https://yetanothermathblog.com/2027/01/29/a-long-journey-with-a-short-memory/)
-10. [Pebble Trouble: A Game About How AI Thinks](https://yetanothermathblog.com/2027/02/05/pebble-trouble-a-game-about-how-ai-thinks/)
-11. [When AI Gets Things Wrong: The Mathematics of Mistakes](https://yetanothermathblog.com/2027/02/12/when-ai-gets-things-wrong/)
+4. [How an AI Tells Where It Is: The Mathematics of Clocks](https://yetanothermathblog.com/2027/01/08/how-an-ai-tells-where-it-is/)
+5. [When Clocks Get Confused: A Number Theory Problem](https://yetanothermathblog.com/2027/01/15/when-clocks-get-confused/)
+6. [Can Mathematicians Build Better Clocks for AI?](https://yetanothermathblog.com/2027/01/22/can-mathematicians-build-better-clocks-for-ai/)
+7. [What Graph Theory Can Teach Us About AI Memory](https://yetanothermathblog.com/2027/01/29/what-graph-theory-can-teach-us-about-ai-memory/)
+8. [Remember Less, Know Just as Much?](https://yetanothermathblog.com/2027/02/05/remember-less-know-just-as-much/)
+9. [A Long Journey with a Short Memory](https://yetanothermathblog.com/2027/02/12/a-long-journey-with-a-short-memory/)
+10. [Pebble Trouble: A Game About How AI Thinks](https://yetanothermathblog.com/2027/02/19/pebble-trouble-a-game-about-how-ai-thinks/)
+11. [When AI Gets Things Wrong: The Mathematics of Mistakes](https://yetanothermathblog.com/2027/02/26/when-ai-gets-things-wrong/)
 12. How Far Can AI Reason Reliably? (this post)
 
 ## Acknowledgments

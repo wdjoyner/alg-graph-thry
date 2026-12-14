@@ -14,7 +14,7 @@
 
 ## 1. Thirteen and seventeen
 
-In [Part 5](https://yetanothermathblog.com/2027/01/01/when-clocks-get-confused/), Adam and Eve proved that any set of clocks must eventually *almost* repeat. Eve wanted to know whether nature had found a way around this.
+In [Part 5](https://yetanothermathblog.com/2027/01/15/when-clocks-get-confused/), Adam and Eve proved that any set of clocks must eventually *almost* repeat. Eve wanted to know whether nature had found a way around this.
 
 "Some [periodical cicadas](https://naturalhistory.si.edu/education/teaching-resources/life-science/periodical-cicadas) spend 13 years underground before emerging," she read. "Others spend 17."
 

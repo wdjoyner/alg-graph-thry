@@ -14,7 +14,7 @@
 
 ## 1. Nineteen turns of a coaster
 
-At the end of [Part 8](https://yetanothermathblog.com/2027/01/22/remember-less-know-just-as-much/), Adam had turned a square coaster nineteen times, a quarter turn counterclockwise each time, without remembering any of the turns.
+At the end of [Part 8](https://yetanothermathblog.com/2027/02/05/remember-less-know-just-as-much/), Adam had turned a square coaster nineteen times, a quarter turn counterclockwise each time, without remembering any of the turns.
 
 Eve labeled the coaster's corners A, B, C and D. "Before you turned it, A was in the top left. Where is it now?"
 
