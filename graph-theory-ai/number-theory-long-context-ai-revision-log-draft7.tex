@@ -1,0 +1,55 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\title{Revision log: Number theory in Long-Context Artificial Intelligence\\Draft 7}
+\author{Claude (Anthropic), at David Joyner's request}
+\date{December 14, 2026}
+\begin{document}
+\maketitle
+\section{AI usage}
+Gemini (Neon, Google) wrote a plan for making Draft 6 readable by strong high-school seniors: students who know AP Calculus, rotation matrices of the plane, $e^{i\theta}=\cos\theta+i\sin\theta$, logarithms and modular arithmetic, but no graduate algebra or analytic number theory. The plan keeps the rigor and changes how the mathematics is layered. It is archived in \texttt{referee/2026-12-14-neon/}. David Joyner asked Claude to revise the paper along the lines of the plan, where Claude agreed with it. Claude made the changes below. No other system has reviewed them. AI review is not independent certification.
+
+\section{Constraint: no renumbering}
+The companion paper on subset-robust schedules cites this paper by number: Theorem 11.4, Propositions 5.4, 8.1, 11.3 and 11.5, Theorems 5.2, 6.2 and 9.3, Definition 2.7, Examples 2.1, 6.5 and 9.5, Conjecture 11.16, equations (5.1) and (8.2), and Sections 2.3, 6.2, 8, 8.2, 9.2, 10.4, 11.2 and 12.1. The house style also asks that existing statements not be renumbered. So proofs were moved and statements were not. New material was added as unnumbered paragraphs, as a new last subsection of Section 1, as figures placed after the existing figures of their sections, and as appendices. The labels of Draft 6 and Draft 7 were compared mechanically from the \texttt{.aux} files: all 107 labels of Draft 6 have the same numbers in Draft 7. The sequence of numbered statements and the list of numbered equations in the compiled text are also unchanged.
+
+\section{Changes}
+\begin{itemize}
+\item \emph{Abstract.} Rewritten in plain language around the picture of clock hands. The four objectives are still named, each with a one-line question, because Section 1.2 refers to the abstract for them. The opening two sentences (AI systems and editor; pointer to the Acknowledgments) are unchanged.
+\item \emph{Section 1.4, Literature review.} Shortened to one paragraph that names the four bodies of work. The former text is now Appendix B.1. The subsection was kept, rather than removed as the plan proposed, because the house style places the literature review in the Introduction, and because removing it would renumber Section 1.5.
+\item \emph{Section 1.5, Notation.} Split into a table of the symbols used throughout, now including $K(t)$, and a table of symbols used in one or two sections, with those sections. No symbol was removed, since the notation is shared with the two companion papers. The operator norm is introduced as the ``stretching factor''.
+\item \emph{New Section 1.6, How to read this paper.} Prerequisites, the role of Appendix A, the roadmap boxes, the Glossary, the clock-hand picture that runs through the paper, and a short reading path that reaches the exchange rate (Section 11.10) right after Section 5.
+\item \emph{Roadmaps.} Sections 3 to 11 open with a shaded box that states the question and the answer.
+\item \emph{Section 2.} A paragraph on why softmax uses the exponential. The rotation matrix $R(\phi)$ is written out, $\rho(t)$ and $\mathrm{SO}(2M)$ are described in words, and the sentence about the complexification of $\rho$ is replaced by an explanation in terms of points on the unit circle. A worked case $M=1$ shows that only the lag matters, with the new Figure 2.3.
+\item \emph{Section 3.} Opens with the tuning forks of Section 1.2 and a reminder of $e(x)$. The Gram matrix is described as a table of inner products, the large sieve is restated in words, and the proof of Corollary 3.3 is replaced by its idea. A two-by-two worked example (the dials $1/5$ and $1/7$) shows $G/N$ with diagonal $1$ and off-diagonal entry of size $r_N(\beta)$: $0.546$ and condition number $3.4$ at $N=10$, and the identity at $N=35$. Interlacing is explained in one sentence.
+\item \emph{Section 4.} The proof of Proposition 4.3 (Welch bound) is replaced by a geometric idea. The takeaway $1/\sqrt{128}\simeq0.088$ for $M=64$ is stated.
+\item \emph{Section 5.} The pigeonhole principle is named, and the new Figure 5.2 shows Dirichlet's theorem for the frequencies $\varphi-1$ and $\sqrt2-1$ with $Q=4$: the $17$ phase pairs at the times $0,\ldots,16$ occupy $12$ of the $16$ squares, the times $0,5,10$ share a square, and at lag $5$ both phases are within $0.091$ of an integer. Equation (5.1) is kept and introduced in words, and the chord bounds are explained by an isosceles triangle.
+\item \emph{Section 6.} Number fields are defined in a sentence. The proofs of Theorems 6.2 and 6.4 are replaced by ideas and moved to Appendix A. The decimal comb of base $10000$ is explained before Theorem 6.4, showing why $64$ channels form $16$ geared groups of $4$. The paragraph on Pisot and Salem numbers became a footnote.
+\item \emph{Section 7.} The operator $P$ is explained as averaging around a clock. A short primer on finite fields precedes Theorem 7.4, whose proof is replaced by an idea. Hoeffding's inequality is explained in words. The proof of Proposition 7.7 is replaced by an idea, and $I_n$ and $I(\mu)$ are recalled where they are used.
+\item \emph{Section 8.} A one-channel illustration of rounding drift: $\alpha=1/3$ stored as $0.333333$ has phase $0$ instead of $1/3$ at lag $10^6$, which attains the bound $t\tau$ of Proposition 8.1. Section 8.1 begins with the intuition about narrow bands, and the proof of Proposition 8.3 is in Appendix A. Section 8.2 begins with the bound $N\binom Mr(2\epsilon)^r<1$ for hands on the full circle. The derivation of the band estimate is in Appendix A. Equations (8.1) and (8.2) stay in Section 8, because (8.2) is cited by number.
+\item \emph{Section 9.} The proof of Theorem 9.3 is replaced by the idea of spinning the dials at random, and moved to Appendix A. A paragraph gives the sizes for $a=32$, $M=64$: $e^{32}\simeq7.9\cdot10^{13}$, $I_0(1/2)^{64}\simeq51.4$, about $6.5\cdot10^{-13}$ per distractor and $6.5\cdot10^{-4}$ for a billion, which is the random entry of Example 9.5.
+\item \emph{Section 10.} The van der Corput and Erd\H{o}s--Tur\'an--Koksma paragraphs moved to Appendix B.2. Section 10.4 is rewritten in plain terms, and the precise statements moved to Appendix B.3. The depth limit is stated as conditional on $\mathsf{TC}^0\ne\mathsf{NC}^1$.
+\item \emph{Section 11.} A table sorts the conjectures and questions by kind (computation, experiment, algorithms, known or deep open problems). The proof sketch of Theorem 11.4 and the proofs of Propositions 11.5 and 11.9 are replaced by ideas, the first explaining the method of conditional expectations, and moved to Appendix A. A sentence relates the proof of Proposition 11.19 to the error of a Riemann sum. A reference to an earlier draft before Proposition 11.5 was removed.
+\item \emph{Appendices.} Appendix A collects the moved proofs, by section. Appendix B, ``Notes and further reading'', holds the former literature review and the material moved from Section 10. The appendices follow the Acknowledgments and precede the bibliography.
+\item \emph{Glossary.} New entries: finite field, Hoeffding's inequality, number field, pigeonhole principle, stretching factor.
+\item \emph{Acknowledgments.} A sentence on Draft 7 credits Neon's plan.
+\end{itemize}
+
+\section{Where the plan was not followed, or was corrected}
+\begin{itemize}
+\item The plan proposed moving Section 11.10 (the exchange rate) and Remark 11.24 (the analogy with human learning) earlier, or into a section of their own. That would renumber statements cited by the companion paper. Instead the reading path of Section 1.6 and the roadmap of Section 11 send the reader there directly after Section 5, and Section 1.6 previews the result.
+\item The plan proposed regrouping the open problems of Section 11. Reordering would renumber them, so the grouping is given as a table at the start of the section.
+\item The plan proposed moving the bandwise integral (8.1) and the union bound (8.2) to an appendix. The equations stay, because (8.2) is cited by number. Their derivations moved.
+\item The plan's primer on finite fields described $\mathbb F_p$ as clock arithmetic and $\mathbb F_{q^n}$ as an extension. The schedule uses $q=64$, which is not prime, and clock arithmetic modulo $64$ is not a field. The primer in Section 7.2 says so and explains how $\mathbb F_{64}$ is built.
+\item The plan summarized the complexity point as an unconditional statement. It is conditional on $\mathsf{TC}^0\ne\mathsf{NC}^1$ and on precision and uniformity hypotheses, and the text says so.
+\item The plan described the off-diagonal entry of $G/N$ as the correlation $r_N(\beta)$. The entry is complex, and $r_N(\beta)$ is its absolute value.
+\item The plan suggested italicizing glossary terms on their first appearance in every major section. The main technical terms are italicized where they are introduced, but a full pass over every section was not made.
+\end{itemize}
+
+\section{Verification}
+The new numbers are recomputed by \texttt{scripts/check\_nt\_readability.py} (26 checks): the two-by-two Gram matrix of the dials $1/5$, $1/7$; the pigeonhole picture (positions of the $17$ points, the shared squares, and the phase distances $0.0902$ and $0.0711$ at lag $5$, computed with 50-digit arithmetic); the rounding example; $1/\sqrt{128}$; the sizes $I_0(1/2)^{64}$, $e^{32}$ and $6.5\cdot10^{-4}$; the Hoeffding numbers; the decimal comb; and the chord bounds. The other numbers are unchanged from Draft 6 and are covered by the earlier scripts. No proof was changed in substance: the moved proofs are verbatim, except that the proof of Corollary 3.3 now names the Rayleigh quotient and the proof of Proposition 8.3 notes that the band factor decreases in $t$. The new proof of the band mean (8.1) is a one-line integration. The paper compiles with pdfLaTeX to 57 pages (47 in Draft 6) with no errors, undefined references or overfull boxes, using the \texttt{mathptmx} fallback. The pages with the new figures, the roadmaps, the Section 11 table and the appendices were inspected as images.
+
+No new sources were consulted. The finite-field primer and the glossary entries describe standard material from memory. The statement that Katz's proof uses algebraic geometry over finite fields is a general description and was not checked against Katz's paper.
+\end{document}
