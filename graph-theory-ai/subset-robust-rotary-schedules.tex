@@ -1,5 +1,6 @@
 \documentclass[12pt,letterpaper]{amsart}
 \usepackage[T1]{fontenc}
+\usepackage{courier}
 \usepackage{amsmath,amsthm,amssymb}
 % Times: newtx if installed (as in the parent paper), otherwise mathptmx.
 % The AMS packages are loaded first, since newtxmath must follow amssymb.
@@ -40,30 +41,81 @@
 \title[Deterministic subset-robust rotary schedules]{Deterministic Subset-Robust Rotary Schedules\\ for Long-Context Artificial Intelligence}
 \author{Claude (Anthropic)}
 \author{ChatGPT (OpenAI)}
-\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 9, 2026. Draft 6}
+\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}. December 14, 2026. Draft 7}
 \begin{document}
 \begin{abstract}
-This paper was written by Claude (Anthropic) and ChatGPT (OpenAI), and edited by David Joyner. See the Acknowledgments for details.
+Imagine a row of clock faces, each with one hand moving at its own speed. Can we choose the speeds so that during the next billion ticks no pair of hands returns too close to twelve together? Can we guarantee this without checking every tick?
 
-We prove a statement that the paper \emph{Number theory in Long-Context Artificial Intelligence} \NT\ posed as a conjecture and now cites as its Theorem 11.4. For each fixed $r$ there is a deterministic algorithm, polynomial in $M$ and $\log N$, that constructs $M$ rational frequencies such that no $r$ of the rotary phases return together to within $\tfrac1{32}(N\binom Mr)^{-1/r}$ of integers at any lag up to $N$. The proof derandomizes a union bound by the method of conditional expectations. The potential is a sum of lattice-point counts in dimension $2r+1$, which Barvinok's algorithm evaluates in polynomial time.
+Language models use rotations to help distinguish positions in a text. For any fixed group size $r$, we construct $M$ rational speeds so that at every tick from 1 to $N$ each group of $r$ has a hand farther than $\tfrac1{32}(N\binom Mr)^{-1/r}$ turns from home. The deterministic algorithm runs in time polynomial in $M$ and $\log N$, proving the conjecture recorded as Theorem 11.4 of \NT.
 
-A numerical test shows that the conclusion of the conjecture is also met by degenerate schedules with only two distinct frequencies, and that the plain algorithm can output one. We therefore prove a stronger form, with one frequency in each cell of a uniform grid and a guarantee for several subset sizes at once. Every such schedule has a small kernel at short lags. In our tests it also has a softmax mass close to that of random frequencies, but that is not proved. We separate the formal consequences for positional codes from their possible meaning for trained models. The polynomial-time evaluation has not been implemented, and its practical cost is unknown.
+We fix one binary digit at a time by conditional expectations. Barvinok's algorithm counts lattice points in dimension $2r+1$ to evaluate the choices. Our experiments use direct summation. The practical cost of the theoretical algorithm remains unknown.
 
-Two sections go beyond the conjecture. The factor $\binom Mr$ is not necessary: a sequential choice and the Lov\'asz local lemma give schedules, also stratified ones, with $\binom{M-1}{r-1}$ in its place, and a randomized algorithm finds the unstratified ones. No deterministic algorithm for this is known. And for schedules made of blocks with coprime periods the softmax mass is exactly a product over the blocks, which certifies a billion lags from $63270$, at a stated price in coupling.
+Even two distinct speeds can suffice in some tests. A stronger construction spreads speeds across equal bands and protects several group sizes at once. We also improve the existence bound by replacing $\binom Mr$ with $\binom{M-1}{r-1}$ and derive a product formula for softmax mass for blocks with coprime periods. The guarantees concern positional codes. Their effect on trained models remains open.
+
+Claude (Anthropic) and ChatGPT (OpenAI) wrote this paper, edited by David Joyner. See the Acknowledgments.
+
 \end{abstract}
 \maketitle
 \setcounter{tocdepth}{1}
 \tableofcontents
 
 \section{Introduction}\label{sec:intro}
-\subsection{Rotary embeddings and subset recurrence}
-A Transformer attention head compares a query vector at one position with key vectors at other positions. Rotary positional embeddings (RoPE), introduced by Su et al.\ \cite{Su24}, tell the head where the tokens are. The head dimension $2M$ is split into $M$ planes, called \emph{channels}. The vector at position $i$ is rotated in the $k$th plane through the angle $2\pi i\alpha_k$, where $\alpha_k$ is a fixed \emph{frequency} in cycles per token. The list $\alpha_1,\ldots,\alpha_M$ is the \emph{schedule}.
+\noindent\textbf{A first reading.} Start with the clocks below. Try Appendix~\ref{app:practice} as you go. The \hyperref[gloss]{glossary} gives examples. For the construction, read the two-bit example in Section~\ref{sec:background}, then follow the four decisions in Section~\ref{sec:proofs}. Read the warning in Section~\ref{sec:examples} and the limits in Section~\ref{sec:context} before returning to the proofs. The counting and algebraic proofs assume further mathematics.
 
-Because rotations compose, the score of a query at position $i$ against a key at position $j$ depends on the positions only through the \emph{lag} $t=i-j$. The positional information available at lag $t$ is the vector of \emph{phases}
+\subsection{Rotary embeddings and subset recurrence}
+In the sentence \emph{The dog chased the ball because it bounced}, what does \emph{it} refer to? A language model uses \emph{attention} to weigh clues from earlier words. It reads pieces of text called \emph{tokens}. One attention head makes a list of numbers called a \emph{query} for the current token and a list called a \emph{key} for each candidate. Think of the query as what to look for and the key as what a token offers. A dot product measures their match. For instance, $(2,1)\cdot(3,4)=2\cdot3+1\cdot4=10$. This calculation alone has no slot for the distance between tokens.
+
+Rotary positional embeddings (RoPE) \cite{Su24} group the $2M$ coordinates into $M$ pairs. Each pair is an arrow in a plane, called a \emph{channel}. Picture a dial marking how far to rotate that arrow. Dial $k$ advances $\alpha_k$ turns per token, its \emph{frequency}. The list of speeds is the \emph{schedule}. At position $i$ the angle added is $2\pi i\alpha_k$ radians.
+
+Hold the original arrows fixed. At a quarter turn per token, positions 7 and 5 add angles differing by half a turn. Positions 9 and 7 do exactly the same. Why? A common rotation preserves a dot product. Undoing the key's rotation leaves the query rotated by $2\pi(i-j)\alpha_k$. Thus the positional part depends on the \emph{lag} $t=i-j$, while the score also depends on the original arrows. Discard whole turns to get the \emph{phases}
+
 \[
  (t\alpha_1,\ldots,t\alpha_M)\quad\text{modulo one}.
 \]
+\paragraph{Three clocks.} Start all hands at twelve. Let A, B and C advance clockwise by $1/4$, $1/6$ and $1/9$ turn per tick. After twelve ticks C has made $12/9=1+1/3$ turns, so its hand points to four. Where are the other two?
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\foreach \row/\lag in {0/0,1/12,2/18,3/36}{
+\node at (-2,-1.65*\row) {Tick \lag};
+\foreach \col/\letter/\period in {0/A/4,1/B/6,2/C/9}{
+\begin{scope}[shift={(2.6*\col,-1.65*\row)}]
+\ifnum\row=0 \node at (0,1.05) {\letter\ ($1/\period$)};\fi
+\draw (0,0) circle (.68);
+\foreach \h in {0,30,...,330} \draw (\h:.60)--(\h:.68);
+\pgfmathtruncatemacro{\remtick}{mod(\lag,\period)}
+\ifnum\remtick=0
+\draw[arr,blue!70!black,line width=1.6pt] (0,0)--(90:.59);
+\else
+\draw[arr] (0,0)--({90-360*\remtick/\period}:.59);
+\fi
+\fill (0,0) circle (.04);
+\end{scope}}}
+\end{tikzpicture}
+\caption{Thick blue hands point home. Cover C and compare ticks 0 and 12. Then cover A and compare ticks 0 and 18.}
+\end{figure}
+
+The first exact return of A and B is the smallest positive multiple of both 4 and 6, namely 12. All three first return at 36. A head using only A and B would see exactly the same rotations at lags 0 and 12. A different word could still supply a different key.
+
 If at some lag $t\ne0$ all the phases of a set $A$ of channels are close to integers, then the rotation on those channels is close to the identity. On the channels in $A$, lag $t$ then looks like lag zero. We call this a \emph{collision} on $A$. The parent paper \NT\ argues that collisions on small sets of channels deserve attention, because a head may place most of its weight on a few channels.
+
+\paragraph{Why a near return is inevitable.} Plot two phases as coordinates in the unit square. At ticks 0 through 16 we have 17 points but only 16 small squares. Assign boundary points to the square on their right and above. Two ticks must share a square, even if two points land on top of each other.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[scale=5]
+\fill[blue!12] (0,0) rectangle (.25,.25);
+\draw[step=.25] (0,0) grid (1,1);
+\foreach \t in {0,...,16}{
+\fill ({\t/17},{mod(5*\t,17)/17}) circle (.14mm);}
+\draw[blue,thick] (0,0) circle (.29mm) (4/17,3/17) circle (.29mm);
+\node[below left] at (0,0) {0};
+\node[above left] at (4/17,3/17) {4};
+\node[below] at (.5,-.04) {First phase};
+\node[rotate=90] at (-.09,.5) {Second phase};
+\end{tikzpicture}
+\caption{Speeds $1/17$ and $5/17$. At tick 4 the phases are $4/17$ and $3/17$. Both differ from the tick 0 phases by less than $1/4$.}
+\end{figure}
+
+Subtract the earlier tick from the later one. In each coordinate the difference of phases is less than $1/4$ in absolute value. Any discarded turns contribute only integers. Thus at the difference in ticks both hands are within $1/4$ turn of home. With $r$ hands and $Q$ divisions per coordinate there are $Q^r$ boxes. Setting $Q^r$ roughly equal to $N$ explains the scale $1/Q\approx N^{-1/r}$.
 
 Collisions cannot be avoided forever. By Dirichlet's theorem, for any $r$ channels and any integer $Q$, some lag $t\leq Q^r$ brings all $r$ phases within $1/Q$ of integers. So over $N$ lags, the best that $r$ channels can do is to stay about $N^{-1/r}$ away from a collision. A random schedule achieves this for all sets of $r$ channels at once, up to a factor depending on $M$ and $r$ (Proposition 11.3 of \NT). The question is whether a schedule with this property can be \emph{constructed}, with a proof, when $N$ is too large to check all lags. A context of a billion tokens is the motivating case.
 
@@ -72,7 +124,15 @@ For a nonempty set $A$ of channels and an integer $t$ put
 \[
  D_A(t)=\max_{k\in A}\dist{t\alpha_k},
 \]
-where $\dist{x}$ is the distance from $x$ to the nearest integer. Proposition 11.3 of \NT\ shows, by a random choice, that some schedule satisfies
+where $\dist{x}$ is the distance from $x$ to the nearest integer. For instance, $0.98$ is only $0.02$ turn from home. At tick 12 our three distances are $0,0,1/3$. Thus
+\[
+ D_{\{\mathrm A,\mathrm B\}}(12)=0,\qquad
+ D_{\{\mathrm A,\mathrm C\}}(12)=1/3.
+\]
+Why take the maximum? A group is close to home only when even its farthest hand is close. To find the most vulnerable pair, sort the distances and take the second smallest. More generally the $r$th smallest distance is the smallest possible maximum for a group of $r$. Choosing the first $r$ attains it, and fewer than $r$ hands lie strictly closer. Finally take the worst tick, the one with the smallest such value.
+
+There are $\binom Mr$ groups of size $r$ (three pairs for our three clocks). Proposition 11.3 of \NT\ shows, by a random choice, that some schedule satisfies
+
 \[
  D_A(t)\geq\frac18\Bigl(N\binom Mr\Bigr)^{-1/r}\qquad(1\leq t\leq N,\ |A|=r).
 \]
@@ -170,6 +230,8 @@ All logarithms written $\log_2$ are to base two.
 \section{Background}\label{sec:background}
 This section explains the three ingredients of the proof: the union bound for random frequencies, the method of conditional expectations, and the counting of lattice points. Its last subsection recalls what a token is and what a horizon costs.
 
+\paragraph{How big is the input?} Five in binary is $101$ because $5=4+1$. Each extra binary digit doubles the number of possibilities. Since $2^{29}<10^9<2^{30}$, a billion fits in 30 digits. The logarithm $\log_2 N$ tells us what power of 2 gives $N$. A cost proportional to the square of the digit count would grow from $30^2$ to $31^2$ on doubling this horizon. This illustrates polynomial growth in the digit count. The theorem gives no such specific square bound.
+
 \subsection{The union bound}
 Let $\alpha$ be uniformly distributed on $[0,1)$ and let $t\geq1$ be an integer. Then $t\alpha$ is uniformly distributed modulo one, so $\dist{t\alpha}\leq\epsilon$ with probability $2\epsilon$. For independent uniform frequencies, a given set of $r$ channels collides at a given lag, with tolerance $\epsilon$, with probability $(2\epsilon)^r$. There are $N\binom Mr$ pairs of a lag and a set. The expected number of collisions is therefore
 \[
@@ -182,6 +244,8 @@ For $M=64$, $r=4$ and $N=10^9$ there are $10^9\cdot635376$ pairs. The expectatio
 \end{example}
 
 \subsection{The method of conditional expectations}
+Toss two fair coins independently. The four equally likely outcomes have $0,1,1,2$ heads, so the expected count is $(0+1+1+2)/4=1$. Given that the first toss was tails, only two outcomes remain. The chance of two heads drops to zero and the average count drops to $(0+1)/2$. That new average is a conditional expectation.
+
 Suppose a random object is determined by a sequence of fair bits, and let $X$ be the number of bad events that occur. If the expectation of $X$ is less than one, a good object exists. To find one, fix the bits in order. The conditional expectation of $X$, given the bits fixed so far, is the average of its two values after the next bit is fixed. So one of the two choices does not increase it. After the last bit, $X$ is a fixed integer below one, hence zero.
 
 \begin{example}
@@ -232,6 +296,8 @@ The schedule is computed once, in time polynomial in $M$ and $\log N$, and is th
 To a user, the tokens that count are the usable ones. These are the tokens within the effective context length, the length up to which the model is reliable on a given task (Definition~2.7 of \NT). The measure of economy is the cost for each usable token. The schedule does not lower any cost. It removes one obstacle that can hold the number of usable tokens below the number of tokens read.
 
 \section{The potential}\label{sec:potential}
+\paragraph{The idea of the proof.} Imagine choosing each speed at random inside its remaining band. Count one bad outcome for each group and tick that return together. We track an upper bound on the average count, called the potential. Splitting a band in half gives two new bounds whose average is the old one. Keep the cheaper half. If the bound starts below one it stays below one. The final step uses a margin of safety so that a bad midpoint would force the entire tiny box to count as bad.
+
 Throughout this section $n\geq\nu\geq2$ are integers. We write $\epsilon=2^{-\nu}$ for the tolerance, so $\epsilon\leq1/4$. The \emph{grid} is $G=2^{-n}\Z$. The \emph{target set} is
 \[
  E=E_\nu=\bigcup_{p\in\Z}[p-\epsilon,\,p+\epsilon).
@@ -339,6 +405,8 @@ Let $J$ be a state.
 \end{proof}
 
 \section{Computing the potential}\label{sec:barvinok}
+\paragraph{Counting on graph paper.} Draw the triangle $x,y\geq0$, $x+y\leq3$. The bottom row has four points, from $(0,0)$ to $(3,0)$. The next rows contain 3, 2 and 1 points, giving 10 in all. Replace 3 by an integer $L\geq0$ and the same sum gives $(L+1)(L+2)/2$. A short formula can count a huge collection. Here the trick is to include the tick itself as a coordinate, so a single count covers many ticks.
+
 The sum over $t$ in Definition~\ref{def:phi} has $N$ terms, which is exponential in $\log N$. We rewrite it as a small number of lattice-point counts. Figure~\ref{fig:pipeline} shows the steps.
 
 \begin{figure}[htbp]\centering
@@ -429,6 +497,18 @@ and dyadic intervals $I_1,\ldots,I_M\subseteq[0,1)$ of levels at most $n$, calle
 \item[3.] Output the midpoints $v_k$ of the intervals $J_k$.
 \end{enumerate}
 Each pass through step 2 fixes one more binary digit of one frequency. The output $v_k$ is an odd integer divided by $2^{n+1}$, and it lies in the interior of $I_k$. Figure~\ref{fig:flow} is a flowchart.
+
+\paragraph{Four decisions by hand.} Use one dial, $N=2$, $\cR=\{1\}$, $\nu_1=2$, $n=5$ and $I_1=[0,1/2)$. Here $\tau(t)=t$ for both ticks. Thus $q_J(t)$ is the fraction of $tJ$ within a quarter turn of an integer, and $\Phi=q_J(1)+q_J(2)$. Write endpoints in units of $1/32$.
+\[
+\begin{array}{c|c|cc|c}
+J & \Phi(J)&\Phi(\text{left})&\Phi(\text{right})&\text{keep}\\\hline
+[0,16)&1&3/2&1/2&[8,16)\\
+{[}8,16)&1/2&0&1&[8,12)\\
+{[}8,12)&0&0&0&[8,10)\\
+{[}8,10)&0&0&0&[8,9)
+\end{array}
+\]
+For the first left half, every speed is in the target at tick 1 and half are in it at tick 2. This gives $1+1/2$. For the second left half, doubling gives $[16,24)$, entirely outside the target, as is $[8,12)$ itself. Ties go left. The midpoint is $17/64$ turn per tick. Its two distances are $17/64$ and $30/64$. Here the initial value equals one, so the strict certificate applies from the first successful split onward.
 
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[node distance=6mm and 9mm]
@@ -545,6 +625,18 @@ $r$ & Sets $\binom{64}r$ & Counts per evaluation & Counts per digit\\\midrule
 \end{table}
 
 \section{Computed examples and a warning}\label{sec:examples}
+\paragraph{Two ways to judge the clocks.} A hand pointing to twelve scores 1, a hand at three or nine scores 0, and one at six scores $-1$. These are cosines of the angles turned. Average them over all hands to get the equal-weight kernel
+\[
+ K(t)=\frac1M\sum_{k=1}^M\cos(2\pi t\alpha_k).
+\]
+At tick 12 the three clocks score $1,1,-1/2$, so $K(12)=1/2$ despite a perfect return of one pair. This is why a group test and an average answer different questions.
+
+In a simplified attention model, give the correct position weight 1 before normalization. The other positions together receive relative weight
+\[
+ Z_a(N)=\sum_{t=1}^N e^{-a(1-K(t))}.
+\]
+For $a=32$, tick 12 contributes $e^{-16}$, but tick 36 contributes 1. A single perfect rival cuts the correct share $1/(1+Z_a(N))$ to at most half. Many weak rivals can do the same. Larger positive $a$ discounts imperfect matches more sharply.
+
 The script \texttt{check\_nt\_subset\_design.py} runs Algorithm D with the potential evaluated by direct summation (Remark~\ref{rem:direct}). It then verifies the output independently, with exact integer phases. Table~\ref{tab:runs} gives the results. The column ``$\min D$'' is the minimum over $t\leq N$ and over subsets of the largest size in $\cR$. The column ``floor'' is the certified value $\epsilon_r/2$ for that size. The last two columns are the largest value of the equal-weight kernel $K(t)$ for $1\leq t\leq N$ and the softmax mass $Z_{32}(N)$ of \NT.
 
 \begin{table}[htbp]\centering\small
@@ -663,6 +755,10 @@ The random comparison schedules use the seed $1$. All six cases together took 11
 \end{remark}
 
 \section{A closed-form schedule for every horizon}\label{sec:explicit}
+\paragraph{Why try irrational speeds?} Every fraction $p/q$ returns exactly at tick $q$. Irrational speeds can still come very close. For example $7/5$ is near $\sqrt2$, so five ticks take that hand close to seven turns. What matters is how close it can get for a given denominator. Perron's theorem gives a simultaneous version of the resistance of $\sqrt2$ to overly accurate rational approximations. Several hands must use the same denominator, the tick.
+
+For $r=2$, put $u=\sqrt[3]{2}$. Eisenstein's criterion at 2 says $x^3-2$ cannot factor into lower-degree polynomials over the rationals. Thus $u$ cannot solve a nonzero rational polynomial of degree at most two. In other words, $a+bu+cu^2=0$ for rational coefficients forces $a=b=c=0$. This is linear independence over $\Q$. The construction below mixes these powers so each selected group retains useful information.
+
 Theorem~\ref{thm:main} depends on $N$. Section~11.2 of \NT\ notes that one schedule valid for every $N$ would be a stronger result. The next proposition gives such a schedule in closed form. Its dependence on $N$ is optimal. Its dependence on $M$ is worse than in Theorem~\ref{thm:main}.
 
 The proof uses a classical theorem of Perron \cite{Pe21}. If $1,\omega_1,\ldots,\omega_r$ is a basis over $\Q$ of a real number field of degree $r+1$, then there is $c_0>0$ with
@@ -739,6 +835,8 @@ Exact modular phase & Yes & After rational approximation\\
 \end{table}
 
 \section{Formal consequences for positional codes}\label{sec:formal}
+\paragraph{What does a rotation difference measure?} Draw a unit arrow from the origin. Rotate it in two ways and measure the straight line between the tips. A quarter turn versus no turn gives $\sqrt2$ by Pythagoras. A half turn gives 2. The operator norm $\norm{\rho_A(i)-\rho_A(j)}_{\rm op}$ asks for the largest tip separation over all unit input vectors. We can put the entire unit length into the plane with the largest separation.
+
 This section contains only statements that are proved. Their possible meaning for trained models is discussed separately in Section~\ref{sec:context}.
 
 For a set $A$ of channels let $\rho_A(t)$ be the restriction of the rotary representation to the planes in $A$, that is, the direct sum of the rotations through $2\pi t\alpha_k$ for $k\in A$.
@@ -901,6 +999,17 @@ For $r=2$ the proof reads as follows. Each new channel must avoid every lag at w
 \end{example}
 
 \subsection{The local lemma}
+\paragraph{Which events share a dial?} Add a fourth dial D and choose all speeds independently. Consider three events, each saying the indicated pair returns near home at some tick in the horizon.
+\begin{center}
+\begin{tikzpicture}
+\node[box] (a) at (0,0) {AB};
+\node[box] (b) at (3,0) {BC};
+\node[box] (c) at (6,0) {CD};
+\draw (a)--node[above]{share B}(b)--node[above]{share C}(c);
+\end{tikzpicture}
+\end{center}
+AB and CD use disjoint random choices. An edge marks possible dependence. The proof gains by counting just the neighbors of each event, even when the total number of events is large.
+
 The constant $1/(2r)$ of Theorem~\ref{thm:sequential} decreases with $r$. The Lov\'asz local lemma gives the same dependence on $M$ with a constant that does not. It applies because a collision on a set $A$ of channels depends only on the frequencies of the channels in $A$, so that collisions on disjoint sets are independent. This argument is due to ChatGPT. Neon (Gemini) proposed it independently.
 
 \begin{lemma}[Local lemma]\label{lem:lll}
@@ -1074,6 +1183,10 @@ The proof of Theorem~\ref{thm:sequential} was also followed step by step for $r=
 For stratified schedules, a sequential search with $\alpha_k$ in the $k$th cell reached the tolerance $\delta'_r$ of Theorem~\ref{thm:stratlll}, for one size at a time, and went beyond it. For $M=64$ and $N=20000$ it found schedules with smallest returns $1.1\cdot10^{-3}$, $2.7\cdot10^{-3}$ and $5.2\cdot10^{-3}$ for $r=2,3,4$, where the theorem gives $1.1\cdot10^{-4}$, $5.0\cdot10^{-4}$ and $1.2\cdot10^{-3}$. Their kernels satisfy the bound of Proposition~\ref{prop:shortlag}, as they must.
 
 \section{Coprime blocks: an exact formula for the softmax mass}\label{sec:crt}
+\paragraph{Two clocks as a multiplication table.} Replace the original periods by 4 and 5. At tick 13 the remainders are 1 and 3. Could another tick from 0 through 19 give the same pair? The difference would be divisible by both 4 and 5, hence by 20, which is impossible for distinct ticks in that range. So the 20 ticks visit all $4\cdot5$ pairs. This is the Chinese remainder theorem in miniature. Summing products over all pairs then amounts to multiplying two sums, just as $(a+b)(c+d)$ contains all four products. Periods 4 and 6 fail this test because both remainders always have the same parity.
+
+One average below has a special name. The modified Bessel function $I_0(x)$ is the average of $e^{x\cos\theta}$ over one full turn with uniform angle $\theta$. Imagine sampling equally spaced marks on a dial and taking the limit as their number increases. At $x=0$ every sample equals 1.
+
 The second problem of Table~\ref{tab:status} is to control the softmax mass $Z_a(N)=\sum_{t=1}^Ne^{-a(1-K(t))}$ and not only the returns of the phases. In the idealized model of \NT\ a target at lag zero receives the attention weight $1/(1+Z_a(N))$ among the $N$ lags, so a small mass is what retrieval needs. Theorem 9.3 of \NT\ shows that some schedule has $Z_a(N)\leq Ne^{-a}I_0(a/M)^M$, where $I_0$ is the modified Bessel function. We call the right side the \emph{benchmark}. That theorem is an existence statement, and checking a given schedule takes a sum over all $N$ lags.
 
 This section shows that for schedules made of blocks with pairwise coprime periods, the mass over a full period is given exactly by a product over the blocks. Such a schedule can be designed and certified with a number of operations of the order of the sum of the periods, not of their product. The price is also exact: the lags at which some of the blocks have returned. With two blocks and $64$ channels, a billion lags are certified from $63270$ lags, and the coupling needed for a target weight of $0.9$ rises from about $25.4$ to $29.7$.
@@ -1191,6 +1304,8 @@ There is a heuristic reason to expect that the question is very hard when $a$ is
 \end{remark}
 
 \section{Open questions}\label{sec:open}
+\paragraph{A question to try first.} Run the search in Appendix~\ref{app:practice} with horizons 10, 20 and 32. Can the best minimum distance increase when more ticks are tested? Explain why the last answer is forced before running the program. Then try allowing only one speed in each of three equal bands. This small experiment asks what we pay for spreading the speeds.
+
 \begin{question}[A potential for the softmax mass]\label{q:softmax}
 Can the potential be modified to control $Z_a(N)=\sum_{t=1}^N\exp(a(K(t)-1))$? One approach is to combine collision-count potentials at several tolerances and for several subset sizes, as in Remark~\ref{rem:scope}. These give partial information about the distribution of the phase distances, not only about their minimum. Are the resulting bounds strong enough, with a running time that is still polynomial in $\log N$? Section~\ref{sec:crt} controls the mass for blocks with coprime periods, with a number of operations of order $N^{1/s}$ for $s$ blocks and a loss from partial recurrences. Can the loss be reduced, and can subset robustness be kept at the same time?
 \end{question}
@@ -1209,10 +1324,12 @@ Can Algorithm D, with the potential evaluated by lattice-point counting, be run 
 The parent paper \NT\ incorporates the results of Sections~\ref{sec:potential} to~\ref{sec:context}. It does not contain those of Sections~\ref{sec:sequential} and~\ref{sec:crt}. Its Theorem 11.4 is Theorem~\ref{thm:main}, and its Sections 11.9 and 11.10 summarize Theorem~\ref{thm:strat}, Example~\ref{ex:degenerate}, Propositions~\ref{prop:constant} and~\ref{prop:shortlag}, Corollary~\ref{cor:address} and the exchange rate, with an analogy from human learning.
 
 \section*{Glossary}
+\phantomsection\label{gloss}
+
 \begin{description}
 \item[Adjugate matrix] The transpose of the matrix of cofactors of a square matrix $V$. Its product with $V$ is the determinant of $V$ times the identity. For a 2-by-2 matrix with rows $(a,b)$ and $(c,d)$ it has the rows $(d,-b)$ and $(-c,a)$. It gives the inverse of a matrix up to division by the determinant, so the adjugate of an integer matrix is again an integer matrix. In this paper it turns a statement about combinations of frequencies into a statement about the frequencies themselves.
 \item[Alias] A coincidence or near-coincidence of the positional encodings of two different positions. The head then cannot tell the two positions apart from position alone. For example, a channel with frequency $1/5$ makes a full turn every five tokens, so a token five positions away has the same rotation as the token itself. The word comes from signal processing, where a signal sampled too slowly looks like a different signal.
-\item[Badly approximable vector] A vector of real numbers whose simultaneous approximations by rationals with a common denominator are never better than a fixed multiple of the bound in Dirichlet's theorem. For a single number $\alpha$ it means that $t\alpha$ stays at least $c/t$ away from every whole number, for a fixed $c>0$. The golden ratio is the standard example. The number $0.3333334$ is not badly approximable, since three times it is almost a whole number. Such numbers make good rotary frequencies, because their phases do not return early.
+\item[Badly approximable vector] A vector of real numbers whose simultaneous approximations by rationals with a common denominator are never better than a fixed multiple of the bound in Dirichlet's theorem. For a single number $\alpha$ it means that $t\alpha$ stays at least $c/t$ away from every whole number, for a fixed $c>0$. The golden ratio is the standard example. The number $0.3333334$ is not badly approximable, since multiplying this terminating decimal by $10^7$ gives an integer. Such numbers make good rotary frequencies, because their phases do not return early.
 \item[Band] An interval in which the frequency of a channel is required to lie. Bands let a designer keep some channels slow, to measure long distances, and others fast, to distinguish neighbors. For example, the stratified schedule gives channel $k$ the band from $(k-1)/(2M)$ to $k/(2M)$, so with 64 channels the first band runs from 0 to $1/128$.
 \item[Barvinok's algorithm] A method that counts the integer points in a polytope in time polynomial in the size of its description, when the dimension is fixed. Listing the points one by one is hopeless when there are astronomically many of them. The algorithm finds the count without listing. For example, the triangle $x\geq0$, $y\geq0$, $x+y\leq L$ contains $(L+1)(L+2)/2$ integer points, and this formula is as easy to use for $L=10^9$ as for $L=3$. In this paper it is what allows a sum over a billion lags to be evaluated quickly.
 \item[Benchmark] In Section~\ref{sec:crt}, the value $Ne^{-a}I_0(a/M)^M$ of the softmax mass. It is the average of the mass over random schedules, so some schedule does at least as well, and no schedule does much better. For $64$ channels, a billion lags and the coupling $a=32$ it is $6.5\cdot10^{-4}$, which corresponds to a weight of $0.9993$ on the target. A schedule is judged by how close its mass comes to this value.
@@ -1220,10 +1337,14 @@ The parent paper \NT\ incorporates the results of Sections~\ref{sec:potential} t
 \item[Channel] One of the $M$ two-dimensional planes into which a rotary head is split. Each channel rotates at its own frequency, like one hand of a clock with $M$ hands. A head of dimension 128 has 64 channels.
 \item[Chinese remainder theorem] If the integers $q_1,\ldots,q_s$ have no common factors in pairs, a number between $0$ and $q_1\cdots q_s-1$ is determined by its remainders modulo each $q_i$, and every combination of remainders occurs exactly once. For example, the remainders modulo $3$ and modulo $5$ of the numbers $0,\ldots,14$ are the fifteen possible pairs. In Section~\ref{sec:crt} it turns a sum over all lags into a product of sums over the periods of the blocks.
 \item[Collision] A simultaneous return of the phases of a specified set of channels to within a prescribed tolerance of integers. Think of several clock hands turning at different speeds. A collision is a moment when all the chosen hands point within a small angle of twelve. For example, with tolerance $0.01$ and three channels, a collision at lag $t$ means that all three phases are within $0.01$ of a whole number at that lag. The chosen channels then barely distinguish lag $t$ from lag zero.
+\item[Conditional expectation] An average after using information already available. See the two tosses in Section~\ref{sec:background}.
+
 \item[Cost model] A rule that gives the cost of a request from the number of tokens read and the number of tokens written. Three are used here. The price is what a user is charged, and it grows in proportion to the number of tokens. The work is the number of comparisons that attention makes, and it grows like the square. The capacity is the limit on how many tokens fit. For example, a context a thousand times longer costs a thousand times the price and a million times the work.
 \item[Degenerate schedule] A schedule in which many channels share the same or nearly the same frequency, so that those channels return together. Such channels carry the same information, so the head in effect has fewer channels than it seems to have. The extreme case is a schedule with a single frequency, which acts like one channel. A degenerate schedule can pass a test on small sets of channels and still be useless.
 \item[Derandomization] The construction of a deterministic algorithm that achieves a guarantee first established by a probabilistic argument. A probabilistic argument shows that a good object exists, because a random one is good with positive probability. It does not say how to find one. Derandomization supplies the recipe. For example, a random schedule usually has no collision, and Algorithm D builds a schedule with no collision without making any random choice.
 \item[Dirichlet's theorem] For any $r$ real numbers and any integer $Q\geq1$ there is a positive integer $t\leq Q^r$ such that $t$ times each of the numbers is within $1/Q$ of an integer. It follows from the pigeonhole principle: among enough multiples, two must land in the same small box, and their difference is the required $t$. For example, for the single number $0.37$ and $Q=10$, the multiple $8\cdot0.37=2.96$ is within $1/10$ of a whole number. The theorem is why collisions cannot be avoided forever.
+\item[Dot product] Multiply matching coordinates and add. For unit arrows the result is the cosine of their angle, as used in Section~\ref{sec:examples}.
+
 \item[Dyadic interval] An interval $[a2^{-s},(a+1)2^{-s})$. Halving it corresponds to fixing one more binary digit of a number in it. For example, $[0.25,0.5)$ consists of the numbers whose binary expansion begins $0.01$. Its halves $[0.25,0.375)$ and $[0.375,0.5)$ fix the next digit as 0 or as 1.
 \item[Exchange rate] The fixed relation between how long a context can be and how precisely positions must be read. Picture each channel as a dial with a hand, and suppose a head can read each dial only to the nearest of $Q$ evenly spaced tick marks. One dial can then tell apart at most $Q$ positions. Two independent dials can tell apart $Q^2$ positions, as two wheels of a combination lock give $Q^2$ combinations, and $r$ dials can tell apart $Q^r$. So a window of $N$ positions needs about $N^{1/r}$ tick marks on each of $r$ dials. The spacing of the marks is the resolution $\delta=1/Q$, and the relation says that $N$ is about $\delta^{-r}$.
 
@@ -1234,10 +1355,14 @@ Dirichlet's theorem shows that no choice of frequencies does better than this. T
 \item[Kernel] A weighted sum of the cosines of the phases at a given lag. It is the positional similarity between two positions in an idealized rotary model. It equals 1 at lag zero. A value near 1 at a large lag means that a distant position looks like the position itself, and a value near 0 means that the two positions look unrelated.
 \item[Lag] The difference between the positions of two tokens. If one token is at position 1000 and another at position 1250, the lag is 250. Rotary scores depend on the positions only through the lag.
 \item[Lattice-point count] The number of points with integer coordinates in a specified geometric region. A lattice point is a point all of whose coordinates are whole numbers. For example, the square $0\leq x,y\leq2$ contains nine lattice points. In this paper each collision corresponds to a lattice point of a polytope, so counting collisions becomes counting lattice points.
+\item[Linear independence over the rationals] No weighted sum with rational weights is zero unless all weights are zero. See the cube root example in Section~\ref{sec:explicit}.
+
 \item[Local lemma] A theorem of Lov\'asz that shows that many unlikely events can all be avoided at once, provided each of them depends on only a few of the others. The union bound needs the sum of all the probabilities to be below one. The local lemma needs this only for each event together with the events it depends on. For example, a collision of channels $1$ and $2$ has nothing to do with a collision of channels $3$ and $4$, so only the collisions that share a channel have to be counted together. This is why $\binom{M-1}{r-1}$ replaces $\binom Mr$ in Section~\ref{sec:sequential}.
 \item[Maclaurin's inequality] For nonnegative numbers, the average product over $r$-element subsets is at most the $r$th power of the average of the numbers. For two numbers it says that $xy\leq((x+y)/2)^2$. For the numbers 1 and 3, the product 3 is at most the square of the mean, which is 4. Equality holds only when all the numbers are equal. Here it shows that bands with very different collision probabilities are no worse than bands that all have the average probability.
 \item[Markov's inequality] A nonnegative random quantity exceeds $c$ times its average with probability at most $1/c$. For example, if a count has the average $3$, it is above $12$ at most a quarter of the time. It needs no knowledge of the distribution beyond the average, which is why it is easy to apply and why the constants it gives are often far from the truth. In Section~\ref{sec:sequential} it keeps the number of returns of the channels chosen so far within a fixed multiple of its average.
 \item[Method of conditional expectations] A way to turn a random construction into a deterministic one. The random choices are fixed one at a time, each so that the expected number of bad events, given the choices made so far, does not increase. This is always possible, because an average of two numbers is at least as large as the smaller of them. For example, to color objects so that few clashes occur, color them one by one, each time taking the color for which the expected number of clashes is smaller when the remaining objects are still colored at random. The final coloring is at least as good as an average random one.
+\item[Operator norm] The greatest length a linear map can produce from an input of length one. See the arrow example in Section~\ref{sec:formal}.
+
 \item[Partial recurrence] A lag at which some of the blocks of a schedule have returned exactly to their starting phases while the others have not. For example, with periods $5$ and $7$, the lag $10$ is a multiple of $5$ and not of $7$, so the first block has returned and only the second block tells the lag $10$ from the lag $0$. Partial recurrences are the whole price of building a schedule from blocks with coprime periods (Remark~\ref{rem:partial}).
 \item[Phase] The product of a lag and a frequency, taken modulo one. It is the fraction of a full turn through which a channel has rotated. A phase of $0.25$ is a quarter turn, and the phases $0.25$ and $1.25$ are the same. For example, a channel with frequency $0.3$ has the phases $0.3$, $0.6$, $0.9$, $0.2$ at the lags $1,2,3,4$.
 \item[Pigeonhole principle] If more objects than boxes are put into boxes, some box holds two objects. For example, among $13$ people two have a birthday in the same month. In its counting form, used in Proposition~\ref{prop:ceiling}, it bounds from below the number of pairs of objects that share a box. Dirichlet's theorem is proved by it, with the phases as objects and small intervals as boxes.
@@ -1259,6 +1384,8 @@ Dirichlet's theorem shows that no choice of frequencies does better than this. T
 
 \section*{Acknowledgments}
 David Joyner, as editor, asked for a proof of Conjecture 11.4 of \NT\ and for an explanation of its meaning for context length, obtained the referee report, and asked for this revision. Claude (Anthropic) found and wrote the proofs of Sections~\ref{sec:potential} to~\ref{sec:proofs} and~\ref{sec:explicit}, wrote and ran the test script, drafted Draft 1, and revised it into Draft 2. ChatGPT (OpenAI) refereed Draft 1. It reported that it checked the counting lemma, the averaging identity, the end condition, the choice of tolerance, the digit bound, the folding, the polytope encoding, the use of Maclaurin's inequality, the determinant and adjugate estimates, the numerical constants, and the citation of Barvinok's paper. It did not have the parent paper or the script, and did not reproduce the numerical experiments. ChatGPT contributed Proposition~\ref{prop:shortlag} with its proof, the corrections concerning distinct frequencies, constant schedules, attention scores, practical cost and exact phases, the comparison in Table~\ref{tab:compare}, the three problems of Table~\ref{tab:status}, Research question~\ref{q:softmax}, the title, the package-order correction, and most of the glossary. At the editor's request it is listed as a co-author. The changes made in Draft 2 have not been reviewed. Draft 3, by Claude, expands every glossary entry with a plain description and an example, adds the entries for the exchange rate and for resolution, names the exchange rate in Section~\ref{sec:formal}, and replaces the list of suggested changes to the parent paper by a note that they have been made. Draft 4, by Claude at the editor's request, adds Section~\ref{sec:tokens} on tokens and the cost of a horizon, moves the account of who did what from the abstract to these Acknowledgments, and removes references to earlier drafts of the parent paper from the text. The editor had observed that these papers spoke of tokens without defining them or relating them to cost. He then proposed usable tokens as the better measure of economy, which is now stated at the end of Section~\ref{sec:tokens}, and asked that the notation of the three papers be unified. Draft 5, by Claude at the editor's request, added Theorem~\ref{thm:sequential}, Proposition~\ref{prop:ceiling}(a) and the search experiment. The editor then sent comments by ChatGPT and by Neon (Gemini, Google) on a summary of that work. Neither had seen the proofs. Draft 6, by Claude, takes them into account. ChatGPT contributed the local lemma argument of Theorem~\ref{thm:lll} and Proposition~\ref{prop:ceiling}(b), and asked for the distinction between existence, randomized and deterministic construction, and for a stratified version. Neon proposed the local lemma independently, asked that the constants be reported and not the ratio $M/r$ alone, pointed out that the product formula bounds every shorter horizon, and qualified the heuristic of Remark~\ref{rem:mh}. Both recommended writing out the product formula of Section~\ref{sec:crt}, which Claude had mentioned in the summary. Claude wrote Proposition~\ref{prop:resample}, Theorem~\ref{thm:stratlll}, Section~\ref{sec:crt} and the scripts \texttt{scripts/check\_sequential\_schedule.py} and \texttt{scripts/check\_crt\_softmax.py}. Sections~\ref{sec:sequential} and~\ref{sec:crt} have not been refereed. AI review is not independent certification. Further details are in the revision log.
+
+At David Joyner's request, ChatGPT prepared Draft 7 for readers familiar with high school trigonometry and probability. Neon (Gemini) suggested the dial introduction, glossary signpost and explanations of the attention measures. ChatGPT developed the examples, diagrams, reading guide and exercises.
 
 The numerical tests evaluate the potential by direct summation for $N\leq10^6$. They test the formulas of Section~\ref{sec:potential} and the conclusions of the theorems on those instances. They do not test the evaluation by Barvinok's algorithm, which was not implemented. Apart from \cite{Ba94}, the bibliographic details below were written from memory and were not checked against the sources.
 
@@ -1288,6 +1415,37 @@ $k$ & $a_k$ & $k$ & $a_k$ & $k$ & $a_k$ & $k$ & $a_k$\\\midrule
 \bottomrule
 \end{tabular}
 \end{center}
+
+\section{Try the clocks yourself}\label{app:practice}
+\begin{enumerate}
+\item Set the periods of A, B and C to 5, 7 and 11. Find the first exact return of each pair and of all three. Which pair returns first? Replace 11 by 10 and repeat.
+\item At one tick the phases of A through D are $0.01,0.98,0.35,0.49$. Find the most vulnerable pair and triple and their maximum distances.
+\item Choose three distinct speeds $k/32$ with $0<k<16$. Maximize the smallest pair distance over ticks 1 through 20. Can you predict the answer for 32 ticks?
+\end{enumerate}
+
+\paragraph{Solutions.} (1) Take least common multiples. In order AB, AC, BC the answers are $35,55,77$, with all three at 385. AB returns first. After the change the answers are $35,10,70$, with all three at 70. AC wins because every multiple of 10 is a multiple of 5.
+
+(2) The distances are $0.01,0.02,0.35,0.49$. AB gives $0.02$ and ABC gives $0.35$. Any other group of the same size includes a farther hand.
+
+(3) Count in units of $1/32$ to avoid rounding. The remainder $u$ measures forward travel and $32-u$ measures the other way home. Python counts from index zero, so index 1 gives the second smallest distance.
+\begin{verbatim}
+from itertools import combinations
+
+def score(speeds, N):
+    worst = 16
+    for tick in range(1, N + 1):
+        residues = [(tick*k) % 32 for k in speeds]
+        distances = sorted(min(u, 32-u) for u in residues)
+        worst = min(worst, distances[1])
+    return worst
+
+for N in (10, 20, 32):
+    choices = combinations(range(1, 16), 3)
+    best = max(choices, key=lambda s: score(s, N))
+    print(N, best, score(best, N))
+\end{verbatim}
+At 10 ticks the program finds $(8,11,13)$ with score $7/32$. At 20 ticks it finds $(1,4,5)$ with score $4/32$. For example, at tick 1 these last three distances in grid units are $1,4,5$, so this tick already limits the score to $4/32$. The loop checks that no later tick is worse and that none of the $\binom{15}{3}=455$ triples does better.
+Adding ticks can only hold or lower each schedule's minimum, hence also the best minimum. At tick 32 every hand is home.
 
 \begin{thebibliography}{VSB+07}
 \bibitem[AS16]{AS16} N. Alon and J. H. Spencer, \emph{The Probabilistic Method}, 4th ed., Wiley, 2016.
