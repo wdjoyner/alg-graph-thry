@@ -87,9 +87,18 @@ def check_numbers():
     assert tri(10 ** 6) == 500_000_500_000 and tri(10 ** 7) == 50_000_005_000_000
     assert round(tri(10 ** 6) / 1e9 / 60, 1) == 8.3          # minutes
     assert round(tri(10 ** 7) / 1e9 / 3600, 1) == 13.9       # hours
-    assert [tri(n) for n in (4, 8, 16)] == [10, 36, 136]
-    assert sum(a * b for a, b in zip((1, 0, 1, 0), (0, 1, 0, 1))) == 0
-    assert sum(a * b for a, b in zip((1, 0, 1, 0), (1, 1, 0, 0))) == 1
+    assert tri(10) - tri(5) == 40
+    assert [tri(5 * 2**i) for i in range(8)] == [
+        15, 55, 210, 820, 3240, 12880, 51360, 205120]
+    ratios = []
+    for i in range(7):
+        n = 5 * 2**i
+        assert tri(2*n) == 2*tri(n) + n*n == 4*tri(n) - n
+        ratios.append(round(tri(2*n) / tri(n), 2))
+    assert ratios == [3.67, 3.82, 3.90, 3.95, 3.98, 3.99, 3.99]
+    assert round(tri(10**5) / 1e9) == 5
+    assert round(tri(10**8) / 1e9 / 86400, 1) == 57.9
+    assert [k*k for k in (2, 3, 5, 10, 100, 1000)] == [4, 9, 25, 100, 10000, 1000000]
     # Part 4
     assert Fr(7, 5) - 1 == Fr(2, 5) and Fr(7, 7) == 1 and Fr(7, 11) == Fr(7, 11)
     assert math.lcm(5, 7) == 35 and math.lcm(4, 6) == 12 and math.lcm(5, 7, 11) == 385
@@ -155,59 +164,35 @@ def check_numbers():
 
 
 # =========================================================================
-# Part 3: handshakes and the triangle
+# Part 3: the rectangle and the little green square
 # =========================================================================
 def part03():
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.6))
-    ax = axes[0]
-    ax.set_aspect("equal"); ax.axis("off")
-    names = ["Adam", "Eve", "Ana", "Ben", "Cy"]
-    pos = [(math.cos(math.pi / 2 + 2 * math.pi * k / 5), math.sin(math.pi / 2 + 2 * math.pi * k / 5))
-           for k in range(5)]
-    for i in range(5):
-        for j in range(i + 1, 5):
-            ax.plot([pos[i][0], pos[j][0]], [pos[i][1], pos[j][1]], color=BLUE, lw=1.8)
-    for (x, y), nm in zip(pos, names):
-        ax.add_patch(Circle((x, y), 0.17, fc="white", ec=INK, lw=1.5, zorder=3))
-        ax.text(1.32 * x, 1.32 * y, nm, ha="center", va="center", fontsize=11)
-    ax.set_xlim(-1.6, 1.6); ax.set_ylim(-1.5, 1.6)
-    ax.set_title("5 friends: 4 + 3 + 2 + 1 = 10 handshakes", fontsize=12)
+    gold = "#ffcf49"
 
-    ax = axes[1]
-    ax.set_aspect("equal"); ax.axis("off")
-    n = 5
-    for i in range(n):            # row i = token i+1
-        for j in range(n + 1):
-            if j <= i:
-                col, ec = (GREEN if j == i else BLUE), "white"
-            else:
-                col, ec = (ORANGE, "white")
-            alpha = 1.0 if j <= i else 0.35
-            ax.add_patch(Rectangle((j, n - 1 - i), 0.95, 0.95, fc=col, ec=ec, alpha=alpha))
-    ax.plot([0, n + 0.95, n + 0.95, 0, 0], [-0.05, -0.05, n - 0.05, n - 0.05, -0.05], color=INK, lw=1)
-    ax.text(-0.3, n / 2 - 0.5, "5 tokens", rotation=90, ha="center", va="center", fontsize=11)
-    ax.text((n + 1) / 2, -0.55, "6 columns", ha="center", fontsize=11)
-    ax.set_xlim(-0.8, n + 1.3); ax.set_ylim(-1.0, n + 0.4)
-    ax.set_title("two copies of the triangle make a 5 × 6 rectangle", fontsize=12)
-    ax.text((n + 1) / 2, n + 0.05, "solid: 15 comparisons    pale: the second copy",
-            ha="center", fontsize=9.5, color=INK)
+    def ball(ax, x, y, color):
+        ax.add_patch(Circle((x, y), .36, fc=color,
+                            ec="#936300" if color == gold else color, lw=1.4))
+
+    fig, ax = blank(6, 5, (.4, 6.6), (.4, 5.6))
+    for row in range(1, 6):
+        for col in range(1, 7):
+            ball(ax, col, 6-row, BLUE if col <= row else gold)
     save(fig, "part03-fig1-handshakes-and-rectangle")
 
-    # growth chart
-    ns = np.array([10, 20, 40, 80, 160, 320])
-    fig, ax = plt.subplots(figsize=(9, 3.8))
-    ax.bar(range(len(ns)), ns * (ns + 1) / 2, color=BLUE)
-    for k, n in enumerate(ns):
-        ax.text(k, n * (n + 1) / 2 + 900, f"{n * (n + 1) // 2:,}", ha="center", fontsize=10)
-        if k:
-            r = (n * (n + 1)) / (ns[k - 1] * (ns[k - 1] + 1))
-            ax.text(k - 0.5, -6200, f"×{r:.2f}", ha="center", fontsize=10, color=ORANGE)
-    ax.set_xticks(range(len(ns))); ax.set_xticklabels([f"{n} tokens" for n in ns])
-    ax.set_ylabel("comparisons"); ax.set_ylim(-8000, 56000)
-    ax.axhline(0, color=INK, lw=0.8)
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
-    ax.set_title("each doubling multiplies the work by almost 4 (orange)", fontsize=12)
+    fig, ax = blank(8, 8, (-.6, 10.7), (-.8, 10.7))
+    ax.add_patch(Rectangle((.5, .5), 5, 5, fc="#e6f5ec", ec=GREEN, lw=2))
+    for row in range(1, 11):
+        y = 11-row
+        ax.text(-.1, y, str(row), ha="center", va="center", color=INK, fontsize=15)
+        ax.text(row, 0, str(row), ha="center", va="center", color=INK, fontsize=15)
+        for col in range(1, row+1):
+            color = BLUE if row <= 5 else GREEN if col <= 5 else gold
+            ball(ax, col, y, color)
+    for y, label, color in [(9, "15 original pairs", BLUE),
+                            (8, "25 between groups", GREEN),
+                            (7, "15 within the new group", "#936300")]:
+        ax.text(7.5, y, label, ha="center", va="center", color=color,
+                fontsize=14, weight="bold")
     save(fig, "part03-fig2-quadratic-growth")
 
 
