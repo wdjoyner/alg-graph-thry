@@ -77,7 +77,8 @@ Episode 1's folder is a PAM project (`project.json`, `source/`, `cues/`, `pam_si
 **Where it stands (December 15, 2026).**
 
 - **The picture is a blocking animatic.** Adam and Eve are stand-in figures until the visual spike sets their designs. The set is a desk, the blue door and, from Scene 2, Eve's box of cards.
-- **No beat is staged yet.** Each beat has a placeholder cue that holds the picture for the beat's `hold_frames` from the outline. Each line of dialogue plays as a speech bubble. The film is silent.
+- **No beat is staged yet.** Each beat has a placeholder cue that holds the picture for the beat's `hold_frames` from the outline.
+- **The dialogue is voiced.** Each line plays its recorded clip, with a speech bubble that lasts exactly as long as the clip. PAM reads `line_audio.json` for this (its "Voiced dialogue" feature, wdjoyner/pam#72; until that is merged, the scene files here are compiled with it and `fountain2pam --check` with an older PAM reports them out of date).
 - **The voices are chosen.** The editor chose Kokoro's `am_fenrir` for Adam and `af_jessica` for Eve on December 15, 2026, after auditions of the unassigned voices. Every line is synthesized with them.
 - **The timing is the speech floor.** It is the measured speech, plus the gaps of rule `A-7`, plus the outline's `hold_frames` estimates. With the chosen voices, the body runs 6:07 and the episode 7:19, titles and credits included.
 
@@ -87,7 +88,7 @@ Episode 1's folder is a PAM project (`project.json`, `source/`, `cues/`, `pam_si
 # from this folder (series/)
 python make_voices.py --audition                  # the audition pack: build/audition/*.wav
 python make_voices.py --episode 1                 # every line; ep01-growing-desk/audio_manifest.json
-python make_timing.py --episode 1 --track         # ep01-growing-desk/timing.json; build/ep01/dialogue.wav
+python make_timing.py --episode 1 --track         # timing.json and line_audio.json; build/ep01/dialogue.wav
 
 # from PAM's folder
 EP=~/Projects/alg-graph-thry/graph-theory-ai/animation/ep01-growing-desk
@@ -96,7 +97,7 @@ python3 fountain2pam.py --project $EP --check     # are they up to date?
 ./pam-review $EP CGP_Ep1_animatic "Clocks, Graphs, and Pebbles 1: The Desk That Wouldn't Stop Growing" --quality l
 ```
 
-`pam-review` writes `CGP_Ep1_animatic_review.pdf` (the script with line numbers and beat IDs in the margin), `CGP_Ep1_animatic_review.mp4` (the animatic with a slate naming the scene, beat and line), the clean `.mp4`, an `.srt` and an `.fcpxml`, all in PAM's folder. Drop `--quality l` for 1080p.
+The clips must exist in `../build/ep01/audio/` (run `make_voices.py` first) for the film to have sound; without them it renders silent, with the same timing. `pam-review` writes `CGP_Ep1_animatic_review.pdf` (the script with line numbers and beat IDs in the margin), `CGP_Ep1_animatic_review.mp4` (the animatic with a slate naming the scene, beat and line), the clean `.mp4`, an `.srt` and an `.fcpxml`, all in PAM's folder. Drop `--quality l` for 1080p.
 
 | File | What it is |
 |---|---|
@@ -106,13 +107,13 @@ python3 fountain2pam.py --project $EP --check     # are they up to date?
 | `../ep01-growing-desk/scene1.json` ... `scene9.json` | Compiled by `fountain2pam.py --project`; edit the script or the cues, never these |
 | `../ep01-growing-desk/audio_manifest.json` | Written by `make_voices.py`: each line's voice, spoken text, sample count, length, hash and mouth envelope. The WAVs are in `../build/` and are not kept |
 | `../ep01-growing-desk/timing.json` | Written by `make_timing.py`: each scene, beat and line on PAM's 15 fps base clock |
+| `../ep01-growing-desk/line_audio.json` | Written by `make_timing.py` for PAM: each line's clip, its length in base frames and the pause before it (the A-7 gap). `project.json` names it |
 | `make_voices.py` | Kokoro voices for every line, and the audition pack (adapted from the kitten series, `G-6`) |
 | `make_timing.py` | The timing from the measured audio; `--track` lays the clips on the timeline as one WAV |
 
 **Next.**
 
 1. **Stage the beats.** Replace each placeholder cue with choreography: the desk's card slots, the deals of recorded replays, the inserts and the notebook.
-2. **Put the measured audio into the film.** PAM compiles each uncued line of dialogue to a speech bubble of its own length. To time each line from `timing.json` and play its WAV, the lines need cues of their own. That needs either beat notes on the lines or a way for PAM's compiler to read the scripts' `[[line: ...]]` notes. This is a decision for PAM.
 
 ## Checking
 

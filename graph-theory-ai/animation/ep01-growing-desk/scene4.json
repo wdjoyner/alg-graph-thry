@@ -56,16 +56,11 @@
  {
   "action": "say",
   "who": "adam",
-  "text": "Here's a test.",
+  "text": "Here's a test. Give the AI the whole novel and ask two questions.",
   "side": "left",
-  "hold": 0.9
- },
- {
-  "action": "say",
-  "who": "adam",
-  "text": "Give the AI the whole novel and ask two questions.",
-  "side": "left",
-  "hold": 1.8
+  "frames": 56,
+  "sfx": "../build/ep01/audio/s04.b01.l01.wav",
+  "sfx_trigger": "start"
  },
  {
   "_comment": "# REVIEW: Split frame: the same novel in the same box, twice. Over the left, card A: WHAT IS THE MAIN CHARACTER'S BIRTHDAY? Over the right, card B: SUMMARIZE EVERY CHAPTER, AND SAY HOW EACH EVENT SHAPES THE ENDING."
@@ -74,18 +69,17 @@
   "_comment": "# REVIEW: A check lands on card A. A question mark hovers over card B."
  },
  {
-  "action": "say",
-  "who": "adam",
-  "text": "It might get A perfectly and struggle with B.",
-  "side": "left",
-  "hold": 1.62
+  "action": "wait",
+  "frames": 4
  },
  {
   "action": "say",
   "who": "adam",
-  "text": "Same novel. Same desk.",
+  "text": "It might get A perfectly and struggle with B. Same novel. Same desk.",
   "side": "left",
-  "hold": 0.9
+  "frames": 63,
+  "sfx": "../build/ep01/audio/s04.b01.l02.wav",
+  "sfx_trigger": "start"
  },
  {
   "_comment": "# CUE s04.b02 (1 step): Back to the two-shot. Eve lays a ruler along the desk."
@@ -95,63 +89,59 @@
   "frames": 15
  },
  {
-  "action": "say",
-  "who": "eve",
-  "text": "So we need two measurements.",
-  "side": "right",
-  "hold": 0.9
+  "action": "wait",
+  "frames": 15
  },
  {
   "action": "say",
   "who": "eve",
-  "text": "Nominal context length: how many tokens fit on the desk.",
+  "text": "So we need two measurements. Nominal context length: how many tokens fit on the desk.",
   "side": "right",
-  "hold": 1.8
+  "frames": 72,
+  "sfx": "../build/ep01/audio/s04.b02.l01.wav",
+  "sfx_trigger": "start"
  },
  {
   "_comment": "# REVIEW: Part of the desk lights up; the rest stays dim."
  },
  {
-  "action": "say",
-  "who": "eve",
-  "text": "Effective context length: how much the AI can use",
-  "side": "right",
-  "hold": 1.62
+  "action": "wait",
+  "frames": 4
  },
  {
   "action": "say",
   "who": "eve",
-  "text": "reliably for a particular task.",
+  "text": "Effective context length: how much the AI can use reliably for a particular task.",
   "side": "right",
-  "hold": 0.9
+  "frames": 73,
+  "sfx": "../build/ep01/audio/s04.b02.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
  },
  {
   "action": "say",
   "who": "adam",
   "text": "So that isn't one number.",
   "side": "left",
-  "hold": 0.9
+  "frames": 20,
+  "sfx": "../build/ep01/audio/s04.b02.l03.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
  },
  {
   "action": "say",
   "who": "eve",
-  "text": "No.",
+  "text": "No. It depends on the task, the model, the arrangement and the accuracy we need.",
   "side": "right",
-  "hold": 0.9
- },
- {
-  "action": "say",
-  "who": "eve",
-  "text": "It depends on the task, the model, the arrangement",
-  "side": "right",
-  "hold": 1.62
- },
- {
-  "action": "say",
-  "who": "eve",
-  "text": "and the accuracy we need.",
-  "side": "right",
-  "hold": 0.9
+  "frames": 61,
+  "sfx": "../build/ep01/audio/s04.b02.l04.wav",
+  "sfx_trigger": "start"
  },
  {
   "_comment": "# CUE s04.b03 (1 step): Insert: the shared notebook. Eve writes, in pencil: A LARGE CONTEXT WIND"
@@ -161,25 +151,43 @@
   "frames": 15
  },
  {
+  "action": "wait",
+  "frames": 30
+ },
+ {
   "action": "say",
   "who": "eve",
   "text": "Room isn't reliable use.",
   "side": "right",
-  "hold": 0.9
+  "frames": 29,
+  "sfx": "../build/ep01/audio/s04.b03.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
  },
  {
   "action": "say",
   "who": "adam",
   "text": "In pencil?",
   "side": "left",
-  "hold": 0.9
+  "frames": 13,
+  "sfx": "../build/ep01/audio/s04.b03.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
  },
  {
   "action": "say",
   "who": "eve",
   "text": "Until we've tested it.",
   "side": "right",
-  "hold": 0.9
+  "frames": 24,
+  "sfx": "../build/ep01/audio/s04.b03.l03.wav",
+  "sfx_trigger": "start"
  },
  {
   "action": "wait",
