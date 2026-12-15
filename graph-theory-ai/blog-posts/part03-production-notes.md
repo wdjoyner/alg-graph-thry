@@ -2,9 +2,9 @@
 
 ## Editorial status
 
-Claude prepared the original December 11 draft. The series schedule lists that version for December 18, 2026 at 9 a.m. Eastern. ChatGPT prepared this GitHub revision on December 15 at David Joyner's request. The scheduled WordPress post was left unchanged.
+Claude prepared the original December 11 draft. ChatGPT prepared this revision on December 15 at David Joyner's request.
 
-For a WordPress update, replace the title, body, both images, alt text and captions. Keep the original permalink used in Part 4. The revised images reuse the repository filenames. The prior text and images remain in Git history.
+On December 15, 2026, Claude replaced the scheduled WordPress post (ID 5809) with this revision. It is scheduled for Friday, December 18, 2026, at 9:00 a.m. Eastern under the title "The Little Green Square That Makes AI Expensive (Clocks, Graphs, and Pebbles, Part 3)". The original permalink (`2026/12/18/the-square-that-makes-ai-expensive`), used by Part 4, is unchanged. Categories and tags are unchanged. The revised figures were uploaded as new media items 5835 and 5836, with this file's alt text and captions. On WordPress their filenames end in `-1` because the original images (5785, 5786) are still in the media library. The excerpt was rewritten to match the revision. The prior text and images remain in Git history.
 
 ## Figures and checks
 
