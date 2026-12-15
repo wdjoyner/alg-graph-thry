@@ -8,7 +8,7 @@ Each beat below gives a gist: a sketch of what is said and shown, not final dial
 
 **Takeaway (`E-2`):** A bigger desk gives an AI more room for information, not better use of it: in the five-card puzzle the last clue turns up at card 17.5 on average, on any desk with room for all five clues.
 
-**Lead:** Adam. **Source:** Part 1, *How Big Is an AI's Memory?*. **Running time:** 9:23 (budget 7:00 to 9:00, titles and credits included).
+**Lead:** Adam. **Source:** Part 1, *How Big Is an AI's Memory?*. **Running time:** 9:23 (budget 7:00 to 9:30, titles and credits included).
 
 ## Goals
 
@@ -414,7 +414,6 @@ Every number above comes from `facts/facts.json`, which `blog-posts/scripts/expo
 
 `series/check_outline.py`: 0 defects.
 
-- Flag `E-1`: targets add up to 563 s (563 s without optional scenes); the budget is 420 to 540 s
 
 ## Against the style guide's acceptance checklist
 
@@ -445,16 +444,16 @@ An outline can meet only some of the thirteen items. The rest wait for the scrip
 5. Credits (December 15, 2026): David Joyner, director and editor; Claude (Anthropic) and ChatGPT (OpenAI), writers. The blog posts, and the manuscript by Neon, ChatGPT and Claude that they rest on, are credited under 'Based on' (series/credits.json).
 6. 'The mathematics of' for Episode 1 (December 15, 2026): Vaswani et al., attention.
 7. Continuity (December 15, 2026): Episode 2 opens where the end-credits gag leaves the desk, extended to hold 90 books. Episode 2's outline records the gag's growth (continuity.json).
+8. Running time (December 15, 2026): Episode 1's ceiling is raised from 9:00 to 9:30 (series.json), to make room for the revisions of ChatGPT's referee report. Draft 2 runs 9:23. Episodes 2 to 12 keep 9:00.
 
 ## For the editor to decide
 
-1. Running time. ChatGPT's required revisions (W-4) add about 23 seconds of speech, and its thinking-time holds in Scene 7 add more. The scenes now add up to 9:23, over the 9:00 limit, and the checker flags it. Options: raise the ceiling to 9:30; shorten the titles and credits (22 s and 50 s now); or cut the 'pause and play' card in s07.b02 and the stopping-rule exchange in s07.b01, which saves about 15 s but leaves the game's rule unstated.
-2. Scene 8 is now a talk, as the editor suggested: a held two-shot, 26 seconds, in which Adam asks whether a bigger desk can hurt, Eve says what it costs, Adam guesses 'twice the desk, twice the work?' and is left to work it out before Episode 3. It is no longer optional.
-3. What went with the old Scene 8: the desk doubling to 80 cards, the staircase of comparison squares, the counts 55, 210, 820 and 3,240, the ratios 3.8, 3.9 and 3.95, the words 'quadratic growth', and the caveat that these are counts in a model and not prices. All of it belongs to Episode 3, whose subject is this sum. The facts stay in the ledger, because the post states them.
-4. The pencil line. Eve writes the notebook line in pencil (s04.b03), the two desks confirm it for the puzzle (s06.b02), and it is inked at the end (s09.b01). This is a device of the film. The post states the line outright after Section 4. The film makes no claim the post does not.
-5. Two guesses of Adam's. 'Always right at the end' (s07.b03) is settled in the same scene by a recorded game. 'Twice the desk, twice the work?' (s08.b01) is wrong, and is left open on purpose: rule M-4 allows a guess to be settled in a later episode if a thread records it, and Episode 3 must then show that the work nearly quadruples. Neither guess is in the post.
-6. The recorded run. Python's Mersenne Twister with seed 2027, the seed of the design document's sketch. Its first game ends on the last card, which the film uses (M-16). The editor may choose another seed; once chosen, the record is never edited.
-7. The ant. A card reading 'An ant has 6 legs' is shown. The post gives only the resulting 13.
-8. Also left out of the film: the post's remark that reading a document does not change what the AI learned in training, the word 'tokenization', the three-quarters-of-a-word form of the rule of thumb, and the money and storage costs of Section 7.
-9. Still open for the series: the voices (am_adam and af_nova are the candidates), the character designs, a theme tune (A-9), and the 'mathematics of' credits for Episodes 2 to 12.
-10. Referee items not taken in Draft 2: the exact distribution of the last clue (M05, optional; Scene 7 is the fullest scene); the exchange on reading versus retraining (M06; the notebook now says 'external memory', and the 'Also left out of the film' item above covers the rest); a moving teaser in Scene 8 (M07; the editor chose a held talk); the spider leaving its card (optional; a new character). D03 is taken in part: Adam's realization now starts from what he sees, as the editor still wants it stated.
+1. Scene 8 is now a talk, as the editor suggested: a held two-shot, 26 seconds, in which Adam asks whether a bigger desk can hurt, Eve says what it costs, Adam guesses 'twice the desk, twice the work?' and is left to work it out before Episode 3. It is no longer optional.
+2. What went with the old Scene 8: the desk doubling to 80 cards, the staircase of comparison squares, the counts 55, 210, 820 and 3,240, the ratios 3.8, 3.9 and 3.95, the words 'quadratic growth', and the caveat that these are counts in a model and not prices. All of it belongs to Episode 3, whose subject is this sum. The facts stay in the ledger, because the post states them.
+3. The pencil line. Eve writes the notebook line in pencil (s04.b03), the two desks confirm it for the puzzle (s06.b02), and it is inked at the end (s09.b01). This is a device of the film. The post states the line outright after Section 4. The film makes no claim the post does not.
+4. Two guesses of Adam's. 'Always right at the end' (s07.b03) is settled in the same scene by a recorded game. 'Twice the desk, twice the work?' (s08.b01) is wrong, and is left open on purpose: rule M-4 allows a guess to be settled in a later episode if a thread records it, and Episode 3 must then show that the work nearly quadruples. Neither guess is in the post.
+5. The recorded run. Python's Mersenne Twister with seed 2027, the seed of the design document's sketch. Its first game ends on the last card, which the film uses (M-16). The editor may choose another seed; once chosen, the record is never edited.
+6. The ant. A card reading 'An ant has 6 legs' is shown. The post gives only the resulting 13.
+7. Also left out of the film: the post's remark that reading a document does not change what the AI learned in training, the word 'tokenization', the three-quarters-of-a-word form of the rule of thumb, and the money and storage costs of Section 7.
+8. Still open for the series: the voices (am_adam and af_nova are the candidates), the character designs, a theme tune (A-9), and the 'mathematics of' credits for Episodes 2 to 12.
+9. Referee items not taken in Draft 2: the exact distribution of the last clue (M05, optional; Scene 7 is the fullest scene); the exchange on reading versus retraining (M06; the notebook now says 'external memory', and the 'Also left out of the film' item above covers the rest); a moving teaser in Scene 8 (M07; the editor chose a held talk); the spider leaving its card (optional; a new character). D03 is taken in part: Adam's realization now starts from what he sees, as the editor still wants it stated.
