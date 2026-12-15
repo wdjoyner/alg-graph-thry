@@ -1025,6 +1025,8 @@ For a million group factors, an ordinary balanced binary reduction needs about 2
 \section{Proposed conjectures and a research program}\label{sec:new}
 \roadmap{What has been settled, and what is open? Section~\ref{sec:subsetmore} records a theorem, proved in a companion paper, that constructs frequencies keeping every set of $r$ hands apart up to a horizon $N$, as well as any frequencies can. Section~\ref{sec:exchange} explains what this means: a context $c$ times longer costs only $c^{1/r}$ times as many tick marks on each of $r$ dials. Those two subsections can be read right after Section~\ref{sec:rec}. The other subsections pose open problems. Some can be attacked by computation or experiment, and others are deep classical problems. The table below sorts them.}
 This section separates questions already present in the literature from those formulated here. No priority is claimed. The questions deliberately use finite-horizon objectives so that small examples can be tested. A negative result would also be useful.
+
+\textbf{Logical dependence on the companion paper.} The results quoted from \cite{CC26} are in Section~\ref{sec:multiscale} (Theorem~\ref{thm:subset} and the closed-form schedule after Proposition~\ref{prop:lasvegas}) and in Sections~\ref{sec:subsetmore} and~\ref{sec:exchange}. Nothing in Sections~\ref{sec:intro} to~\ref{sec:old}, and no other proof in this section, uses \cite{CC26}. In the other direction, \cite{CC26} uses only results of Sections~\ref{sec:background} to~\ref{sec:payoff} of this paper and Proposition~\ref{prop:subsetexist}, whose proofs do not use \cite{CC26}. So there is no circular dependence between the two papers.
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}p{2.6cm}X>{\raggedright\arraybackslash}p{3.4cm}@{}}
 \toprule
@@ -1054,7 +1056,7 @@ This is a case of a known open problem, not a new conjecture. Jalan and Moshkovi
 
 A separate global anchor can be added with small total weight, at the cost of adding that weight to the sidelobe bound. The algorithm is not required to read or output $L$ tokens.
 
-\subsection{Multiscale and subset-robust designs}
+\subsection{Multiscale and subset-robust designs}\label{sec:multiscale}
 In practice a spectrum is initialized on geometric bands. A natural question is whether deterministic intra-band choices can match random designs in the range where their bandwise means are small.
 
 \begin{question}[Bandwise derandomization]\label{q:bands}
