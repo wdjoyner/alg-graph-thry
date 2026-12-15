@@ -1,0 +1,204 @@
+[
+ {
+  "_comment": "# Compiled by fountain2pam.py --project from source/script.fountain (scene 5) and cues/animation_cues.json.  Edit those, not this file."
+ },
+ {
+  "_comment": "# SCENE: INT. ADAM'S DESK - CONTINUOUS"
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "desk": {
+    "type": "desk",
+    "x": -1.0,
+    "y": -2.6,
+    "width": 2.4,
+    "height": 1.05,
+    "color": "#8a6a4a"
+   },
+   "door": {
+    "type": "door",
+    "x": 5.2,
+    "y": -2.6,
+    "color": "#375f9b"
+   },
+   "card_box": {
+    "type": "box",
+    "x": 1.0,
+    "y": -2.6,
+    "width": 0.7,
+    "height": 0.45
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "adam",
+  "rt": 0.2,
+  "x": -2.4,
+  "pose": "standing_side"
+ },
+ {
+  "action": "fade_in",
+  "who": "eve",
+  "rt": 0.2,
+  "x": 2.6,
+  "pose": "standing_front"
+ },
+ {
+  "_comment": "# CUE s05.b01 (1 step): Two-shot at the desk. Eve fans out the stack of cards."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Five of the twenty cards are clues.",
+  "side": "right",
+  "hold": 1.26
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "The other fifteen are distractions: shapes, animals, clocks, games.",
+  "side": "right",
+  "hold": 1.62
+ },
+ {
+  "_comment": "# REVIEW: Adam turns cards over. One reads: THE DOOR CODE IS THE SUM OF 2 NUMBERS. He nods, turns over more, and to make room he drops that card back in the box."
+ },
+ {
+  "_comment": "# CUE s05.b02 (1 step): Insert, Desk B. 5 cards face up, unmarked: THE FIRST NUMBER IS 7. A SPID"
+ },
+ {
+  "action": "wait",
+  "frames": 60
+ },
+ {
+  "_comment": "# REVIEW: Adam's finger taps the first card, then the spider."
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Seven, plus eight spider legs... fifteen!",
+  "side": "left",
+  "hold": 1.08
+ },
+ {
+  "_comment": "# REVIEW: Wide"
+ },
+ {
+  "action": "fade_in",
+  "who": "adam"
+ },
+ {
+  "_comment": "# REVIEW: Click"
+ },
+ {
+  "_comment": "# REVIEW: The blue door swings open."
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "I win!",
+  "side": "left",
+  "hold": 0.9
+ },
+ {
+  "_comment": "# CUE s05.b03 (1 step): Back to the two-shot."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Right number.",
+  "side": "right",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Would you trust your method on another door?",
+  "side": "right",
+  "hold": 1.44
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Depends. Are there spiders?",
+  "side": "left",
+  "hold": 0.9
+ },
+ {
+  "_comment": "# REVIEW: Eve shuts the door. She swaps the spider card for one that reads AN ANT HAS 6 LEGS."
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Same method.",
+  "side": "right",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Seven plus six... thirteen.",
+  "side": "left",
+  "hold": 0.9
+ },
+ {
+  "_comment": "# REVIEW: On screen: 7 + 6 = 13"
+ },
+ {
+  "action": "fade_in",
+  "who": "adam"
+ },
+ {
+  "_comment": "# REVIEW: The lock buzzes"
+ },
+ {
+  "_comment": "# REVIEW: The door stays shut."
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "So your fifteen was the right number for the wrong reason.",
+  "side": "right",
+  "hold": 1.98
+ },
+ {
+  "_comment": "# REVIEW: She marks the cards on Desk B: a dot on the first card, a cross on each of the others."
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "But my desk is full.",
+  "side": "left",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Five cards, same as ever.",
+  "side": "left",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Full of the wrong cards.",
+  "side": "right",
+  "hold": 0.9
+ },
+ {
+  "action": "wait",
+  "frames": 6,
+  "beat": "s05_end_hold"
+ }
+]

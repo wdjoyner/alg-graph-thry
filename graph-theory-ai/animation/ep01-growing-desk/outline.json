@@ -3,7 +3,8 @@
   "Episode 1 outline, beat level, written to the Animated Mathematics Series Style Guide, version 0.1.  The Fountain script (ep01-growing-desk/script.fountain) will be written from this; each beat becomes a [[beat: id]] note there.",
   "'gist' is a sketch of what is said and shown, not final dialogue.  What is shown and not spoken (action, cards, on-screen text) is in square brackets, so the spoken words can be counted against the scene's length.  'lines' lists the beat's stable line IDs in script.fountain; the checker keeps the two in step.",
   "Every number in a gist is written in digits and claimed against ../facts/facts.json under 'facts' (or 'expected', for a value shown as the expected one).  Run series/check_outline.py after any change.",
-  "plan.md in this folder is generated from this file by series/make_plan.py.  Edit this file, not plan.md."
+  "plan.md in this folder is generated from this file by series/make_plan.py.  Edit this file, not plan.md.",
+  "'hold_frames' (15 fps base frames) is time a beat needs beyond its speech and the gaps of A-7, for picture alone: a deal of cards, a hold on a prediction card, a notebook page to read.  These are first estimates, made December 15, 2026, for series/make_timing.py; the choreography replaces them with the lengths of its cues."
  ],
  "episode": 1,
  "title": "The Desk That Wouldn't Stop Growing",
@@ -128,7 +129,8 @@
       "s01.b02.l02",
       "s01.b02.l03",
       "s01.b02.l04"
-     ]
+     ],
+     "hold_frames": 45
     },
     {
      "id": "s01.b03",
@@ -348,7 +350,8 @@
      "lines": [
       "s04.b01.l01",
       "s04.b01.l02"
-     ]
+     ],
+     "hold_frames": 45
     },
     {
      "id": "s04.b02",
@@ -473,7 +476,8 @@
      ],
      "props": {
       "blue_door": "open"
-     }
+     },
+     "hold_frames": 60
     },
     {
      "id": "s05.b03",
@@ -556,7 +560,8 @@
      "gist": "[Desk A. ADAM swaps cards until the 5 clues lie face up, marking each with a dot as he keeps it: The door code is the sum of 2 numbers. The first number is 7. The second number is 8. The door is blue. The blue door is your goal.] ADAM: 7 plus 8 is 15. And this time I can say why. [He enters 15. Click. The blue door opens again.]",
      "lines": [
       "s06.b01.l01"
-     ]
+     ],
+     "hold_frames": 60
     },
     {
      "id": "s06.b02",
@@ -658,7 +663,8 @@
       "s07.b01.l01b",
       "s07.b01.l02",
       "s07.b01.l03"
-     ]
+     ],
+     "hold_frames": 150
     },
     {
      "id": "s07.b02",
@@ -676,7 +682,8 @@
       "prediction_prompt"
      ],
      "gist": "[Full-frame card, the row of cards gone: On average, which card finishes the puzzle? Would a desk of 10 cards finish it sooner? Hold.] [A second card, held long enough to read: Pause and play. Shuffle 20 cards, 5 of them clues. Turn them over until all 5 clues are on your desk, and note the card you stop on.]",
-     "lines": []
+     "lines": [],
+     "hold_frames": 210
     },
     {
      "id": "s07.b03",
@@ -722,7 +729,8 @@
      "lines": [
       "s07.b03.l01",
       "s07.b03.l02"
-     ]
+     ],
+     "hold_frames": 90
     },
     {
      "id": "s07.b04",
@@ -758,7 +766,8 @@
      "lines": [
       "s07.b04.l01",
       "s07.b04.l02"
-     ]
+     ],
+     "hold_frames": 60
     },
     {
      "id": "s07.b05",
@@ -823,7 +832,8 @@
       "s07.b06.l01",
       "s07.b06.l02",
       "s07.b06.l03"
-     ]
+     ],
+     "hold_frames": 90
     },
     {
      "id": "s07.b07",
@@ -982,7 +992,8 @@
      "gist": "[The notebook, page one. EVE inks over the pencil line. The page lists: Tokens measure pieces of text. The desk is the context window; the library is external memory. Storage, retrieval and reasoning are separate problems. With room for all 5 clues, the last clue comes at card 17.5 on average.] EVE: Room is not reliable use. In ink, now.",
      "lines": [
       "s09.b01.l01"
-     ]
+     ],
+     "hold_frames": 120
     },
     {
      "id": "s09.b02",
@@ -1028,7 +1039,8 @@
       "s09.b03.l01"
      ],
      "lead": "adam",
-     "foil": "eve"
+     "foil": "eve",
+     "hold_frames": 30
     },
     {
      "id": "s09.b04",
