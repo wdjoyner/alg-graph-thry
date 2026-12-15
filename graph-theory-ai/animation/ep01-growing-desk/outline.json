@@ -71,7 +71,7 @@
    "title": "Adam's very small desk",
    "lead": "adam",
    "foil": "eve",
-   "target_seconds": 50,
+   "target_seconds": 36,
    "post": [
     1
    ],
@@ -154,14 +154,14 @@
    "title": "The desk and the library",
    "lead": "eve",
    "foil": "adam",
-   "target_seconds": 39,
+   "target_seconds": 58,
    "post": [
     2
    ],
    "beats": [
     {
      "id": "s02.b01",
-     "purpose": "An AI as a student in a library: education, desk, library",
+     "purpose": "Adam asks why he can't just remember the cards in the box. Eve's blackboard: an AI as a student with three kinds of memory, education, desk and library; for an AI, a card in the box is out of sight until something brings it to the desk",
      "epistemic": "definition",
      "shows": [
       "training",
@@ -180,14 +180,17 @@
       "e01.caveat.analogy"
      ],
      "visual": [
-      "pull_back:library",
-      "three_boxes"
+      "three_boxes:on_a_blackboard",
+      "chalk:five_slots_in_the_desk_box",
+      "chalk:adam_draws_a_librarian"
      ],
-     "gist": "[The camera pulls back: the little desk stands in an enormous library. The labeled boxes Education, Desk and Library appear.] EVE: Picture an AI as a student with 3 kinds of memory. Education, from training. A desk: what it can look at right now, the context window. And a library: files, notes, databases. A picture, not a claim that an AI remembers like we do.",
+     "gist": "ADAM: Can't I just remember the ones in the box? EVE: For an AI, picture a student with 3 kinds of memory. Education, from training. A desk, the context window. And a library. [Adam chalks a librarian.] ADAM: So for the AI, a card in the box is out of sight. EVE: Until something brings it to the desk. It's a picture, not a claim that an AI remembers like we do.",
      "lines": [
-      "s02.b01.l01",
+      "s02.b01.l00",
+      "s02.b01.l01a",
       "s02.b01.l02",
-      "s02.b01.l03"
+      "s02.b01.l02a",
+      "s02.b01.l03a"
      ]
     },
     {
@@ -195,8 +198,10 @@
      "purpose": "A small desk can do well with a big library, if the right books reach the desk",
      "epistemic": "comedy",
      "visual": [
+      "pull_back:library",
       "fetch:shelf_to_desk",
-      "react:adam_eyes_the_box"
+      "react:adam_gapes",
+      "react:adam_eyes_the_box_and_the_chalk_librarian"
      ],
      "gist": "[A book flies from a shelf to the desk.] ADAM: So a small desk is fine, if the right books reach it? EVE: If. [ADAM looks at the box of cards.] ADAM: Then what I really need is a librarian.",
      "lines": [
@@ -212,14 +217,14 @@
    "title": "How big is the desk?",
    "lead": "eve",
    "foil": "adam",
-   "target_seconds": 66,
+   "target_seconds": 82,
    "post": [
     3
    ],
    "beats": [
     {
      "id": "s03.b01",
-     "purpose": "A desk is measured in tokens, and a token is a piece of text",
+     "purpose": "Adam asks how big an AI's desk is; Eve: much bigger, and measured in tokens. In the desk strip she tears a card into tokens",
      "epistemic": "definition",
      "shows": [
       "token"
@@ -228,12 +233,18 @@
       "token"
      ],
      "visual": [
-      "text_to_tokens:one_sentence"
+      "desk_strip:opens",
+      "text_to_tokens:one_card"
      ],
-     "gist": "[EVE opens a novel. A sentence lifts off the page and breaks into pieces: whole words, parts of words, a comma.] EVE: An AI's desk is measured in tokens. A token is a piece of text: a word, part of a word, a comma.",
+     "gist": "ADAM: So how big is an AI's desk? 5 cards? EVE: Much bigger. And it's measured in tokens, not cards. [In the strip she tears the card TOKENIZATION IS FUN into tokens.] EVE: A token is a piece of text: a word, part of a word, a period.",
      "lines": [
-      "s03.b01.l01"
-     ]
+      "s03.b01.l00",
+      "s03.b01.l00a",
+      "s03.b01.l01a"
+     ],
+     "facts": {
+      "e01.cards.desk": "5"
+     }
     },
     {
      "id": "s03.b02",
@@ -248,13 +259,15 @@
       "e01.caveat.rule_of_thumb"
      ],
      "visual": [
-      "text_to_tokens:whole_novel",
-      "equation_build:novel_tokens"
+      "text_to_tokens:whole_novel_into_the_strip",
+      "equation_build:novel_tokens",
+      "desk_strip:pull_back_twice"
      ],
-     "gist": "EVE: Suppose this novel has 100,000 words. A rule of thumb for English: roughly 1.3 tokens a word. That's 130,000 tokens. Real counts vary. [On screen: 100,000 times 1.3 = 130,000.]",
+     "gist": "EVE: Suppose this novel has 100,000 words. A rule of thumb for English: roughly 1.3 tokens a word. That's 130,000 tokens. Real counts vary. [On screen: 100,000 times 1.3 = 130,000.] ADAM: That's not a desk. That's a parking lot.",
      "lines": [
       "s03.b02.l01",
-      "s03.b02.l02"
+      "s03.b02.l02",
+      "s03.b02.l03"
      ]
     },
     {
@@ -276,7 +289,8 @@
       "caught_in": "s03.b04"
      },
      "visual": [
-      "fill_bar:novel_and_a_half",
+      "desk_strip:full_length_labeled_context_window",
+      "fill_desk:novel_and_a_half",
       "equation_build:novels_in_window"
      ],
      "gist": "[A long box labeled Context Window. Token chips pour in; the whole novel fills only part of it.] EVE: Now suppose the AI's context window holds 200,000 tokens. [On screen: 200,000 over 130,000.] About 1.54. A novel and a half fits on its desk. [A second copy pours in behind the first and stops about halfway through.]",
@@ -303,14 +317,14 @@
      "discovery": "adam",
      "visual": [
       "squeeze_in:hatched_overhead",
-      "fill_bar:second_novel_pushed_out",
+      "fill_desk:second_novel_pushed_off",
       "react:eve_fair_point"
      ],
-     "gist": "ADAM: Only if the desk is otherwise empty. Your question needs room. So does the answer. [He pushes a question card, an instruction card and an answer card into the box; part of the second novel is pushed out; the first stays whole.] EVE: Fair. Say they take 20,000 tokens. Then about 1.38 novels fit. [On screen: 180,000 over 130,000.] ADAM: And receiving isn't using.",
+     "gist": "ADAM: Only if the desk is otherwise empty. Your question needs room. So does the answer. [He slides a question card, an instruction card and an answer card onto the near end of the desk; part of the second novel is pushed off the far end; the first stays whole.] EVE: Fair. Say they take 20,000 tokens. Then about 1.38 novels fit. [On screen: 180,000 over 130,000.] ADAM: Still. With a desk that big, the AI has everything in view.",
      "lines": [
       "s03.b04.l01",
       "s03.b04.l02",
-      "s03.b04.l03"
+      "s03.b04.l03a"
      ]
     }
    ]
@@ -320,14 +334,14 @@
    "title": "Two questions",
    "lead": "adam",
    "foil": "eve",
-   "target_seconds": 50,
+   "target_seconds": 52,
    "post": [
     4
    ],
    "beats": [
     {
      "id": "s04.b01",
-     "purpose": "Adam's test: one novel, two questions; it might answer one perfectly and struggle with the other",
+     "purpose": "Eve's test, in the desk strip: one novel, two questions. A spotlight finds the birthday; threads tangle for the chapter summary. Adam reads the result: it might answer one perfectly and struggle with the other",
      "epistemic": "example",
      "shows": [
       "nominal_context",
@@ -339,13 +353,14 @@
      "discovery": "adam",
      "visual": [
       "question_card:A_birthday",
+      "spotlight:one_chip",
       "question_card:B_every_chapter",
-      "split_frame:same_novel_twice",
+      "threads:tangle_across_the_desk",
       "check_cross:check_on_A_question_mark_on_B"
      ],
-     "gist": "ADAM: Here's a test. Give the AI the whole novel and ask 2 questions. [Card A: What is the main character's birthday? Card B: Summarize every chapter, and say how each event shapes the ending. The same novel sits in the same box for both. A check lands on A; a question mark hovers over B.] ADAM: It might get A perfectly and struggle with B. Same novel. Same desk.",
+     "gist": "EVE: In view, yes. Here's a test: give it the whole novel and ask 2 questions. [A spotlight finds the birthday; threads tangle for the summary.] ADAM: It might get A perfectly and struggle with B. Same novel. Same desk.",
      "lines": [
-      "s04.b01.l01",
+      "s04.b01.l01a",
       "s04.b01.l02"
      ],
      "hold_frames": 45
@@ -368,7 +383,7 @@
      ],
      "discovery": "eve",
      "visual": [
-      "equation_build:ruler_along_the_desk",
+      "desk_strip:ruler_along_the_desk",
       "highlight:part_of_the_desk_in_use"
      ],
      "gist": "EVE: So we need 2 measurements. Nominal context length: how many tokens fit on the desk. Effective context length: how much the AI can use reliably for a particular task. ADAM: So that isn't one number. EVE: No. It depends on the task, the model, the arrangement and the accuracy we need.",
@@ -410,7 +425,7 @@
    "title": "Right number, wrong reason",
    "lead": "adam",
    "foil": "eve",
-   "target_seconds": 42,
+   "target_seconds": 56,
    "post": [
     5
    ],
@@ -433,7 +448,7 @@
      },
      "visual": [
       "card_flip",
-      "card_place",
+      "card_place:in_sync_with_the_strip",
       "card_swap:clue_back_to_box"
      ],
      "gist": "EVE: 5 of the 20 cards are clues. The other 15 are distractions: shapes, animals, clocks, games. [ADAM turns cards over. One reads: The door code is the sum of 2 numbers. He nods, turns over more, and to make room he drops that card back in the box.]",
@@ -461,7 +476,7 @@
       "caught_in": "s05.b03"
      },
      "visual": [
-      "desk_slots:5",
+      "desk_strip:desk_B",
       "point_at:card_7_then_spider",
       "equation_build:7_plus_8_legs",
       "door:opens"
@@ -478,7 +493,7 @@
     },
     {
      "id": "s05.b03",
-     "purpose": "Eve: would you trust that method on another door? With an ant, the same method gives 13 and the lock buzzes",
+     "purpose": "Eve: would you trust that method on another door? With an ant, the same method gives 13 and the lock buzzes. And Adam knew to add only from a card that is no longer on his desk: for an AI, out of sight",
      "lead": "eve",
      "foil": "adam",
      "epistemic": "refutation",
@@ -501,15 +516,20 @@
       "card_swap:spider_for_ant",
       "equation_build:7_plus_6",
       "door:refuses",
+      "react:adam_looks_at_the_box",
       "card_mark:one_dot_four_crosses"
      ],
-     "gist": "EVE: Right number. Would you trust your method on another door? ADAM: Depends. Are there spiders? [EVE shuts the door and swaps the spider card for one that reads: An ant has 6 legs.] EVE: Same method. ADAM: 7 plus 6... 13. [On screen: 7 + 6 = 13. He enters 13. The lock buzzes.] EVE: So your 15 was the right number for the wrong reason. [She marks Desk B: a dot on the first card, a cross on each of the others.] ADAM: But my desk is full. 5 cards, same as ever. EVE: Full of the wrong cards.",
+     "gist": "EVE: Right number. Would you trust your method on another door? ADAM: Depends. Are there spiders? [EVE shuts the door and swaps the spider card for one that reads: An ant has 6 legs.] EVE: Same method. ADAM: 7 plus 6... 13. [On screen: 7 + 6 = 13. He enters 13. The lock buzzes.] EVE: So your 15 was the right number for the wrong reason. [She marks Desk B: a dot on the first card, a cross on each of the others.] ADAM: But my desk is full. 5 cards, same as ever. EVE: Full of the wrong cards. ADAM: I added because the code's a sum. EVE: Says who? ADAM: A card. It's... in the box. EVE: Off your desk. For an AI, out of sight.",
      "lines": [
       "s05.b03.l01",
       "s05.b03.l01a",
       "s05.b03.l01b",
       "s05.b03.l01c",
       "s05.b03.l02a",
+      "s05.b03.l02b",
+      "s05.b03.l02c",
+      "s05.b03.l02d",
+      "s05.b03.l02e",
       "s05.b03.l03",
       "s05.b03.l04"
      ],
@@ -1096,6 +1116,7 @@
   "'The mathematics of' for Episode 1 (December 15, 2026): Vaswani et al., attention.",
   "Continuity (December 15, 2026): Episode 2 opens where the end-credits gag leaves the desk, extended to hold 90 books. Episode 2's outline records the gag's growth (continuity.json).",
   "Running time (December 15, 2026): Episode 1's ceiling is raised from 9:00 to 9:30 (series.json), to make room for the revisions of ChatGPT's referee report. Draft 2 runs 9:23. Episodes 2 to 12 keep 9:00.",
-  "Scene 1 cuts (editor, December 15, 2026): the furniture exchange in s01.b02 ('Is this a mathematics problem or a furniture problem?' 'Both.') is dropped, and in s01.b03 Adam's 'So today, a bigger desk', the action 'Eve taps the stack of cards' and Eve's 'I want to find out if holding more means using it well' are dropped. Adam's episode goal is first spoken in s07.b05; Eve's overall goal is shown, not said. The line IDs s01.b02.l03 and s01.b02.l04 are retired, not reused."
+  "Scene 1 cuts (editor, December 15, 2026): the furniture exchange in s01.b02 ('Is this a mathematics problem or a furniture problem?' 'Both.') is dropped, and in s01.b03 Adam's 'So today, a bigger desk', the action 'Eve taps the stack of cards' and Eve's 'I want to find out if holding more means using it well' are dropped. Adam's episode goal is first spoken in s07.b05; Eve's overall goal is shown, not said. The line IDs s01.b02.l03 and s01.b02.l04 are retired, not reused.",
+  "Draft 3 of Scenes 2 to 5 (editor, December 15, 2026): the setup is motivated by Adam's questions and shown on diagrams. Scene 2 opens on 'Can't I just remember the ones in the box?' and Eve draws the three kinds of memory on a blackboard, where Adam chalks the librarian he asks for at the end. Scenes 3 and 4 play in the desk strip (PAM's fixed-tile window): a card torn into tokens, a novel's tokens on a desk that stretches out of sight, a spotlight for the birthday and tangled threads for the chapter summary. Adam ends Scene 3 sure that a big desk has everything in view, and Eve's two-question test answers him. Scene 5 closes the hole the post leaves: Adam knew to add only from a card he put back in the box, so for an AI it was out of sight. Retired line IDs: s02.b01.l01, s02.b01.l03, s03.b01.l01, s03.b04.l03, s04.b01.l01. Scene targets set from the spoken words at the checker's 1.7 words a second: s01 36 (was 50), s02 58 (39), s03 82 (66), s04 52 (50), s05 56 (42). With the titles and credits they add up to 600 s, over the 570 s ceiling (E-1 flag, for the editor); the voiced episode measures 7:33."
  ]
 }

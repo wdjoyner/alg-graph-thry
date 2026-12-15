@@ -47,7 +47,7 @@
   "pose": "standing_front"
  },
  {
-  "_comment": "# CUE s04.b01 (1 step): Adam takes the novel from the box and holds it up."
+  "_comment": "# CUE s04.b01 (1 step): Two-shot, the desk strip below."
  },
  {
   "action": "wait",
@@ -55,22 +55,40 @@
  },
  {
   "action": "say",
-  "who": "adam",
-  "text": "Here's a test. Give the AI the whole novel and ask two questions.",
-  "side": "left",
-  "frames": 56,
-  "sfx": "../build/ep01/audio/s04.b01.l01.wav",
+  "who": "eve",
+  "text": "In view, yes. Here's a test: give it the whole novel and ask two questions.",
+  "side": "right",
+  "frames": 59,
+  "sfx": "../build/ep01/audio/s04.b01.l01a.wav",
   "sfx_trigger": "start"
  },
  {
-  "_comment": "# REVIEW: Split frame: the same novel in the same box, twice. Over the left, card A: WHAT IS THE MAIN CHARACTER'S BIRTHDAY? Over the right, card B: SUMMARIZE EVERY CHAPTER, AND SAY HOW EACH EVENT SHAPES THE ENDING."
+  "_comment": "# REVIEW: In the strip, the whole novel lies across the giant desk. Card A drops at the near end: WHAT IS THE MAIN CHARACTER'S BIRTHDAY? A spotlight sweeps the desk and stops on one chip. A check lands on card A."
  },
  {
-  "_comment": "# REVIEW: A check lands on card A. A question mark hovers over card B."
+  "_hint": "PATCH NEEDED — from: \"In the strip, card B drops beside it: SUMMARIZE EVERY CHAPTER, AND SAY HOW EACH EVENT SHAPES THE ENDING. Threads run from chip to chip across the whole desk, crossing and tangling into a knot. A question mark hovers over card B.\"\n     Replace the walk_to below with:\n     {\"action\": \"parallel\", \"rt_per_kf\": 0.12, \"do\": [\n       {\"who\": \"eve\", \"action\": \"run_to\", \"x\": 0.0},\n       {\"who\": \"other_character\", \"action\": \"run_to\", \"x\": -0.0}\n     ]}\n     Set x to the destination world x coordinate.\n     Add turns: {\"action\": \"turn\", \"who\": \"eve\", \"pose\": \"standing_side\"} before and {\"pose\": \"standing_front\"} after."
+ },
+ {
+  "action": "turn",
+  "who": "eve",
+  "pose": "standing_side"
+ },
+ {
+  "action": "run_to",
+  "who": "eve",
+  "x": 2.6
+ },
+ {
+  "action": "turn",
+  "who": "eve",
+  "pose": "standing_front"
+ },
+ {
+  "_comment": "# REVIEW: In the strip, card B drops beside it: SUMMARIZE EVERY CHAPTER, AND SAY HOW EACH EVENT SHAPES THE ENDING. Threads run from chip to chip across the whole desk, crossing and tangling into a knot. A question mark hovers over card B."
  },
  {
   "action": "wait",
-  "frames": 4
+  "frames": 5
  },
  {
   "action": "say",
@@ -82,7 +100,7 @@
   "sfx_trigger": "start"
  },
  {
-  "_comment": "# CUE s04.b02 (1 step): Back to the two-shot. Eve lays a ruler along the desk."
+  "_comment": "# CUE s04.b02 (1 step): In the strip, Eve lays a ruler along the desk."
  },
  {
   "action": "wait",
@@ -102,7 +120,7 @@
   "sfx_trigger": "start"
  },
  {
-  "_comment": "# REVIEW: Part of the desk lights up; the rest stays dim."
+  "_comment": "# REVIEW: In the strip, part of the desk lights up; the rest stays dim."
  },
  {
   "action": "wait",
@@ -152,7 +170,7 @@
  },
  {
   "action": "wait",
-  "frames": 30
+  "frames": 15
  },
  {
   "action": "say",

@@ -47,7 +47,7 @@
   "pose": "standing_front"
  },
  {
-  "_comment": "# CUE s03.b01 (1 step): Eve opens a novel. A sentence lifts off the page and breaks into pieces:"
+  "_comment": "# CUE s03.b01 (1 step): Two-shot at the desk."
  },
  {
   "action": "wait",
@@ -55,15 +55,44 @@
  },
  {
   "action": "say",
-  "who": "eve",
-  "text": "An AI's desk is measured in tokens. A token is a piece of text: a word, part of a word, a comma.",
-  "side": "right",
-  "frames": 90,
-  "sfx": "../build/ep01/audio/s03.b01.l01.wav",
+  "who": "adam",
+  "text": "So how big is an AI's desk? Five cards?",
+  "side": "left",
+  "frames": 42,
+  "sfx": "../build/ep01/audio/s03.b01.l00.wav",
   "sfx_trigger": "start"
  },
  {
-  "_comment": "# CUE s03.b02 (1 step): The whole novel crumbles into a stream of token chips."
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Much bigger. And it's measured in tokens, not cards.",
+  "side": "right",
+  "frames": 44,
+  "sfx": "../build/ep01/audio/s03.b01.l00a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# REVIEW: The desk strip opens along the foot of the frame: Adam's desk seen from above, its five slots. Eve lays a fresh card in a slot: TOKENIZATION IS FUN. She tears it into pieces: TOKEN, IZATION, IS, FUN, and the period."
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "A token is a piece of text: a word, part of a word, a period.",
+  "side": "right",
+  "frames": 54,
+  "sfx": "../build/ep01/audio/s03.b01.l01a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s03.b02 (1 step): Eve opens a novel. It crumbles into a stream of token chips that pours o"
  },
  {
   "action": "wait",
@@ -99,7 +128,23 @@
   "sfx_trigger": "start"
  },
  {
-  "_comment": "# CUE s03.b03 (1 step): A long transparent box labeled CONTEXT WINDOW. The token chips pour into"
+  "_comment": "# REVIEW: In the strip, the chips keep coming. The strip's camera pulls back to hold them, and back again, until Adam's five slots are a speck in one corner."
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "That's not a desk. That's a parking lot.",
+  "side": "left",
+  "frames": 32,
+  "sfx": "../build/ep01/audio/s03.b02.l03.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s03.b03 (1 step): In the strip, the desk stretches out to its full length, CONTEXT WINDOW "
  },
  {
   "action": "wait",
@@ -135,7 +180,7 @@
   "sfx_trigger": "start"
  },
  {
-  "_comment": "# REVIEW: A second copy of the novel pours in behind the first and stops about halfway through, at the far end of the box."
+  "_comment": "# REVIEW: In the strip, a second novel's chips pour in behind the first and stop about halfway through, at the far end of the desk."
  },
  {
   "_comment": "# CUE s03.b04 (2 steps): Only if the desk is otherwise empty. Your question needs room. So does t"
@@ -154,7 +199,7 @@
   "frames": 15
  },
  {
-  "_hint": "PATCH NEEDED — from: \"He pushes a question card, an instruction card and an answer card into the box. A hatched band opens for them, and part of the second novel is pushed out of the far end. The first novel stays whole.\"\n     Replace the walk_to below with:\n     {\"action\": \"parallel\", \"rt_per_kf\": 0.22, \"do\": [\n       {\"who\": \"adam\", \"action\": \"walk_to\", \"x\": 0.0},\n       {\"who\": \"other_character\", \"action\": \"walk_to\", \"x\": -0.0}\n     ]}\n     Set x to the destination world x coordinate.\n     Add turns: {\"action\": \"turn\", \"who\": \"adam\", \"pose\": \"standing_side\"} before and {\"pose\": \"standing_front\"} after."
+  "_hint": "PATCH NEEDED — from: \"In the strip, Adam slides a question card, an instruction card and an answer card onto the near end of the desk. A hatched band opens for them, and part of the second novel is pushed off the far end. The first novel stays whole.\"\n     Replace the walk_to below with:\n     {\"action\": \"parallel\", \"rt_per_kf\": 0.22, \"do\": [\n       {\"who\": \"adam\", \"action\": \"walk_to\", \"x\": 0.0},\n       {\"who\": \"other_character\", \"action\": \"walk_to\", \"x\": -0.0}\n     ]}\n     Set x to the destination world x coordinate.\n     Add turns: {\"action\": \"turn\", \"who\": \"adam\", \"pose\": \"standing_side\"} before and {\"pose\": \"standing_front\"} after."
  },
  {
   "action": "turn",
@@ -172,7 +217,7 @@
   "pose": "standing_front"
  },
  {
-  "_comment": "# REVIEW: He pushes a question card, an instruction card and an answer card into the box. A hatched band opens for them, and part of the second novel is pushed out of the far end. The first novel stays whole."
+  "_comment": "# REVIEW: In the strip, Adam slides a question card, an instruction card and an answer card onto the near end of the desk. A hatched band opens for them, and part of the second novel is pushed off the far end. The first novel stays whole."
  },
  {
   "action": "wait",
@@ -197,10 +242,10 @@
  {
   "action": "say",
   "who": "adam",
-  "text": "And receiving isn't using.",
+  "text": "Still. With a desk that big, the AI has everything in view.",
   "side": "left",
-  "frames": 21,
-  "sfx": "../build/ep01/audio/s03.b04.l03.wav",
+  "frames": 52,
+  "sfx": "../build/ep01/audio/s03.b04.l03a.wav",
   "sfx_trigger": "start"
  },
  {
