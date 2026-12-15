@@ -1,0 +1,325 @@
+{
+ "_about": [
+  "Series bible in machine-readable form: episodes, the shared vocabulary of the outlines, and the threads that run between episodes.",
+  "check_outline.py reads this file, cast.json, continuity.json and ../facts/, then checks every outline listed here.",
+  "Proposed by Claude on December 15, 2026 with the Episode 1 outline.  Nothing here is approved until the editor says so (style guide G-2).",
+  "An episode gets 'outline', 'lead' and 'takeaway' when it is outlined.  Leads should alternate (E-5) unless an episode's central discovery belongs to the other character."
+ ],
+ "series_title": "Clocks, Graphs, and Pebbles",
+ "tagline": "The Mathematics of AI Memory",
+ "style_guide": "writing-guides, animation/animation-style-guide.md, version 0.1",
+ "source": {
+  "folder": "../../blog-posts",
+  "title": "Clocks, Graphs, and Pebbles: The Mathematics of AI Memory (twelve posts on yetanothermathblog.com)",
+  "facts": "../facts/facts.json",
+  "_comment": "Outlines cite a post by section number.  Every number comes from the fact ledger, which blog-posts/scripts/export_facts.py writes."
+ },
+ "episodes": [
+  {
+   "number": 1,
+   "title": "The Desk That Wouldn't Stop Growing",
+   "post": {
+    "part": 1,
+    "title": "How Big Is an AI's Memory?",
+    "file": "../../blog-posts/part01-how-big-is-an-ai-memory.md"
+   },
+   "runtime_seconds": [
+    420,
+    540
+   ],
+   "outline": "ep01-growing-desk/outline.json",
+   "lead": "adam",
+   "takeaway": "A bigger desk gives an AI more room for information, not better use of it: in the five-card puzzle the last clue turns up at card 17.5 on average, whatever the size of the desk.",
+   "subtitle_picture": "Adam's desk with its five card slots, the stack of twenty cards beside it"
+  },
+  {
+   "number": 2,
+   "title": "The Haystack That Ate Adam's Desk",
+   "post": {
+    "part": 2,
+    "title": "Why AI Has Trouble Finding a Needle in a Haystack"
+   },
+   "runtime_seconds": [
+    420,
+    540
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Shaking Hands with Yourself",
+   "post": {
+    "part": 3,
+    "title": "The Square That Makes AI Expensive"
+   },
+   "runtime_seconds": [
+    420,
+    540
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Three Clocks and a Dog",
+   "post": {
+    "part": 4,
+    "title": "How an AI Tells Where It Is"
+   },
+   "runtime_seconds": [
+    420,
+    540
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Socks, Drawers and Clocks",
+   "post": {
+    "part": 5,
+    "title": "When Clocks Get Confused"
+   },
+   "runtime_seconds": [
+    420,
+    540
+   ]
+  },
+  {
+   "number": 6,
+   "title": "Cicadas and Clock Bands",
+   "post": {
+    "part": 6,
+    "title": "Can Mathematicians Build Better Clocks for AI?"
+   },
+   "runtime_seconds": [
+    420,
+    540
+   ]
+  },
+  {
+   "number": 7,
+   "title": "Fewer Lines, More Hops",
+   "post": {
+    "part": 7,
+    "title": "What Graph Theory Can Teach Us About AI Memory"
+   },
+   "runtime_seconds": [
+    420,
+    540
+   ]
+  },
+  {
+   "number": 8,
+   "title": "The Card in Adam's Pocket",
+   "post": {
+    "part": 8,
+    "title": "Remember Less, Know Just as Much?"
+   },
+   "runtime_seconds": [
+    420,
+    540
+   ]
+  },
+  {
+   "number": 9,
+   "title": "The Coaster and the Secret Digits",
+   "post": {
+    "part": 9,
+    "title": "A Long Journey with a Short Memory"
+   },
+   "runtime_seconds": [
+    420,
+    540
+   ]
+  },
+  {
+   "number": 10,
+   "title": "Pebbler and Inspector",
+   "post": {
+    "part": 10,
+    "title": "Pebble Trouble: A Game About How AI Thinks"
+   },
+   "runtime_seconds": [
+    420,
+    540
+   ]
+  },
+  {
+   "number": 11,
+   "title": "Same Dice, Different Fates",
+   "post": {
+    "part": 11,
+    "title": "When AI Gets Things Wrong"
+   },
+   "runtime_seconds": [
+    420,
+    540
+   ]
+  },
+  {
+   "number": 12,
+   "title": "The Long Road Home",
+   "post": {
+    "part": 12,
+    "title": "How Far Can AI Reason Reliably?"
+   },
+   "runtime_seconds": [
+    420,
+    540
+   ]
+  }
+ ],
+ "cards": {
+  "title_card": {
+   "_comment": "Scene s00 of every episode: the PAM presenter card, the series main title, then that episode's subtitle over a picture of its own (E-6).  Text comes from this file, never from an outline (G-4).  The titles screenplay is still to be written.",
+   "presenter": {
+    "source": "pam/library/title_cards/pose_and_motion",
+    "full_seconds": 8,
+    "short_seconds": 4,
+    "_comment": "The full opening for a premiere (Episode 1), the short one for returning episodes."
+   },
+   "main_title_seconds": 8,
+   "subtitle_seconds": 6,
+   "screenplay": "titles/outline.json (to be written)",
+   "spoken": false
+  },
+  "end_credits": {
+   "_comment": "Scene s99 of every episode: end credits in the order of rule R-1, then a tail card: 'next_time' for Episodes 1 to 11, 'finale' for Episode 12.",
+   "text": "credits.json (to be written; needs the editor's decision on authorship, R-2)",
+   "screenplay": "end_credits/outline.json (to be written)"
+  }
+ },
+ "epistemic": {
+  "_comment": "What a beat claims to do (M-7).  Only proof and exhaustive_check may carry 'establishes' (M-8).  A conjecture is settled by a proof, an exhaustive_check or a refutation (M-4).",
+  "values": [
+   "card",
+   "recap",
+   "observation",
+   "experiment",
+   "conjecture",
+   "refutation",
+   "definition",
+   "example",
+   "computation",
+   "exhaustive_check",
+   "proof",
+   "comedy"
+  ]
+ },
+ "palette": {
+  "_comment": "V-5 and V-6: each color has one meaning, and a second cue repeats it.",
+  "ink_green": {
+   "rgb": [
+    40,
+    125,
+    90
+   ],
+   "means": "important or correct",
+   "second_cue": "a dot on a useful card; a check mark"
+  },
+  "ink_blue": {
+   "rgb": [
+    55,
+    95,
+    155
+   ],
+   "means": "structure: brackets, rulers, boxes, the staircase",
+   "second_cue": "a label on every bracket and box"
+  },
+  "ink_orange": {
+   "rgb": [
+    190,
+    105,
+    40
+   ],
+   "means": "a warning or a mistake",
+   "second_cue": "an arrow or a question mark"
+  },
+  "gray": {
+   "rgb": [
+    128,
+    128,
+    128
+   ],
+   "means": "distraction",
+   "second_cue": "a cross on a distraction card; hatching for space taken by overhead"
+  }
+ },
+ "visual_verbs": {
+  "_comment": "Each 'visual' entry is verb or verb:argument.  These become cue types in each episode's cues.json.",
+  "title_card": "Presenter card, series main title and episode subtitle",
+  "credits_roll": "End credits from credits.json",
+  "prediction_prompt": "A full-frame question to the viewer, away from the diagram it asks about, with a pause",
+  "card_carry": "A character carries a stack or a box of index cards",
+  "card_place": "A card goes face up into a desk slot",
+  "card_swap": "A desk card and a card from the box (or two named cards) trade places",
+  "card_flip": "A card turns over",
+  "card_mark": "A turned-over card gets its mark: a dot (useful) or a cross (distraction)",
+  "desk_slots": "The desk shows its card slots; the argument is the capacity",
+  "desk_grow": "The desk extends to a new capacity",
+  "pull_back": "The camera pulls back to show more of the room",
+  "three_boxes": "Education, desk and library as three labeled boxes",
+  "fetch": "A book flies from a library shelf to the desk",
+  "text_to_tokens": "Printed text breaks into token chips",
+  "fill_bar": "Token chips fill the bar labeled Context Window",
+  "squeeze_in": "Hatched overhead (question, instructions, answer) takes room in the bar",
+  "question_card": "A question appears on a large card",
+  "check_cross": "A check, a cross or a question mark lands on something",
+  "notebook_write": "A line is written in the shared notebook, in pencil or in ink",
+  "door": "The blue door and its lock: shut, refusing, or opening",
+  "equation_build": "A calculation builds up from its parts",
+  "split_frame": "Two set-ups side by side at the same scale",
+  "deal_row": "Cards are turned over from the pile into a numbered row",
+  "gap_brackets": "Brackets mark the gaps between useful cards, each labeled with its size",
+  "running_mean": "A counter and a line show the average of the recorded replays so far",
+  "reference_line": "A dashed line labeled 'expected', drawn apart from anything observed",
+  "staircase": "A staircase of unit squares, one for each comparison",
+  "ratio_meter": "A dial showing the ratio of two neighboring counts",
+  "highlight": "Mark a set of objects (always with a shape or label as well as a color)",
+  "react": "A character reaction (surprised, smug, puzzled, ...)",
+  "point_at": "A character points at an object on screen",
+  "walk": "A character walks to another part of the set"
+ },
+ "threads": {
+  "_comment": "Plants and payoffs (T-1).  'plant' and 'payoff' are episode numbers; the beats are marked in the outlines with 'plants' and 'pays'.  A payoff in an episode not yet outlined is reported as pending.",
+  "pencil_to_ink": {
+   "about": "Eve writes 'room is not reliable use' in pencil; it is inked once the puzzle has shown it",
+   "plant": 1,
+   "payoff": 1
+  },
+  "growing_desk": {
+   "about": "Each time Adam asks for more memory his desk grows.  The five-card desk of Episode 1 returns in the last scene of Episode 12 (T-4).",
+   "plant": 1,
+   "payoff": 12
+  },
+  "needle": {
+   "about": "The notebook's open question: how can an AI pick out the important information among thousands of distractions?",
+   "plant": 1,
+   "payoff": 2
+  },
+  "sum_formula": {
+   "about": "Eve's challenge: find a formula for 1 + 2 + ... + n.  Answered by the staircase-doubling proof of Episode 3, which also settles why the doubling ratios approach 4.",
+   "plant": 1,
+   "payoff": 3,
+   "if_cut": "The plant is in Episode 1's optional scene.  If that scene is cut, Episode 3 has to pose the sum itself."
+  }
+ },
+ "concepts": {
+  "_comment": "Ideas the films show and name.  check_outline.py enforces 'show it before you name it' (M-1): a concept may be named only in or after a beat that shows it.",
+  "desk_limit": "Adam's desk holds only so many cards at a time; the rest wait in the box",
+  "training": "What an AI learned before the conversation: a table of numbers that reading does not change",
+  "context_window": "What an AI can look at right now: the desk",
+  "external_memory": "Files, notes and databases the AI can fetch from: the library",
+  "token": "A piece of text: a word, part of a word, or a punctuation mark",
+  "room_for_information": "How much an AI can receive at once",
+  "nominal_context": "Nominal context length: how many tokens an AI can accept",
+  "effective_context": "Effective context length: how much of its input an AI can use reliably for a particular task",
+  "distraction": "A card that has nothing to do with the puzzle",
+  "right_answer_wrong_reason": "A correct result reached from irrelevant information",
+  "storage": "Keeping information somewhere",
+  "retrieval": "Finding the relevant information when it is needed",
+  "reasoning": "Using the information correctly",
+  "last_useful_card": "The turn on which the last of the useful cards appears; the puzzle can be finished then and not before",
+  "experiment_vs_proof": "A few games are an experiment; a calculation over all shuffles is a proof",
+  "gaps": "The runs of distraction cards before, between and after the useful cards",
+  "average": "The mean over many shuffles",
+  "comparison": "One token compared with itself or with an earlier token",
+  "quadratic_growth": "Doubling the input roughly quadruples the work"
+ }
+}

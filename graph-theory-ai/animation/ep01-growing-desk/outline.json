@@ -1,0 +1,1004 @@
+{
+ "_about": [
+  "Episode 1 outline, beat level, written to the Animated Mathematics Series Style Guide, version 0.1.  The Fountain script (ep01-growing-desk/script.fountain) will be written from this; each beat becomes a [[beat: id]] note there.",
+  "'gist' is a sketch of what is said and shown, not final dialogue.  What is shown and not spoken (action, cards, on-screen text) is in square brackets, so the spoken words can be counted against the scene's length.  'lines' fills with stable line IDs once the script exists.",
+  "Every number in a gist is written in digits and claimed against ../facts/facts.json under 'facts' (or 'expected', for a value shown as the expected one).  Run series/check_outline.py after any change.",
+  "plan.md in this folder is generated from this file by series/make_plan.py.  Edit this file, not plan.md."
+ ],
+ "episode": 1,
+ "title": "The Desk That Wouldn't Stop Growing",
+ "status": "proposed by Claude, December 15, 2026; not yet reviewed by the editor or refereed by a second collaborator (W-4)",
+ "lead": "adam",
+ "source": {
+  "post": "../../blog-posts/part01-how-big-is-an-ai-memory.md",
+  "notes": "../../blog-posts/part01-production-notes.md"
+ },
+ "uses": [
+  "pam",
+  "manim_inserts"
+ ],
+ "learning_goals": [
+  "token",
+  "context_window",
+  "nominal_context",
+  "effective_context",
+  "storage",
+  "retrieval",
+  "reasoning",
+  "last_useful_card",
+  "experiment_vs_proof"
+ ],
+ "invariants": [
+  {
+   "prop": "desk.capacity",
+   "equals": 5,
+   "from": "s01.b01",
+   "until": "s07.b05",
+   "why": "The desk holds five cards until Adam asks for ten.  Desk A and Desk B must look equally full."
+  },
+  {
+   "rule": "In s07.b06 replay 1 is dealt in the same order as in s07.b01, and the clues occupy five slots of the ten."
+  },
+  {
+   "rule": "In s08.b03 every staircase is drawn with squares of the same size, so that the areas can be compared."
+  }
+ ],
+ "editor_decisions": [
+  "Length. With Scene 8 the scenes add up to 9:25, over the 9:00 limit; without it, 8:35. The scene lengths allow 1.7 spoken words a second, the pace measured in the kitten series' Episode 1. Choose one: cut Scene 8 (Episode 3 is about this very sum and can pose it itself), keep it and accept about 9:25, or trim elsewhere. I would cut it, and let the desk go on doubling without a word under the end credits, so that the title's joke is still paid off.",
+  "Lead. Adam is proposed as the lead of Episode 1: it is his desk, and the central discovery, that the shuffle and not the desk decides when the puzzle is finished, is his. Eve would then lead Episode 2.",
+  "The pencil line. Eve writes the notebook line in pencil (s04.b03), the two desks confirm it for the puzzle (s06.b02), and it is inked at the end (s09.b01). This is a device of the film. The post states the line outright after Section 4. The film makes no claim the post does not.",
+  "Two guesses. Adam's 'always right at the end' (s07.b03) and Eve's 'closer and closer to 4, I'd guess' (s08.b04) are worded as guesses so that rule M-4 applies to them. In the post the first is not said and the second is stated flatly.",
+  "The recorded run. Python's Mersenne Twister with seed 2027, the seed of the design document's sketch. Its first game ends on the last card, which the film uses (M-16). The editor may choose another seed; once chosen, the record is never edited.",
+  "The ant. A card reading 'An ant has 6 legs' is shown. The post gives only the resulting 13.",
+  "Left out of the film: the post's remark that reading a document does not change what the AI learned in training, the word 'tokenization', the three-quarters-of-a-word form of the rule of thumb, and the money and storage costs of Section 7.",
+  "For the series: who is credited as author (R-2), the voices (am_adam and af_nova are the candidates), the character designs, and a theme tune (A-9)."
+ ],
+ "scenes": [
+  {
+   "id": "s00",
+   "kind": "title_card",
+   "_comment": "Presenter card (the full opening: this is the premiere), series main title, then the subtitle over Adam's five-slot desk.",
+   "presenter": "full",
+   "main_title": "full",
+   "subtitle": "sub.ep01",
+   "epistemic": "card",
+   "target_seconds": 22
+  },
+  {
+   "id": "s01",
+   "title": "Adam's very small desk",
+   "lead": "adam",
+   "foil": "eve",
+   "target_seconds": 40,
+   "post": [
+    1
+   ],
+   "beats": [
+    {
+     "id": "s01.b01",
+     "purpose": "Eve arrives with twenty cards; both names are heard",
+     "epistemic": "comedy",
+     "facts": {
+      "e01.cards.total": "20"
+     },
+     "props": {
+      "card_box": "beside the desk"
+     },
+     "names_spoken": [
+      "adam",
+      "eve"
+     ],
+     "visual": [
+      "card_carry:stack_of_20",
+      "react:adam_looks_up",
+      "door:shut"
+     ],
+     "gist": "[ADAM is bent over a puzzle box at a small desk. EVE comes in with a tall stack of index cards.] EVE: Adam! ADAM: Eve. What's all that? EVE: 20 index cards. Everything you need to open the blue door is in here somewhere.",
+     "lines": []
+    },
+    {
+     "id": "s01.b02",
+     "purpose": "The desk holds five cards at a time; the rest wait in the box",
+     "epistemic": "definition",
+     "shows": [
+      "desk_limit"
+     ],
+     "names": [
+      "desk_limit"
+     ],
+     "facts": {
+      "e01.cards.desk": "5"
+     },
+     "plants": [
+      "growing_desk"
+     ],
+     "visual": [
+      "desk_slots:5",
+      "card_place",
+      "card_swap:demo"
+     ],
+     "gist": "[ADAM lays cards face up on the desk. The next one has nowhere to go.] ADAM: There's only room for 5. EVE: Exactly. Swap a card for one in the box whenever you like. Never more than 5 at once. ADAM: Is this a mathematics problem or a furniture problem? EVE: Both.",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "title": "The desk and the library",
+   "lead": "eve",
+   "foil": "adam",
+   "target_seconds": 45,
+   "post": [
+    2
+   ],
+   "beats": [
+    {
+     "id": "s02.b01",
+     "purpose": "An AI as a student in a library: education, desk, library",
+     "epistemic": "definition",
+     "shows": [
+      "training",
+      "context_window",
+      "external_memory"
+     ],
+     "names": [
+      "training",
+      "context_window",
+      "external_memory"
+     ],
+     "facts": {
+      "e01.memory.kinds": "3"
+     },
+     "caveats": [
+      "e01.caveat.analogy"
+     ],
+     "visual": [
+      "pull_back:library",
+      "three_boxes"
+     ],
+     "gist": "[The camera pulls back: the little desk stands in an enormous library. The labeled boxes Education, Desk and Library appear.] EVE: Picture an AI as a student in a library, with 3 kinds of memory. Its education, from training. Its desk: what it can look at right now, called the context window. And the library: files, notes, databases. It's a picture, not a claim that an AI remembers the way we do.",
+     "lines": []
+    },
+    {
+     "id": "s02.b02",
+     "purpose": "A small desk can do well with a big library, if the right books reach the desk",
+     "epistemic": "comedy",
+     "visual": [
+      "fetch:shelf_to_desk",
+      "react:adam_eyes_the_box"
+     ],
+     "gist": "[A book flies from a shelf to the desk.] ADAM: So a small desk is fine, if the right books reach it? EVE: If. [ADAM looks at the box of cards.] ADAM: Then what I really need is a librarian.",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "title": "How big is the desk?",
+   "lead": "eve",
+   "foil": "adam",
+   "target_seconds": 65,
+   "post": [
+    3
+   ],
+   "beats": [
+    {
+     "id": "s03.b01",
+     "purpose": "A desk is measured in tokens, and a token is a piece of text",
+     "epistemic": "definition",
+     "shows": [
+      "token"
+     ],
+     "names": [
+      "token"
+     ],
+     "visual": [
+      "text_to_tokens:one_sentence"
+     ],
+     "gist": "[EVE opens a novel. A sentence lifts off the page and breaks into pieces: whole words, parts of words, a comma.] EVE: An AI's desk is measured in tokens. A token is a piece of text: a word, part of a word, a comma.",
+     "lines": []
+    },
+    {
+     "id": "s03.b02",
+     "purpose": "A novel of 100,000 words is about 130,000 tokens",
+     "epistemic": "computation",
+     "facts": {
+      "e01.tokens.novel_words": "100,000",
+      "e01.tokens.per_word": "1.3",
+      "e01.tokens.novel_tokens": "130,000"
+     },
+     "caveats": [
+      "e01.caveat.rule_of_thumb"
+     ],
+     "visual": [
+      "text_to_tokens:whole_novel",
+      "equation_build:novel_tokens"
+     ],
+     "gist": "EVE: Suppose this novel has 100,000 words. A rule of thumb for English is roughly 1.3 tokens a word, so that's 130,000 tokens. Real counts vary. [On screen: 100,000 times 1.3 = 130,000.]",
+     "lines": []
+    },
+    {
+     "id": "s03.b03",
+     "purpose": "Eve: a novel and a half fits in a 200,000-token window",
+     "epistemic": "computation",
+     "shows": [
+      "room_for_information"
+     ],
+     "facts": {
+      "e01.window.size": "200,000",
+      "e01.tokens.novel_tokens": "130,000",
+      "e01.window.novels_empty": "1.54"
+     },
+     "mistake": {
+      "by": "eve",
+      "what": "She fills the whole window with the novel, forgetting that the question, the instructions and the answer need room too",
+      "caught_by": "adam",
+      "caught_in": "s03.b04"
+     },
+     "visual": [
+      "fill_bar:novel_and_a_half",
+      "equation_build:novels_in_window"
+     ],
+     "gist": "[A long box labeled Context Window. Token chips pour in.] EVE: Now suppose the AI's context window holds 200,000 tokens. 200,000 over 130,000 is about 1.54. A novel and a half fits on its desk.",
+     "lines": []
+    },
+    {
+     "id": "s03.b04",
+     "purpose": "Adam: only if the desk is otherwise empty; with an allowance of 20,000 tokens, 1.38 novels fit",
+     "lead": "adam",
+     "foil": "eve",
+     "epistemic": "refutation",
+     "facts": {
+      "e01.window.overhead": "20,000",
+      "e01.window.left": "180,000",
+      "e01.tokens.novel_tokens": "130,000",
+      "e01.window.novels_with_overhead": "1.38"
+     },
+     "caveats": [
+      "e01.caveat.overhead_is_an_example"
+     ],
+     "discovery": "adam",
+     "visual": [
+      "squeeze_in:hatched_overhead",
+      "fill_bar:tail_pushed_out",
+      "react:eve_fair_point"
+     ],
+     "gist": "ADAM: Only if the desk is otherwise empty. Your question needs room. So does the answer. [He pushes a question card, an instruction card and an answer card into the box; the tail of the novel is pushed out.] EVE: Fair. If those take, say, 20,000 tokens, 180,000 are left: about 1.38 novels. [On screen: 180,000 over 130,000.] ADAM: And receiving isn't using.",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "title": "Two questions",
+   "lead": "adam",
+   "foil": "eve",
+   "target_seconds": 50,
+   "post": [
+    4
+   ],
+   "beats": [
+    {
+     "id": "s04.b01",
+     "purpose": "Adam's test: one novel, two questions; it might answer one perfectly and struggle with the other",
+     "epistemic": "example",
+     "shows": [
+      "nominal_context",
+      "effective_context"
+     ],
+     "facts": {
+      "e01.test.questions": "2"
+     },
+     "discovery": "adam",
+     "visual": [
+      "question_card:A_birthday",
+      "question_card:B_every_chapter",
+      "split_frame:same_novel_twice",
+      "check_cross:check_on_A_question_mark_on_B"
+     ],
+     "gist": "ADAM: Here's a test. Give the AI the whole novel and ask 2 questions. [Card A: What is the main character's birthday? Card B: Summarize every chapter, and say how each event shapes the ending. The same novel sits in the same box for both. A check lands on A; a question mark hovers over B.] ADAM: It might get A perfectly and struggle with B. Same novel. Same desk.",
+     "lines": []
+    },
+    {
+     "id": "s04.b02",
+     "purpose": "Two measurements: nominal context length (room) and effective context length (reliable use)",
+     "lead": "eve",
+     "foil": "adam",
+     "epistemic": "definition",
+     "names": [
+      "nominal_context",
+      "effective_context"
+     ],
+     "facts": {
+      "e01.context.measurements": "2"
+     },
+     "caveats": [
+      "e01.caveat.effective_is_not_one_number"
+     ],
+     "discovery": "eve",
+     "visual": [
+      "equation_build:ruler_along_the_desk",
+      "highlight:part_of_the_desk_in_use"
+     ],
+     "gist": "EVE: So we need 2 measurements. Nominal context length: how many tokens fit on the desk. Effective context length: how much the AI can use reliably for a particular task. ADAM: So that isn't one number. EVE: No. It depends on the task, the model, the arrangement and the accuracy we need.",
+     "lines": []
+    },
+    {
+     "id": "s04.b03",
+     "purpose": "Eve pencils a guess in the notebook: room is not reliable use",
+     "lead": "eve",
+     "foil": "adam",
+     "epistemic": "conjecture",
+     "conjecture": {
+      "id": "c.room_is_not_use",
+      "by": "eve",
+      "claim": "A full desk does not guarantee that the puzzle can be solved"
+     },
+     "plants": [
+      "pencil_to_ink"
+     ],
+     "visual": [
+      "notebook_write:pencil"
+     ],
+     "gist": "[EVE writes in the shared notebook, in pencil: A large context window guarantees room for information, not reliable use of it.] EVE: Room isn't reliable use. ADAM: In pencil? EVE: Until we've tested it.",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "title": "Right number, wrong reason",
+   "lead": "adam",
+   "foil": "eve",
+   "target_seconds": 45,
+   "post": [
+    5
+   ],
+   "beats": [
+    {
+     "id": "s05.b01",
+     "purpose": "Five of the twenty cards are clues and fifteen are distractions; Adam reads one clue and lets it go",
+     "epistemic": "observation",
+     "shows": [
+      "distraction"
+     ],
+     "names": [
+      "distraction"
+     ],
+     "facts": {
+      "e01.cards.useful": "5",
+      "e01.cards.total": "20",
+      "e01.cards.distractions": "15",
+      "e01.door.addends": "2"
+     },
+     "visual": [
+      "card_flip",
+      "card_place",
+      "card_swap:clue_back_to_box"
+     ],
+     "gist": "EVE: 5 of the 20 cards are clues. The other 15 are distractions: shapes, animals, clocks, games. [ADAM turns cards over. One reads: The door code is the sum of 2 numbers. He nods, turns over more, and to make room he drops that card back in the box.]",
+     "lines": []
+    },
+    {
+     "id": "s05.b02",
+     "purpose": "Desk B: one clue and four distractions; Adam adds 7 and the spider's 8 legs",
+     "epistemic": "comedy",
+     "facts": {
+      "e01.cards.desk": "5",
+      "e01.door.first": "7",
+      "e01.card.spider": "8",
+      "e01.card.week": "7",
+      "e01.card.chessboard": "64",
+      "e01.card.clock": "2",
+      "e01.door.code": "15"
+     },
+     "mistake": {
+      "by": "adam",
+      "what": "He adds a number from a card that has nothing to do with the door",
+      "caught_by": "eve",
+      "caught_in": "s05.b03"
+     },
+     "visual": [
+      "desk_slots:5",
+      "point_at:card_7_then_spider",
+      "equation_build:7_plus_8_legs"
+     ],
+     "gist": "[Insert, Desk B. 5 cards face up: The first number is 7. A spider has 8 legs. A week has 7 days. A chessboard has 64 squares. A clock has 2 hands. ADAM taps the first card, then the spider.] ADAM: 7, plus 8 spider legs... 15! Done.",
+     "lines": []
+    },
+    {
+     "id": "s05.b03",
+     "purpose": "Eve swaps the spider for an ant: the same method gives 13; the desk is full of the wrong cards",
+     "lead": "eve",
+     "foil": "adam",
+     "epistemic": "refutation",
+     "shows": [
+      "right_answer_wrong_reason"
+     ],
+     "names": [
+      "right_answer_wrong_reason"
+     ],
+     "facts": {
+      "e01.card.ant": "6",
+      "e01.door.first": "7",
+      "e01.door.code_with_ant": "13",
+      "e01.cards.desk": "5"
+     },
+     "discovery": "eve",
+     "visual": [
+      "card_swap:spider_for_ant",
+      "equation_build:7_plus_6",
+      "door:refuses",
+      "card_mark:one_dot_four_crosses"
+     ],
+     "gist": "EVE: Right number, wrong reason. [She swaps the spider card for one that reads: An ant has 6 legs. On screen: 7 + 6 = 13. The lock buzzes; the door stays shut.] EVE: With an ant you'd have said 13. ADAM: But my desk is full. 5 cards, same as ever. EVE: Full of the wrong cards.",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "title": "The door opens",
+   "lead": "adam",
+   "foil": "eve",
+   "target_seconds": 40,
+   "post": [
+    5
+   ],
+   "beats": [
+    {
+     "id": "s06.b01",
+     "purpose": "Desk A: the five clues; 7 + 8 = 15, and this time Adam can say why",
+     "epistemic": "computation",
+     "shows": [
+      "storage",
+      "retrieval",
+      "reasoning"
+     ],
+     "facts": {
+      "e01.cards.useful": "5",
+      "e01.door.addends": "2",
+      "e01.door.first": "7",
+      "e01.door.second": "8",
+      "e01.door.code": "15"
+     },
+     "props": {
+      "blue_door": "open"
+     },
+     "visual": [
+      "card_swap:to_desk_A",
+      "card_mark:five_dots",
+      "equation_build:7_plus_8",
+      "door:opens"
+     ],
+     "gist": "[Desk A. ADAM swaps cards until the 5 clues lie face up, each with a dot: The door code is the sum of 2 numbers. The first number is 7. The second number is 8. The door is blue. The blue door is your goal.] ADAM: 7 plus 8 is 15. And this time I can say why. [He enters 15. Click. The blue door opens.]",
+     "lines": []
+    },
+    {
+     "id": "s06.b02",
+     "purpose": "Two equally full desks, and only one can open the door: the pencil guess holds for the puzzle",
+     "lead": "eve",
+     "foil": "adam",
+     "epistemic": "refutation",
+     "facts": {
+      "e01.desks.compared": "2",
+      "e01.cards.desk": "5"
+     },
+     "settles": {
+      "id": "c.room_is_not_use",
+      "by": "counterexample",
+      "note": "Desk B is as full as Desk A and cannot justify the code. This settles the guess for the card puzzle; for a real AI, effective context length has to be measured."
+     },
+     "visual": [
+      "split_frame:desk_A_and_desk_B",
+      "check_cross:check_on_A_cross_on_B",
+      "notebook_write:pencil"
+     ],
+     "gist": "[Split frame: Desk A and Desk B side by side, 5 cards each, drawn the same size.] EVE: 2 equally full desks. Only one opens the door. So in our puzzle, a full desk isn't enough. [In the notebook, a check appears beside the pencil line.]",
+     "lines": []
+    },
+    {
+     "id": "s06.b03",
+     "purpose": "Storage, retrieval and reasoning are three separate problems; a bigger desk helps with storage",
+     "lead": "eve",
+     "foil": "adam",
+     "epistemic": "definition",
+     "names": [
+      "storage",
+      "retrieval",
+      "reasoning"
+     ],
+     "facts": {
+      "e01.problems.kinds": "3"
+     },
+     "visual": [
+      "equation_build:three_labels_on_the_set"
+     ],
+     "gist": "EVE: The puzzle pulls apart 3 problems. Storage: keeping the information. Retrieval: finding the right information. Reasoning: using it correctly. ADAM: A bigger desk helps with storage. EVE: Not automatically with the others.",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "title": "The five-card challenge",
+   "lead": "eve",
+   "foil": "adam",
+   "target_seconds": 118,
+   "post": [
+    6
+   ],
+   "_comment": "The mathematical center of the episode. Every shuffle shown is a replay of the recorded run facts/experiments/e01.last_useful.json; nothing is staged.",
+   "beats": [
+    {
+     "id": "s07.b01",
+     "purpose": "Replay 1 of the recorded run: the last clue is the very last card",
+     "lead": "adam",
+     "foil": "eve",
+     "epistemic": "experiment",
+     "shows": [
+      "last_useful_card"
+     ],
+     "names": [
+      "last_useful_card"
+     ],
+     "facts": {
+      "e01.cards.total": "20",
+      "e01.cards.useful": "5",
+      "e01.run.replay1.last": "20"
+     },
+     "experiment": {
+      "record": "e01.last_useful",
+      "replays": [
+       1
+      ]
+     },
+     "visual": [
+      "deal_row:replay_1",
+      "card_mark",
+      "desk_slots:5",
+      "react:adam_groans"
+     ],
+     "gist": "EVE: New game. I shuffle, you turn them over. Keep the clues. [EVE shuffles all 20 cards and sets the pile face down. ADAM turns them over one at a time into a numbered row. A clue gets a dot and stays on his desk; a distraction gets a cross and goes back in the box. The 5 clues are slow to come. The last one is card 20: the very last card in the pile.] ADAM: You stacked the deck. EVE: I shuffled it. You watched.",
+     "lines": []
+    },
+    {
+     "id": "s07.b02",
+     "purpose": "The viewer is asked to predict",
+     "epistemic": "card",
+     "facts": {
+      "e01.cards.bigger_desk": "10"
+     },
+     "prompt": {
+      "pause_seconds": 5
+     },
+     "visual": [
+      "prediction_prompt"
+     ],
+     "gist": "[Full-frame card, the row of cards gone: On average, which card finishes the puzzle? Would a desk of 10 cards finish it sooner? Hold.]",
+     "lines": []
+    },
+    {
+     "id": "s07.b03",
+     "purpose": "Replays 2 and 3 end on card 19; Adam guesses it is always right at the end",
+     "lead": "adam",
+     "foil": "eve",
+     "epistemic": "experiment",
+     "shows": [
+      "average",
+      "experiment_vs_proof"
+     ],
+     "names": [
+      "experiment_vs_proof"
+     ],
+     "facts": {
+      "e01.run.replay2.last": "19",
+      "e01.run.replay3.last": "19",
+      "e01.run.replays_shown": "3",
+      "e01.run.mean_first_three": "19.3"
+     },
+     "experiment": {
+      "record": "e01.last_useful",
+      "replays": [
+       2,
+       3
+      ],
+      "summary": true
+     },
+     "caveats": [
+      "e01.caveat.rounds_are_not_a_law"
+     ],
+     "conjecture": {
+      "id": "c.always_at_the_end",
+      "by": "adam",
+      "claim": "The last clue always turns up right at the end of the pile"
+     },
+     "visual": [
+      "deal_row:replay_2",
+      "deal_row:replay_3",
+      "running_mean:three_games"
+     ],
+     "gist": "[They play again, faster. Replay 2 ends on card 19. Replay 3 ends on card 19. A counter averages the 3 games: 19.3.] ADAM: So it's always right at the end. EVE: That's 3 games. An experiment, not a law.",
+     "lines": []
+    },
+    {
+     "id": "s07.b04",
+     "purpose": "In the recorded run of 1,000 shuffles one game ended at card 7, so not always; the run's average is 17.53",
+     "epistemic": "refutation",
+     "names": [
+      "average"
+     ],
+     "facts": {
+      "e01.cards.useful": "5",
+      "e01.run.replays": "1,000",
+      "e01.run.quickest.replay": "446",
+      "e01.run.quickest.last": "7",
+      "e01.run.mean_all": "17.53"
+     },
+     "experiment": {
+      "record": "e01.last_useful",
+      "replays": [
+       446
+      ],
+      "summary": true
+     },
+     "settles": {
+      "id": "c.always_at_the_end",
+      "by": "counterexample"
+     },
+     "visual": [
+      "deal_row:replay_446",
+      "running_mean:all_recorded_replays",
+      "react:adam_concedes"
+     ],
+     "gist": "[The counter races through all 1,000 recorded shuffles and pauses on replay 446, dealt out in full: all 5 clues are in by card 7.] EVE: Not always. [The running average wobbles and settles. Label: our run, 17.53.] ADAM: Fine. Usually. Most of the pile.",
+     "lines": []
+    },
+    {
+     "id": "s07.b05",
+     "purpose": "Adam asks for a bigger desk, and the desk grows to ten cards",
+     "lead": "adam",
+     "foil": "eve",
+     "epistemic": "conjecture",
+     "facts": {
+      "e01.cards.bigger_desk": "10"
+     },
+     "props": {
+      "desk.capacity": 10
+     },
+     "conjecture": {
+      "id": "c.bigger_desk_finishes_sooner",
+      "by": "adam",
+      "claim": "With a desk of ten cards Adam would finish the puzzle sooner"
+     },
+     "plants": [
+      "growing_desk"
+     ],
+     "visual": [
+      "desk_grow:10",
+      "react:adam_pleased"
+     ],
+     "gist": "ADAM: Then give me a bigger desk. 10 cards. I'd finish sooner. [The desk stretches to 10 slots.] EVE: Would you?",
+     "lines": []
+    },
+    {
+     "id": "s07.b06",
+     "purpose": "Adam sees why not: keeping only clues, five spaces are enough, so the shuffle decides the finish, not the desk",
+     "lead": "adam",
+     "foil": "eve",
+     "epistemic": "proof",
+     "facts": {
+      "e01.cards.bigger_desk": "10",
+      "e01.cards.desk": "5",
+      "e01.run.replay1.last": "20"
+     },
+     "experiment": {
+      "record": "e01.last_useful",
+      "replays": [
+       1
+      ]
+     },
+     "discovery": "adam",
+     "settles": {
+      "id": "c.bigger_desk_finishes_sooner",
+      "by": "proof"
+     },
+     "establishes": "If Adam keeps only useful cards, a desk with room for all 5 of them finishes the puzzle on the turn the last useful card appears, and that turn depends on the shuffle alone.",
+     "visual": [
+      "deal_row:replay_1",
+      "desk_slots:10",
+      "highlight:five_slots_used_five_empty"
+     ],
+     "gist": "[Replay 1 is dealt again onto the desk of 10. The clues land in 5 slots; the other slots stay empty; the last clue is still card 20.] ADAM: Oh. I only keep clues, so I never put one back. 5 spaces were enough. The pile decides when the last clue shows up, not the desk. EVE: Unless you throw away something you needed.",
+     "lines": []
+    },
+    {
+     "id": "s07.b07",
+     "purpose": "Eve's calculation: six gaps share fifteen distractions, 2.5 each on average, so the last clue comes at card 17.5 on average",
+     "epistemic": "proof",
+     "shows": [
+      "gaps"
+     ],
+     "names": [
+      "gaps"
+     ],
+     "facts": {
+      "e01.cards.useful": "5",
+      "e01.cards.distractions": "15",
+      "e01.search.gaps": "6",
+      "e01.run.replay1.gaps": "1, 2, 11, 0, 1, 0",
+      "e01.search.mean_gap": "2.5",
+      "e01.cards.total": "20",
+      "e01.search.mean_last": "17.5"
+     },
+     "experiment": {
+      "record": "e01.last_useful",
+      "replays": [
+       1
+      ]
+     },
+     "discovery": "eve",
+     "establishes": "Over all shuffles of 5 useful cards among 20, the last useful card appears at card 17.5 on average.",
+     "visual": [
+      "deal_row:replay_1",
+      "gap_brackets:replay_1",
+      "equation_build:15_over_6",
+      "equation_build:20_minus_2.5"
+     ],
+     "gist": "[Replay 1's row returns. Brackets mark the gaps between clues: 1, 2, 11, 0, 1, 0.] EVE: The 5 clues cut the 15 distractions into 6 gaps. A shuffle has no favorite gap, so on average each holds 15 over 6: 2.5 cards. The last gap is what's left in the pile when you finish. 20 minus 2.5 is 17.5. ADAM: However big my desk is.",
+     "lines": []
+    },
+    {
+     "id": "s07.b08",
+     "purpose": "The expected 17.5 beside the run's 17.53; and a quarter of the time the last card is a clue, so replay 1 was not bad luck",
+     "epistemic": "proof",
+     "facts": {
+      "e01.run.mean_all": "17.53",
+      "e01.cards.useful": "5",
+      "e01.cards.total": "20",
+      "e01.run.ended_on_last_card": "250",
+      "e01.run.replays": "1,000"
+     },
+     "expected": {
+      "e01.search.mean_last": "17.5",
+      "e01.search.last_card_useful": "1/4"
+     },
+     "experiment": {
+      "record": "e01.last_useful",
+      "replays": [
+       1
+      ],
+      "summary": true
+     },
+     "establishes": "The last card of the pile is a useful one with probability 5/20 = 1/4.",
+     "visual": [
+      "running_mean:all_recorded_replays",
+      "reference_line:expected_17.5",
+      "highlight:card_20"
+     ],
+     "gist": "[The running average returns with a dashed line labeled: expected, 17.5. Our run: 17.53.] EVE: And replay 1 wasn't bad luck. 5 of the 20 cards are clues, and any card is as likely as another to be last. So a quarter of the time, the very last card is a clue. [Label: our run, 250 of 1,000.] ADAM: So the hard part is finding the clues, not storing them.",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "title": "An enormous desk",
+   "lead": "adam",
+   "foil": "eve",
+   "target_seconds": 50,
+   "optional": true,
+   "post": [
+    7
+   ],
+   "_comment": "Optional, as Section 7 of the post is. Cutting it loses the plant of the sum_formula thread (see series.json).",
+   "beats": [
+    {
+     "id": "s08.b01",
+     "purpose": "Adam wants an enormous desk anyway; it doubles and doubles",
+     "epistemic": "comedy",
+     "facts": {
+      "e01.compare.tokens10": "10",
+      "e01.compare.tokens20": "20",
+      "e01.compare.tokens40": "40",
+      "e01.compare.tokens80": "80",
+      "e01.compare.doubling": "2"
+     },
+     "props": {
+      "desk.capacity": 80
+     },
+     "plants": [
+      "growing_desk"
+     ],
+     "visual": [
+      "desk_grow:20",
+      "desk_grow:40",
+      "desk_grow:80",
+      "walk:adam_to_the_far_end"
+     ],
+     "gist": "ADAM: Then make the desk enormous anyway. [The desk doubles under his hands: 10 cards, 20, 40, 80. He has to walk to reach the far end.] EVE: Bigger desks cost something.",
+     "lines": []
+    },
+    {
+     "id": "s08.b02",
+     "purpose": "In the standard design each token is compared with itself and every earlier token: 55 comparisons for 10 tokens",
+     "lead": "eve",
+     "foil": "adam",
+     "epistemic": "definition",
+     "shows": [
+      "comparison"
+     ],
+     "names": [
+      "comparison"
+     ],
+     "facts": {
+      "e01.compare.tokens10": "10",
+      "e01.compare.n10": "55"
+     },
+     "states_model": [
+      "dense_causal_attention"
+     ],
+     "visual": [
+      "staircase:10",
+      "equation_build:sum_to_10"
+     ],
+     "gist": "EVE: In the standard design, an AI compares each token with itself and with every token before it. [A staircase of squares builds behind the desk, one step for each token, each step one square taller. Label: 1 + 2 + 3 + ... + 10 = 55 comparisons.] EVE: 10 tokens, 55 comparisons.",
+     "lines": []
+    },
+    {
+     "id": "s08.b03",
+     "purpose": "Adam notices that each doubling almost quadruples the comparisons: 3.8, 3.9, 3.95",
+     "epistemic": "observation",
+     "shows": [
+      "quadratic_growth"
+     ],
+     "facts": {
+      "e01.compare.tokens20": "20",
+      "e01.compare.tokens40": "40",
+      "e01.compare.tokens80": "80",
+      "e01.compare.n20": "210",
+      "e01.compare.n40": "820",
+      "e01.compare.n80": "3,240",
+      "e01.compare.doubling": "2",
+      "e01.compare.ratio10_20": "3.8",
+      "e01.compare.ratio20_40": "3.9",
+      "e01.compare.ratio40_80": "3.95",
+      "e01.compare.limit": "4"
+     },
+     "discovery": "adam",
+     "visual": [
+      "staircase:20",
+      "staircase:40",
+      "staircase:80",
+      "ratio_meter"
+     ],
+     "gist": "[The staircase redraws at the same square size for 20, 40 and 80 tokens: 210, 820, 3,240. A meter reads 3.8, then 3.9, then 3.95.] ADAM: Each time the desk doubles, the comparisons almost quadruple.",
+     "lines": []
+    },
+    {
+     "id": "s08.b04",
+     "purpose": "Eve guesses the ratios keep closing in on 4, names quadratic growth and sets a challenge; the counts are a model, not a bill",
+     "lead": "eve",
+     "foil": "adam",
+     "epistemic": "conjecture",
+     "names": [
+      "quadratic_growth"
+     ],
+     "facts": {
+      "e01.compare.limit": "4"
+     },
+     "caveats": [
+      "e01.caveat.scaling_not_prices"
+     ],
+     "conjecture": {
+      "id": "c.ratios_approach_4",
+      "by": "eve",
+      "claim": "The doubling ratios keep getting closer to 4",
+      "thread": "sum_formula"
+     },
+     "plants": [
+      "sum_formula"
+     ],
+     "visual": [
+      "ratio_meter",
+      "notebook_write:pencil"
+     ],
+     "gist": "EVE: Closer and closer to 4, I'd guess. That's called quadratic growth. And there's a formula for that sum. Can you find it before Episode 3? ADAM: These are counts for one simple design, though. Not anybody's bill. EVE: Right. Real systems take shortcuts.",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "title": "The notebook",
+   "lead": "eve",
+   "foil": "adam",
+   "target_seconds": 40,
+   "post": [
+    8
+   ],
+   "beats": [
+    {
+     "id": "s09.b01",
+     "purpose": "Notebook page 1: today's discoveries; the pencil line is inked",
+     "epistemic": "recap",
+     "facts": {
+      "e01.search.mean_last": "17.5"
+     },
+     "props": {
+      "notebook.pages": 1
+     },
+     "pays": [
+      "pencil_to_ink"
+     ],
+     "visual": [
+      "notebook_write:ink"
+     ],
+     "gist": "[The notebook, page one. EVE inks over the pencil line. The page lists: Tokens measure pieces of text. The desk is the context window; the library is everything else. Storage, retrieval and reasoning are separate problems.] EVE: Room is not reliable use. In ink, now. ADAM: And the last clue comes at card 17.5 on average, whatever the desk.",
+     "lines": []
+    },
+    {
+     "id": "s09.b02",
+     "purpose": "One more line, if the enormous desk was shown",
+     "lead": "adam",
+     "foil": "eve",
+     "epistemic": "recap",
+     "requires": [
+      "s08"
+     ],
+     "facts": {
+      "e01.compare.doubling": "2",
+      "e01.compare.limit": "4"
+     },
+     "states_model": [
+      "dense_causal_attention"
+     ],
+     "visual": [
+      "notebook_write:ink"
+     ],
+     "gist": "[ADAM adds a line: When every token is compared with every earlier one, double the input and the comparing nearly quadruples.]",
+     "lines": []
+    },
+    {
+     "id": "s09.b03",
+     "purpose": "Today's unanswered question",
+     "epistemic": "recap",
+     "plants": [
+      "needle"
+     ],
+     "visual": [
+      "notebook_write:ink"
+     ],
+     "gist": "[EVE writes under the heading Still unanswered.] EVE: How can an AI pick out the important information when thousands of distractions compete for its attention?",
+     "lines": []
+    },
+    {
+     "id": "s09.b04",
+     "purpose": "Next time: a needle in a haystack",
+     "epistemic": "comedy",
+     "plants": [
+      "needle"
+     ],
+     "teaser": true,
+     "visual": [
+      "react:adam_suspicious"
+     ],
+     "gist": "[EVE closes the notebook.] EVE: Sounds like finding a needle in a haystack. [ADAM eyes the box of cards.] ADAM: You're not going to make me search an actual haystack, are you? EVE: Not until the next episode.",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "id": "s99",
+   "kind": "end_credits",
+   "_comment": "End credits in the order of rule R-1, then the next_time tail card naming Episode 2.",
+   "epistemic": "card",
+   "visual": [
+    "credits_roll"
+   ],
+   "tail": "next_time",
+   "next_episode": 2,
+   "target_seconds": 50
+  }
+ ]
+}

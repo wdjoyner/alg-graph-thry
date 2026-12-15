@@ -23,5 +23,6 @@ Markdown copies of the posts in this twelve-part series on [Yet Another Mathblog
 - `partNN-production-notes.md` — revision summary, figure list, animation outline; not for publication.
 - `figures/` — PNG (used on the blog) and SVG versions of each figure.
 - `scripts/` — Python scripts that regenerate the figures: `python3 scripts/make_part01_figures.py` (Parts 3–12 share `scripts/make_parts03_12_figures.py`, which also re-checks every number quoted in those posts) (needs matplotlib and numpy).
+- `scripts/export_facts.py` — recomputes the numbers of a post exactly and writes them, with the post's caveats and a recorded run of the five-card challenge, to [`../animation/facts`](../animation/facts) for the animated episodes. It covers Part 1 so far. `--check` fails if those files are out of date; `--coverage` lists numerals of the post that no fact displays.
 
 Parts 3–12 were drafted by Claude from the series outline and are scheduled on the blog for 9:00 AM Eastern on Fridays: Part 3 on December 18, 2026, then Parts 4–12 weekly from January 8 to March 5, 2027 (skipping Christmas and New Year's Day). A scheduled post can still be edited, or its date moved, in WordPress before it goes live.
