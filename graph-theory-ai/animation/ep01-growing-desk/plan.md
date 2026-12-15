@@ -12,7 +12,7 @@ Each beat below gives a gist: a sketch of what is said and shown, not final dial
 
 ## Goals
 
-The characters' goals, decided by the editor on December 15, 2026. Both state both goals aloud in Scene 1 (s01.b03). An overall goal runs through the series; an episode goal is what the character wants in this episode.
+The characters' goals, decided by the editor on December 15, 2026. In Scene 1 (s01.b03) Adam states his overall goal and Eve her episode goal; Adam first asks for a bigger desk in s07.b05, and Eve's overall goal is shown, not said. An overall goal runs through the series; an episode goal is what the character wants in this episode.
 
 | | Overall goal | Episode goal | What becomes of it |
 |---|---|---|---|
@@ -24,7 +24,7 @@ The characters' goals, decided by the editor on December 15, 2026. Both state bo
 | Scene | Starts | Length | What happens | Spoken words, and room for |
 |---|---:|---:|---|---:|
 | s00 | 0:00 | 22 s | Presenter card, main title, subtitle |  |
-| s01 | 0:22 | 50 s | Adam's very small desk | 85 of 85 |
+| s01 | 0:22 | 50 s | Adam's very small desk | 58 of 85 |
 | s02 | 1:12 | 39 s | The desk and the library | 65 of 66 |
 | s03 | 1:51 | 66 s | How big is the desk? | 95 of 112 |
 | s04 | 2:57 | 50 s | Two questions | 85 of 85 |
@@ -54,20 +54,20 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 
 **s01.b02** `definition` — The desk holds five cards at a time; the rest wait in the box.
 
-> [ADAM lays cards face up on the desk. He balances a sixth on the edge of the desk; it slides off, and off again. EVE shakes her head.] ADAM: Only room for 5. EVE: Swap with the box whenever you like. Never more than 5 at once. ADAM: Is this a mathematics problem or a furniture problem? EVE: Both.
+> [ADAM lays cards face up on the desk. He balances a sixth on the edge of the desk; it slides off, and off again. EVE shakes her head.] ADAM: Only room for 5. EVE: Swap with the box whenever you like. Never more than 5 at once.
 
 - Numbers: 5 (`cards.desk`, setup).
 - Plants: `growing_desk`.
-- Script lines: `l01`, `l02`, `l03`, `l04`.
+- Script lines: `l01`, `l02`.
 - Picture: `desk_slots:5`, `card_place`, `card_swap:demo`.
 
-**s01.b03** `observation` — Each states an overall goal and a goal for today: Adam wants a bigger desk; Eve wants to test whether room is enough.
+**s01.b03** `observation` — Adam states his overall goal; Eve states hers for today, to test whether room is enough. Adam's goal for today, a bigger desk, goes unspoken until s07.b05.
 
-> ADAM: I want to use more than my desk can hold. So today, a bigger desk. EVE: I want to find out if holding more means using it well. Today: is room on your desk enough to solve my puzzle?
+> ADAM: I want to use more than my desk can hold. EVE: Today: is room on your desk enough to solve my puzzle?
 
 - States the goals of Adam and Eve.
 - Script lines: `l01`, `l02`.
-- Picture: `react:adam_pats_the_desk`, `react:eve_taps_the_stack`.
+- Picture: `react:adam_pats_the_desk`.
 
 ### s02. The desk and the library
 
@@ -445,6 +445,7 @@ An outline can meet only some of the thirteen items. The rest wait for the scrip
 6. 'The mathematics of' for Episode 1 (December 15, 2026): Vaswani et al., attention.
 7. Continuity (December 15, 2026): Episode 2 opens where the end-credits gag leaves the desk, extended to hold 90 books. Episode 2's outline records the gag's growth (continuity.json).
 8. Running time (December 15, 2026): Episode 1's ceiling is raised from 9:00 to 9:30 (series.json), to make room for the revisions of ChatGPT's referee report. Draft 2 runs 9:23. Episodes 2 to 12 keep 9:00.
+9. Scene 1 cuts (editor, December 15, 2026): the furniture exchange in s01.b02 ('Is this a mathematics problem or a furniture problem?' 'Both.') is dropped, and in s01.b03 Adam's 'So today, a bigger desk', the action 'Eve taps the stack of cards' and Eve's 'I want to find out if holding more means using it well' are dropped. Adam's episode goal is first spoken in s07.b05; Eve's overall goal is shown, not said. The line IDs s01.b02.l03 and s01.b02.l04 are retired, not reused.
 
 ## For the editor to decide
 
