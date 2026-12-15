@@ -48,8 +48,9 @@ def plan(number: int, data: dict) -> str:
     w(f"**Takeaway (`E-2`):** {episode['takeaway']}")
     w("")
     w(f"**Lead:** {name(outline['lead'])}. **Source:** Part {episode['post']['part']}, *{episode['post']['title']}*. "
-      f"**Running time:** {clock(full)} with every scene, {clock(short)} without the optional ones "
-      f"(budget {clock(lo)} to {clock(hi)}, titles and credits included).")
+      f"**Running time:** {clock(full)}"
+      + (f" with every scene, {clock(short)} without the optional ones" if short != full else "")
+      + f" (budget {clock(lo)} to {clock(hi)}, titles and credits included).")
     w("")
 
     w("## Timing")

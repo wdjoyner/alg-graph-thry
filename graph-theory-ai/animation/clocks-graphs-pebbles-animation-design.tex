@@ -291,7 +291,7 @@ Notebook (one page per episode) & discoveries and open questions & all\\
 Each stateful prop has states in PAM's prop-state system, and the continuity ledger records its state at the start and end of each episode. The ledger makes the series' callbacks checkable: the 90 books on Adam's extended desk in E2 return in E3's $90\times91$ rectangle; the astronomy book from E2 becomes the golden 500 card in E8; Adam's five-card desk from E1 returns in E12's final scene.
 
 \subsection{Running gag: the desk}
-Each time Adam asks for more memory, his desk grows, until he has to walk to reach the far end. The gag carries the series' first lesson (more room is not better use), so it is governed by the ledger rather than improvised: the desk's capacity is a prop state, and its growth beats are bound to facts (E1's ten-card experiment and quadrupling comparisons, E2's diluted share).
+Each time Adam asks for more memory, his desk grows, until he has to walk to reach the far end. The gag carries the series' first lesson (more room is not better use), so it is governed by the ledger rather than improvised: the desk's capacity is a prop state, and its growth beats are bound to facts (E1's ten-card experiment, E2's diluted share).
 
 \subsection{Mathematical inserts}
 The blog figures are matplotlib images. The films redraw them as animated Manim objects driven by the same fact ledger, not by the PNG files, so that the film and the post cannot drift apart. Inserts use full-frame or inset cuts rather than crowding the stage. Labels have at least 20-pixel character height at 1920 by 1080. Every color distinction is doubled by a shape: stars and crosses for votes, a dot and a cross for useful and distracting cards, hatching for the 20{,}000-token allowance, a check and a cross for answered and unanswered questions.
@@ -301,7 +301,7 @@ Before Episode~1 is scripted in full, a short spike renders Adam, Eve, the desk 
 
 \section{Episode 1: The Desk That Wouldn't Stop Growing}\label{sec:e1}
 \subsection{Plan}
-Source: Part~1, \emph{How Big Is an AI's Memory?}, and its production notes. The plan at beat level is \code{ep01-growing-desk/outline.json}, written to the style guide \cite{SG26} and checked by \code{series/check\_outline.py}; \code{plan.md} beside it is the same plan as a page to read. The table below summarizes it. Scene~8 (quadratic growth) is optional, as Section~7 of the post is.
+Source: Part~1, \emph{How Big Is an AI's Memory?}, and its production notes. The plan at beat level is \code{ep01-growing-desk/outline.json}, written to the style guide \cite{SG26} and checked by \code{series/check\_outline.py}; \code{plan.md} beside it is the same plan as a page to read. The table below summarizes it. No scene is optional. Section~7 of the post (quadratic growth), which the post marks as optional, is raised in Scene~8 as a question and left to Episode~3.
 
 \begin{center}
 \small
@@ -317,13 +317,13 @@ Sc. & Target & Action & Purpose\\
 5 & 3:42--4:27 & Desk B: Adam adds 7 and the spider's legs; Eve swaps the spider for an ant. & Right answer, wrong reason\\
 6 & 4:27--5:07 & Desk A: the right five clues; $7+8=15$; the door clicks open. Two equally full desks. & Storage, retrieval, reasoning\\
 7 & 5:07--7:05 & Three recorded games; a prediction prompt; the quickest game of the run; the desk grows to ten; Adam's argument; the six gaps and $17.5$. & Desk size doesn't speed up finding\\
-8 & 7:05--7:55 & Adam asks for an enormous desk; it doubles to 80, and a staircase of comparison squares multiplies behind it. & Quadratic growth (optional)\\
-9 & 7:55--8:35 & Notebook; Eve: ``Sounds like finding a needle in a haystack.'' & Recap; bridge to E2\\
-99 & 8:35--9:25 & End credits and the tail card for Episode~2. & Credits\\
+8 & 7:05--7:30 & A held two-shot; nothing moves but the two of them. A bigger desk costs something. Adam: ``Twice the desk, twice the work?'' Eve: ``Is it? Work it out before Episode~3.'' & The cost of a bigger desk, as a question for E3\\
+9 & 7:30--8:10 & Notebook, with two unanswered questions; Eve: ``Sounds like finding a needle in a haystack.'' & Recap; bridge to E2\\
+99 & 8:10--9:00 & End credits and the tail card for Episode~2. & Credits\\
 \bottomrule
 \end{tabularx}
 \end{center}
-With Scene~8 the targets come to 9:25, over the style guide's nine minutes; without it, 8:35. The scene lengths allow 1.7 spoken words a second, the pace measured in the kitten series' first episode (609 spoken words in 363 seconds of story). Whether to cut Scene~8, to accept the length or to trim elsewhere is the editor's decision; it is listed with the others in \code{plan.md}.
+The targets come to 9:00, the style guide's limit, with nothing to spare. The scene lengths allow 1.7 spoken words a second, the pace measured in the kitten series' first episode (609 spoken words in 363 seconds of story); measured speech will decide the real length. The first version of Scene~8 showed the desk doubling to eighty cards before a staircase of comparison squares, and the plan ran to 9:25. At the editor's suggestion it became a 25-second talk: the counts, the ratios and the words ``quadratic growth'' are left to Episode~3, which also settles Adam's wrong guess.
 
 \subsection{Facts}
 The episode's main facts. The ledger itself, 56 facts and six caveats, is generated by \code{export\_facts.py}:
@@ -340,8 +340,8 @@ door code & $7+8=15$ & exact & \\
 mean gap & $15/6=2.5$ & exact & symmetry argument\\
 mean last useful card & $20-2.5=17.5$ & exact & equals $k(N+1)/(k+1)$, $k=5$, $N=20$\\
 last card useful & $5/20=1/4$ & exact & \\
-comparisons & $55, 210, 820, 3{,}240$ & model & dense causal attention\\
-ratios & $3.8, 3.9, 3.95$ & model & shown as the post rounds them; they approach 4\\
+comparisons & $55, 210, 820, 3{,}240$ & model & dense causal attention; in the ledger, not shown in E1\\
+ratios & $3.8, 3.9, 3.95$ & model & as the post rounds them; in the ledger, not shown in E1\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -374,7 +374,7 @@ Scene~7 is the episode's mathematical center and its hardest to animate. Figure~
 \end{figure}
 
 \subsection{Continuity out of Episode 1}
-The ledger (\code{series/continuity.json}) records at the end of E1: desk grown to ten cards in Scene~7 and to eighty in Scene~8 (ten if Scene~8 is cut); the blue door open; notebook page 1 complete; open question ``How can an AI pick out the important information?''; the box of index cards on the desk.
+The ledger (\code{series/continuity.json}) records at the end of E1: desk grown to ten cards in Scene~7; the blue door open; notebook page 1 complete; open question ``How can an AI pick out the important information?''; the box of index cards on the desk.
 
 \section{Episode 2: The Haystack That Ate Adam's Desk}\label{sec:e2}
 \subsection{Plan}
@@ -431,7 +431,7 @@ End state: desk extended past the frame; 90 books on it (used in E3, Scene~4); a
 Each later post's production notes already contain a scene table, and each post's numbers are checked by \code{check\_numbers()} in
 \code{make\_parts03\_12\_figures.py}. Those tables are the starting outlines. This section records only what each episode needs beyond the common pipeline.
 \begin{description}
-\item[E3, Shaking Hands with Yourself] The staircase-doubling proof of $1+\cdots+n=n(n+1)/2$ answers E1's open challenge. The stopwatch figures (8.3 minutes, 13.9 hours) depend on a hypothetical rate and are illustrative.
+\item[E3, Shaking Hands with Yourself] The staircase-doubling proof of $1+\cdots+n=n(n+1)/2$ settles the guess Adam is left with in E1, that twice the desk means twice the work. E1 no longer shows the counts $55$, $210$, $820$, $3{,}240$ or the near-quadrupling, so E3 must show them itself. The stopwatch figures (8.3 minutes, 13.9 hours) depend on a hypothetical rate and are illustrative.
 \item[E4, Three Clocks and a Dog] Clock hands rotate by exact fractions of a turn ($2/5$, $0$, $7/11$ at position 7). The optional RoPE scene shows a query and key rotating; its claims are of kind \code{model}.
 \item[E5, Socks, Drawers and Clocks] The clock speeds $\sqrt2-1$ and $(\sqrt5-1)/2$ are irrational. Dot positions are drawn from floats, but the claims (positions 0, 5 and 10 share a box; readings 0.071 and 0.090 at lag~5) are checked facts with intervals.
 \item[E6, Cicadas and Clock Bands] The bad-step tallies 3, 1, 0 for speeds $1/2,1/3,1/5$ are script-checked. The exchange rate $N^{-1/r}$ is introduced as ``halve the separation, multiply the horizon by $2^r$''.

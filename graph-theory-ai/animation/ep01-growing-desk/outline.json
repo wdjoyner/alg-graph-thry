@@ -7,7 +7,7 @@
  ],
  "episode": 1,
  "title": "The Desk That Wouldn't Stop Growing",
- "status": "proposed by Claude, December 15, 2026; not yet reviewed by the editor or refereed by a second collaborator (W-4)",
+ "status": "proposed by Claude, December 15, 2026; Scene 8 recast as a talk at the editor's suggestion the same day; not yet refereed by a second collaborator (W-4)",
  "lead": "adam",
  "source": {
   "post": "../../blog-posts/part01-how-big-is-an-ai-memory.md",
@@ -40,17 +40,19 @@
    "rule": "In s07.b06 replay 1 is dealt in the same order as in s07.b01, and the clues occupy five slots of the ten."
   },
   {
-   "rule": "In s08.b03 every staircase is drawn with squares of the same size, so that the areas can be compared."
+   "rule": "In s08.b01 the desk keeps its 10 slots and nothing on the set moves but the two characters."
   }
  ],
  "editor_decisions": [
-  "Length. With Scene 8 the scenes add up to 9:25, over the 9:00 limit; without it, 8:35. The scene lengths allow 1.7 spoken words a second, the pace measured in the kitten series' Episode 1. Choose one: cut Scene 8 (Episode 3 is about this very sum and can pose it itself), keep it and accept about 9:25, or trim elsewhere. I would cut it, and let the desk go on doubling without a word under the end credits, so that the title's joke is still paid off.",
+  "Scene 8 is now a talk, as the editor suggested: a held two-shot, 25 seconds, in which Adam asks whether a bigger desk can hurt, Eve says what it costs, Adam guesses 'twice the desk, twice the work?' and is left to work it out before Episode 3. It is no longer optional. The scenes add up to 9:00, the limit, with nothing to spare; measured speech will decide.",
+  "What went with the old Scene 8: the desk doubling to 80 cards, the staircase of comparison squares, the counts 55, 210, 820 and 3,240, the ratios 3.8, 3.9 and 3.95, the words 'quadratic growth', and the caveat that these are counts in a model and not prices. All of it belongs to Episode 3, whose subject is this sum. The facts stay in the ledger, because the post states them.",
+  "The title. The desk now grows once on screen, from 5 cards to 10 in Scene 7. If the title needs more, the desk could go on doubling without a word under the end credits; that costs no running time.",
   "Lead. Adam is proposed as the lead of Episode 1: it is his desk, and the central discovery, that the shuffle and not the desk decides when the puzzle is finished, is his. Eve would then lead Episode 2.",
   "The pencil line. Eve writes the notebook line in pencil (s04.b03), the two desks confirm it for the puzzle (s06.b02), and it is inked at the end (s09.b01). This is a device of the film. The post states the line outright after Section 4. The film makes no claim the post does not.",
-  "Two guesses. Adam's 'always right at the end' (s07.b03) and Eve's 'closer and closer to 4, I'd guess' (s08.b04) are worded as guesses so that rule M-4 applies to them. In the post the first is not said and the second is stated flatly.",
+  "Two guesses of Adam's. 'Always right at the end' (s07.b03) is settled in the same scene by a recorded game. 'Twice the desk, twice the work?' (s08.b01) is wrong, and is left open on purpose: rule M-4 allows a guess to be settled in a later episode if a thread records it, and Episode 3 must then show that the work nearly quadruples. Neither guess is in the post.",
   "The recorded run. Python's Mersenne Twister with seed 2027, the seed of the design document's sketch. Its first game ends on the last card, which the film uses (M-16). The editor may choose another seed; once chosen, the record is never edited.",
   "The ant. A card reading 'An ant has 6 legs' is shown. The post gives only the resulting 13.",
-  "Left out of the film: the post's remark that reading a document does not change what the AI learned in training, the word 'tokenization', the three-quarters-of-a-word form of the rule of thumb, and the money and storage costs of Section 7.",
+  "Also left out of the film: the post's remark that reading a document does not change what the AI learned in training, the word 'tokenization', the three-quarters-of-a-word form of the rule of thumb, and the money and storage costs of Section 7.",
   "For the series: who is credited as author (R-2), the voices (am_adam and af_nova are the candidates), the character designs, and a theme tune (A-9)."
  ],
  "scenes": [
@@ -783,127 +785,40 @@
   },
   {
    "id": "s08",
-   "title": "An enormous desk",
+   "title": "What does a bigger desk cost?",
    "lead": "adam",
    "foil": "eve",
-   "target_seconds": 50,
-   "optional": true,
+   "target_seconds": 25,
    "post": [
     7
    ],
-   "_comment": "Optional, as Section 7 of the post is. Cutting it loses the plant of the sum_formula thread (see series.json).",
+   "_comment": "A held two-shot: Adam and Eve talk and nothing else moves. Section 7 of the post is raised here as a question and left to Episode 3, which is about this sum. No count from Section 7 is shown or spoken.",
    "beats": [
     {
      "id": "s08.b01",
-     "purpose": "Adam wants an enormous desk anyway; it doubles and doubles",
-     "epistemic": "comedy",
+     "purpose": "A bigger desk costs something: every token is compared with the ones before it. Adam guesses twice the desk means twice the work, and Eve leaves him to work it out",
+     "epistemic": "conjecture",
      "facts": {
-      "e01.compare.tokens10": "10",
-      "e01.compare.tokens20": "20",
-      "e01.compare.tokens40": "40",
-      "e01.compare.tokens80": "80",
-      "e01.compare.doubling": "2"
-     },
-     "props": {
-      "desk.capacity": 80
-     },
-     "plants": [
-      "growing_desk"
-     ],
-     "visual": [
-      "desk_grow:20",
-      "desk_grow:40",
-      "desk_grow:80",
-      "walk:adam_to_the_far_end"
-     ],
-     "gist": "ADAM: Then make the desk enormous anyway. [The desk doubles under his hands: 10 cards, 20, 40, 80. He has to walk to reach the far end.] EVE: Bigger desks cost something.",
-     "lines": []
-    },
-    {
-     "id": "s08.b02",
-     "purpose": "In the standard design each token is compared with itself and every earlier token: 55 comparisons for 10 tokens",
-     "lead": "eve",
-     "foil": "adam",
-     "epistemic": "definition",
-     "shows": [
-      "comparison"
-     ],
-     "names": [
-      "comparison"
-     ],
-     "facts": {
-      "e01.compare.tokens10": "10",
-      "e01.compare.n10": "55"
+      "e01.compare.doubling": "2",
+      "e01.cards.bigger_desk": "10"
      },
      "states_model": [
       "dense_causal_attention"
      ],
-     "visual": [
-      "staircase:10",
-      "equation_build:sum_to_10"
-     ],
-     "gist": "EVE: In the standard design, an AI compares each token with itself and with every token before it. [A staircase of squares builds behind the desk, one step for each token, each step one square taller. Label: 1 + 2 + 3 + ... + 10 = 55 comparisons.] EVE: 10 tokens, 55 comparisons.",
-     "lines": []
-    },
-    {
-     "id": "s08.b03",
-     "purpose": "Adam notices that each doubling almost quadruples the comparisons: 3.8, 3.9, 3.95",
-     "epistemic": "observation",
-     "shows": [
-      "quadratic_growth"
-     ],
-     "facts": {
-      "e01.compare.tokens20": "20",
-      "e01.compare.tokens40": "40",
-      "e01.compare.tokens80": "80",
-      "e01.compare.n20": "210",
-      "e01.compare.n40": "820",
-      "e01.compare.n80": "3,240",
-      "e01.compare.doubling": "2",
-      "e01.compare.ratio10_20": "3.8",
-      "e01.compare.ratio20_40": "3.9",
-      "e01.compare.ratio40_80": "3.95",
-      "e01.compare.limit": "4"
-     },
-     "discovery": "adam",
-     "visual": [
-      "staircase:20",
-      "staircase:40",
-      "staircase:80",
-      "ratio_meter"
-     ],
-     "gist": "[The staircase redraws at the same square size for 20, 40 and 80 tokens: 210, 820, 3,240. A meter reads 3.8, then 3.9, then 3.95.] ADAM: Each time the desk doubles, the comparisons almost quadruple.",
-     "lines": []
-    },
-    {
-     "id": "s08.b04",
-     "purpose": "Eve guesses the ratios keep closing in on 4, names quadratic growth and sets a challenge; the counts are a model, not a bill",
-     "lead": "eve",
-     "foil": "adam",
-     "epistemic": "conjecture",
-     "names": [
-      "quadratic_growth"
-     ],
-     "facts": {
-      "e01.compare.limit": "4"
-     },
-     "caveats": [
-      "e01.caveat.scaling_not_prices"
-     ],
      "conjecture": {
-      "id": "c.ratios_approach_4",
-      "by": "eve",
-      "claim": "The doubling ratios keep getting closer to 4",
+      "id": "c.twice_the_desk_twice_the_work",
+      "by": "adam",
+      "claim": "Doubling the desk doubles the comparing",
       "thread": "sum_formula"
      },
      "plants": [
       "sum_formula"
      ],
      "visual": [
-      "ratio_meter",
-      "notebook_write:pencil"
+      "hold:two_shot_at_the_desk_of_ten",
+      "react:adam_counts_on_his_fingers"
      ],
-     "gist": "EVE: Closer and closer to 4, I'd guess. That's called quadratic growth. And there's a formula for that sum. Can you find it before Episode 3? ADAM: These are counts for one simple design, though. Not anybody's bill. EVE: Right. Real systems take shortcuts.",
+     "gist": "[ADAM and EVE at the desk of 10 slots. Nothing else moves.] ADAM: A bigger desk doesn't find clues sooner. It can't hurt. EVE: It costs. In the standard design, an AI compares each token with itself and every earlier one. ADAM: Twice the desk, twice the work? EVE: Is it? Work it out before Episode 3. [ADAM starts counting on his fingers.]",
      "lines": []
     }
    ]
@@ -939,41 +854,20 @@
     },
     {
      "id": "s09.b02",
-     "purpose": "One more line, if the enormous desk was shown",
-     "lead": "adam",
-     "foil": "eve",
-     "epistemic": "recap",
-     "requires": [
-      "s08"
-     ],
-     "facts": {
-      "e01.compare.doubling": "2",
-      "e01.compare.limit": "4"
-     },
-     "states_model": [
-      "dense_causal_attention"
-     ],
-     "visual": [
-      "notebook_write:ink"
-     ],
-     "gist": "[ADAM adds a line: When every token is compared with every earlier one, double the input and the comparing nearly quadruples.]",
-     "lines": []
-    },
-    {
-     "id": "s09.b03",
-     "purpose": "Today's unanswered question",
+     "purpose": "Two questions still unanswered: what a bigger desk costs, and how an AI picks out what matters",
      "epistemic": "recap",
      "plants": [
+      "sum_formula",
       "needle"
      ],
      "visual": [
       "notebook_write:ink"
      ],
-     "gist": "[EVE writes under the heading Still unanswered.] EVE: How can an AI pick out the important information when thousands of distractions compete for its attention?",
+     "gist": "[EVE writes under the heading Still unanswered: What does a bigger desk cost?] EVE: And the big one. How can an AI pick out the important information when thousands of distractions compete for its attention?",
      "lines": []
     },
     {
-     "id": "s09.b04",
+     "id": "s09.b03",
      "purpose": "Next time: a needle in a haystack",
      "epistemic": "comedy",
      "plants": [

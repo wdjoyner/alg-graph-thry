@@ -2,7 +2,7 @@
  "_about": [
   "State of the recurring props at the start and end of each episode (T-2).  Each episode's end state must equal the next episode's start state.",
   "Beats change a prop with 'props' in the outline; check_outline.py folds those changes over the start state and compares the result with the end state.",
-  "'end_without' gives the end state when an optional scene is cut."
+  "'end_without' may give the end state when an optional scene is cut; no episode has one at present."
  ],
  "props": {
   "desk.capacity": "Card slots on Adam's desk (the context window)",
@@ -19,17 +19,12 @@
     "notebook.pages": 0
    },
    "end": {
-    "desk.capacity": 80,
+    "desk.capacity": 10,
     "card_box": "beside the desk",
     "blue_door": "open",
     "notebook.pages": 1
    },
-   "end_without": {
-    "s08": {
-     "desk.capacity": 10
-    }
-   },
-   "_comment": "Episode 2 opens with Adam showing off a 90-book extension of the desk, so it can start from a desk of 80 or of 10."
+   "_comment": "Episode 2 opens with Adam showing off a 90-book extension of the desk, built since Episode 1 ended with a desk of 10."
   }
  }
 }
