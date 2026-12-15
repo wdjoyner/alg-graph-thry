@@ -4,7 +4,7 @@
 
 The series follows the *Animated Mathematics Series Style Guide* (writing-guides repository, `animation/animation-style-guide.md`, version 0.1). Rule numbers such as `M-9` on this page are that guide's.
 
-**Status, December 15, 2026.** Episode 1 has a beat-level outline. Everything here is a proposal by Claude that the editor has not yet reviewed and no second collaborator has refereed. There is no script, no picture and no sound yet.
+**Status, December 15, 2026.** Episode 1 has a beat-level outline, proposed by Claude and merged by the editor, who then asked for Scene 8 to be recast as a talk. No second collaborator has refereed it. There is no script, no picture and no sound yet.
 
 **Adam and Eve.** Adam is curious and practical: he likes puzzles and physical experiments, sometimes proposes an overly simple fix (a bigger desk), and notices complications others miss. Eve likes patterns, experiments and explanations, and sometimes overlooks a practical complication that Adam catches. Neither is the teacher. They are the same Adam and Eve as in the Salvo and Curve Zoo films.
 
@@ -22,7 +22,7 @@ Proposed, not yet written as a screenplay. The PAM presenter card (*Pose and Mot
 
 *Takeaway:* A bigger desk gives an AI more room for information, not better use of it: in the five-card puzzle the last clue turns up at card 17.5 on average, whatever the size of the desk.
 
-*Story:* Eve brings Adam a puzzle on twenty index cards, and his desk holds five. Working out why a full desk is not enough, they measure a desk in tokens, tell room from reliable use, open a blue door, and find by experiment and then by proof that a bigger desk would not have found the last clue any sooner.
+*Story:* Eve brings Adam a puzzle on twenty index cards, and his desk holds five. Working out why a full desk is not enough, they measure a desk in tokens, tell room from reliable use, open a blue door, and find by experiment and then by proof that a bigger desk would not have found the last clue any sooner. What a bigger desk costs is left as a question for Episode 3.
 
 **Adam's very small desk.** Eve arrives with twenty index cards; each says the other's name. Everything Adam needs to open the blue door is somewhere in them. His desk holds five cards at a time, and the rest wait in a box. "Is this a mathematics problem or a furniture problem?" "Both."
 
@@ -38,9 +38,9 @@ Proposed, not yet written as a screenplay. The PAM presenter card (*Pose and Mot
 
 **The five-card challenge.** Eve shuffles the twenty cards and Adam turns them over, keeping the clues. The last clue is card 20, the very last. *Viewers are asked: on average, which card finishes the puzzle, and would a desk of ten finish it sooner?* Two more games end on card 19, and Adam guesses it is always right at the end. *(A guess.)* Three games are an experiment, not a law: in the recorded run of 1,000 shuffles one game was over by card 7, and the average was 17.53. Adam asks for a desk of ten cards, and the desk grows. Then he sees it for himself: keeping only clues, he never has to put one back, so five spaces were exactly enough, and the pile decides when the last clue shows up, not the desk. Eve turns that into a calculation. The five clues cut the fifteen distractions into six gaps, a shuffle has no favorite gap, so each holds 15/6 = 2.5 cards on average, and the last clue comes at card 20 − 2.5 = 17.5 on average. A quarter of the time the very last card is a clue, so the first game was not bad luck. The hard part is finding the clues, not storing them.
 
-**An enormous desk** *(optional).* Adam wants a bigger desk anyway, and it doubles: 10 cards, 20, 40, 80, until he has to walk to reach the far end. Bigger desks cost something. In the standard design each token is compared with itself and every earlier token: 55 comparisons for 10 tokens, then 210, 820 and 3,240. Adam notices that each doubling almost quadruples the count (3.8, 3.9, 3.95). Eve guesses the ratios keep closing in on 4, calls it quadratic growth, and asks whether Adam can find a formula for the sum before Episode 3. These are counts for one simple design, not anybody's bill. *(Clue for Episode 3.)*
+**What does a bigger desk cost?** Adam and Eve talk, and nothing else moves. A bigger desk doesn't find the clues sooner, says Adam, but it can't hurt. It costs, says Eve: in the standard design an AI compares each token with itself and every earlier one. "Twice the desk, twice the work?" "Is it? Work it out before Episode 3." *(Adam's guess is wrong, and Episode 3 settles it.)*
 
-**The notebook.** Page one: tokens measure pieces of text; the desk is the context window and the library is everything else; room is not reliable use (inked now); storage, retrieval and reasoning are separate problems; the last clue comes at card 17.5 on average, whatever the size of the desk. Still unanswered: how can an AI pick out the important information when thousands of irrelevant pieces compete for its attention? Eve: "That sounds like finding a needle in a haystack." Adam: "You're not going to make me search an actual haystack, are you?" "Not until the next episode."
+**The notebook.** Page one: tokens measure pieces of text; the desk is the context window and the library is everything else; room is not reliable use (inked now); storage, retrieval and reasoning are separate problems; the last clue comes at card 17.5 on average, whatever the size of the desk. Still unanswered: what does a bigger desk cost? And the big one: how can an AI pick out the important information when thousands of distractions compete for its attention? Eve: "Sounds like finding a needle in a haystack." Adam: "You're not going to make me search an actual haystack, are you?" "Not until the next episode."
 
 ### Episodes 2 to 12
 

@@ -88,7 +88,19 @@ class Planted(unittest.TestCase):
         self.plant("M-10", change, "s03.b02")
 
     def test_model_not_named(self):
-        self.plant("M-10", lambda d: find(d, "s08.b02").pop("states_model"), "s08.b02")
+        def change(d):
+            beat = find(d, "s08.b01")
+            beat["facts"]["e01.compare.n10"] = "55"
+            beat["gist"] += " [Label: 55 comparisons.]"
+            del beat["states_model"]
+        self.plant("M-10", change, "s08.b01")
+
+    def test_model_fact_without_its_caveat(self):
+        def change(d):
+            beat = find(d, "s08.b01")
+            beat["facts"]["e01.compare.n10"] = "55"
+            beat["gist"] += " [Label: 55 comparisons.]"
+        self.plant("M-12", change, "s08")
 
     def test_float_in_the_ledger(self):
         def change(d):
@@ -129,8 +141,12 @@ class Planted(unittest.TestCase):
     def test_named_before_shown(self):
         self.plant("M-1", lambda d: find(d, "s03.b01")["names"].append("effective_context"), "s03.b01")
 
-    def test_naming_survives_only_with_the_optional_scene(self):
-        self.plant("M-1", lambda d: find(d, "s09.b01").update({"names": ["quadratic_growth"]}), "s09.b01")
+    def test_named_but_never_shown(self):
+        self.plant("M-1", lambda d: find(d, "s08.b01").update({"names": ["quadratic_growth"]}), "s08.b01")
+
+    def test_optional_scene_that_the_story_needs(self):
+        # Marking Scene 4 optional would cut the pencil line that Scene 9 inks.
+        self.plant("T-1", lambda d: scene(d, "s04").update({"optional": True}))
 
     def test_unknown_tag(self):
         self.plant("M-7", lambda d: find(d, "s01.b01").update({"epistemic": "lecture"}), "s01.b01")
@@ -171,14 +187,15 @@ class Planted(unittest.TestCase):
 
     def test_only_mistake_is_in_an_optional_scene(self):
         def change(d):
+            scene(d, "s08")["optional"] = True
             find(d, "s08.b01")["mistake"] = find(d, "s05.b02").pop("mistake")
-            find(d, "s08.b01")["mistake"]["caught_in"] = "s08.b02"
+            find(d, "s08.b01")["mistake"]["caught_in"] = "s08.b01"
         self.plant("C-1", change)
 
     # --- threads, props, shape (T-1, T-2, V-4, E-*) ------------------------------
     def test_thread_never_planted(self):
         def change(d):
-            for beat_id in ("s09.b03", "s09.b04"):
+            for beat_id in ("s09.b02", "s09.b03"):
                 find(d, beat_id)["plants"].remove("needle")
         self.plant("T-1", change)
 
@@ -229,7 +246,7 @@ class Flags(unittest.TestCase):
         self.assertIn(("E-1", "s01"), self.flags(change))
 
     def test_missing_teaser_is_flagged(self):
-        self.assertIn(("E-8", "ep01"), self.flags(lambda d: find(d, "s09.b04").pop("teaser")))
+        self.assertIn(("E-8", "ep01"), self.flags(lambda d: find(d, "s09.b03").pop("teaser")))
 
     def test_names_not_spoken_is_flagged(self):
         self.assertIn(("E-7", "ep01"), self.flags(lambda d: find(d, "s01.b01").pop("names_spoken")))
