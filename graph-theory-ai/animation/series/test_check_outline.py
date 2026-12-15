@@ -77,7 +77,7 @@ class Planted(unittest.TestCase):
     def test_illustrative_fact_without_say(self):
         def change(d):
             beat = find(d, "s03.b02")
-            beat["gist"] = beat["gist"].replace("Suppose this", "This").replace("roughly ", "").replace("A rule of thumb:", "English has")
+            beat["gist"] = beat["gist"].replace("Suppose this", "This").replace("roughly ", "").replace("A rule of thumb for English:", "English has")
         self.plant("M-10", change, "s03.b02")
 
     def test_derived_fact_before_its_assumption(self):
@@ -260,6 +260,11 @@ class PlantedInTheScript(unittest.TestCase):
         # 17.5 is a fact, but s07.b06 does not claim it.
         self.plant("M-9", lambda s, d: self.say(s, "s07.b06.l01", "Five spaces", "Seventeen and a half spaces"),
                    "s07.b06.l01")
+
+    def test_unclaimed_count_said(self):
+        # Adam miscounting the gaps aloud would need a fact for 4, and there is none.
+        self.plant("M-9", lambda s, d: self.say(s, "s07.b07.l06", "Oh. The ends count too. Six.", "Four? Oh. Six."),
+                   "s07.b07.l06")
 
     def test_digits_said(self):
         self.plant("M-9", lambda s, d: self.say(s, "s07.b03.l02", "three games", "4 games"), "s07.b03.l02")
