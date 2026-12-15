@@ -78,15 +78,15 @@ Episode 1's folder is a PAM project (`project.json`, `source/`, `cues/`, `pam_si
 
 - **The picture is a blocking animatic.** Adam and Eve are stand-in figures until the visual spike sets their designs. The set is a desk, the blue door and, from Scene 2, Eve's box of cards.
 - **No beat is staged yet.** Each beat has a placeholder cue that holds the picture for the beat's `hold_frames` from the outline. Each line of dialogue plays as a speech bubble. The film is silent.
-- **The voices are provisional.** No voice is chosen. Every line has been synthesized with the first candidate (`am_adam` for Adam, `af_nova` for Eve) to measure the speech. The audition pack (`make_voices.py --audition`) also has the second candidates, `am_liam` and `af_kore`.
-- **The timing is the speech floor.** It is the measured speech, plus the gaps of rule `A-7`, plus the outline's `hold_frames` estimates. With the provisional voices, the body runs 6:30 and the episode 7:42, titles and credits included.
+- **The voices are chosen.** The editor chose Kokoro's `am_fenrir` for Adam and `af_jessica` for Eve on December 15, 2026, after auditions of the unassigned voices. Every line is synthesized with them.
+- **The timing is the speech floor.** It is the measured speech, plus the gaps of rule `A-7`, plus the outline's `hold_frames` estimates. With the chosen voices, the body runs 6:07 and the episode 7:19, titles and credits included.
 
 **Commands.** These need Kokoro (`pip install kokoro-onnx`, with its two model files in `../models/`) and a copy of PAM beside a copy of fountain2latex. The examples assume `~/Projects/pam` and that this repository is at `~/Projects/alg-graph-thry`.
 
 ```sh
 # from this folder (series/)
 python make_voices.py --audition                  # the audition pack: build/audition/*.wav
-python make_voices.py --episode 1 --provisional   # every line; ep01-growing-desk/audio_manifest.json
+python make_voices.py --episode 1                 # every line; ep01-growing-desk/audio_manifest.json
 python make_timing.py --episode 1 --track         # ep01-growing-desk/timing.json; build/ep01/dialogue.wav
 
 # from PAM's folder
@@ -111,9 +111,8 @@ python3 fountain2pam.py --project $EP --check     # are they up to date?
 
 **Next.**
 
-1. **The editor chooses the voices** from the audition. Then run `make_voices.py --episode 1` without `--provisional`.
-2. **Stage the beats.** Replace each placeholder cue with choreography: the desk's card slots, the deals of recorded replays, the inserts and the notebook.
-3. **Put the measured audio into the film.** PAM compiles each uncued line of dialogue to a speech bubble of its own length. To time each line from `timing.json` and play its WAV, the lines need cues of their own. That needs either beat notes on the lines or a way for PAM's compiler to read the scripts' `[[line: ...]]` notes. This is a decision for PAM.
+1. **Stage the beats.** Replace each placeholder cue with choreography: the desk's card slots, the deals of recorded replays, the inserts and the notebook.
+2. **Put the measured audio into the film.** PAM compiles each uncued line of dialogue to a speech bubble of its own length. To time each line from `timing.json` and play its WAV, the lines need cues of their own. That needs either beat notes on the lines or a way for PAM's compiler to read the scripts' `[[line: ...]]` notes. This is a decision for PAM.
 
 ## Checking
 
