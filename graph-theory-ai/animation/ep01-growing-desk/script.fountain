@@ -4,7 +4,7 @@ Credit: Written by
 Author: Claude (Anthropic) and ChatGPT (OpenAI)
 Source: Part 1 of the blog series, "How Big Is an AI's Memory?"; ep01-growing-desk/outline.json; every number is checked against ../facts/facts.json
 Draft date: 2026-12-15
-Notes: Draft 1, written by Claude from the outline as revised for the editor's decisions of December 15, 2026 (Adam leads; both characters state their goals in Scene 1; Adam changes his goal in Scene 9). Not yet refereed by ChatGPT (W-4). Each beat of the outline is named by a [[beat: sNN.bMM]] note on the action that opens it. Each dialogue line carries a stable [[line: sNN.bMM.lKK]] note; the audio, captions and cues will refer to lines by these IDs. Never renumber a line: add a suffix (s03.b02.l01a) instead. Numbers are written as words in dialogue, the way they are said, and in digits in action, the way they are shown; series/check_outline.py ties each one to a fact the beat claims. Spoken respellings live in series/pronunciation.json, not here.
+Notes: Draft 2, revised by Claude for ChatGPT's referee report on Draft 1 (December 15, 2026). Draft 1 was written by Claude from the outline as revised for the editor's decisions of December 15, 2026 (Adam leads; both characters state their goals in Scene 1; Adam changes his goal in Scene 9). Each beat of the outline is named by a [[beat: sNN.bMM]] note on the action that opens it. Each dialogue line carries a stable [[line: sNN.bMM.lKK]] note; the audio, captions and cues will refer to lines by these IDs. Never renumber a line: add a suffix (s03.b02.l01a) instead. Numbers are written as words in dialogue, the way they are said, and in digits in action, the way they are shown; series/check_outline.py ties each one to a fact the beat claims. Spoken respellings live in series/pronunciation.json, not here.
 
 [[ PRODUCTION NOTE: One set for the whole episode: Adam's small desk, a puzzle box on it, a blue door in the back wall, and behind the room the shelves of an enormous library. Adam works at the desk, facing right; Eve comes in from the right. The desk has 5 card slots until s07.b05 and 10 after it. Desk A and Desk B are drawn the same size (V-4). ]]
 
@@ -27,7 +27,9 @@ Eve. What's all that? [[line: s01.b01.l02]]
 EVE
 Twenty index cards. Everything you need to open the blue door is in here somewhere. [[line: s01.b01.l03]]
 
-She sets a box down beside the desk and hands him the stack. Adam lays cards face up in the desk's slots, one, two, three, four, five. The next card has nowhere to go. [[beat: s01.b02]]
+She sets a box down beside the desk and hands him the stack. Adam lays cards face up in the desk's slots, one, two, three, four, five. [[beat: s01.b02]]
+
+He balances a sixth card on the edge of the desk. It slides off. He tries again. It slides off again. Eve shakes her head.
 
 ADAM
 Only room for five. [[line: s01.b02.l01]]
@@ -46,12 +48,12 @@ Both. [[line: s01.b02.l04]]
 Two-shot. Adam pats the edge of his desk. [[beat: s01.b03]]
 
 ADAM
-I want to use more than my desk can hold. So today I need a bigger desk. [[line: s01.b03.l01]]
+I want to use more than my desk can hold. So today, a bigger desk. [[line: s01.b03.l01]]
 
 Eve taps the stack of cards.
 
 EVE
-I want to know why holding more isn't using it well. So today: is room enough to solve my puzzle? [[line: s01.b03.l02]]
+I want to find out if holding more means using it well. Today: is room on your desk enough to solve my puzzle? [[line: s01.b03.l02]]
 
 # s02. The desk and the library
 
@@ -91,14 +93,14 @@ An AI's desk is measured in tokens. A token is a piece of text: a word, part of 
 The whole novel crumbles into a stream of token chips. [[beat: s03.b02]]
 
 EVE
-Suppose this novel has a hundred thousand words. A rule of thumb: roughly one point three tokens a word. [[line: s03.b02.l01]]
+Suppose this novel has a hundred thousand words. A rule of thumb for English: roughly one point three tokens a word. [[line: s03.b02.l01]]
 
 Insert: 100,000 x 1.3 = 130,000 builds on screen.
 
 EVE
 That's a hundred and thirty thousand tokens. Real counts vary. [[line: s03.b02.l02]]
 
-A long transparent box labeled CONTEXT WINDOW. The token chips pour into it. [[beat: s03.b03]]
+A long transparent box labeled CONTEXT WINDOW. The token chips pour into it, and the whole novel fills only part of the box. [[beat: s03.b03]]
 
 EVE
 Now suppose the AI's context window holds two hundred thousand tokens. [[line: s03.b03.l01]]
@@ -108,10 +110,12 @@ Insert: 200,000 / 130,000 ≈ 1.54.
 EVE
 About one point five four. A novel and a half fits on its desk. [[line: s03.b03.l02]]
 
+A second copy of the novel pours in behind the first and stops about halfway through, at the far end of the box.
+
 ADAM
 Only if the desk is otherwise empty. Your question needs room. So does the answer. [[line: s03.b04.l01]] [[beat: s03.b04]]
 
-He pushes a question card, an instruction card and an answer card into the box. A hatched band opens for them, and the tail of the novel is pushed out of the far end.
+He pushes a question card, an instruction card and an answer card into the box. A hatched band opens for them, and part of the second novel is pushed out of the far end. The first novel stays whole.
 
 EVE
 Fair. Say they take twenty thousand tokens. Then about one point three eight novels fit. [[line: s03.b04.l02]]
@@ -171,22 +175,40 @@ Five of the twenty cards are clues. The other fifteen are distractions: shapes, 
 
 Adam turns cards over. One reads: THE DOOR CODE IS THE SUM OF 2 NUMBERS. He nods, turns over more, and to make room he drops that card back in the box.
 
-Insert, Desk B. 5 cards face up, each a dot or a cross: THE FIRST NUMBER IS 7. A SPIDER HAS 8 LEGS. A WEEK HAS 7 DAYS. A CHESSBOARD HAS 64 SQUARES. A CLOCK HAS 2 HANDS. [[beat: s05.b02]]
+Insert, Desk B. 5 cards face up, unmarked: THE FIRST NUMBER IS 7. A SPIDER HAS 8 LEGS. A WEEK HAS 7 DAYS. A CHESSBOARD HAS 64 SQUARES. A CLOCK HAS 2 HANDS. [[beat: s05.b02]]
 
 Adam's finger taps the first card, then the spider.
 
 ADAM
-Seven, plus eight spider legs... fifteen! Done. [[line: s05.b02.l01]]
+Seven, plus eight spider legs... fifteen! [[line: s05.b02.l01]]
+
+Wide. He enters 15 on the lock. Click. The blue door swings open.
+
+ADAM
+I win! [[line: s05.b02.l02]]
 
 Back to the two-shot. [[beat: s05.b03]]
 
 EVE
-Right number, wrong reason. [[line: s05.b03.l01]]
+Right number. Would you trust your method on another door? [[line: s05.b03.l01]]
 
-She swaps the spider card for one that reads AN ANT HAS 6 LEGS. On screen: 7 + 6 = 13. The lock buzzes. The door stays shut.
+ADAM
+Depends. Are there spiders? [[line: s05.b03.l01a]]
+
+Eve shuts the door. She swaps the spider card for one that reads AN ANT HAS 6 LEGS.
 
 EVE
-With an ant you'd have said thirteen. [[line: s05.b03.l02]]
+Same method. [[line: s05.b03.l01b]]
+
+ADAM
+Seven plus six... thirteen. [[line: s05.b03.l01c]]
+
+On screen: 7 + 6 = 13. He enters 13. The lock buzzes. The door stays shut.
+
+EVE
+So your fifteen was the right number for the wrong reason. [[line: s05.b03.l02a]]
+
+She marks the cards on Desk B: a dot on the first card, a cross on each of the others.
 
 ADAM
 But my desk is full. Five cards, same as ever. [[line: s05.b03.l03]]
@@ -196,17 +218,17 @@ Full of the wrong cards. [[line: s05.b03.l04]]
 
 # s06. The door opens
 
-Insert, Desk A. Adam swaps cards until 5 clues lie face up, each with a dot: THE DOOR CODE IS THE SUM OF 2 NUMBERS. THE FIRST NUMBER IS 7. THE SECOND NUMBER IS 8. THE DOOR IS BLUE. THE BLUE DOOR IS YOUR GOAL. [[beat: s06.b01]]
+Insert, Desk A. Adam swaps cards until 5 clues lie face up, and marks each one with a dot as he keeps it: THE DOOR CODE IS THE SUM OF 2 NUMBERS. THE FIRST NUMBER IS 7. THE SECOND NUMBER IS 8. THE DOOR IS BLUE. THE BLUE DOOR IS YOUR GOAL. [[beat: s06.b01]]
 
 ADAM
 Seven plus eight is fifteen. And this time I can say why. [[line: s06.b01.l01]]
 
-Wide. Adam enters 15 on the lock. Click. The blue door swings open.
+Wide. Adam enters 15 on the lock. Click. The blue door swings open again.
 
 Split frame: Desk A and Desk B side by side, 5 cards each, drawn the same size. A check over Desk A, a cross over Desk B. [[beat: s06.b02]]
 
 EVE
-Two equally full desks. Only one opens the door. So in our puzzle, a full desk isn't enough. [[line: s06.b02.l01]]
+Two equally full desks. Both gave you fifteen. Only one gave you a reason. So in our puzzle, a full desk isn't enough. [[line: s06.b02.l01]]
 
 Insert: the notebook. A check appears beside the pencil line.
 
@@ -226,7 +248,13 @@ Not automatically with the others. [[line: s06.b03.l03]]
 [[ Every shuffle in this scene is a replay of the recorded run facts/experiments/e01.last_useful.json, dealt exactly as the record has it. Nothing is staged (M-14). ]]
 
 EVE
-New game. I shuffle, you turn them over. Keep the clues. [[line: s07.b01.l01]] [[beat: s07.b01]]
+New game. I shuffle, you turn them over. You're done when all five clues are on your desk. [[line: s07.b01.l01]] [[beat: s07.b01]]
+
+ADAM
+Even if I already know the code? [[line: s07.b01.l01a]]
+
+EVE
+Especially then. [[line: s07.b01.l01b]]
 
 Eve shuffles all 20 cards and sets the pile face down. Adam turns them over one at a time into a numbered row. A clue gets a dot and stays on his desk; a distraction gets a cross and goes back in the box. The clues are slow to come. The last one is card 20, the very last card in the pile.
 
@@ -236,7 +264,9 @@ You stacked the deck. [[line: s07.b01.l02]]
 EVE
 I shuffled it. You watched. [[line: s07.b01.l03]]
 
-Full-frame card, the row of cards gone: ON AVERAGE, WHICH CARD FINISHES THE PUZZLE? WOULD A DESK OF 10 CARDS FINISH IT SOONER? Hold. [[beat: s07.b02]]
+Full-frame card, the row of cards gone: ON AVERAGE, WHICH CARD FINISHES THE PUZZLE? WOULD A DESK OF 10 CARDS FINISH IT SOONER? Hold. [[beat: s07.b02]] [[ Hold about 6 seconds: time to guess (E03 of ChatGPT's report). ]]
+
+A second card: PAUSE AND PLAY. SHUFFLE 20 CARDS, 5 OF THEM CLUES. TURN THEM OVER UNTIL ALL 5 CLUES ARE ON YOUR DESK, AND NOTE THE CARD YOU STOP ON. Hold. [[ Hold about 8 seconds, long enough to read the card twice (V-7). ]]
 
 Back to the desk. They play again, faster. Replay 2 ends on card 19. Replay 3 ends on card 19. A counter in the corner averages the 3 games: 19.3. [[beat: s07.b03]]
 
@@ -268,6 +298,8 @@ Would you? [[line: s07.b05.l02]]
 
 Replay 1 is dealt again, in the same order, onto the desk of 10. The clues land in 5 slots; the other slots stay empty. The last clue is still card 20. [[beat: s07.b06]]
 
+Adam stretches along the desk toward the far slots, then sees he has nothing to put in them.
+
 ADAM
 Oh. I only keep clues, so I never put one back. Five spaces were enough. [[line: s07.b06.l01]]
 
@@ -277,23 +309,36 @@ The pile decides when the last clue shows up, not the desk. [[line: s07.b06.l02]
 EVE
 Unless you throw away something you needed. [[line: s07.b06.l03]]
 
-Insert: replay 1's row returns. Brackets mark the gaps between the clues and at the ends: 1, 2, 11, 0, 1, 0. [[beat: s07.b07]]
+Insert: replay 1's row returns, each clue with its dot and each distraction with its cross. [[beat: s07.b07]]
 
 EVE
-The five clues cut the fifteen distractions into six gaps. [[line: s07.b07.l01]]
+Five clues. How many gaps do they make? [[line: s07.b07.l05]]
 
-EVE
-A shuffle has no favorite gap, so on average each holds fifteen over six: two and a half cards. [[line: s07.b07.l02]]
-
-On screen: 15/6 = 2.5. The last bracket, after the final clue, lights up.
-
-EVE
-The last gap is what's left in the pile when you finish. Twenty minus two and a half is seventeen and a half. [[line: s07.b07.l03]]
-
-On screen: 20 - 2.5 = 17.5.
+Adam brackets the spaces between the clues, one by one, and stops. Eve taps the space before the first card, then the space after the last.
 
 ADAM
-However big my desk is. [[line: s07.b07.l04]]
+Oh. The ends count too. Six. [[line: s07.b07.l06]]
+
+The brackets, with what each holds: 1, 2, 11, 0, 1, 0.
+
+EVE
+And fifteen distractions to share among them. A shuffle has no favorite gap. [[line: s07.b07.l07]]
+
+ADAM
+So fifteen over six. Two and a half each, on average. [[line: s07.b07.l08]]
+
+On screen: 15/6 = 2.5. Hold. Adam looks at the last bracket, after the final clue. It lights up.
+
+ADAM
+Wait. The last gap is the cards I never have to turn over. Twenty minus two and a half... seventeen and a half! [[line: s07.b07.l09]]
+
+On screen: 20 - 2.5 = 17.5. Hold.
+
+EVE
+However big your desk? [[line: s07.b07.l10]]
+
+ADAM
+As long as it has room for all five clues. [[line: s07.b07.l11]]
 
 Insert: the running average returns, with a dashed line labeled EXPECTED, 17.5. The average of our run sits just above it: 17.53. [[beat: s07.b08]]
 
@@ -307,8 +352,6 @@ So a quarter of the time, the very last card is a clue. [[line: s07.b08.l02]]
 
 Label: OUR RUN, 250 OF 1,000.
 
-ADAM
-So the hard part is finding the clues, not storing them. [[line: s07.b08.l03]]
 
 # s08. What does a bigger desk cost?
 
@@ -320,7 +363,7 @@ ADAM
 A bigger desk doesn't find clues sooner. But it can't hurt. [[line: s08.b01.l01]]
 
 EVE
-It costs. In the standard design, an AI compares each token with itself and every earlier one. [[line: s08.b01.l02]]
+It costs. In one common kind of attention, each token is compared with itself and every earlier one. [[line: s08.b01.l02]]
 
 ADAM
 Twice the desk, twice the work? [[line: s08.b01.l03]]
@@ -332,7 +375,7 @@ Adam starts counting on his fingers.
 
 # s09. The notebook
 
-Insert: the notebook, page one. Eve inks over the pencil line. Above it the page lists: TOKENS MEASURE PIECES OF TEXT. THE DESK IS THE CONTEXT WINDOW; THE LIBRARY IS EVERYTHING ELSE. STORAGE, RETRIEVAL AND REASONING ARE SEPARATE PROBLEMS. THE LAST CLUE COMES AT CARD 17.5 ON AVERAGE, WHATEVER THE DESK. [[beat: s09.b01]]
+Insert: the notebook, page one. Eve inks over the pencil line. Above it the page lists: TOKENS MEASURE PIECES OF TEXT. THE DESK IS THE CONTEXT WINDOW; THE LIBRARY IS EXTERNAL MEMORY. STORAGE, RETRIEVAL AND REASONING ARE SEPARATE PROBLEMS. WITH ROOM FOR ALL 5 CLUES, THE LAST CLUE COMES AT CARD 17.5 ON AVERAGE. [[beat: s09.b01]]
 
 EVE
 Room is not reliable use. In ink, now. [[line: s09.b01.l01]]
@@ -340,7 +383,7 @@ Room is not reliable use. In ink, now. [[line: s09.b01.l01]]
 Wide. Adam looks along his desk of 10 slots, 5 of them empty. [[beat: s09.b02]]
 
 ADAM
-I wanted a bigger desk. Wrong goal. It won't find the clues. I need to know which cards to keep. [[line: s09.b02.l01]]
+Funny. All this room, and nothing to put in it. I need to know which cards to keep. [[line: s09.b02.l01]]
 
 He looks up at the library shelves.
 
