@@ -53,6 +53,20 @@ def plan(number: int, data: dict) -> str:
       + f" (budget {clock(lo)} to {clock(hi)}, titles and credits included).")
     w("")
 
+    goals = outline.get("goals")
+    if goals:
+        w("## Goals")
+        w("")
+        w(goals["_about"])
+        w("")
+        w("| | Overall goal | Episode goal | What becomes of it |")
+        w("|---|---|---|---|")
+        for key in cast:
+            if key in goals:
+                g = goals[key]
+                w(f"| {name(key)} | {g['overall']} | {g['episode']} | {g['outcome']} |")
+        w("")
+
     w("## Timing")
     w("")
     w("| Scene | Starts | Length | What happens | Spoken words, and room for |")
@@ -133,6 +147,17 @@ def plan(number: int, data: dict) -> str:
                 notes.append("Props: " + ", ".join(f"{k} becomes {v}" for k, v in beat["props"].items()) + ".")
             if "requires" in beat:
                 notes.append("Cut together with " + ", ".join(beat["requires"]) + ".")
+            if "states_goals" in beat:
+                notes.append("States the goals of " + " and ".join(name(k) for k in beat["states_goals"]) + ".")
+            if "goal_change" in beat:
+                g = beat["goal_change"]
+                notes.append(f"Goal change ({name(g['by'])}): from \"{g['from']}\" to \"{g['to']}\".")
+            if "goal_met" in beat:
+                notes.append(f"Answers {name(beat['goal_met'])}'s goal for the episode.")
+            if "callback" in beat:
+                notes.append(f"Calls back {beat['callback']}.")
+            if beat.get("lines"):
+                notes.append("Script lines: " + ", ".join(f"`{l.rsplit('.', 1)[1]}`" for l in beat["lines"]) + ".")
             if beat.get("teaser"):
                 notes.append("The voiced teaser.")
             notes.append("Picture: " + ", ".join(f"`{v}`" for v in beat["visual"]) + ".")
@@ -229,14 +254,17 @@ def plan(number: int, data: dict) -> str:
     w("")
     w("| | Item | At outline stage |")
     w("|---:|---|---|")
+    scripted = number in data.get("scripts", {})
     rows = [
         ("One central takeaway, in one sentence", "Met. Checked."),
         ("Main title, subtitle, recap, teaser, credits", "Planned: s00, the teaser in the last story scene, s99. "
          + ("No recap: this is the first episode." if number == 1 else "Recap checked.")
-         + " The titles and credits screenplays are not written."),
+         + " The credits text is in `series/credits.json`; the titles and credits screenplays are not written."),
         ("Concepts shown before named; terms defined", "Order checked. The wording of definitions waits for the script."),
         ("Every beat tagged; only proofs establish", "Met. Checked."),
-        ("Every numeral bound to a fact of the right kind; caveats kept", "Met for the gists. Checked. The script needs its own check."),
+        ("Every numeral bound to a fact of the right kind; caveats kept",
+         "Met for the gists and the script's dialogue and action. Checked." if scripted
+         else "Met for the gists. Checked. The script needs its own check."),
         ("Random runs recorded and shown honestly", "Met. The run is recorded, and the checker replays it."),
         ("Each principal discovers something and makes a caught mistake", "Met. Checked."),
         ("Threads and continuity", "Plants checked. Payoffs wait for later episodes."),
@@ -249,6 +277,12 @@ def plan(number: int, data: dict) -> str:
     for i, (item, state) in enumerate(rows, 1):
         w(f"| {i} | {item} | {state} |")
 
+    if outline.get("decided"):
+        w("")
+        w("## Decided by the editor")
+        w("")
+        for i, decision in enumerate(outline["decided"], 1):
+            w(f"{i}. {decision}")
     w("")
     w("## For the editor to decide")
     w("")

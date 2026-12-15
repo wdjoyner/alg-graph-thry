@@ -17,7 +17,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_outline import HERE, check, load_all, spoken_words, unbound_numerals  # noqa: E402
+from check_outline import HERE, check, load_all, say_whole, spoken_words, unbound_numerals, unspoken_numbers  # noqa: E402
 
 DATA = load_all()
 
@@ -77,7 +77,7 @@ class Planted(unittest.TestCase):
     def test_illustrative_fact_without_say(self):
         def change(d):
             beat = find(d, "s03.b02")
-            beat["gist"] = beat["gist"].replace("Suppose this", "This").replace("roughly ", "").replace("A rule of thumb for English is", "English has")
+            beat["gist"] = beat["gist"].replace("Suppose this", "This").replace("roughly ", "").replace("A rule of thumb:", "English has")
         self.plant("M-10", change, "s03.b02")
 
     def test_derived_fact_before_its_assumption(self):
@@ -195,7 +195,7 @@ class Planted(unittest.TestCase):
     # --- threads, props, shape (T-1, T-2, V-4, E-*) ------------------------------
     def test_thread_never_planted(self):
         def change(d):
-            for beat_id in ("s09.b02", "s09.b03"):
+            for beat_id in ("s09.b03", "s09.b04"):
                 find(d, beat_id)["plants"].remove("needle")
         self.plant("T-1", change)
 
@@ -234,6 +234,85 @@ class Planted(unittest.TestCase):
         self.plant("A-2", lambda d: d["cast"]["characters"]["adam"]["voice"].update({"chosen": "am_puck"}))
 
 
+class PlantedInTheScript(unittest.TestCase):
+    """Wrong numbers and broken structure planted in a copy of the parsed script."""
+
+    def plant(self, rule, change, where=None):
+        data = copy.deepcopy(DATA)
+        change(data["scripts"][1], data)
+        hits = [d for d in check(data).defects if d[0] == rule and (where is None or d[1] == where)]
+        self.assertTrue(hits, f"planted {rule} defect was not caught")
+
+    @staticmethod
+    def say(script, line_id, old, new):
+        line = script["lines"][line_id]
+        assert old in line["text"], (line_id, old)
+        line["text"] = line["text"].replace(old, new)
+
+    def test_wrong_number_said(self):
+        self.plant("M-9", lambda s, d: self.say(s, "s06.b01.l01", "is fifteen", "is sixteen"), "s06.b01.l01")
+
+    def test_wrong_decimal_said(self):
+        self.plant("M-9", lambda s, d: self.say(s, "s03.b04.l02", "one point three eight", "one point four"),
+                   "s03.b04.l02")
+
+    def test_number_said_in_the_wrong_beat(self):
+        # 17.5 is a fact, but s07.b06 does not claim it.
+        self.plant("M-9", lambda s, d: self.say(s, "s07.b06.l01", "Five spaces", "Seventeen and a half spaces"),
+                   "s07.b06.l01")
+
+    def test_digits_said(self):
+        self.plant("M-9", lambda s, d: self.say(s, "s07.b03.l02", "three games", "4 games"), "s07.b03.l02")
+
+    def test_ledger_changes_under_the_script(self):
+        def change(s, d):
+            fact = next(f for f in d["ledger"]["facts"] if f["fact_id"] == "e01.door.code")
+            fact["value"], fact["display"] = 16, "16"
+        self.plant("M-9", change, "s05.b02.l01")
+
+    def test_pronunciation_changes_under_the_script(self):
+        self.plant("M-9", lambda s, d: d["pronunciation"]["numbers"].update({"1.54": "one point five five"}),
+                   "s03.b03.l02")
+
+    def test_unbound_numeral_in_the_action(self):
+        def change(s, d):
+            beat = next(b for b in s["beats"] if b["id"] == "s05.b02")
+            beat["action"][0] = beat["action"][0].replace("64 SQUARES", "65 SQUARES")
+        self.plant("M-9", change, "s05.b02")
+
+    def test_illustrative_fact_said_without_say(self):
+        def change(s, d):
+            self.say(s, "s03.b04.l02", "Say they take", "They take")
+            self.say(s, "s03.b04.l02", "Then about", "Then")
+        self.plant("M-10", change, "s03.b04")
+
+    def test_beat_missing_from_the_script(self):
+        self.plant("G-5", lambda s, d: s["beats"].pop(3), "ep01")
+
+    def test_beats_out_of_order(self):
+        def change(s, d):
+            s["beats"][1], s["beats"][2] = s["beats"][2], s["beats"][1]
+        self.plant("G-5", change, "ep01")
+
+    def test_outline_lines_out_of_step(self):
+        self.plant("G-5", lambda s, d: find(d, "s04.b01")["lines"].pop(), "s04.b01")
+
+    def test_unknown_speaker(self):
+        self.plant("G-4", lambda s, d: s["lines"]["s02.b02.l02"].update({"speaker": "pascal"}), "s02.b02.l02")
+
+    def test_parse_error_is_a_defect(self):
+        self.plant("G-5", lambda s, d: s["errors"].append("line s01.b01.l01 used twice"), "ep01")
+
+    def test_credits_out_of_order(self):
+        def change(s, d):
+            sections = d["credits"]["sections"]
+            sections[0], sections[1] = sections[1], sections[0]
+        self.plant("R-1", change, "credits")
+
+    def test_ai_credited_without_a_role(self):
+        self.plant("R-2", lambda s, d: d["credits"]["sections"][0]["names"][1].pop("role"), "credits")
+
+
 class Flags(unittest.TestCase):
     def flags(self, change):
         data = copy.deepcopy(DATA)
@@ -246,7 +325,7 @@ class Flags(unittest.TestCase):
         self.assertIn(("E-1", "s01"), self.flags(change))
 
     def test_missing_teaser_is_flagged(self):
-        self.assertIn(("E-8", "ep01"), self.flags(lambda d: find(d, "s09.b03").pop("teaser")))
+        self.assertIn(("E-8", "ep01"), self.flags(lambda d: find(d, "s09.b04").pop("teaser")))
 
     def test_names_not_spoken_is_flagged(self):
         self.assertIn(("E-7", "ep01"), self.flags(lambda d: find(d, "s01.b01").pop("names_spoken")))
@@ -261,6 +340,19 @@ class Helpers(unittest.TestCase):
 
     def test_a_longer_numeral_is_not_excused_by_a_shorter_one(self):
         self.assertEqual(unbound_numerals("Our run: 17.53.", ["17.5"])[0], ["17.53"])
+
+    def test_whole_numbers_are_said_as_a_teacher_says_them(self):
+        self.assertIn("a hundred and thirty thousand", say_whole(130000))
+        self.assertIn("four hundred and forty six", say_whole(446))
+        self.assertIn("a thousand", say_whole(1000))
+        self.assertEqual(say_whole(15), {"fifteen"})
+
+    def test_spoken_numbers(self):
+        self.assertEqual(unspoken_numbers("Seven plus eight is fifteen.", {"seven", "eight", "fifteen"}), [])
+        self.assertEqual(unspoken_numbers("Seventeen and a half.", {"seventeen"}), ["half"])
+        self.assertEqual(unspoken_numbers("And replay one wasn't bad luck. Work it out before Episode Three.",
+                                          set(), replays=[1]), [])
+        self.assertEqual(unspoken_numbers("Only one opens the door.", set()), [])
 
     def test_phrases_and_replays(self):
         missing, words = unbound_numerals("Replay 2: gaps 1, 2, 11, 0, 1, 0. A novel and a half.",

@@ -4,26 +4,35 @@
 
 Each beat below gives a gist: a sketch of what is said and shown, not final dialogue. Square brackets hold what is shown and not spoken. Numbers are written in digits so that the checker can tie each one to a checked fact; the script will spell them as they are said.
 
-**Status:** proposed by Claude, December 15, 2026; Scene 8 recast as a talk at the editor's suggestion the same day; not yet refereed by a second collaborator (W-4).
+**Status:** proposed by Claude, December 15, 2026; Scene 8 recast as a talk at the editor's suggestion the same day; revised the same day for the editor's decisions on the lead, the characters' goals, the lesson and the credits; not yet refereed by a second collaborator (W-4).
 
 **Takeaway (`E-2`):** A bigger desk gives an AI more room for information, not better use of it: in the five-card puzzle the last clue turns up at card 17.5 on average, whatever the size of the desk.
 
 **Lead:** Adam. **Source:** Part 1, *How Big Is an AI's Memory?*. **Running time:** 9:00 (budget 7:00 to 9:00, titles and credits included).
+
+## Goals
+
+The characters' goals, decided by the editor on December 15, 2026. Both state both goals aloud in Scene 1 (s01.b03). An overall goal runs through the series; an episode goal is what the character wants in this episode.
+
+| | Overall goal | Episode goal | What becomes of it |
+|---|---|---|---|
+| Adam | To make good use of more information than his desk can hold | To get a bigger desk | He gets one (s07.b05) and finds that it does not help (s07.b06). He realizes that his episode goal has to change if he is to reach his overall goal: he needs to know which cards to keep (s09.b02). His new goal is the notebook's unanswered question (s09.b03), which leads into Episode 2. |
+| Eve | To understand why holding more is not the same as using it well | To test whether room on the desk is enough to solve her puzzle | Two equally full desks, and only one opens the door: for her puzzle, room is not enough (s06.b02). The pencil line is inked (s09.b01). |
 
 ## Timing
 
 | Scene | Starts | Length | What happens | Spoken words, and room for |
 |---|---:|---:|---|---:|
 | s00 | 0:00 | 22 s | Presenter card, main title, subtitle |  |
-| s01 | 0:22 | 40 s | Adam's very small desk | 53 of 68 |
-| s02 | 1:02 | 45 s | The desk and the library | 72 of 76 |
-| s03 | 1:47 | 65 s | How big is the desk? | 103 of 110 |
-| s04 | 2:52 | 50 s | Two questions | 85 of 85 |
-| s05 | 3:42 | 45 s | Right number, wrong reason | 49 of 76 |
-| s06 | 4:27 | 40 s | The door opens | 60 of 68 |
-| s07 | 5:07 | 118 s | The five-card challenge | 186 of 200 |
-| s08 | 7:05 | 25 s | What does a bigger desk cost? | 41 of 42 |
-| s09 | 7:30 | 40 s | The notebook | 67 of 68 |
+| s01 | 0:22 | 50 s | Adam's very small desk | 84 of 85 |
+| s02 | 1:12 | 40 s | The desk and the library | 65 of 68 |
+| s03 | 1:52 | 65 s | How big is the desk? | 93 of 110 |
+| s04 | 2:57 | 50 s | Two questions | 85 of 85 |
+| s05 | 3:47 | 35 s | Right number, wrong reason | 49 of 59 |
+| s06 | 4:22 | 36 s | The door opens | 60 of 61 |
+| s07 | 4:58 | 114 s | The five-card challenge | 184 of 193 |
+| s08 | 6:52 | 25 s | What does a bigger desk cost? | 41 of 42 |
+| s09 | 7:17 | 53 s | The notebook | 88 of 90 |
 | s99 | 8:10 | 50 s | End credits; tail card for Episode 2 |  |
 
 A scene has room for 1.7 spoken words a second. That is the pace measured in the kitten series' Episode 1 (609 spoken words in 363 seconds of story), where speech fills a little over half the time and action and pauses the rest. Words in square brackets in a gist are shown, not spoken, and are not counted. Measured speech decides the real length (`E-1`), and speech is never sped up to fit (`A-6`).
@@ -32,7 +41,7 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 
 ### s01. Adam's very small desk
 
-*40 seconds. Lead Adam, foil Eve. Post section 1.*
+*50 seconds. Lead Adam, foil Eve. Post section 1.*
 
 **s01.b01** `comedy` — Eve arrives with twenty cards; both names are heard.
 
@@ -40,32 +49,44 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 
 - Numbers: 20 (`cards.total`, setup).
 - Props: card_box becomes beside the desk.
+- Script lines: `l01`, `l02`, `l03`.
 - Picture: `card_carry:stack_of_20`, `react:adam_looks_up`, `door:shut`.
 
 **s01.b02** `definition` — The desk holds five cards at a time; the rest wait in the box.
 
-> [ADAM lays cards face up on the desk. The next one has nowhere to go.] ADAM: There's only room for 5. EVE: Exactly. Swap a card for one in the box whenever you like. Never more than 5 at once. ADAM: Is this a mathematics problem or a furniture problem? EVE: Both.
+> [ADAM lays cards face up on the desk. The next one has nowhere to go.] ADAM: Only room for 5. EVE: Swap with the box whenever you like. Never more than 5 at once. ADAM: Is this a mathematics problem or a furniture problem? EVE: Both.
 
 - Numbers: 5 (`cards.desk`, setup).
 - Plants: `growing_desk`.
+- Script lines: `l01`, `l02`, `l03`, `l04`.
 - Picture: `desk_slots:5`, `card_place`, `card_swap:demo`.
+
+**s01.b03** `observation` — Each states an overall goal and a goal for today: Adam wants a bigger desk; Eve wants to test whether room is enough.
+
+> ADAM: I want to use more than my desk can hold. So today I need a bigger desk. EVE: I want to know why holding more isn't using it well. So today: is room enough to solve my puzzle?
+
+- States the goals of Adam and Eve.
+- Script lines: `l01`, `l02`.
+- Picture: `react:adam_pats_the_desk`, `react:eve_taps_the_stack`.
 
 ### s02. The desk and the library
 
-*45 seconds. Lead Eve, foil Adam. Post section 2.*
+*40 seconds. Lead Eve, foil Adam. Post section 2.*
 
 **s02.b01** `definition` — An AI as a student in a library: education, desk, library.
 
-> [The camera pulls back: the little desk stands in an enormous library. The labeled boxes Education, Desk and Library appear.] EVE: Picture an AI as a student in a library, with 3 kinds of memory. Its education, from training. Its desk: what it can look at right now, called the context window. And the library: files, notes, databases. It's a picture, not a claim that an AI remembers the way we do.
+> [The camera pulls back: the little desk stands in an enormous library. The labeled boxes Education, Desk and Library appear.] EVE: Picture an AI as a student with 3 kinds of memory. Education, from training. A desk: what it can look at right now, the context window. And a library: files, notes, databases. A picture, not a claim that an AI remembers like we do.
 
 - Numbers: 3 (`memory.kinds`, setup).
 - Carries the caveat: The desk and the library are a picture of an AI's memory, not a claim that it works like ours.
+- Script lines: `l01`, `l02`, `l03`.
 - Picture: `pull_back:library`, `three_boxes`.
 
 **s02.b02** `comedy` — A small desk can do well with a big library, if the right books reach the desk.
 
 > [A book flies from a shelf to the desk.] ADAM: So a small desk is fine, if the right books reach it? EVE: If. [ADAM looks at the box of cards.] ADAM: Then what I really need is a librarian.
 
+- Script lines: `l01`, `l02`, `l03`.
 - Picture: `fetch:shelf_to_desk`, `react:adam_eyes_the_box`.
 
 ### s03. How big is the desk?
@@ -76,31 +97,35 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 
 > [EVE opens a novel. A sentence lifts off the page and breaks into pieces: whole words, parts of words, a comma.] EVE: An AI's desk is measured in tokens. A token is a piece of text: a word, part of a word, a comma.
 
+- Script lines: `l01`.
 - Picture: `text_to_tokens:one_sentence`.
 
 **s03.b02** `computation` — A novel of 100,000 words is about 130,000 tokens.
 
-> EVE: Suppose this novel has 100,000 words. A rule of thumb for English is roughly 1.3 tokens a word, so that's 130,000 tokens. Real counts vary. [On screen: 100,000 times 1.3 = 130,000.]
+> EVE: Suppose this novel has 100,000 words. A rule of thumb: roughly 1.3 tokens a word. That's 130,000 tokens. Real counts vary. [On screen: 100,000 times 1.3 = 130,000.]
 
 - Numbers: 100,000 (`tokens.novel_words`, illustrative); 1.3 (`tokens.per_word`, illustrative); 130,000 (`tokens.novel_tokens`, illustrative).
 - Carries the caveat: 1.3 tokens per word is a rule of thumb; real counts depend on the text and the tokenizer.
+- Script lines: `l01`, `l02`.
 - Picture: `text_to_tokens:whole_novel`, `equation_build:novel_tokens`.
 
 **s03.b03** `computation` — Eve: a novel and a half fits in a 200,000-token window.
 
-> [A long box labeled Context Window. Token chips pour in.] EVE: Now suppose the AI's context window holds 200,000 tokens. 200,000 over 130,000 is about 1.54. A novel and a half fits on its desk.
+> [A long box labeled Context Window. Token chips pour in.] EVE: Now suppose the AI's context window holds 200,000 tokens. [On screen: 200,000 over 130,000.] About 1.54. A novel and a half fits on its desk.
 
 - Numbers: 200,000 (`window.size`, illustrative); 130,000 (`tokens.novel_tokens`, illustrative); 1.54 (`window.novels_empty`, illustrative).
 - Mistake: Eve. She fills the whole window with the novel, forgetting that the question, the instructions and the answer need room too. Caught by Adam in s03.b04.
+- Script lines: `l01`, `l02`.
 - Picture: `fill_bar:novel_and_a_half`, `equation_build:novels_in_window`.
 
 **s03.b04** `refutation` — Adam: only if the desk is otherwise empty; with an allowance of 20,000 tokens, 1.38 novels fit.
 
-> ADAM: Only if the desk is otherwise empty. Your question needs room. So does the answer. [He pushes a question card, an instruction card and an answer card into the box; the tail of the novel is pushed out.] EVE: Fair. If those take, say, 20,000 tokens, 180,000 are left: about 1.38 novels. [On screen: 180,000 over 130,000.] ADAM: And receiving isn't using.
+> ADAM: Only if the desk is otherwise empty. Your question needs room. So does the answer. [He pushes a question card, an instruction card and an answer card into the box; the tail of the novel is pushed out.] EVE: Fair. Say they take 20,000 tokens. Then about 1.38 novels fit. [On screen: 180,000 over 130,000.] ADAM: And receiving isn't using.
 
 - Numbers: 20,000 (`window.overhead`, illustrative); 180,000 (`window.left`, illustrative); 130,000 (`tokens.novel_tokens`, illustrative); 1.38 (`window.novels_with_overhead`, illustrative).
 - Carries the caveat: The 20,000 tokens for the question, instructions and answer are only an example.
 - Discovery: Adam.
+- Script lines: `l01`, `l02`, `l03`.
 - Picture: `squeeze_in:hatched_overhead`, `fill_bar:tail_pushed_out`, `react:eve_fair_point`.
 
 ### s04. Two questions
@@ -113,6 +138,7 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 
 - Numbers: 2 (`test.questions`, setup).
 - Discovery: Adam.
+- Script lines: `l01`, `l02`.
 - Picture: `question_card:A_birthday`, `question_card:B_every_chapter`, `split_frame:same_novel_twice`, `check_cross:check_on_A_question_mark_on_B`.
 
 **s04.b02** `definition` — Two measurements: nominal context length (room) and effective context length (reliable use).
@@ -122,6 +148,7 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 - Numbers: 2 (`context.measurements`, setup).
 - Carries the caveat: Effective context length is not one number: it depends on the task, the model, the arrangement and the accuracy required.
 - Discovery: Eve.
+- Script lines: `l01`, `l02`, `l03`, `l04`.
 - Picture: `equation_build:ruler_along_the_desk`, `highlight:part_of_the_desk_in_use`.
 
 **s04.b03** `conjecture` — Eve pencils a guess in the notebook: room is not reliable use.
@@ -130,17 +157,19 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 
 - Guess (Eve): A full desk does not guarantee that the puzzle can be solved.
 - Plants: `pencil_to_ink`.
+- Script lines: `l01`, `l02`, `l03`.
 - Picture: `notebook_write:pencil`.
 
 ### s05. Right number, wrong reason
 
-*45 seconds. Lead Adam, foil Eve. Post section 5.*
+*35 seconds. Lead Adam, foil Eve. Post section 5.*
 
 **s05.b01** `observation` — Five of the twenty cards are clues and fifteen are distractions; Adam reads one clue and lets it go.
 
 > EVE: 5 of the 20 cards are clues. The other 15 are distractions: shapes, animals, clocks, games. [ADAM turns cards over. One reads: The door code is the sum of 2 numbers. He nods, turns over more, and to make room he drops that card back in the box.]
 
 - Numbers: 5 (`cards.useful`, setup); 20 (`cards.total`, setup); 15 (`cards.distractions`, exact); 2 (`door.addends`, setup).
+- Script lines: `l01`.
 - Picture: `card_flip`, `card_place`, `card_swap:clue_back_to_box`.
 
 **s05.b02** `comedy` — Desk B: one clue and four distractions; Adam adds 7 and the spider's 8 legs.
@@ -149,6 +178,7 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 
 - Numbers: 5 (`cards.desk`, setup); 7 (`door.first`, setup); 8 (`card.spider`, setup); 7 (`card.week`, setup); 64 (`card.chessboard`, setup); 2 (`card.clock`, setup); 15 (`door.code`, exact).
 - Mistake: Adam. He adds a number from a card that has nothing to do with the door. Caught by Eve in s05.b03.
+- Script lines: `l01`.
 - Picture: `desk_slots:5`, `point_at:card_7_then_spider`, `equation_build:7_plus_8_legs`.
 
 **s05.b03** `refutation` — Eve swaps the spider for an ant: the same method gives 13; the desk is full of the wrong cards.
@@ -157,11 +187,12 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 
 - Numbers: 6 (`card.ant`, setup); 7 (`door.first`, setup); 13 (`door.code_with_ant`, exact); 5 (`cards.desk`, setup).
 - Discovery: Eve.
+- Script lines: `l01`, `l02`, `l03`, `l04`.
 - Picture: `card_swap:spider_for_ant`, `equation_build:7_plus_6`, `door:refuses`, `card_mark:one_dot_four_crosses`.
 
 ### s06. The door opens
 
-*40 seconds. Lead Adam, foil Eve. Post section 5.*
+*36 seconds. Lead Adam, foil Eve. Post section 5.*
 
 **s06.b01** `computation` — Desk A: the five clues; 7 + 8 = 15, and this time Adam can say why.
 
@@ -169,6 +200,7 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 
 - Numbers: 5 (`cards.useful`, setup); 2 (`door.addends`, setup); 7 (`door.first`, setup); 8 (`door.second`, setup); 15 (`door.code`, exact).
 - Props: blue_door becomes open.
+- Script lines: `l01`.
 - Picture: `card_swap:to_desk_A`, `card_mark:five_dots`, `equation_build:7_plus_8`, `door:opens`.
 
 **s06.b02** `refutation` — Two equally full desks, and only one can open the door: the pencil guess holds for the puzzle.
@@ -177,6 +209,8 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 
 - Numbers: 2 (`desks.compared`, setup); 5 (`cards.desk`, setup).
 - Settles the guess `c.room_is_not_use` by counterexample. Desk B is as full as Desk A and cannot justify the code. This settles the guess for the card puzzle; for a real AI, effective context length has to be measured.
+- Answers Eve's goal for the episode.
+- Script lines: `l01`.
 - Picture: `split_frame:desk_A_and_desk_B`, `check_cross:check_on_A_cross_on_B`, `notebook_write:pencil`.
 
 **s06.b03** `definition` — Storage, retrieval and reasoning are three separate problems; a bigger desk helps with storage.
@@ -184,11 +218,12 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 > EVE: The puzzle pulls apart 3 problems. Storage: keeping the information. Retrieval: finding the right information. Reasoning: using it correctly. ADAM: A bigger desk helps with storage. EVE: Not automatically with the others.
 
 - Numbers: 3 (`problems.kinds`, setup).
+- Script lines: `l01`, `l02`, `l03`.
 - Picture: `equation_build:three_labels_on_the_set`.
 
 ### s07. The five-card challenge
 
-*118 seconds. Lead Eve, foil Adam. Post section 6.* The mathematical center of the episode. Every shuffle shown is a replay of the recorded run facts/experiments/e01.last_useful.json; nothing is staged.
+*114 seconds. Lead Eve, foil Adam. Post section 6.* The mathematical center of the episode. Every shuffle shown is a replay of the recorded run facts/experiments/e01.last_useful.json; nothing is staged.
 
 **s07.b01** `experiment` — Replay 1 of the recorded run: the last clue is the very last card.
 
@@ -196,6 +231,7 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 
 - Numbers: 20 (`cards.total`, setup); 5 (`cards.useful`, setup); 20 (`run.replay1.last`, experiment).
 - Recorded run `e01.last_useful`, replay 1.
+- Script lines: `l01`, `l02`, `l03`.
 - Picture: `deal_row:replay_1`, `card_mark`, `desk_slots:5`, `react:adam_groans`.
 
 **s07.b02** `card` — The viewer is asked to predict.
@@ -214,6 +250,7 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 - Recorded run `e01.last_useful`, replay 2, 3, with its totals.
 - Carries the caveat: A few rounds are an experiment; they do not prove a general law.
 - Guess (Adam): The last clue always turns up right at the end of the pile.
+- Script lines: `l01`, `l02`.
 - Picture: `deal_row:replay_2`, `deal_row:replay_3`, `running_mean:three_games`.
 
 **s07.b04** `refutation` — In the recorded run of 1,000 shuffles one game ended at card 7, so not always; the run's average is 17.53.
@@ -223,6 +260,7 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 - Numbers: 5 (`cards.useful`, setup); 1,000 (`run.replays`, experiment); 446 (`run.quickest.replay`, experiment); 7 (`run.quickest.last`, experiment); 17.53 (`run.mean_all`, experiment).
 - Recorded run `e01.last_useful`, replay 446, with its totals.
 - Settles the guess `c.always_at_the_end` by counterexample.
+- Script lines: `l01`, `l02`.
 - Picture: `deal_row:replay_446`, `running_mean:all_recorded_replays`, `react:adam_concedes`.
 
 **s07.b05** `conjecture` — Adam asks for a bigger desk, and the desk grows to ten cards.
@@ -233,6 +271,7 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 - Guess (Adam): With a desk of ten cards Adam would finish the puzzle sooner.
 - Plants: `growing_desk`.
 - Props: desk.capacity becomes 10.
+- Script lines: `l01`, `l02`.
 - Picture: `desk_grow:10`, `react:adam_pleased`.
 
 **s07.b06** `proof` — Adam sees why not: keeping only clues, five spaces are enough, so the shuffle decides the finish, not the desk.
@@ -244,6 +283,7 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 - Discovery: Adam.
 - Settles the guess `c.bigger_desk_finishes_sooner` by proof.
 - Establishes: If Adam keeps only useful cards, a desk with room for all 5 of them finishes the puzzle on the turn the last useful card appears, and that turn depends on the shuffle alone.
+- Script lines: `l01`, `l02`, `l03`.
 - Picture: `deal_row:replay_1`, `desk_slots:10`, `highlight:five_slots_used_five_empty`.
 
 **s07.b07** `proof` — Eve's calculation: six gaps share fifteen distractions, 2.5 each on average, so the last clue comes at card 17.5 on average.
@@ -254,15 +294,17 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 - Recorded run `e01.last_useful`, replay 1.
 - Discovery: Eve.
 - Establishes: Over all shuffles of 5 useful cards among 20, the last useful card appears at card 17.5 on average.
+- Script lines: `l01`, `l02`, `l03`, `l04`.
 - Picture: `deal_row:replay_1`, `gap_brackets:replay_1`, `equation_build:15_over_6`, `equation_build:20_minus_2.5`.
 
 **s07.b08** `proof` — The expected 17.5 beside the run's 17.53; and a quarter of the time the last card is a clue, so replay 1 was not bad luck.
 
-> [The running average returns with a dashed line labeled: expected, 17.5. Our run: 17.53.] EVE: And replay 1 wasn't bad luck. 5 of the 20 cards are clues, and any card is as likely as another to be last. So a quarter of the time, the very last card is a clue. [Label: our run, 250 of 1,000.] ADAM: So the hard part is finding the clues, not storing them.
+> [The running average returns with a dashed line labeled: expected, 17.5. Our run: 17.53.] EVE: And replay 1 wasn't bad luck. 5 of the 20 cards are clues, and every card is equally likely to be last. So a quarter of the time, the very last card is a clue. [Label: our run, 250 of 1,000.] ADAM: So the hard part is finding the clues, not storing them.
 
 - Numbers: 17.53 (`run.mean_all`, experiment); 5 (`cards.useful`, setup); 20 (`cards.total`, setup); 250 (`run.ended_on_last_card`, experiment); 1,000 (`run.replays`, experiment); 17.5 (`search.mean_last`, exact, shown as expected); 1/4 (`search.last_card_useful`, exact, shown as expected).
 - Recorded run `e01.last_useful`, replay 1, with its totals.
 - Establishes: The last card of the pile is a useful one with probability 5/20 = 1/4.
+- Script lines: `l01`, `l02`, `l03`.
 - Picture: `running_mean:all_recorded_replays`, `reference_line:expected_17.5`, `highlight:card_20`.
 
 ### s08. What does a bigger desk cost?
@@ -277,33 +319,47 @@ A scene has room for 1.7 spoken words a second. That is the pace measured in the
 - Names the model: each token is compared with itself and with every earlier token.
 - Guess (Adam): Doubling the desk doubles the comparing. Left to the thread `sum_formula`.
 - Plants: `sum_formula`.
+- Script lines: `l01`, `l02`, `l03`, `l04`.
 - Picture: `hold:two_shot_at_the_desk_of_ten`, `react:adam_counts_on_his_fingers`.
 
 ### s09. The notebook
 
-*40 seconds. Lead Eve, foil Adam. Post section 8.*
+*53 seconds. Lead Eve, foil Adam. Post section 8.*
 
 **s09.b01** `recap` — Notebook page 1: today's discoveries; the pencil line is inked.
 
-> [The notebook, page one. EVE inks over the pencil line. The page lists: Tokens measure pieces of text. The desk is the context window; the library is everything else. Storage, retrieval and reasoning are separate problems.] EVE: Room is not reliable use. In ink, now. ADAM: And the last clue comes at card 17.5 on average, whatever the desk.
+> [The notebook, page one. EVE inks over the pencil line. The page lists: Tokens measure pieces of text. The desk is the context window; the library is everything else. Storage, retrieval and reasoning are separate problems. The last clue comes at card 17.5 on average, whatever the desk.] EVE: Room is not reliable use. In ink, now.
 
 - Numbers: 17.5 (`search.mean_last`, exact).
 - Pays off: `pencil_to_ink`.
 - Props: notebook.pages becomes 1.
+- Script lines: `l01`.
 - Picture: `notebook_write:ink`.
 
-**s09.b02** `recap` — Two questions still unanswered: what a bigger desk costs, and how an AI picks out what matters.
+**s09.b02** `observation` — Adam: a bigger desk was the wrong goal for what he wants; he needs to know which cards to keep. The librarian callback.
 
-> [EVE writes under the heading Still unanswered: What does a bigger desk cost?] EVE: And the big one. How can an AI pick out the important information when thousands of distractions compete for its attention?
+> [ADAM looks along his desk of 10 slots, 5 of them empty.] ADAM: I wanted a bigger desk. Wrong goal. It won't find the clues. I need to know which cards to keep. [He looks up at the library shelves.] What I really need is a librarian. EVE: You said that before. ADAM: Now I mean it.
+
+- Numbers: 10 (`cards.bigger_desk`, setup); 5 (`cards.desk`, setup).
+- Goal change (Adam): from "get a bigger desk" to "know which cards to keep".
+- Calls back s02.b02.
+- Script lines: `l01`, `l02`, `l03`, `l04`.
+- Picture: `react:adam_looks_at_the_desk_of_ten`, `react:adam_looks_at_the_shelves`.
+
+**s09.b03** `recap` — Two questions still unanswered: what a bigger desk costs, and Adam's new goal, how an AI picks out what matters.
+
+> [EVE writes under the heading Still unanswered: What does a bigger desk cost?] ADAM: And my new goal. How can an AI pick out what matters when thousands of distractions compete for its attention? [EVE writes it down.]
 
 - Plants: `sum_formula`, `needle`.
+- Script lines: `l01`.
 - Picture: `notebook_write:ink`.
 
-**s09.b03** `comedy` — Next time: a needle in a haystack.
+**s09.b04** `comedy` — Next time: a needle in a haystack.
 
 > [EVE closes the notebook.] EVE: Sounds like finding a needle in a haystack. [ADAM eyes the box of cards.] ADAM: You're not going to make me search an actual haystack, are you? EVE: Not until the next episode.
 
 - Plants: `needle`.
+- Script lines: `l01`, `l02`, `l03`.
 - The voiced teaser.
 - Picture: `react:adam_suspicious`.
 
@@ -338,8 +394,8 @@ Every number above comes from `facts/facts.json`, which `blog-posts/scripts/expo
 
 - `pencil_to_ink`: Eve writes 'room is not reliable use' in pencil; it is inked once the puzzle has shown it. Planted in s04.b03; paid off in s09.b01.
 - `growing_desk`: Each time Adam asks for more memory his desk grows. The five-card desk of Episode 1 returns in the last scene of Episode 12 (T-4). Planted in s01.b02, s07.b05; payoff in Episode 12.
-- `needle`: The notebook's open question: how can an AI pick out the important information among thousands of distractions? Planted in s09.b02, s09.b03; payoff in Episode 2.
-- `sum_formula`: Adam's guess that twice the desk means twice the work, which Eve leaves him to work out. Episode 3's staircase-doubling proof of the formula for 1 + 2 + ... + n settles it: the work nearly quadruples. Planted in s08.b01, s09.b02; payoff in Episode 3.
+- `needle`: The notebook's open question: how can an AI pick out the important information among thousands of distractions? Planted in s09.b03, s09.b04; payoff in Episode 2.
+- `sum_formula`: Adam's guess that twice the desk means twice the work, which Eve leaves him to work out. Episode 3's staircase-doubling proof of the formula for 1 + 2 + ... + n settles it: the work nearly quadruples. Planted in s08.b01, s09.b03; payoff in Episode 3.
 
 | Prop | At the start | At the end |
 |---|---|---|
@@ -364,10 +420,10 @@ An outline can meet only some of the thirteen items. The rest wait for the scrip
 | | Item | At outline stage |
 |---:|---|---|
 | 1 | One central takeaway, in one sentence | Met. Checked. |
-| 2 | Main title, subtitle, recap, teaser, credits | Planned: s00, the teaser in the last story scene, s99. No recap: this is the first episode. The titles and credits screenplays are not written. |
+| 2 | Main title, subtitle, recap, teaser, credits | Planned: s00, the teaser in the last story scene, s99. No recap: this is the first episode. The credits text is in `series/credits.json`; the titles and credits screenplays are not written. |
 | 3 | Concepts shown before named; terms defined | Order checked. The wording of definitions waits for the script. |
 | 4 | Every beat tagged; only proofs establish | Met. Checked. |
-| 5 | Every numeral bound to a fact of the right kind; caveats kept | Met for the gists. Checked. The script needs its own check. |
+| 5 | Every numeral bound to a fact of the right kind; caveats kept | Met for the gists and the script's dialogue and action. Checked. |
 | 6 | Random runs recorded and shown honestly | Met. The run is recorded, and the checker replays it. |
 | 7 | Each principal discovers something and makes a caught mistake | Met. Checked. |
 | 8 | Threads and continuity | Plants checked. Payoffs wait for later episodes. |
@@ -377,15 +433,22 @@ An outline can meet only some of the thirteen items. The rest wait for the scrip
 | 12 | Checker, cue-claims test, earlier episodes unchanged | Checker and its planted-defect test pass. No cues yet. |
 | 13 | Subtitles | Needs the script and measured audio. |
 
+## Decided by the editor
+
+1. Lead (December 15, 2026): Adam. The lesson makes him the one who changes, and the central discovery of s07.b06 is his.
+2. Goals (December 15, 2026): see 'goals'. Both characters state both goals aloud in Scene 1 (s01.b03). Scene 1 grew from 40 to 50 seconds and Scene 9 from 40 to 53; Scenes 2, 5, 6 and 7 gave up 5, 10, 4 and 4 seconds, and s01.b02 and s02.b01 were cut by 6 and 7 spoken words. The episode is still 9:00, the limit.
+3. The lesson (December 15, 2026): Adam realizes that his episode goal has to change if he is to reach his overall goal. A bigger desk won't do it; he needs to know which cards to keep (s09.b02, calling back 'what I really need is a librarian' from s02.b02). His new goal is the notebook's unanswered question (s09.b03), which leads into Episode 2.
+4. End credits (December 15, 2026): the desk keeps growing under them after Adam no longer wants it. This settles the title question of the earlier draft.
+5. Credits (December 15, 2026): David Joyner, director and editor; Claude (Anthropic) and ChatGPT (OpenAI), writers. The blog posts, and the manuscript by Neon, ChatGPT and Claude that they rest on, are credited under 'Based on' (series/credits.json).
+
 ## For the editor to decide
 
 1. Scene 8 is now a talk, as the editor suggested: a held two-shot, 25 seconds, in which Adam asks whether a bigger desk can hurt, Eve says what it costs, Adam guesses 'twice the desk, twice the work?' and is left to work it out before Episode 3. It is no longer optional. The scenes add up to 9:00, the limit, with nothing to spare; measured speech will decide.
 2. What went with the old Scene 8: the desk doubling to 80 cards, the staircase of comparison squares, the counts 55, 210, 820 and 3,240, the ratios 3.8, 3.9 and 3.95, the words 'quadratic growth', and the caveat that these are counts in a model and not prices. All of it belongs to Episode 3, whose subject is this sum. The facts stay in the ledger, because the post states them.
-3. The title. The desk now grows once on screen, from 5 cards to 10 in Scene 7. If the title needs more, the desk could go on doubling without a word under the end credits; that costs no running time.
-4. Lead. Adam is proposed as the lead of Episode 1: it is his desk, and the central discovery, that the shuffle and not the desk decides when the puzzle is finished, is his. Eve would then lead Episode 2.
-5. The pencil line. Eve writes the notebook line in pencil (s04.b03), the two desks confirm it for the puzzle (s06.b02), and it is inked at the end (s09.b01). This is a device of the film. The post states the line outright after Section 4. The film makes no claim the post does not.
-6. Two guesses of Adam's. 'Always right at the end' (s07.b03) is settled in the same scene by a recorded game. 'Twice the desk, twice the work?' (s08.b01) is wrong, and is left open on purpose: rule M-4 allows a guess to be settled in a later episode if a thread records it, and Episode 3 must then show that the work nearly quadruples. Neither guess is in the post.
-7. The recorded run. Python's Mersenne Twister with seed 2027, the seed of the design document's sketch. Its first game ends on the last card, which the film uses (M-16). The editor may choose another seed; once chosen, the record is never edited.
-8. The ant. A card reading 'An ant has 6 legs' is shown. The post gives only the resulting 13.
-9. Also left out of the film: the post's remark that reading a document does not change what the AI learned in training, the word 'tokenization', the three-quarters-of-a-word form of the rule of thumb, and the money and storage costs of Section 7.
-10. For the series: who is credited as author (R-2), the voices (am_adam and af_nova are the candidates), the character designs, and a theme tune (A-9).
+3. The pencil line. Eve writes the notebook line in pencil (s04.b03), the two desks confirm it for the puzzle (s06.b02), and it is inked at the end (s09.b01). This is a device of the film. The post states the line outright after Section 4. The film makes no claim the post does not.
+4. Two guesses of Adam's. 'Always right at the end' (s07.b03) is settled in the same scene by a recorded game. 'Twice the desk, twice the work?' (s08.b01) is wrong, and is left open on purpose: rule M-4 allows a guess to be settled in a later episode if a thread records it, and Episode 3 must then show that the work nearly quadruples. Neither guess is in the post.
+5. The recorded run. Python's Mersenne Twister with seed 2027, the seed of the design document's sketch. Its first game ends on the last card, which the film uses (M-16). The editor may choose another seed; once chosen, the record is never edited.
+6. The ant. A card reading 'An ant has 6 legs' is shown. The post gives only the resulting 13.
+7. Also left out of the film: the post's remark that reading a document does not change what the AI learned in training, the word 'tokenization', the three-quarters-of-a-word form of the rule of thumb, and the money and storage costs of Section 7.
+8. The credits gag and continuity. The desk's story state at the end is 10 slots. Episode 2 opens with a 90-book extension; its outline can say whether that is where the credits gag ended.
+9. Still open for the series: the voices (am_adam and af_nova are the candidates), the character designs, a theme tune (A-9), and the 'mathematics of' credits for Episodes 2 to 12.

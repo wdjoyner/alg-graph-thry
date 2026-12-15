@@ -4,7 +4,7 @@
 
 The series follows the *Animated Mathematics Series Style Guide* (writing-guides repository, `animation/animation-style-guide.md`, version 0.1). Rule numbers such as `M-9` on this page are that guide's.
 
-**Status, December 15, 2026.** Episode 1 has a beat-level outline, proposed by Claude and merged by the editor, who then asked for Scene 8 to be recast as a talk. No second collaborator has refereed it. There is no script, no picture and no sound yet.
+**Status, December 15, 2026.** Episode 1 has a beat-level outline and a first draft of its script (`../ep01-growing-desk/script.fountain`), written by Claude. The outline was revised for the editor's decisions of the same day: Adam leads, both characters state their goals in Scene 1, Adam changes his goal in Scene 9, and the desk keeps growing under the end credits. The end-credits text is in `credits.json`. No second collaborator has refereed the outline or the script (`W-4`). There is no picture and no sound yet.
 
 **Adam and Eve.** Adam is curious and practical: he likes puzzles and physical experiments, sometimes proposes an overly simple fix (a bigger desk), and notices complications others miss. Eve likes patterns, experiments and explanations, and sometimes overlooks a practical complication that Adam catches. Neither is the teacher. They are the same Adam and Eve as in the Salvo and Curve Zoo films.
 
@@ -18,13 +18,15 @@ Proposed, not yet written as a screenplay. The PAM presenter card (*Pose and Mot
 
 ### Episode 1: The Desk That Wouldn't Stop Growing
 
-*Lead: Adam (proposed).* Subtitle picture: Adam's desk with its five card slots, the stack of twenty cards beside it. Source: Part 1, *How Big Is an AI's Memory?*
+*Lead: Adam.* Subtitle picture: Adam's desk with its five card slots, the stack of twenty cards beside it. Source: Part 1, *How Big Is an AI's Memory?*
 
 *Takeaway:* A bigger desk gives an AI more room for information, not better use of it: in the five-card puzzle the last clue turns up at card 17.5 on average, whatever the size of the desk.
 
-*Story:* Eve brings Adam a puzzle on twenty index cards, and his desk holds five. Working out why a full desk is not enough, they measure a desk in tokens, tell room from reliable use, open a blue door, and find by experiment and then by proof that a bigger desk would not have found the last clue any sooner. What a bigger desk costs is left as a question for Episode 3.
+*Goals:* Adam wants to make good use of more information than his desk can hold, and today he wants a bigger desk. Eve wants to understand why holding more is not the same as using it well, and today she wants to test whether room on the desk is enough to solve her puzzle. Both say so in the first scene.
 
-**Adam's very small desk.** Eve arrives with twenty index cards; each says the other's name. Everything Adam needs to open the blue door is somewhere in them. His desk holds five cards at a time, and the rest wait in a box. "Is this a mathematics problem or a furniture problem?" "Both."
+*Story:* Eve brings Adam a puzzle on twenty index cards, and his desk holds five. Working out why a full desk is not enough, they measure a desk in tokens, tell room from reliable use, open a blue door, and find by experiment and then by proof that a bigger desk would not have found the last clue any sooner. Adam gets his bigger desk and learns that it was the wrong goal: what he needs is to know which cards to keep. What a bigger desk costs is left as a question for Episode 3.
+
+**Adam's very small desk.** Eve arrives with twenty index cards; each says the other's name. Everything Adam needs to open the blue door is somewhere in them. His desk holds five cards at a time, and the rest wait in a box. "Is this a mathematics problem or a furniture problem?" "Both." Adam wants to use more than his desk can hold, so today he wants a bigger desk; Eve wants to know why holding more isn't using it well, so today she wants to test whether room is enough to solve her puzzle.
 
 **The desk and the library.** The camera pulls back: the little desk stands in an enormous library. An AI is pictured as a student with three kinds of memory: its education (training), its desk (the context window) and the library around it (files, notes, databases). Eve says it is a picture, not a claim that an AI remembers as we do. A small desk is fine if the right books reach it. Adam: "Then what I really need is a librarian."
 
@@ -40,7 +42,9 @@ Proposed, not yet written as a screenplay. The PAM presenter card (*Pose and Mot
 
 **What does a bigger desk cost?** Adam and Eve talk, and nothing else moves. A bigger desk doesn't find the clues sooner, says Adam, but it can't hurt. It costs, says Eve: in the standard design an AI compares each token with itself and every earlier one. "Twice the desk, twice the work?" "Is it? Work it out before Episode 3." *(Adam's guess is wrong, and Episode 3 settles it.)*
 
-**The notebook.** Page one: tokens measure pieces of text; the desk is the context window and the library is everything else; room is not reliable use (inked now); storage, retrieval and reasoning are separate problems; the last clue comes at card 17.5 on average, whatever the size of the desk. Still unanswered: what does a bigger desk cost? And the big one: how can an AI pick out the important information when thousands of distractions compete for its attention? Eve: "Sounds like finding a needle in a haystack." Adam: "You're not going to make me search an actual haystack, are you?" "Not until the next episode."
+**The notebook.** Page one: tokens measure pieces of text; the desk is the context window and the library is everything else; room is not reliable use (inked now); storage, retrieval and reasoning are separate problems; the last clue comes at card 17.5 on average, whatever the size of the desk. Adam looks along his desk of ten, half of it empty: he wanted a bigger desk, and that was the wrong goal. It won't find the clues; he needs to know which cards to keep. "What I really need is a librarian." "You said that before." "Now I mean it." Still unanswered: what does a bigger desk cost? And Adam's new goal: how can an AI pick out what matters when thousands of distractions compete for its attention? Eve: "Sounds like finding a needle in a haystack." Adam: "You're not going to make me search an actual haystack, are you?" "Not until the next episode."
+
+**End credits.** Under them, with no words and no count, the desk goes on growing, though Adam no longer wants it to.
 
 ### Episodes 2 to 12
 
@@ -52,16 +56,19 @@ Not yet outlined. Their titles and posts are in `series.json`; the design docume
 |---|---|
 | `series.json` | Titles, runtime budgets, takeaways, epistemic tags, palette, visual verbs, threads, concepts |
 | `cast.json` | Adam and Eve: personalities, designs and voices (none chosen yet) |
+| `credits.json` | End-credits text for every episode, in the order of `R-1`; authors and roles as the editor decided (`R-2`). Still to fill: the posts' license, the "mathematics of" credits after Episode 1, the music |
 | `continuity.json` | State of the recurring props at the start and end of each episode |
 | `pronunciation.json` | How names, terms and numbers are said |
 | `../facts/facts.json` | The checked facts and the post's caveats. Generated by `../../blog-posts/scripts/export_facts.py`; never edited by hand |
 | `../facts/experiments/` | Recorded random runs: generator, seed and every shuffle |
 | `../ep01-growing-desk/outline.json` | Episode 1 at beat level |
 | `../ep01-growing-desk/plan.md` | The same plan as a page to read, generated by `make_plan.py` |
-| `check_outline.py` | The series' checker (`G-5`) |
+| `../ep01-growing-desk/script.fountain` | Episode 1's script, Draft 1: a `[[beat: ...]]` note opens each beat of the outline and a `[[line: ...]]` note names each line of dialogue |
+| `script_tools.py` | Reads a script into beats, lines and action (copied from the kitten series, `G-6`) |
+| `check_outline.py` | The series' checker (`G-5`): outlines, scripts and credits |
 | `test_check_outline.py` | Plants wrong claims in copies of the outline and confirms the checker catches each one |
 
-Still to be written: `credits.json` (needs the editor's decision on authorship, `R-2`), the titles and end-credits screenplays, and for each episode `script.fountain`, `cues.json` and the audio manifest.
+Still to be written: the titles and end-credits screenplays, `cues.json` and the audio manifest for Episode 1, and everything for Episodes 2 to 12.
 
 ## Checking
 
@@ -74,7 +81,7 @@ python3 graph-theory-ai/animation/series/test_check_outline.py
 python3 graph-theory-ai/animation/series/make_plan.py --check
 ```
 
-None of them needs anything beyond Python's standard library. The first fails if `facts.json` or the experiment record is not what the exporter writes today, so a number changed in a post reaches the films or stops them. The second reports a **defect** for a broken MUST rule, a **flag** for a SHOULD rule and **pending** for what cannot be checked yet; its opening comment lists the rules it covers and what it cannot judge.
+None of them needs anything beyond Python's standard library. The first fails if `facts.json` or the experiment record is not what the exporter writes today, so a number changed in a post reaches the films or stops them. The second also reads each episode's `script.fountain`: every outline beat must be marked once and in order, the outline's `lines` must match the script's line IDs, and every number in the dialogue, spelled as it is said, must be a spoken form of a fact its beat claims (the fact's entry in `pronunciation.json`, the words for a whole number, or one of its `also` forms); numerals in the action must be facts the beat claims. It reports a **defect** for a broken MUST rule, a **flag** for a SHOULD rule and **pending** for what cannot be checked yet; its opening comment lists the rules it covers and what it cannot judge.
 
 ## How an outline says things
 
@@ -96,3 +103,6 @@ A beat is one action, line or reveal. Besides `id`, `purpose`, `epistemic`, `vis
 | `props` | Changes to props in `continuity.json` | `T-2` |
 | `requires` | Scenes this beat needs. It is cut with them | `E-4` |
 | `teaser`, `names_spoken` | The voiced teaser; names heard aloud | `E-8`, `E-7` |
+| `states_goals`, `goal_met`, `goal_change` | Characters state their goals; a beat answers one; a character changes one. The goals themselves are in the outline's `goals` | (editor) |
+| `callback` | The earlier beat a line calls back | `T-1` |
+| `lines` | The beat's line IDs in `script.fountain`; the checker keeps them in step | `G-5` |

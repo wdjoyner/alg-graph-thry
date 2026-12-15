@@ -36,9 +36,22 @@ What it checks, by rule:
   T-2   prop states: start, changes and end agree; episodes join up
   V-4   declared invariants on prop states hold
 
+And, for an episode with a script.fountain beside its outline:
+
+  G-5   the script marks every beat of the outline once, in order, and nothing else;
+        every line belongs to its beat, its speaker is in cast.json, and the
+        outline's 'lines' lists the same line IDs
+  M-9   every number in the dialogue, spelled as it is said, is a spoken form of a
+        fact its beat claims (the fact's entry in pronunciation.json, the words for
+        a whole number, or one of its 'also' forms); every numeral in the action is
+        a fact the beat claims
+  M-10  an illustrative fact is introduced with "say" or "suppose" in the dialogue
+  E-1   each scene's spoken words against its length, counted from the dialogue
+  R-1   credits.json has the sections of R-1 in order (once it exists)
+
 What it cannot check: whether the dialogue means what its facts say, pacing,
-humor, staging and anything about the pictures.  Those are for the script
-checker, the trace tests and the editor.
+humor, staging and anything about the pictures.  Those are for the trace tests
+and the editor.
 """
 from __future__ import annotations
 
@@ -47,6 +60,8 @@ import os
 import re
 import sys
 from fractions import Fraction
+
+import script_tools
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -111,6 +126,13 @@ def load_all(root=HERE):
     for episode in series["episodes"]:
         if "outline" in episode:
             outlines[episode["number"]] = load(os.path.normpath(os.path.join(root, "..", episode["outline"])))
+    scripts = {}
+    for episode in series["episodes"]:
+        if "outline" in episode:
+            path = os.path.normpath(os.path.join(root, "..", os.path.dirname(episode["outline"]), "script.fountain"))
+            if os.path.exists(path):
+                scripts[episode["number"]] = script_tools.parse(path)
+    credits = os.path.join(root, "credits.json")
     readme = os.path.join(root, "README.md")
     return {
         "series": series,
@@ -120,6 +142,9 @@ def load_all(root=HERE):
         "records": records,
         "outlines": outlines,
         "readme": open(readme, encoding="utf-8").read() if os.path.exists(readme) else "",
+        "scripts": scripts,
+        "pronunciation": load(os.path.join(root, "pronunciation.json")),
+        "credits": load(credits) if os.path.exists(credits) else None,
         "have": {name: os.path.exists(os.path.join(root, name)) for name in ("credits.json", "pronunciation.json")},
     }
 
@@ -455,6 +480,160 @@ def check_episode(number, data, report):
         report.wait(ep, "facts in the ledger that no beat uses: " + ", ".join(unused))
 
 
+# --------------------------------------------------------------------------
+# Scripts (G-5, M-9, E-1)
+# --------------------------------------------------------------------------
+ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+        "sixteen seventeen eighteen nineteen").split()
+TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+# Words that say a number aloud.  "one" is left out, as in gists ("only one opens the door").
+SPOKEN_NUMBER_WORDS = [w for w in ONES[2:] + TENS[2:] if w] + [
+    "zero", "hundred", "thousand", "million", "billion", "half", "halves", "quarter", "quarters", "third", "thirds",
+    "dozen", "twice", "double", "doubles", "doubled", "triple", "quadruple", "quadruples", "point"]
+R1_ORDER = ["authors", "based_on", "mathematics", "featuring", "voices", "music", "visual_style", "made_with",
+            "pam", "math_checks"]
+
+
+def say_whole(n: int) -> set:
+    """The ways a teacher says a whole number below a million: 'a hundred and thirty thousand'."""
+    def below_hundred(k):
+        if k < 20:
+            return ONES[k]
+        return TENS[k // 10] + ("" if k % 10 == 0 else " " + ONES[k % 10])
+
+    def below_thousand(k):
+        if k < 100:
+            return {below_hundred(k)}
+        head = ONES[k // 100] + " hundred"
+        heads = {head} | ({"a hundred"} if k // 100 == 1 else set())
+        if k % 100 == 0:
+            return heads
+        rest = below_hundred(k % 100)
+        return {f"{h} and {rest}" for h in heads} | {f"{h} {rest}" for h in heads}
+
+    if not 0 <= n < 1_000_000:
+        return set()
+    if n < 1000:
+        return below_thousand(n)
+    high, low = divmod(n, 1000)
+    heads = {f"{h} thousand" for h in below_thousand(high)} | ({"a thousand"} if high == 1 else set())
+    if low == 0:
+        return heads
+    tails = below_thousand(low)
+    joined = {f"{h} {t}" for h in heads for t in tails}
+    if low < 100:
+        joined |= {f"{h} and {t}" for h in heads for t in tails}
+    return joined
+
+
+def _plain(text: str) -> str:
+    """Lower case, hyphens and punctuation as spaces (digits keep their commas and points)."""
+    text = text.lower().replace("-", " ").replace("—", " ")
+    text = re.sub(r"(?<!\d)[.,](?!\d)|[!?;:\"()…]|\.\.\.", " ", text)
+    return " ".join(text.split())
+
+
+def spoken_forms(fact, pronunciation) -> set:
+    """How the fact may be said: its pronunciation entry, the words for a whole number, its 'also' forms."""
+    forms = set(fact.get("also", []))
+    said = pronunciation.get("numbers", {}).get(fact["display"])
+    if said:
+        forms.add(said)
+    elif isinstance(fact["value"], int):
+        forms |= say_whole(fact["value"])
+    return {_plain(f) for f in forms if f}
+
+
+def unspoken_numbers(text, forms, replays=()):
+    """Number words and numerals in a line of dialogue that no claimed fact accounts for."""
+    work = " " + _plain(text) + " "
+    for replay in replays:
+        for said in say_whole(replay) | {str(replay)}:
+            work = re.sub(rf"\breplay {re.escape(_plain(said))}\b", " ", work)
+    work = re.sub(r"\bepisode (" + "|".join(ONES[1:] + TENS[2:]) + r"|\d+)\b", " ", work)
+    for phrase in sorted(forms, key=len, reverse=True):
+        work = re.sub(r"(?<![\w.])" + re.escape(phrase) + r"(?![\w])", " ", work)
+    leftovers = NUMERAL.findall(work)
+    leftovers += re.findall(r"\b(" + "|".join(SPOKEN_NUMBER_WORDS) + r")\b", work)
+    return leftovers
+
+
+def check_script(number, data, report):
+    """The episode's script against its outline and the fact ledger."""
+    script, outline = data["scripts"][number], data["outlines"][number]
+    ep = f"ep{number:02d}"
+    facts = {f["fact_id"]: f for f in data["ledger"]["facts"]}
+    speakers = {who["name"].lower() for who in data["cast"]["characters"].values()}
+    for error in script["errors"]:
+        report.defect("G-5", ep, f"script: {error}")
+    wanted = [b["id"] for _, b in beats_of(outline)]
+    marked = [b["id"] for b in script["beats"]]
+    if marked != wanted:
+        missing = [b for b in wanted if b not in marked]
+        extra = [b for b in marked if b not in wanted]
+        report.defect("G-5", ep, "the script's beats are not the outline's, in order"
+                      + (f"; missing {', '.join(missing)}" if missing else "")
+                      + (f"; not in the outline {', '.join(extra)}" if extra else ""))
+    by_id = {b["id"]: b for b in script["beats"]}
+    hedged = set()
+    for scene in outline["scenes"]:
+        if "beats" not in scene:
+            continue
+        words = 0
+        for beat in scene["beats"]:
+            shown = by_id.get(beat["id"])
+            if shown is None:
+                continue
+            if beat.get("lines") != shown["lines"]:
+                report.defect("G-5", beat["id"], "the outline's 'lines' are not the script's line IDs for this beat")
+            forms_spoken, forms_shown = set(), []
+            for fact_id in {**beat.get("facts", {}), **beat.get("expected", {})}:
+                fact = facts.get(fact_id)
+                if fact:
+                    forms_spoken |= spoken_forms(fact, data["pronunciation"])
+                    forms_shown += [fact["display"]] + fact.get("also", [])
+            replays = (beat.get("experiment") or {}).get("replays", ())
+            said_here = " ".join(script["lines"][lid]["text"] for lid in shown["lines"])
+            for fact_id in beat.get("facts", {}):
+                fact = facts.get(fact_id)
+                if fact and fact["kind"] == "illustrative" and not fact.get("assumptions") and fact_id not in hedged:
+                    if not re.search(r"\b(" + "|".join(HEDGES) + r")\b", said_here, flags=re.IGNORECASE):
+                        report.defect("M-10", beat["id"], f"{fact_id} is illustrative: the dialogue introduces it "
+                                                          "with 'say' or 'suppose'")
+                    hedged.add(fact_id)
+            for lid in shown["lines"]:
+                line = script["lines"][lid]
+                if line["speaker"] not in speakers:
+                    report.defect("G-4", lid, f"{line['speaker'].upper()} is not a character in cast.json")
+                words += len(line["text"].split())
+                for said in unspoken_numbers(line["text"], forms_spoken, replays):
+                    report.defect("M-9", lid, f"{said!r} is said, and no fact its beat claims is said that way")
+            for paragraph in shown["action"]:
+                missing, _ = unbound_numerals(paragraph, forms_shown, replays)
+                for numeral in missing:
+                    report.defect("M-9", beat["id"], f"the numeral {numeral} in the script's action is not a fact the beat claims")
+        if words > WORDS_PER_SECOND * scene["target_seconds"]:
+            report.flag("E-1", scene["id"], f"the script has {words} spoken words in {scene['target_seconds']} s; at the "
+                                            f"measured pace that is room for {int(WORDS_PER_SECOND * scene['target_seconds'])}")
+    report.ok(f"{ep}: script checked, {len(script['lines'])} lines in {len(marked)} beats")
+
+
+def check_credits(credits, report):
+    """credits.json: the sections of R-1, in order; AI collaborators named with a role (R-2)."""
+    ids = [s["id"] for s in credits["sections"]]
+    if [i for i in ids if i in R1_ORDER] != [i for i in R1_ORDER if i in ids] or set(R1_ORDER) - set(ids):
+        report.defect("R-1", "credits", "the sections are not those of R-1, in R-1's order")
+    authors = next((s for s in credits["sections"] if s["id"] == "authors"), {})
+    for entry in authors.get("names", []):
+        if isinstance(entry, dict) and not entry.get("role"):
+            report.defect("R-2", "credits", f"{entry.get('name')} is credited without a role")
+    if not credits.get("license"):
+        report.flag("R-3", "credits", "credits.json states no license")
+    for section in credits["sections"]:
+        if section.get("pending"):
+            report.wait("credits", f"section {section['id']}: {section.get('pending_note', 'still to be filled in')}")
+
+
 def check(data) -> Report:
     report = Report()
     series = data["series"]
@@ -467,6 +646,12 @@ def check(data) -> Report:
     numbers = sorted(data["outlines"])
     for number in numbers:
         check_episode(number, data, report)
+        if number in data.get("scripts", {}):
+            check_script(number, data, report)
+        else:
+            report.wait(f"ep{number:02d}", "no script.fountain yet")
+    if data.get("credits") is not None:
+        check_credits(data["credits"], report)
     states = data["continuity"]["episodes"]
     for number in numbers:                                      # T-2 between episodes
         if str(number + 1) in states and str(number) in states \
