@@ -1,0 +1,101 @@
+{
+ "_about": [
+  "End-credits text shared by all twelve episodes, in the order of rule R-1 of the animation style guide.  Edit wording here, never in an outline or script (G-4).",
+  "Authorship and roles were decided by the editor on December 15, 2026 (R-2): David Joyner, director and editor; Claude (Anthropic) and ChatGPT (OpenAI), writers.  The blog posts, and the manuscript by Neon, ChatGPT and Claude that they rest on, are credited under 'Based on'.",
+  "'from_cast' sections are filled from cast.json at render time, using each character's chosen voice.  'per_episode' lists are keyed by episode number.  'when' marks a section shown only in episodes that use that thing.",
+  "'pending': true marks a section still to be filled in; check_outline.py lists it as pending until it is."
+ ],
+ "series_title": "Clocks, Graphs, and Pebbles",
+ "tagline": "The Mathematics of AI Memory",
+ "year": 2026,
+ "sections": [
+  {
+   "id": "authors",
+   "heading": "Series authors",
+   "names": [
+    {"name": "David Joyner", "role": "Director and editor"},
+    {"name": "Claude (Anthropic)", "role": "Writer"},
+    {"name": "ChatGPT (OpenAI)", "role": "Writer"}
+   ]
+  },
+  {
+   "id": "based_on",
+   "heading": "Based on",
+   "per_episode_post": "David Joyner (ed.), \"{post_title},\" Part {part} of Clocks, Graphs, and Pebbles: The Mathematics of AI Memory, Yet Another Mathblog (2026-2027), written with ChatGPT (OpenAI), Neon (Gemini, Google) and Claude (Anthropic)",
+   "names": [
+    "Neon (Gemini, Google), ChatGPT (OpenAI) and Claude (Anthropic), \"Mathematical Problems Arising from Long-Context Artificial Intelligence,\" edited by David Joyner, Draft 13 (2026), CC BY 4.0"
+   ],
+   "pending": true,
+   "pending_note": "the license of the blog posts: the posts state none; graph-theory-ai/README.md puts the manuscripts and documentation under CC BY 4.0",
+   "_comment": "The post's title and part are filled in from series.json for each episode."
+  },
+  {
+   "id": "mathematics",
+   "heading": "The mathematics of",
+   "per_episode": {
+    "1": [
+     "A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, Ł. Kaiser and I. Polosukhin — attention, the standard design (\"Attention Is All You Need,\" 2017)"
+    ]
+   },
+   "pending": true,
+   "pending_note": "Episodes 2 to 12; Episode 1's entry is Claude's proposal, from the manuscript's references, for the editor to confirm",
+   "_comment": "Episode 1's own arguments (tokens counted by a rule of thumb, the gap argument for 17.5) are classical and credited to no one."
+  },
+  {
+   "id": "featuring",
+   "heading": "Featuring",
+   "from_cast": "characters",
+   "format": "{name}"
+  },
+  {
+   "id": "voices",
+   "heading": "Voices",
+   "from_cast": "voices",
+   "format": "{name} — Kokoro {chosen}",
+   "footer": "Synthetic voices generated locally with Kokoro text-to-speech"
+  },
+  {
+   "id": "music",
+   "heading": "Music",
+   "names": [],
+   "pending": true,
+   "pending_note": "no theme chosen yet (A-9): a public-domain composition in a transcription made for the series, with its edition, synthesizer and sound font"
+  },
+  {
+   "id": "visual_style",
+   "heading": "Visual style inspired by",
+   "names": [
+    "Euphemia Haynes — Mathematics as an Open Door"
+   ]
+  },
+  {
+   "id": "made_with",
+   "heading": "Made with",
+   "names": [
+    "Manim Community Edition",
+    "Kokoro",
+    "FFmpeg",
+    "Python"
+   ]
+  },
+  {
+   "id": "pam",
+   "heading": "Character animation",
+   "when": "pam",
+   "names": [
+    "PAM (Pose And Motion)"
+   ]
+  },
+  {
+   "id": "math_checks",
+   "heading": "Mathematical checks",
+   "names": [
+    "Every number said or shown is computed exactly from the blog post by its own scripts and checked against the script by the series checker.",
+    "Every shuffle shown is a replay of a recorded run (Python's Mersenne Twister, seed 2027), shown as recorded."
+   ],
+   "_comment": "The second line is true of Episode 1; revise it when later episodes record other runs (dice, Pebble Trouble games)."
+  }
+ ],
+ "license": "CC BY 4.0",
+ "_license_comment": "CC BY 4.0 covers the films and their writing (scripts, outlines, cues), as in the kitten series (R-3).  The code in this repository stays under its BSD 2-Clause License."
+}
