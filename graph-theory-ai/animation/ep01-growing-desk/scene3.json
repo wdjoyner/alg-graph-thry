@@ -1,0 +1,219 @@
+[
+ {
+  "_comment": "# Compiled by fountain2pam.py --project from source/script.fountain (scene 3) and cues/animation_cues.json.  Edit those, not this file."
+ },
+ {
+  "_comment": "# SCENE: INT. ADAM'S DESK - CONTINUOUS"
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "desk": {
+    "type": "desk",
+    "x": -1.0,
+    "y": -2.6,
+    "width": 2.4,
+    "height": 1.05,
+    "color": "#8a6a4a"
+   },
+   "door": {
+    "type": "door",
+    "x": 5.2,
+    "y": -2.6,
+    "color": "#375f9b"
+   },
+   "card_box": {
+    "type": "box",
+    "x": 1.0,
+    "y": -2.6,
+    "width": 0.7,
+    "height": 0.45
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "adam",
+  "rt": 0.2,
+  "x": -2.4,
+  "pose": "standing_side"
+ },
+ {
+  "action": "fade_in",
+  "who": "eve",
+  "rt": 0.2,
+  "x": 2.6,
+  "pose": "standing_front"
+ },
+ {
+  "_comment": "# CUE s03.b01 (1 step): Eve opens a novel. A sentence lifts off the page and breaks into pieces:"
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "An AI's desk is measured in tokens.",
+  "side": "right",
+  "hold": 1.26
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "A token is a piece of text: a word,",
+  "side": "right",
+  "hold": 1.62
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "part of a word, a comma.",
+  "side": "right",
+  "hold": 1.08
+ },
+ {
+  "_comment": "# CUE s03.b02 (1 step): The whole novel crumbles into a stream of token chips."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Suppose this novel has a hundred thousand words.",
+  "side": "right",
+  "hold": 1.44
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "A rule of thumb for English: roughly one point",
+  "side": "right",
+  "hold": 1.62
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "three tokens a word.",
+  "side": "right",
+  "hold": 0.9
+ },
+ {
+  "_comment": "# REVIEW: Insert: 100,000 x 1.3 = 130,000 builds on screen."
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "That's a hundred and thirty thousand tokens.",
+  "side": "right",
+  "hold": 1.26
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Real counts vary.",
+  "side": "right",
+  "hold": 0.9
+ },
+ {
+  "_comment": "# CUE s03.b03 (1 step): A long transparent box labeled CONTEXT WINDOW. The token chips pour into"
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Now suppose the AI's context window holds two hundred thousand tokens.",
+  "side": "right",
+  "hold": 1.98
+ },
+ {
+  "_comment": "# REVIEW: Insert: 200,000 / 130,000 is about 1.54."
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "About one point five four.",
+  "side": "right",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "A novel and a half fits on its desk.",
+  "side": "right",
+  "hold": 1.62
+ },
+ {
+  "_comment": "# REVIEW: A second copy of the novel pours in behind the first and stops about halfway through, at the far end of the box."
+ },
+ {
+  "_comment": "# CUE s03.b04 (2 steps): Only if the desk is otherwise empty. Your question needs room. So does t"
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Only if the desk is otherwise empty. Your question needs room. So does the answer.",
+  "side": "left"
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "_hint": "PATCH NEEDED — from: \"He pushes a question card, an instruction card and an answer card into the box. A hatched band opens for them, and part of the second novel is pushed out of the far end. The first novel stays whole.\"\n     Replace the walk_to below with:\n     {\"action\": \"parallel\", \"rt_per_kf\": 0.22, \"do\": [\n       {\"who\": \"adam\", \"action\": \"walk_to\", \"x\": 0.0},\n       {\"who\": \"other_character\", \"action\": \"walk_to\", \"x\": -0.0}\n     ]}\n     Set x to the destination world x coordinate.\n     Add turns: {\"action\": \"turn\", \"who\": \"adam\", \"pose\": \"standing_side\"} before and {\"pose\": \"standing_front\"} after."
+ },
+ {
+  "action": "turn",
+  "who": "adam",
+  "pose": "standing_side"
+ },
+ {
+  "action": "walk_to",
+  "who": "adam",
+  "x": -2.4
+ },
+ {
+  "action": "turn",
+  "who": "adam",
+  "pose": "standing_front"
+ },
+ {
+  "_comment": "# REVIEW: He pushes a question card, an instruction card and an answer card into the box. A hatched band opens for them, and part of the second novel is pushed out of the far end. The first novel stays whole."
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Fair. Say they take twenty thousand tokens.",
+  "side": "right",
+  "hold": 1.26
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Then about one point three eight novels fit.",
+  "side": "right",
+  "hold": 1.44
+ },
+ {
+  "_comment": "# REVIEW: Insert: 180,000 / 130,000 is about 1.38."
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "And receiving isn't using.",
+  "side": "left",
+  "hold": 0.9
+ },
+ {
+  "action": "wait",
+  "frames": 6,
+  "beat": "s03_end_hold"
+ }
+]

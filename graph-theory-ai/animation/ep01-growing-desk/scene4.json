@@ -1,0 +1,189 @@
+[
+ {
+  "_comment": "# Compiled by fountain2pam.py --project from source/script.fountain (scene 4) and cues/animation_cues.json.  Edit those, not this file."
+ },
+ {
+  "_comment": "# SCENE: INT. ADAM'S DESK - CONTINUOUS"
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "desk": {
+    "type": "desk",
+    "x": -1.0,
+    "y": -2.6,
+    "width": 2.4,
+    "height": 1.05,
+    "color": "#8a6a4a"
+   },
+   "door": {
+    "type": "door",
+    "x": 5.2,
+    "y": -2.6,
+    "color": "#375f9b"
+   },
+   "card_box": {
+    "type": "box",
+    "x": 1.0,
+    "y": -2.6,
+    "width": 0.7,
+    "height": 0.45
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "adam",
+  "rt": 0.2,
+  "x": -2.4,
+  "pose": "standing_side"
+ },
+ {
+  "action": "fade_in",
+  "who": "eve",
+  "rt": 0.2,
+  "x": 2.6,
+  "pose": "standing_front"
+ },
+ {
+  "_comment": "# CUE s04.b01 (1 step): Adam takes the novel from the box and holds it up."
+ },
+ {
+  "action": "wait",
+  "frames": 45
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Here's a test.",
+  "side": "left",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Give the AI the whole novel and ask two questions.",
+  "side": "left",
+  "hold": 1.8
+ },
+ {
+  "_comment": "# REVIEW: Split frame: the same novel in the same box, twice. Over the left, card A: WHAT IS THE MAIN CHARACTER'S BIRTHDAY? Over the right, card B: SUMMARIZE EVERY CHAPTER, AND SAY HOW EACH EVENT SHAPES THE ENDING."
+ },
+ {
+  "_comment": "# REVIEW: A check lands on card A. A question mark hovers over card B."
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "It might get A perfectly and struggle with B.",
+  "side": "left",
+  "hold": 1.62
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Same novel. Same desk.",
+  "side": "left",
+  "hold": 0.9
+ },
+ {
+  "_comment": "# CUE s04.b02 (1 step): Back to the two-shot. Eve lays a ruler along the desk."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "So we need two measurements.",
+  "side": "right",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Nominal context length: how many tokens fit on the desk.",
+  "side": "right",
+  "hold": 1.8
+ },
+ {
+  "_comment": "# REVIEW: Part of the desk lights up; the rest stays dim."
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Effective context length: how much the AI can use",
+  "side": "right",
+  "hold": 1.62
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "reliably for a particular task.",
+  "side": "right",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "So that isn't one number.",
+  "side": "left",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "No.",
+  "side": "right",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "It depends on the task, the model, the arrangement",
+  "side": "right",
+  "hold": 1.62
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "and the accuracy we need.",
+  "side": "right",
+  "hold": 0.9
+ },
+ {
+  "_comment": "# CUE s04.b03 (1 step): Insert: the shared notebook. Eve writes, in pencil: A LARGE CONTEXT WIND"
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Room isn't reliable use.",
+  "side": "right",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "In pencil?",
+  "side": "left",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Until we've tested it.",
+  "side": "right",
+  "hold": 0.9
+ },
+ {
+  "action": "wait",
+  "frames": 6,
+  "beat": "s04_end_hold"
+ }
+]
