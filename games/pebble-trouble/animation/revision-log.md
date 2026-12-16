@@ -47,8 +47,10 @@ Scene 3's seed changed from 1 to 2. Adam's 17 clicks and his 15 coins are the sa
 
 A line kept from Draft 1 keeps its note and its words: 60 lines. A reworded line has its old number with a letter (`s01.b01.l01a`). An added line has a number or a letter Draft 1 did not use (`s03.b02.l00`, `s04.b01.l04b`). New beats are `s02.b04a`, `s03.b11` and `s03.b12`. Dropped and never to be reused: `s02.b05.l02` and `s02.b06.l01`.
 
-### For the editor
+### The editor's decisions (December 16, 2026)
 
-- **Length.** Draft 1's note set a target of 4 to 5 minutes. Neither draft meets it with both games played click by click. The beat marked OPTIONAL (s03.b12, 27 words) can go. After that the cheapest cuts are the two analogy lines of s04.b02 (9 words) and s02.b10.l02 (6 words). A real cut to five minutes would mean playing Scene 3 as a fast-forward with a few stops, which is a different film.
-- **Author line.** The title page still credits ChatGPT as writer, with the revision recorded in the Notes. Who is listed as author is the editor's decision (`R-2`).
-- **The seed.** If you would rather keep seed 1, change "Seed 2" in s03.b01 and rewrite s03.b11 and s03.b12 from the seed 1 table (the player who keeps D wins for 13, and both gamblers win). Nothing else depends on the seed.
+David Joyner merged Draft 2 (pull request 75) and settled the three questions it left open.
+
+- **Length.** About seven minutes is accepted. Nothing is cut. The beat s03.b12 stays in the script, still marked OPTIONAL in case a later cut is wanted.
+- **Authors.** Claude (Anthropic) and ChatGPT (OpenAI). The title page now says so.
+- **The seed.** Scene 3 stays on seed 2.
