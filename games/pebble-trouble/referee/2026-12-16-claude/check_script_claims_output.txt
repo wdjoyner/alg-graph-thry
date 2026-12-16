@@ -1,0 +1,67 @@
+Part 1. Draft 1 as refereed (seed 5 on the apprentice's board, seed 1 on the classic board)
+
+[ok] Draft 1: the apprentice's board has 3 slots, and the odds meter reads 16.7% before the compute
+[ok] Draft 1: seed 5: the counter reads 2 after the loads and 3 after the compute; memory is 3/3
+[ok] Draft 1: seed 5: the inspector REJECTS C.1, and the counter reads 5
+[ok] Draft 1: Forget is free: the counter stays at 5, and A and B stay in memory
+[ok] Draft 1: seed 5: the inspector ACCEPTS C.2, which reads certified, and the counter reads 8
+[ok] Draft 1: Submit is refused until C is stored, and costs nothing
+[ok] Draft 1: Store, then Submit: the goal is reached for 9 coins
+[ok] Draft 1: after the reveal C.1 = 6 and C.2 = 5 (A = 2, B = 3)
+      dice: seed 5, board apprentice: C.1: 1, C.2: 2
+[ok] Draft 1: seed 1: the script's 17 clicks are legal, with no rejection
+[ok] Draft 1: seed 1: the counter reads 3, 5, 6, 7, 10, 11 and 15 where the script names it  (all 17: 1 2 3 5 5 6 7 7 8 10 10 10 11 12 14 15 15)
+[ok] Draft 1: the meter reads 50.0% once A, B and D are in memory, before Adam loads C
+[ok] Draft 1: with B, C and D in memory (3/4) the meter reads 50.0%
+[ok] Draft 1: Store D costs 1 and changes neither the memory nor the meter
+[ok] Draft 1: Forget D drops the meter from 50.0% to 16.7%
+[ok] Draft 1: seed 1: the inspector ACCEPTS D.1, E.1 and F.1, and each reads certified
+[ok] Draft 1: seed 1: the goal is reached for 15 coins
+[ok] Draft 1: after the reveal D = 5, E = 12 and F = 17
+      dice: seed 1, board classic: D.1: 5, E.1: 5, F.1: 6
+      comparison: You WIN 15; 3-slot-verified WIN 15; 4-slot-verified WIN 13; step-by-step WIN 18; gambler-3 WIN 9; gambler-4 WIN 7
+[ok] Draft 1: on seed 1 the die never fails
+[ok] Draft 1: on seed 1 the player who keeps D in memory wins for 13, and both gamblers win (9 and 7)
+[ok] Draft 1 has 74 lines of dialogue and 574 spoken words  (74 lines, 574 words)
+
+Part 2. Draft 2 (seed 5 on the apprentice's board, seed 2 on the classic board)
+
+[ok] Draft 2: the apprentice's board has 3 slots, and the odds meter reads 16.7% before the compute
+[ok] Draft 2: seed 5: the counter reads 2 after the loads and 3 after the compute; memory is 3/3
+[ok] Draft 2: seed 5: the inspector REJECTS C.1, and the counter reads 5
+[ok] Draft 2: Forget is free: the counter stays at 5, and A and B stay in memory
+[ok] Draft 2: seed 5: the inspector ACCEPTS C.2, which reads certified, and the counter reads 8
+[ok] Draft 2: Submit is refused until C is stored, and costs nothing
+[ok] Draft 2: Store, then Submit: the goal is reached for 9 coins
+[ok] Draft 2: after the reveal C.1 = 6 and C.2 = 5 (A = 2, B = 3)
+      dice: seed 5, board apprentice: C.1: 1, C.2: 2
+[ok] Draft 2: seed 2: the script's 17 clicks are legal, with no rejection
+[ok] Draft 2: seed 2: the counter reads 3, 5, 6, 7, 10, 11 and 15 where the script names it  (all 17: 1 2 3 5 5 6 7 7 8 10 10 10 11 12 14 15 15)
+[ok] Draft 2: the meter reads 50.0% once A, B and D are in memory, before Adam loads C
+[ok] Draft 2: with B, C and D in memory (3/4) the meter reads 50.0%
+[ok] Draft 2: Store D costs 1 and changes neither the memory nor the meter
+[ok] Draft 2: Forget D drops the meter from 50.0% to 16.7%
+[ok] Draft 2: seed 2: the inspector ACCEPTS D.1, E.1 and F.1, and each reads certified
+[ok] Draft 2: seed 2: the goal is reached for 15 coins
+[ok] Draft 2: after the reveal D = 5, E = 12 and F = 17
+      dice: seed 2, board classic: D.1: 6, E.1: 3, F.1: 2
+      comparison: You WIN 15; 3-slot-verified WIN 15; 4-slot-verified WIN 19; step-by-step WIN 18; gambler-3 WIN 9; gambler-4 BUST 7
+[ok] Draft 2: on seed 2 gambler-3 wins for 9 coins with no inspection
+[ok] Draft 2: on seed 2 the player who keeps D in memory pays 19, and the four-slot gambler busts
+[ok] Draft 2: the table has five computer players
+[ok] 'wins a little under six in ten', 'loses four games in ten': gambler-3 wins 125/216 = 57.9%
+[ok] 'parking D wins by less than half a coin': 16.8 against 17.2 coins on average  (16.8 and 17.2)
+[ok] 'One chance in six' is the 16.7% of the meter; 'the best odds on the board'
+[ok] seeds 1 to 40: the 17 clicks win cleanly on 26 seeds; keeping D in memory is cheaper on 19 and dearer on 7  (26 clean; cheaper on [1, 7, 13, 17, 18, 20, 21, 23, 24, 25, 26, 27, 29, 31, 32, 33, 34, 38, 40]; dearer on [2, 8, 14, 15, 16, 19, 22])
+[ok] on every clean seed gambler-3 wins for 9 coins (it meets the same dice at three slots)
+
+Part 3. The script's notes
+
+[ok] the series' script reader (script_tools.py) reads the script with no error
+      34 beats, 87 lines of dialogue
+      87 lines of dialogue, 665 spoken words
+[ok] every line note kept from Draft 1 names the same speaker and the same words  (60 kept, 27 new or reworded)
+[ok] the script names seed 5 and seed 2, and no other seed
+[ok] the script says 'goal' and never 'target'
+
+49 checks passed, 0 failed.
