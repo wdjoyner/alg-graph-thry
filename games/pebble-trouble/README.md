@@ -444,7 +444,8 @@ on the first three boards and 50,000 on the forests
 | `least-cost-classic-board.md` | A proof that 16.8 coins is the least for a certain win on the classic board |
 | `revision-log-v2.md`, `revision-log-v2.1.md`, `revision-log-v2.2.md` | What changed in each version, point by point |
 | `original/` | Neon's two messages as received, and versions 1 and 2 of the package (`original/v1/`, `original/v2/`) |
-| `referee/` | The referee reports on versions 1 and 2, as received, with the scripts that check them against those versions |
+| `referee/` | The referee reports on versions 1 and 2, as received, with the scripts that check them against those versions; the report on Draft 1 of the film script (`2026-12-16-claude/`) |
+| `animation/script.fountain`, `animation/revision-log.md` | The script of a short film that introduces the web game (Draft 2), and what changed from Draft 1 |
 
 ## Tests
 
@@ -454,6 +455,7 @@ python3 scripts/annotated_rounds.py --check                    # the annotated r
 python3 scripts/check_simulations.py                           # about 9 minutes
 python3 referee/2026-12-09-claude/check_referee_claims.py      # version 1; about 90 seconds
 python3 referee/2026-12-09-claude/check_referee_claims_v2.py   # version 2; about a minute
+python3 referee/2026-12-16-claude/check_script_claims.py       # the film script's two games; about ten seconds
 ```
 
 The tests pass under Python 3.8 to 3.13. Some of them test properties over
