@@ -253,8 +253,8 @@ class PlantedInTheScript(unittest.TestCase):
         self.plant("M-9", lambda s, d: self.say(s, "s06.b01.l01", "is fifteen", "is sixteen"), "s06.b01.l01")
 
     def test_wrong_decimal_said(self):
-        self.plant("M-9", lambda s, d: self.say(s, "s03.b04.l02", "one point three eight", "one point four"),
-                   "s03.b04.l02")
+        self.plant("M-9", lambda s, d: self.say(s, "s03.b02.l01", "one point three", "one point four"),
+                   "s03.b02.l01")
 
     def test_number_said_in_the_wrong_beat(self):
         # 17.5 is a fact, but s07.b06 does not claim it.
@@ -276,8 +276,8 @@ class PlantedInTheScript(unittest.TestCase):
         self.plant("M-9", change, "s05.b02.l01")
 
     def test_pronunciation_changes_under_the_script(self):
-        self.plant("M-9", lambda s, d: d["pronunciation"]["numbers"].update({"1.54": "one point five five"}),
-                   "s03.b03.l02")
+        self.plant("M-9", lambda s, d: d["pronunciation"]["numbers"].update({"1.3": "one point four"}),
+                   "s03.b02.l01")
 
     def test_unbound_numeral_in_the_action(self):
         def change(s, d):
@@ -288,7 +288,6 @@ class PlantedInTheScript(unittest.TestCase):
     def test_illustrative_fact_said_without_say(self):
         def change(s, d):
             self.say(s, "s03.b04.l02", "Say they take", "They take")
-            self.say(s, "s03.b04.l02", "Then about", "Then")
         self.plant("M-10", change, "s03.b04")
 
     def test_beat_missing_from_the_script(self):

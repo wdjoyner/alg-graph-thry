@@ -1,5 +1,13 @@
 # Episode 1 revision log
 
+## Draft 3.1 — December 15, 2026
+
+ChatGPT revised the script following Gemini (Neon)'s review. This pass keeps the line IDs present on main and adds s07.b08.l02a. Regenerate speech, timing, compiled scenes and the screenplay PDF before release.
+
+- The screen shows 1.54 and 1.38. Eve describes how much of the second book fits. The speech tests now use the spoken 1.3.
+- The film expands the post's second addend into three linked clues. The winner's score supplies the second number, the Owls won, and the Owls scored 8. Together with the sum rule and the first number, all five cards justify 15. The shuffle record is unchanged.
+- Adam explains why he wants ten slots. A pause icon cues the home experiment. Eve connects the shuffle to searching a report and explains attention before the Episode 3 challenge.
+
 ## Draft 3 — December 15, 2026
 
 Claude, at the editor's request: Scenes 2 to 5 no longer read as a lecture. Each idea answers a question Adam asks, and each is shown on a diagram.
