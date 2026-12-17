@@ -2,8 +2,8 @@ Title: Pebble Trouble
 Credit: Written by
 Author: Claude (Anthropic) and ChatGPT (OpenAI)
 Source: Story premise by David Joyner
-Draft date: December 16, 2026
-Notes: Draft 2, revised by Claude (Anthropic) for Claude's referee report on Draft 1 (referee/2026-12-16-claude/; what changed and why is in animation/revision-log.md). Draft 1 was written by ChatGPT. Standalone introduction. Draft 1's target was 4 to 5 minutes. By the referee's estimate Draft 1 ran 6 to 7 minutes and this draft runs about 7, a length the editor accepted on December 16, 2026: it has 87 lines and 665 spoken words to Draft 1's 74 and 574, because the rules Draft 1 left unsaid are now said. The beat marked OPTIONAL (27 words) can go. A line kept from Draft 1 keeps its line note; a reworded or added line has a letter suffix or a number Draft 1 did not use; a dropped line's number is never reused. Never renumber a line. Both games are replays of recorded dice (seed 5 on the apprentice's board, seed 2 on the classic board): referee/2026-12-16-claude/check_script_claims.py replays them and checks every counter, odds reading and inspector's answer named below.
+Draft date: December 17, 2026
+Notes: Draft 3, cut by Claude (Anthropic) to the editor's rule of December 17, 2026: compact dialogue, no overused phrases (what changed and why is in animation/revision-log.md). Draft 1 was written by ChatGPT; Draft 2 was Claude's revision for the referee report in referee/2026-12-16-claude/. Standalone introduction. This draft has 68 lines and 494 spoken words to Draft 2's 87 and 665 and Draft 1's 74 and 574. Its running time has not been re-estimated. A line kept from an earlier draft keeps its line note; a reworded or added line has a letter suffix or a number no earlier draft used; a dropped line's number is never reused. Never renumber a line. Both games are replays of recorded dice (seed 5 on the apprentice's board, seed 2 on the classic board): referee/2026-12-16-claude/check_script_claims.py replays them and checks every counter, odds reading and inspector's answer named below.
 
 [[ Capture the actual web game at https://wdjoyner.github.io/alg-graph-thry/games/pebble-trouble/web/ . Keep the game face down throughout. Show the pointer before every click. Let each move register before the next. Equations with revealed values are editorial overlays after submission only. The odds meter reads in percent (16.7%, 50.0%); the script quotes it that way in action. Speech is never sped up; the routine clicks of s03.b08 and s03.b09 may run as a fast-forward under it. ]]
 
@@ -12,59 +12,35 @@ INT. ADAM'S ROOM - DAY
 Adam at his computer. A chatbot reply fills the screen: CHESS CLUB MEETS FRIDAY. Eve leans over his shoulder. [[beat: s01.b01]]
 
 ADAM
-Good news. We didn't miss chess club. [[line: s01.b01.l01a]]
+Chess club's Friday. [[line: s01.b01.l04]]
 
 EVE
-I was there yesterday. [[line: s01.b01.l02]]
+Thursday. Hit Find. [[line: s01.b01.l05]]
 
-ADAM
-Bad news. I did. [[line: s01.b01.l03]]
+He drags the school newsletter up beside the reply. Pages of it. [[beat: s01.b02]]
 
-He drags the school newsletter up beside the reply. Pages of it, and no chess club in sight. [[beat: s01.b02]]
-
-ADAM
-Eve, why do these things hallucinate? The computer's got tons of memory. I gave it the whole school newsletter. [[line: s01.b02.l01]]
-
-EVE
-What did you ask it? [[line: s01.b02.l02]]
-
-ADAM
-When's chess club? [[line: s01.b02.l03]]
-
-EVE
-And what happens if you hit Find and type in chess club? [[line: s01.b02.l04]]
-
-Adam tries it. One match. THURSDAY. [[beat: s01.b03]]
+Adam tries Find. One match. THURSDAY. [[beat: s01.b03]]
 
 Insert: the newsletter's THURSDAY beside the reply's FRIDAY.
 
 ADAM
-Oh, now you're going to tell me I should've done that yesterday. [[line: s01.b03.l01]]
-
-EVE
-Wednesday, actually. [[line: s01.b03.l02]]
+Why do these things hallucinate? The computer's got tons of memory. I gave it the whole newsletter. [[line: s01.b03.l03]]
 
 Adam gives her the mouse. [[beat: s01.b04]]
 
 EVE
-Find takes you to the words on the page. A chatbot puts together an answer, a little at a time. Sometimes it makes something up that sounds perfectly reasonable. [[line: s01.b04.l01]]
+Because it doesn't look anything up. It writes an answer, a word at a time, from what it can hold at once. That's its context window. The new ones hold a lot. [[line: s01.b04.l03b]]
 
 ADAM
-Friday sounded great. [[line: s01.b04.l02]]
-
-EVE
-It can only work with so much at once. That's its context window. The new ones fit a lot in there. [[line: s01.b04.l03a]]
-
-ADAM
-Hang on. The whole thing fits. Thursday's right there. How'd it get Friday? [[line: s01.b04.l04]]
+But the whole thing fits. How'd it get Friday? [[line: s01.b04.l04a]]
 
 Eve opens a tab. The title PEBBLE TROUBLE fills the screen. [[beat: s01.b05]]
 
 EVE
-I don't know why it picked Friday. Here. I'll teach you a game. [[line: s01.b05.l01]]
+I don't know. Here. A game. [[line: s01.b05.l01a]]
 
 ADAM
-Is this a game where you explain something to me and then I have to explain it back? [[line: s01.b05.l02]]
+The kind where I have to explain it back? [[line: s01.b05.l02a]]
 
 EVE
 No. This one costs you money. [[line: s01.b05.l03]]
@@ -76,9 +52,6 @@ Close on Coins spent. Adam reaches for his wallet. Eve pushes it back. [[beat: s
 EVE
 Game money. Get the right answer for as few coins as you can. [[line: s02.b01.l01]]
 
-ADAM
-I like it better already. [[line: s02.b01.l02]]
-
 After Python loads, Eve chooses The apprentice's board (one step), Pebbles show Nothing (face down), Seed 5, New game. [[beat: s02.b02]]
 
 The board picture. Hold on A and B feeding C, the goal.
@@ -87,10 +60,7 @@ ADAM
 What's the five for? [[line: s02.b02.l01]]
 
 EVE
-Same seed, same dice. Anybody playing along can get exactly the mess you're about to get. [[line: s02.b02.l02]]
-
-ADAM
-Encouraging. [[line: s02.b02.l03]]
+Same seed, same dice. Anybody can replay your mess. [[line: s02.b02.l02a]]
 
 Eve points to the row C (goal), A + B. Adam hovers over the blue pebbles. [[beat: s02.b03]]
 
@@ -109,7 +79,7 @@ ADAM
 Hey, they're still over there. [[line: s02.b04.l01]]
 
 EVE
-Sure. The library keeps a copy. The red ones are what you can work with. [[line: s02.b04.l02]]
+The library keeps a copy. The red ones are what you can work with. [[line: s02.b04.l02a]]
 
 His pointer goes to Compute in row C. Eve's hand stops his. [[beat: s02.b04a]]
 
@@ -129,13 +99,7 @@ There. Where do I turn it in? [[line: s02.b05.l01]]
 Eve points at the Inspect button in row C. Its price is on it: 2. [[beat: s02.b06]]
 
 EVE
-Bet you two coins it's wrong. [[line: s02.b06.l02]]
-
-ADAM
-You picked the seed. [[line: s02.b06.l03]]
-
-EVE
-Two coins is the inspector's fee. And the inspector never lies. [[line: s02.b06.l04]]
+Bet you two coins it's wrong. That's the inspector's fee. And the inspector never lies. [[line: s02.b06.l02a]]
 
 He clicks Inspect on C. The inspector REJECTS C.1. Coins spent 5. Hold on Adam. [[beat: s02.b07]]
 
@@ -145,13 +109,10 @@ You picked the seed! [[line: s02.b07.l01]]
 EVE
 Worth the two coins? [[line: s02.b07.l02]]
 
-ADAM
-Do I get a refund? [[line: s02.b07.l03]]
-
 Adam clicks Forget on C. The counter stays at 5. A and B stay put. [[beat: s02.b08]]
 
 EVE
-You get to forget it for free. [[line: s02.b08.l01]]
+Forgetting's free. [[line: s02.b08.l01a]]
 
 ADAM
 Keep A and B. Try again. [[line: s02.b08.l02]]
@@ -161,10 +122,7 @@ Compute C, then Inspect C. The inspector ACCEPTS C.2. Coins spent 8. [[beat: s02
 Insert: the mark on C.2 now reads certified.
 
 ADAM
-Okay. Now I can submit. [[line: s02.b09.l01]]
-
-EVE
-Go ahead. [[line: s02.b09.l02]]
+Now I can submit. [[line: s02.b09.l01a]]
 
 He tries the disabled Submit button. Nothing. He reads the hint beside it: Store a pebble of C first. [[beat: s02.b10]]
 
@@ -229,13 +187,13 @@ He clicks Forget A instead. Load C. Red slots now hold B, C and D. Coins spent 6
 Freeze on Next calculation wrong: 50.0%, in red.
 
 ADAM
-Whoa. Fifty percent? I've still got an empty spot. [[line: s03.b03.l01]]
+Fifty percent? I've still got an empty spot. [[line: s03.b03.l01a]]
 
 EVE
 Where's the answer going to go? [[line: s03.b03.l02]]
 
 ADAM
-Oh. That fills the last one. [[line: s03.b03.l03]]
+That fills the last one. [[line: s03.b03.l03a]]
 
 Frame the red B, C and D together. [[beat: s03.b04]]
 
@@ -247,7 +205,7 @@ Superimpose, clear of the pebbles: WHICH PEBBLE WOULD YOU MOVE? Large pause icon
 His eyes follow the cursor across the D row to the empty library cell. [[beat: s03.b05]]
 
 ADAM
-Wait. Can I park D over here? [[line: s03.b05.l01]]
+Can I park D over here? [[line: s03.b05.l01a]]
 
 EVE
 What's it going to cost you? [[line: s03.b05.l02]]
@@ -255,13 +213,13 @@ What's it going to cost you? [[line: s03.b05.l02]]
 Store D. A blue D.1 appears in the library. The red copy stays. Coins spent 7. Adam waits for the odds to change. Still 50.0%. [[beat: s03.b06]]
 
 ADAM
-One coin. And absolutely nothing happened. [[line: s03.b06.l01]]
+One coin. And nothing happened. [[line: s03.b06.l01a]]
 
 EVE
 Count the red ones. [[line: s03.b06.l02]]
 
 ADAM
-Oh, I made a copy. [[line: s03.b06.l03]]
+I made a copy. [[line: s03.b06.l03a]]
 
 Forget D. The blue copy remains. [[beat: s03.b07]]
 
@@ -274,21 +232,15 @@ EVE
 And you'll pay another coin to bring D back. [[line: s03.b07.l02]]
 
 ADAM
-I'll pay it. Watch. [[line: s03.b07.l03]]
+I'll pay it. [[line: s03.b07.l03a]]
 
 Compute E. Inspect E. The inspector ACCEPTS E.1. Coins spent 10. [[beat: s03.b08]]
 
 EVE
-Why'd you pay to check E? You're going to check the answer anyway. [[line: s03.b08.l01]]
+Why check E? You'll check F anyway. [[line: s03.b08.l01a]]
 
 ADAM
-If E's wrong and I add it perfectly, what's the inspector going to say? [[line: s03.b08.l02]]
-
-EVE
-Perfect addition. [[line: s03.b08.l03]]
-
-ADAM
-Exactly. And I hand in a wrong F. [[line: s03.b08.l04a]]
+If E's wrong and I add it right, the inspector passes a wrong F. [[line: s03.b08.l02a]]
 
 Forget B, then C. Load the saved blue D.1. Coins spent 11. Hold on D and E together in memory.
 
@@ -317,19 +269,6 @@ Insert: the same row's last columns, its record over 1,000 games. It wins a litt
 ADAM
 And loses four games in ten. [[line: s03.b11.l03]]
 
-[[ OPTIONAL beat s03.b12: it can be cut without breaking anything after it. ]]
-
-Insert: the rows 4-slot-verified, WIN for 19 coins, and gambler-4, BUST. [[beat: s03.b12]]
-
-EVE
-Those two kept D in memory. [[line: s03.b12.l01]]
-
-ADAM
-Nineteen coins. And a bust. [[line: s03.b12.l02]]
-
-EVE
-On these dice. Over lots of games, parking D wins by less than half a coin. [[line: s03.b12.l03]]
-
 INT. ADAM'S ROOM - CONTINUOUS
 
 Adam switches back to the chatbot. He sets its FRIDAY beside the newsletter's THURSDAY. [[beat: s04.b01]]
@@ -350,7 +289,7 @@ ADAM
 So which was it? [[line: s04.b01.l04b]]
 
 EVE
-We don't know. We made the game roll dice. Those odds are ours. [[line: s04.b01.l04c]]
+We don't know. The dice are ours, not the chatbot's. [[line: s04.b01.l04d]]
 
 ADAM
 But I know how to check it. [[line: s04.b01.l05]]
