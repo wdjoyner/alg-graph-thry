@@ -1,0 +1,91 @@
+{
+ "_about": [
+  "Adam and Eve as PAM figures: one design each for every episode of Clocks, Graphs, and Pebbles, for the Pebble Trouble film and for the Salvo and Curve Zoo films (style guide A-3).  PROPOSED on December 17, 2026 by Claude; not yet approved by the editor.  cast.json keeps the personalities and voices and points here for the designs.",
+  "make_cast.py turns this file and a project's staging.json into that project's pam_sidecar.json, so a design change here reaches every project and no project restates a color.",
+  "What tells them apart is never color alone (V-6): Adam is the taller and broader one, with short dark hair, a short-sleeved shirt and light shoes; Eve is slighter, with a chin-length bob, and wears a long-sleeved dress over leggings, narrow at the shoulder and wider at the hip, with dark shoes.",
+  "The colors avoid the four palette colors of series.json, which each have one meaning on screen (V-5), and the web game's red (memory) and blue (library).  Adam's plum and Eve's raspberry are the torso colors of the Episode 1 stand-ins.",
+  "Editor's notes of December 17, 2026, applied: the collar under each head is small (the head's own clothing shape is a narrow panel, not the wide trapezoid), and Eve's torso is narrower at the shoulders and wider at the hips (PAM's dress, which is nipped at the waist).",
+  "height is the figure's size relative to the project's stage scale.  head is the size of the drawn head (attach_face's scale) per unit of stage scale, the same for both, so the heads match.  A project attaches the faces in its scene setup with make_cast.attach_face(): PAM does not draw a face until attach_face runs, and a head must be attached again when it turns (front, lside, rside) or changes expression."
+ ],
+ "format": 1,
+ "status": "proposed",
+ "ink": "#2a2420",
+ "head": 2.235,
+ "characters": {
+  "adam": {
+   "name": "Adam",
+   "height": 1.0,
+   "cast": {
+    "figure_type": "human",
+    "build": "default",
+    "gender": "male",
+    "torso_color": "#6a4c93",
+    "outfit": [
+     {"type": "shirt", "color": "#6a4c93"},
+     {"type": "sleeves", "style": "short", "color": "#6a4c93"},
+     {"type": "trousers", "color": "#3b3b4a"},
+     {"type": "shoes", "color": "#e8e4d8"}
+    ]
+   },
+   "skin": "#c98f62",
+   "face": {
+    "name": "Adam",
+    "figure_type": "human",
+    "hair": "#2b1d14",
+    "hair_style": "short_male",
+    "eye_type": "human",
+    "eye_color": "#3a2412",
+    "brow_thick": true,
+    "mouth": "neutral",
+    "cloth_color": "#6a4c93",
+    "cloth_style": "panel",
+    "panel_length": 0.1,
+    "panel_width": 0.22,
+    "extras": []
+   },
+   "expressions": {
+    "smile": {"mouth": "smile"},
+    "flat": {"mouth": "flat"},
+    "wry": {"mouth": "wry"},
+    "dismay": {"mouth": "wry_down"}
+   }
+  },
+  "eve": {
+   "name": "Eve",
+   "height": 0.94,
+   "cast": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "female",
+    "torso_color": "#8c2d4f",
+    "outfit": [
+     {"type": "dress", "color": "#8c2d4f"},
+     {"type": "sleeves", "style": "long", "color": "#8c2d4f"},
+     {"type": "trousers", "color": "#2f3a4a"},
+     {"type": "shoes", "color": "#3b3b4a"}
+    ]
+   },
+   "skin": "#e0b48c",
+   "face": {
+    "name": "Eve",
+    "figure_type": "human",
+    "hair": "#7a2f1c",
+    "hair_style": "bob",
+    "eye_type": "human",
+    "eye_color": "#2f5a3a",
+    "brow_thick": false,
+    "mouth": "neutral",
+    "cloth_color": "#8c2d4f",
+    "cloth_style": "panel",
+    "panel_length": 0.1,
+    "panel_width": 0.22,
+    "extras": []
+   },
+   "expressions": {
+    "smile": {"mouth": "smile"},
+    "flat": {"mouth": "flat"},
+    "wry": {"mouth": "wry"}
+   }
+  }
+ }
+}
