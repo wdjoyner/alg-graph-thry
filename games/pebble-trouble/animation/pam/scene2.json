@@ -149,9 +149,54 @@
  },
  {
   "action": "parallel",
-  "id": "s02.b03.trace",
-  "frames": 25,
+  "id": "s02.b03.hover",
+  "frames": 6,
   "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.78,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 0,
+    "beat": "pointer_hovers"
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s02.b03a (1 step): The goal is C. The arrows say what it needs: A and B, both in memory."
+ },
+ {
+  "action": "parallel",
+  "id": "s02.b03a.trace",
+  "do": [
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.2,
+     1.45
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 13,
+    "at": 0,
+    "beat": "eve_points_goal_c"
+   },
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "The goal is C. The arrows say what it needs: A and B, both in memory.",
+    "side": "right",
+    "at": 2,
+    "frames": 61,
+    "sfx": "build/audio/s02.b03.l01b.wav",
+    "sfx_trigger": "start"
+   },
    {
     "action": "point",
     "who": "eve",
@@ -162,8 +207,8 @@
     "view": "side",
     "stay": true,
     "frames_reach": 5,
-    "frames_hold": 4,
-    "at": 0,
+    "frames_hold": 7,
+    "at": 18,
     "beat": "eve_traces_arrows"
    },
    {
@@ -175,9 +220,9 @@
     ],
     "view": "side",
     "stay": true,
-    "frames_reach": 4,
-    "frames_hold": 5,
-    "at": 9
+    "frames_reach": 5,
+    "frames_hold": 7,
+    "at": 30
    },
    {
     "action": "point",
@@ -188,37 +233,12 @@
     ],
     "view": "side",
     "stay": true,
-    "frames_reach": 4,
+    "frames_reach": 5,
     "frames_hold": 2,
-    "at": 18,
+    "at": 42,
     "beat": "eve_points_row_c"
-   },
-   {
-    "action": "prop_transition",
-    "prop": "mouse",
-    "attached": {
-     "mode": "free",
-     "x": -1.78,
-     "y": -1.05
-    },
-    "frames": 6,
-    "at": 18,
-    "beat": "pointer_hovers"
    }
   ]
- },
- {
-  "action": "wait",
-  "frames": 5
- },
- {
-  "action": "say",
-  "who": "eve",
-  "text": "The goal is C. The arrows say what it needs: A and B, both in memory.",
-  "side": "right",
-  "frames": 60,
-  "sfx": "build/audio/s02.b03.l01b.wav",
-  "sfx_trigger": "start"
  },
  {
   "action": "wait",
@@ -331,31 +351,25 @@
   "sfx_trigger": "start"
  },
  {
-  "_comment": "# CUE s02.b04a (3 steps): His pointer goes to Compute in row C. Eve's hand stops his."
+  "_comment": "# CUE s02.b04a (2 steps): His pointer goes to Compute in row C. Eve's hand stops his."
  },
  {
   "action": "release",
   "id": "adam_points"
  },
  {
-  "action": "perform",
-  "id": "s02.b04a.stop",
-  "phases": {
-   "anticipation": 8,
-   "action": 5,
-   "reaction": 9,
-   "recovery": 4
-  },
+  "action": "parallel",
+  "id": "s02.b04a.reach",
+  "frames": 6,
   "do": [
    {
-    "phase": "anticipation",
     "action": "react",
     "who": "adam",
     "fragment": "nod",
-    "frames": 4
+    "frames": 4,
+    "at": 0
    },
    {
-    "phase": "anticipation",
     "action": "prop_transition",
     "prop": "mouse",
     "attached": {
@@ -363,14 +377,26 @@
      "x": -1.62,
      "y": -1.05
     },
-    "frames": 9,
+    "frames": 6,
+    "at": 0,
     "beat": "pointer_to_compute"
-   },
+   }
+  ]
+ },
+ {
+  "_comment": "# REVIEW: Insert: Next calculation wrong, 16.7%."
+ },
+ {
+  "_comment": "# CUE s02.b04c (2 steps): Wait. One chance in six it's wrong, and nobody tells you."
+ },
+ {
+  "action": "parallel",
+  "id": "s02.b04c.stop",
+  "do": [
    {
-    "phase": "anticipation",
-    "at": 3,
     "action": "sequence",
     "id": "eve_lunges",
+    "at": 0,
     "do": [
      {
       "action": "walk_to",
@@ -387,8 +413,16 @@
     ]
    },
    {
-    "phase": "action",
-    "at": 1,
+    "action": "say",
+    "who": "eve",
+    "text": "Wait. One chance in six it's wrong, and nobody tells you.",
+    "side": "right",
+    "at": 2,
+    "frames": 51,
+    "sfx": "build/audio/s02.b04a.l01.wav",
+    "sfx_trigger": "start"
+   },
+   {
     "action": "constrain",
     "id": "eve_stops_adam",
     "type": "joint_to_joint",
@@ -397,14 +431,15 @@
     "target": "adam",
     "target_joint": "rwrist",
     "blend": 3,
+    "at": 10,
     "beat": "hand_stops_hand"
    },
    {
-    "phase": "reaction",
     "action": "react",
     "who": "adam",
     "fragment": "startle",
-    "frames": 6
+    "frames": 6,
+    "at": 13
    }
   ]
  },
@@ -414,22 +449,6 @@
   "image": "adam_flat",
   "view": "rside",
   "scale": 1.9
- },
- {
-  "_comment": "# REVIEW: Insert: Next calculation wrong, 16.7%."
- },
- {
-  "action": "wait",
-  "frames": 5
- },
- {
-  "action": "say",
-  "who": "eve",
-  "text": "Wait. One chance in six it's wrong, and nobody tells you.",
-  "side": "right",
-  "frames": 51,
-  "sfx": "build/audio/s02.b04a.l01.wav",
-  "sfx_trigger": "start"
  },
  {
   "_comment": "# CUE s02.b04b (3 steps): I'll take it."
@@ -806,7 +825,7 @@
   "who": "adam",
   "text": "Keep A and B. Try again.",
   "side": "left",
-  "frames": 24,
+  "frames": 25,
   "sfx": "build/audio/s02.b08.l02.wav",
   "sfx_trigger": "start"
  },

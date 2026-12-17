@@ -177,10 +177,12 @@ The dice are those of Adam's game. The die for E shows 3, which is right at thre
 
 ## Draft 6: beat notes for the character animation (December 17, 2026)
 
-Claude (Anthropic), on the editor's decision of December 17. Four lines of scene 2 gained a beat note, so that a PAM cue can act while the line is spoken (a cue belongs to a beat, and until now only action paragraphs had one). No word changed, no line was added, dropped, moved or renumbered, and no earlier beat identifier changed, so the draft number stays 6 and its counts stand.
+Claude (Anthropic), on the editor's decision of December 17. Six lines of scene 2 gained a beat note, so that a PAM cue can act while the line is spoken (a cue belongs to a beat, and until now only action paragraphs had one). No word changed, no line was added, dropped, moved or renumbered, and no earlier beat identifier changed, so the draft number stays 6 and its counts stand.
 
 | Line | Its words | New beat | What the cue does with it |
 |---|---|---|---|
+| `s02.b03.l01b` | The goal is C. The arrows say what it needs: A and B, both in memory. | `s02.b03a` | Eve points at C, traces the arrows and ends on the row while she says it (added later the same day: she had moved first and spoken two seconds after) |
+| `s02.b04a.l01` | Wait. One chance in six it's wrong, and nobody tells you. | `s02.b04c` | Eve says "Wait" as she steps in and stops his hand (added later the same day, for the same reason; the letter is the next free one, not its place in the scene) |
 | `s02.b04a.l02` | I'll take it. | `s02.b04b` | Adam shrugs; Eve takes her hand off his |
 | `s02.b07.l04` | How'd you know? | `s02.b07a` | Adam, turned back to Eve, shrugs |
 | `s02.b07.l01` | You picked the seed! | `s02.b07b` | A beat while he works it out, then he points at her |

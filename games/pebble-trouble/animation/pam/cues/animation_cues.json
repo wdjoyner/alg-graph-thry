@@ -2,8 +2,8 @@
  "cue_format": 1,
  "_about": [
   "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 6).  scene1 to scene4 are the script's four scene headings.",
-  "Staged so far: s02.b03 to s02.b07c (ten beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
-  "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Four lines have a beat note of their own (s02.b04b, s02.b07a, s02.b07b, s02.b07c): their cues speak them with a say step that names the line, so the acting and the words share frames.",
+  "Staged so far: s02.b03 to s02.b07c (twelve beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
+  "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Six lines have a beat note of their own (s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c): their cues speak them with a say step that names the line, so the acting and the words share frames.",
   "The game is not drawn here.  The step beats click_load_a, click_load_b, copies_arrive, pointer_to_compute, hand_stops_hand, click_compute, c1_appears, click_inspect and rejected name the frames the game footage must match; make_timing.py writes them to timing.json.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks of a stated length, and every beat is on a step written directly in a block.",
   "Faces: attach_face steps written with series/make_cast.py's attach_face(), so the head size is the design's."
  ],
@@ -350,13 +350,59 @@
   },
   "s02.b03": {
    "scene": "scene2",
-   "note": "Eve traces the two arrows into C on the screen and ends on the row C (goal), A + B, her finger held there through the three lines.  Adam nudges the mouse: his pointer hovers over the blue pebbles.",
+   "note": "Adam nudges the mouse: his pointer hovers over the blue pebbles.  Eve turns to the screen.",
    "steps": [
     {
      "action": "parallel",
-     "id": "s02.b03.trace",
-     "frames": 25,
+     "id": "s02.b03.hover",
+     "frames": 6,
      "do": [
+      {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.78,
+        "y": -1.05
+       },
+       "frames": 6,
+       "at": 0,
+       "beat": "pointer_hovers"
+      }
+     ]
+    }
+   ]
+  },
+  "s02.b03a": {
+   "scene": "scene2",
+   "note": "'The goal is C.  The arrows say what it needs: A and B, both in memory.'  Eve points at C as she starts, traces the two arrows into it, and ends on the row C (goal), A + B, where her finger stays through the next two lines.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s02.b03a.trace",
+     "do": [
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        -0.2,
+        1.45
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 13,
+       "at": 0,
+       "beat": "eve_points_goal_c"
+      },
+      {
+       "action": "say",
+       "who": "eve",
+       "text": "The goal is C. The arrows say what it needs: A and B, both in memory.",
+       "line": "s02.b03.l01b",
+       "side": "right",
+       "at": 2
+      },
       {
        "action": "point",
        "who": "eve",
@@ -367,8 +413,8 @@
        "view": "side",
        "stay": true,
        "frames_reach": 5,
-       "frames_hold": 4,
-       "at": 0,
+       "frames_hold": 7,
+       "at": 18,
        "beat": "eve_traces_arrows"
       },
       {
@@ -380,9 +426,9 @@
        ],
        "view": "side",
        "stay": true,
-       "frames_reach": 4,
-       "frames_hold": 5,
-       "at": 9
+       "frames_reach": 5,
+       "frames_hold": 7,
+       "at": 30
       },
       {
        "action": "point",
@@ -393,22 +439,10 @@
        ],
        "view": "side",
        "stay": true,
-       "frames_reach": 4,
+       "frames_reach": 5,
        "frames_hold": 2,
-       "at": 18,
+       "at": 42,
        "beat": "eve_points_row_c"
-      },
-      {
-       "action": "prop_transition",
-       "prop": "mouse",
-       "attached": {
-        "mode": "free",
-        "x": -1.78,
-        "y": -1.05
-       },
-       "frames": 6,
-       "at": 18,
-       "beat": "pointer_hovers"
       }
      ]
     }
@@ -477,31 +511,25 @@
   },
   "s02.b04a": {
    "scene": "scene2",
-   "note": "Adam's free hand drops and his mouse hand slides toward Compute.  Eve steps in and brings her hand down on his: the mouse stops.  He starts.  Her hand stays on his through 'Wait.' and 'I'll take it.'",
+   "note": "Adam's free hand drops and his mouse hand slides toward Compute.",
    "steps": [
     {
      "action": "release",
      "id": "adam_points"
     },
     {
-     "action": "perform",
-     "id": "s02.b04a.stop",
-     "phases": {
-      "anticipation": 8,
-      "action": 5,
-      "reaction": 9,
-      "recovery": 4
-     },
+     "action": "parallel",
+     "id": "s02.b04a.reach",
+     "frames": 6,
      "do": [
       {
-       "phase": "anticipation",
        "action": "react",
        "who": "adam",
        "fragment": "nod",
-       "frames": 4
+       "frames": 4,
+       "at": 0
       },
       {
-       "phase": "anticipation",
        "action": "prop_transition",
        "prop": "mouse",
        "attached": {
@@ -509,14 +537,26 @@
         "x": -1.62,
         "y": -1.05
        },
-       "frames": 9,
+       "frames": 6,
+       "at": 0,
        "beat": "pointer_to_compute"
-      },
+      }
+     ]
+    }
+   ]
+  },
+  "s02.b04c": {
+   "scene": "scene2",
+   "note": "'Wait.  One chance in six it's wrong, and nobody tells you.'  Eve says 'Wait' as she steps in and brings her hand down on his: the mouse stops, and he starts.  Her hand stays on his to the end of the line.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s02.b04c.stop",
+     "do": [
       {
-       "phase": "anticipation",
-       "at": 3,
        "action": "sequence",
        "id": "eve_lunges",
+       "at": 0,
        "do": [
         {
          "action": "walk_to",
@@ -533,8 +573,14 @@
        ]
       },
       {
-       "phase": "action",
-       "at": 1,
+       "action": "say",
+       "who": "eve",
+       "text": "Wait. One chance in six it's wrong, and nobody tells you.",
+       "line": "s02.b04a.l01",
+       "side": "right",
+       "at": 2
+      },
+      {
        "action": "constrain",
        "id": "eve_stops_adam",
        "type": "joint_to_joint",
@@ -543,14 +589,15 @@
        "target": "adam",
        "target_joint": "rwrist",
        "blend": 3,
+       "at": 10,
        "beat": "hand_stops_hand"
       },
       {
-       "phase": "reaction",
        "action": "react",
        "who": "adam",
        "fragment": "startle",
-       "frames": 6
+       "frames": 6,
+       "at": 13
       }
      ]
     },

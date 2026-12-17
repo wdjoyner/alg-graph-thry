@@ -3,12 +3,16 @@
   "Performance choices for the recorded dialogue that are not in the script.  make_audio.py reads this file.",
   "speed multiplies each character's speed in the series' cast.json, for this film only (below 1 is slower).  The editor found the first pass a little fast (December 17, 2026); 0.9 is the first answer to that.  Speech is never sped up (style guide A-6).",
   "gaps are the silences between lines, in base frames (15 a second): after the same speaker and after the other speaker.  The series' own are 4 and 5 (A-7 asks for at least 5 between speakers).",
-  "pause_before sets the silence before one line.  A line that a cue speaks (the lines with a beat note of their own) is timed by its cue, not here."
+  "pause_before sets the silence before one line.  A line that a cue speaks (the lines with a beat note of their own) is timed by its cue, not here.",
+  "respell changes how a phrase is said, not what the script says: the voice read the letter A in 'A and B' as the article ('uh'), and 'eh and B' makes it say the letter's name.  These are added to the series' respellings (pronunciation.json)."
  ],
  "speed": 0.9,
  "gaps": {
   "same_speaker": 5,
   "other_speaker": 8
  },
- "pause_before": {}
+ "pause_before": {},
+ "respell": {
+  "A and B": "eh and B"
+ }
 }

@@ -64,7 +64,8 @@ def voices(film_speed=1.0):
 
 def spoken_text(text):
     import make_voices
-    table = load(SERIES / "pronunciation.json").get("respell", {})
+    table = dict(load(SERIES / "pronunciation.json").get("respell", {}))
+    table.update(load(HERE / "performance.json").get("respell", {}))
     return make_voices.respell(text, table)
 
 
