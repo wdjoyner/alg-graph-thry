@@ -10,6 +10,16 @@
   "color": "#efe9dc"
  },
  {
+  "_subscene_marker": "scene2_room",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "wall",
+   "move": "static",
+   "fit": "bounds",
+   "margin": 0.0
+  }
+ },
+ {
   "action": "fade_in",
   "who": "adam",
   "rt": 0.2
@@ -38,6 +48,12 @@
   "who": "adam",
   "prop": "chair",
   "walk": false
+ },
+ {
+  "action": "react",
+  "who": "adam",
+  "fragment": "nod",
+  "frames": 3
  },
  {
   "action": "constrain",
@@ -81,46 +97,46 @@
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
   "who": "eve",
   "text": "Get the right answer. Spend as few coins as you can.",
   "side": "right",
-  "frames": 47,
+  "frames": 59,
   "sfx": "build/audio/s02.b02.l07.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
   "who": "adam",
   "text": "That's the goal. What can I do?",
   "side": "left",
-  "frames": 25,
+  "frames": 32,
   "sfx": "build/audio/s02.b02.l08.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
   "who": "eve",
   "text": "Load a pebble from the library. Compute a new one, and that's when the dice roll. Store it back. One coin each. Forget is free.",
   "side": "right",
-  "frames": 100,
+  "frames": 135,
   "sfx": "build/audio/s02.b02.l09a.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
@@ -133,14 +149,14 @@
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
   "who": "eve",
   "text": "The inspector. Two coins, and it never lies.",
   "side": "right",
-  "frames": 45,
+  "frames": 53,
   "sfx": "build/audio/s02.b02.l11.wav",
   "sfx_trigger": "start"
  },
@@ -150,7 +166,7 @@
  {
   "action": "parallel",
   "id": "s02.b03.hover",
-  "frames": 6,
+  "frames": 12,
   "do": [
    {
     "action": "prop_transition",
@@ -160,9 +176,9 @@
      "x": -1.78,
      "y": -1.05
     },
-    "frames": 6,
-    "at": 0,
-    "beat": "pointer_hovers"
+    "frames": 7,
+    "at": 4,
+    "beat": "mouse.move.library_a"
    }
   ]
  },
@@ -183,7 +199,7 @@
     "view": "side",
     "stay": true,
     "frames_reach": 5,
-    "frames_hold": 13,
+    "frames_hold": 15,
     "at": 0,
     "beat": "eve_points_goal_c"
    },
@@ -192,8 +208,8 @@
     "who": "eve",
     "text": "The goal is C. The arrows say what it needs: A and B, both in memory.",
     "side": "right",
-    "at": 2,
-    "frames": 61,
+    "at": 3,
+    "frames": 72,
     "sfx": "build/audio/s02.b03.l01b.wav",
     "sfx_trigger": "start"
    },
@@ -207,8 +223,8 @@
     "view": "side",
     "stay": true,
     "frames_reach": 5,
-    "frames_hold": 7,
-    "at": 18,
+    "frames_hold": 9,
+    "at": 22,
     "beat": "eve_traces_arrows"
    },
    {
@@ -221,8 +237,8 @@
     "view": "side",
     "stay": true,
     "frames_reach": 5,
-    "frames_hold": 7,
-    "at": 30
+    "frames_hold": 9,
+    "at": 38
    },
    {
     "action": "point",
@@ -235,14 +251,14 @@
     "stay": true,
     "frames_reach": 5,
     "frames_hold": 2,
-    "at": 42,
+    "at": 54,
     "beat": "eve_points_row_c"
    }
   ]
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
@@ -255,14 +271,14 @@
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
   "who": "eve",
   "text": "Pebbles. Each one hides a number. Click the blue ones to load them.",
   "side": "right",
-  "frames": 55,
+  "frames": 74,
   "sfx": "build/audio/s02.b03.l03b.wav",
   "sfx_trigger": "start"
  },
@@ -272,7 +288,7 @@
  {
   "action": "parallel",
   "id": "s02.b04.load",
-  "frames": 36,
+  "frames": 46,
   "do": [
    {
     "action": "morph",
@@ -284,30 +300,42 @@
    {
     "action": "sound_cue",
     "label": "click",
-    "x": -1.75,
+    "x": -1.73,
     "y": -0.6,
     "font_size": 18,
     "color": "#3c4350",
     "frames": 8,
-    "beat": "click_load_a",
-    "at": 5
+    "at": 8,
+    "beat": "mouse.click.library_a"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.73,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 13,
+    "beat": "mouse.move.library_b"
    },
    {
     "action": "sound_cue",
     "label": "click",
-    "x": -1.75,
+    "x": -1.68,
     "y": -0.6,
     "font_size": 18,
     "color": "#3c4350",
     "frames": 8,
-    "beat": "click_load_b",
-    "at": 15
+    "at": 22,
+    "beat": "mouse.click.library_b"
    },
    {
     "action": "wait",
-    "at": 21,
+    "at": 30,
     "frames": 6,
-    "beat": "copies_arrive"
+    "beat": "screen.copies_arrive"
    },
    {
     "action": "constrain",
@@ -320,13 +348,13 @@
      0.5
     ],
     "blend": 5,
-    "at": 27
+    "at": 38
    }
   ]
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
@@ -339,14 +367,14 @@
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
   "who": "eve",
   "text": "The library keeps a copy. The red ones are what you can work with.",
   "side": "right",
-  "frames": 57,
+  "frames": 68,
   "sfx": "build/audio/s02.b04.l02a.wav",
   "sfx_trigger": "start"
  },
@@ -360,7 +388,7 @@
  {
   "action": "parallel",
   "id": "s02.b04a.reach",
-  "frames": 6,
+  "frames": 10,
   "do": [
    {
     "action": "react",
@@ -374,12 +402,12 @@
     "prop": "mouse",
     "attached": {
      "mode": "free",
-     "x": -1.62,
+     "x": -1.7,
      "y": -1.05
     },
-    "frames": 6,
-    "at": 0,
-    "beat": "pointer_to_compute"
+    "frames": 8,
+    "at": 2,
+    "beat": "mouse.move.button_compute.partial"
    }
   ]
  },
@@ -394,20 +422,32 @@
   "id": "s02.b04c.stop",
   "do": [
    {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.665,
+     "y": -1.05
+    },
+    "frames": 11,
+    "at": 0,
+    "beat": "mouse.move.button_compute.partial"
+   },
+   {
     "action": "sequence",
-    "id": "eve_lunges",
+    "id": "eve_steps_in",
     "at": 0,
     "do": [
      {
       "action": "walk_to",
       "who": "eve",
-      "x": 0.15,
+      "x": 0.45,
       "frames": 7
      },
      {
       "action": "morph",
       "who": "eve",
-      "pose": "bend_reach_r_left",
+      "pose": "bow_left",
       "frames": 4
      }
     ]
@@ -417,8 +457,8 @@
     "who": "eve",
     "text": "Wait. One chance in six it's wrong, and nobody tells you.",
     "side": "right",
-    "at": 2,
-    "frames": 51,
+    "at": 10,
+    "frames": 61,
     "sfx": "build/audio/s02.b04a.l01.wav",
     "sfx_trigger": "start"
    },
@@ -431,15 +471,15 @@
     "target": "adam",
     "target_joint": "rwrist",
     "blend": 3,
-    "at": 10,
-    "beat": "hand_stops_hand"
+    "at": 11,
+    "beat": "mouse.stop.begin"
    },
    {
     "action": "react",
     "who": "adam",
     "fragment": "startle",
     "frames": 6,
-    "at": 13
+    "at": 14
    }
   ]
  },
@@ -473,7 +513,7 @@
     "who": "adam",
     "text": "I'll take it.",
     "side": "left",
-    "at": 8,
+    "at": 11,
     "frames": 14,
     "sfx": "build/audio/s02.b04a.l02.wav",
     "sfx_trigger": "start"
@@ -482,16 +522,16 @@
     "action": "morph",
     "who": "eve",
     "pose": "standing_side_left",
-    "frames": 5,
-    "at": 8,
-    "beat": "eve_lets_go"
+    "frames": 6,
+    "at": 13,
+    "beat": "mouse.stop.end"
    },
    {
     "action": "react",
     "who": "adam",
     "fragment": "shrug",
     "frames": 8,
-    "at": 10
+    "at": 13
    }
   ]
  },
@@ -501,7 +541,7 @@
  {
   "action": "parallel",
   "id": "s02.b05.compute",
-  "frames": 26,
+  "frames": 34,
   "do": [
    {
     "action": "sequence",
@@ -512,7 +552,7 @@
       "action": "walk_to",
       "who": "eve",
       "x": 2.5,
-      "frames": 7
+      "frames": 8
      },
      {
       "action": "turn",
@@ -523,21 +563,33 @@
     ]
    },
    {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.6,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 6,
+    "beat": "mouse.move.button_compute"
+   },
+   {
     "action": "sound_cue",
     "label": "click",
-    "x": -1.6,
+    "x": -1.55,
     "y": -0.6,
     "font_size": 18,
     "color": "#3c4350",
     "frames": 8,
-    "beat": "click_compute",
-    "at": 10
+    "at": 16,
+    "beat": "mouse.click.button_compute"
    },
    {
     "action": "wait",
-    "at": 20,
-    "frames": 6,
-    "beat": "c1_appears"
+    "at": 26,
+    "frames": 8,
+    "beat": "screen.c1_appears"
    }
   ]
  },
@@ -550,19 +602,19 @@
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 7
  },
  {
   "action": "say",
   "who": "adam",
   "text": "There. Where do I turn it in?",
   "side": "left",
-  "frames": 22,
+  "frames": 30,
   "sfx": "build/audio/s02.b05.l01.wav",
   "sfx_trigger": "start"
  },
  {
-  "_comment": "# CUE s02.b06 (2 steps): Eve points at the Inspect button in row C. Its price is on it: 2."
+  "_comment": "# CUE s02.b06 (3 steps): Eve points at the Inspect button in row C. Its price is on it: 2."
  },
  {
   "action": "attach_face",
@@ -570,6 +622,10 @@
   "image": "eve_wry",
   "view": "lside",
   "scale": 1.9
+ },
+ {
+  "action": "wait",
+  "frames": 4
  },
  {
   "action": "point",
@@ -586,7 +642,7 @@
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
@@ -603,24 +659,36 @@
  {
   "action": "parallel",
   "id": "s02.b07.inspect",
-  "frames": 12,
+  "frames": 30,
   "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.52,
+     "y": -1.05
+    },
+    "frames": 7,
+    "at": 5,
+    "beat": "mouse.move.button_inspect"
+   },
    {
     "action": "sound_cue",
     "label": "click",
-    "x": -1.6,
+    "x": -1.47,
     "y": -0.6,
     "font_size": 18,
     "color": "#3c4350",
     "frames": 8,
-    "beat": "click_inspect",
-    "at": 0
+    "at": 16,
+    "beat": "mouse.click.button_inspect"
    },
    {
     "action": "wait",
-    "at": 9,
-    "frames": 3,
-    "beat": "rejected"
+    "at": 26,
+    "frames": 4,
+    "beat": "screen.rejected"
    }
   ]
  },
@@ -645,7 +713,7 @@
  {
   "action": "parallel",
   "id": "s02.b07.reaction",
-  "frames": 26,
+  "frames": 28,
   "do": [
    {
     "action": "react",
@@ -667,7 +735,7 @@
    {
     "action": "wait",
     "at": 8,
-    "frames": 18,
+    "frames": 20,
     "beat": "hold_on_adam"
    }
   ]
@@ -691,7 +759,7 @@
     "who": "adam",
     "text": "How'd you know?",
     "side": "left",
-    "at": 6,
+    "at": 8,
     "frames": 14,
     "sfx": "build/audio/s02.b07.l04.wav",
     "sfx_trigger": "start"
@@ -701,20 +769,20 @@
     "who": "adam",
     "fragment": "shrug",
     "frames": 8,
-    "at": 6
+    "at": 8
    }
   ]
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
   "who": "eve",
   "text": "Seed five. Same seed, same dice.",
   "side": "right",
-  "frames": 38,
+  "frames": 46,
   "sfx": "build/audio/s02.b07.l05.wav",
   "sfx_trigger": "start"
  },
@@ -724,12 +792,12 @@
  {
   "action": "parallel",
   "id": "s02.b07b.take",
-  "frames": 12,
+  "frames": 16,
   "do": [
    {
     "action": "wait",
     "at": 0,
-    "frames": 12,
+    "frames": 16,
     "beat": "adam_works_it_out"
    }
   ]
@@ -795,14 +863,14 @@
     "who": "eve",
     "pose": "palms_up_left",
     "frames": 5,
-    "at": 4
+    "at": 8
    },
    {
     "action": "say",
     "who": "eve",
     "text": "Worth the two coins?",
     "side": "right",
-    "at": 8,
+    "at": 12,
     "frames": 24,
     "sfx": "build/audio/s02.b07.l02.wav",
     "sfx_trigger": "start"
@@ -818,14 +886,14 @@
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
   "who": "adam",
   "text": "Keep A and B. Try again.",
   "side": "left",
-  "frames": 25,
+  "frames": 32,
   "sfx": "build/audio/s02.b08.l02.wav",
   "sfx_trigger": "start"
  },
@@ -841,7 +909,7 @@
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 7
  },
  {
   "action": "say",
@@ -861,20 +929,20 @@
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 7
  },
  {
   "action": "say",
   "who": "adam",
   "text": "Oh. It wants a copy in the library.",
   "side": "left",
-  "frames": 30,
+  "frames": 37,
   "sfx": "build/audio/s02.b10.l01.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
@@ -900,7 +968,7 @@
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
@@ -913,7 +981,7 @@
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
@@ -926,7 +994,7 @@
  },
  {
   "action": "wait",
-  "frames": 8
+  "frames": 11
  },
  {
   "action": "say",
@@ -946,7 +1014,7 @@
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 7
  },
  {
   "action": "say",

@@ -2,7 +2,9 @@
  "_about": [
   "Adam's computer room, and where Adam and Eve start in it.  series/make_cast.py reads this file and the series' character designs (graph-theory-ai/animation/series/characters_pam.json) and writes pam_sidecar.json.",
   "The floor is PAM's (y = -2.6).  The stage is 14.2 units wide and 8 high.  Adam sits at the left of the desk facing the screen; Eve stands at its right end facing him, where she can reach both the screen and his mouse hand.",
-  "screen is the computer's display, turned to the audience.  It is drawn blank: the game footage is made separately and laid over it, or cut in full frame.  layout.json gives its place in the frame."
+  "screen is the computer's display, turned to the audience.  It is drawn blank: the game footage is made separately and laid over it, or cut in full frame.  layout.json gives its place in the frame.",
+  "The chair is PAM's chair at twice its size, which seats a figure of this stage scale (0.85) with its thighs level and its feet on the floor.",
+  "wall is a backdrop the size of the stage (14.2 by 8; a backdrop's y is its bottom edge) in the background color.  Each scene opens on a shot fitted to it, so the frame is exactly the stage.  PAM's own wide shot is centered half a unit lower, which cut the tops of Eve's speech bubbles."
  ],
  "scale": 0.85,
  "characters": {
@@ -26,11 +28,20 @@
   }
  },
  "props": {
+  "wall": {
+   "type": "backdrop",
+   "x": 0.0,
+   "y": -4.0,
+   "width": 14.2,
+   "height": 8.0,
+   "color": "#efe9dc",
+   "depth": -7
+  },
   "floor": {
    "type": "backdrop",
    "x": 0.0,
    "y": -3.3,
-   "width": 15.0,
+   "width": 14.2,
    "height": 1.4,
    "color": "#d8cdb8",
    "depth": -6
@@ -81,7 +92,10 @@
    "type": "chair",
    "x": -2.75,
    "y": -2.6,
-   "color": "#55606e"
+   "color": "#55606e",
+   "attrs": {
+    "scale": 2.0
+   }
   },
   "mouse": {
    "type": "rock",

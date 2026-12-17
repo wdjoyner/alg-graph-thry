@@ -1,0 +1,14 @@
+{
+ "_about": [
+  "What the game footage needs of the times in mouse-choreography.json.  This file belongs to whoever makes the game footage (ChatGPT); the character animation reads it and never writes it.",
+  "mouse-choreography.json is generated from the character animation, whose times follow the recorded dialogue.  If the footage cannot be made to those times (the web game needs longer to move the copies to Memory, say), add a constraint here and say so; the cues are then retimed until pam/make_timing.py reports every constraint met.",
+  "A constraint: {\"from\": EVENT, \"to\": EVENT, \"min_seconds\": N, \"max_seconds\": N, \"why\": \"...\"}, with either or both of min_seconds and max_seconds.  It is about the time from one event to the other.",
+  "Events: move:TARGET.start, move:TARGET.end (move:button_compute.partial.start and .end for the interrupted move), click:TARGET.press, click:TARGET.release, hand_stop.start, hand_stop.end, screen:EVENT.  TARGET and EVENT are the names in mouse-choreography.json.",
+  "The two constraints below are Claude's guesses at what the web game needs, put here so the file is not empty; replace them with measured ones."
+ ],
+ "format": 1,
+ "constraints": [
+  {"from": "click:library_b.press", "to": "screen:copies_arrive", "min_seconds": 0.4, "why": "the copy of B has to cross to Memory"},
+  {"from": "click:button_inspect.press", "to": "screen:rejected", "min_seconds": 0.4, "why": "the message has to appear and be read"}
+ ]
+}

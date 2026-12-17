@@ -56,7 +56,7 @@ Not yet outlined. Their titles and posts are in `series.json`; the design docume
 |---|---|
 | `series.json` | Titles, runtime budgets, takeaways, epistemic tags, palette, visual verbs, threads, concepts |
 | `cast.json` | Adam and Eve: personalities and voices, and where their designs are |
-| `characters_pam.json` | Adam's and Eve's designs as PAM figures (build, colors, wardrobe, drawn head, expressions): proposed December 17, 2026, awaiting the editor |
+| `characters_pam.json` | Adam's and Eve's designs as PAM figures (build, colors, wardrobe, drawn head, expressions): approved by the editor on December 17, 2026 |
 | `make_cast.py` | Writes a project's `pam_sidecar.json` from `characters_pam.json` and the project's `staging.json`; `--sheet` writes a character sheet to render. First used by the Pebble Trouble film (`games/pebble-trouble/animation/pam`) |
 | `credits.json` | End-credits text for every episode, in the order of `R-1`; authors and roles as the editor decided (`R-2`). Still to fill: the posts' license, the "mathematics of" credits after Episode 1, the music |
 | `continuity.json` | State of the recurring props at the start and end of each episode |

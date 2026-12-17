@@ -4,7 +4,7 @@
   "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 6).  scene1 to scene4 are the script's four scene headings.",
   "Staged so far: s02.b03 to s02.b07c (twelve beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
   "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Six lines have a beat note of their own (s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c): their cues speak them with a say step that names the line, so the acting and the words share frames.",
-  "The game is not drawn here.  The step beats click_load_a, click_load_b, copies_arrive, pointer_to_compute, hand_stops_hand, click_compute, c1_appears, click_inspect and rejected name the frames the game footage must match; make_timing.py writes them to timing.json.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks of a stated length, and every beat is on a step written directly in a block.",
+  "The game is not drawn here.  Step beats name what the game footage must match: mouse.move.<target> on a move of the mouse (.partial: it stops short), mouse.click.<target> on a click, mouse.stop.begin and mouse.stop.end round Eve's hand on Adam's, and screen.<event> where the screen must show something (copies_arrive, c1_appears, rejected).  make_timing.py turns them into ../mouse-choreography.json, the file shared with the game footage.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks, and every beat is on a step written directly in a block.",
   "Faces: attach_face steps written with series/make_cast.py's attach_face(), so the head size is the design's."
  ],
  "scenes": {
@@ -13,6 +13,16 @@
     {
      "action": "set_background",
      "color": "#efe9dc"
+    },
+    {
+     "_subscene_marker": "scene1_room",
+     "_shot_meta": {
+      "framing": "wide",
+      "subject": "wall",
+      "move": "static",
+      "fit": "bounds",
+      "margin": 0.0
+     }
     },
     {
      "action": "fade_in",
@@ -43,6 +53,12 @@
      "who": "adam",
      "prop": "chair",
      "walk": false
+    },
+    {
+     "action": "react",
+     "who": "adam",
+     "fragment": "nod",
+     "frames": 3
     },
     {
      "action": "constrain",
@@ -82,6 +98,16 @@
      "color": "#efe9dc"
     },
     {
+     "_subscene_marker": "scene2_room",
+     "_shot_meta": {
+      "framing": "wide",
+      "subject": "wall",
+      "move": "static",
+      "fit": "bounds",
+      "margin": 0.0
+     }
+    },
+    {
      "action": "fade_in",
      "who": "adam",
      "rt": 0.2
@@ -110,6 +136,12 @@
      "who": "adam",
      "prop": "chair",
      "walk": false
+    },
+    {
+     "action": "react",
+     "who": "adam",
+     "fragment": "nod",
+     "frames": 3
     },
     {
      "action": "constrain",
@@ -149,6 +181,16 @@
      "color": "#efe9dc"
     },
     {
+     "_subscene_marker": "scene3_room",
+     "_shot_meta": {
+      "framing": "wide",
+      "subject": "wall",
+      "move": "static",
+      "fit": "bounds",
+      "margin": 0.0
+     }
+    },
+    {
      "action": "fade_in",
      "who": "adam",
      "rt": 0.2
@@ -177,6 +219,12 @@
      "who": "adam",
      "prop": "chair",
      "walk": false
+    },
+    {
+     "action": "react",
+     "who": "adam",
+     "fragment": "nod",
+     "frames": 3
     },
     {
      "action": "constrain",
@@ -216,6 +264,16 @@
      "color": "#efe9dc"
     },
     {
+     "_subscene_marker": "scene4_room",
+     "_shot_meta": {
+      "framing": "wide",
+      "subject": "wall",
+      "move": "static",
+      "fit": "bounds",
+      "margin": 0.0
+     }
+    },
+    {
      "action": "fade_in",
      "who": "adam",
      "rt": 0.2
@@ -244,6 +302,12 @@
      "who": "adam",
      "prop": "chair",
      "walk": false
+    },
+    {
+     "action": "react",
+     "who": "adam",
+     "fragment": "nod",
+     "frames": 3
     },
     {
      "action": "constrain",
@@ -350,12 +414,12 @@
   },
   "s02.b03": {
    "scene": "scene2",
-   "note": "Adam nudges the mouse: his pointer hovers over the blue pebbles.  Eve turns to the screen.",
+   "note": "Adam nudges the mouse: his pointer goes to the blue pebble A and hovers.",
    "steps": [
     {
      "action": "parallel",
      "id": "s02.b03.hover",
-     "frames": 6,
+     "frames": 12,
      "do": [
       {
        "action": "prop_transition",
@@ -365,9 +429,9 @@
         "x": -1.78,
         "y": -1.05
        },
-       "frames": 6,
-       "at": 0,
-       "beat": "pointer_hovers"
+       "frames": 7,
+       "at": 4,
+       "beat": "mouse.move.library_a"
       }
      ]
     }
@@ -391,7 +455,7 @@
        "view": "side",
        "stay": true,
        "frames_reach": 5,
-       "frames_hold": 13,
+       "frames_hold": 15,
        "at": 0,
        "beat": "eve_points_goal_c"
       },
@@ -401,7 +465,7 @@
        "text": "The goal is C. The arrows say what it needs: A and B, both in memory.",
        "line": "s02.b03.l01b",
        "side": "right",
-       "at": 2
+       "at": 3
       },
       {
        "action": "point",
@@ -413,8 +477,8 @@
        "view": "side",
        "stay": true,
        "frames_reach": 5,
-       "frames_hold": 7,
-       "at": 18,
+       "frames_hold": 9,
+       "at": 22,
        "beat": "eve_traces_arrows"
       },
       {
@@ -427,8 +491,8 @@
        "view": "side",
        "stay": true,
        "frames_reach": 5,
-       "frames_hold": 7,
-       "at": 30
+       "frames_hold": 9,
+       "at": 38
       },
       {
        "action": "point",
@@ -441,7 +505,7 @@
        "stay": true,
        "frames_reach": 5,
        "frames_hold": 2,
-       "at": 42,
+       "at": 54,
        "beat": "eve_points_row_c"
       }
      ]
@@ -450,12 +514,12 @@
   },
   "s02.b04": {
    "scene": "scene2",
-   "note": "Eve lowers her arm.  Adam clicks blue A, then B, and the copies cross to Memory.  He lifts his free hand toward the library column: they're still over there.",
+   "note": "Eve lowers her arm.  Adam clicks blue A, moves to B and clicks it, and the copies cross to Memory.  He lifts his free hand toward the library column: they're still over there.",
    "steps": [
     {
      "action": "parallel",
      "id": "s02.b04.load",
-     "frames": 36,
+     "frames": 46,
      "do": [
       {
        "action": "morph",
@@ -467,30 +531,42 @@
       {
        "action": "sound_cue",
        "label": "click",
-       "x": -1.75,
+       "x": -1.73,
        "y": -0.6,
        "font_size": 18,
        "color": "#3c4350",
        "frames": 8,
-       "beat": "click_load_a",
-       "at": 5
+       "at": 8,
+       "beat": "mouse.click.library_a"
+      },
+      {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.73,
+        "y": -1.05
+       },
+       "frames": 6,
+       "at": 13,
+       "beat": "mouse.move.library_b"
       },
       {
        "action": "sound_cue",
        "label": "click",
-       "x": -1.75,
+       "x": -1.68,
        "y": -0.6,
        "font_size": 18,
        "color": "#3c4350",
        "frames": 8,
-       "beat": "click_load_b",
-       "at": 15
+       "at": 22,
+       "beat": "mouse.click.library_b"
       },
       {
        "action": "wait",
-       "at": 21,
+       "at": 30,
        "frames": 6,
-       "beat": "copies_arrive"
+       "beat": "screen.copies_arrive"
       },
       {
        "action": "constrain",
@@ -503,7 +579,7 @@
         0.5
        ],
        "blend": 5,
-       "at": 27
+       "at": 38
       }
      ]
     }
@@ -511,7 +587,7 @@
   },
   "s02.b04a": {
    "scene": "scene2",
-   "note": "Adam's free hand drops and his mouse hand slides toward Compute.",
+   "note": "Adam's free hand drops and his mouse hand starts toward Compute.",
    "steps": [
     {
      "action": "release",
@@ -520,7 +596,7 @@
     {
      "action": "parallel",
      "id": "s02.b04a.reach",
-     "frames": 6,
+     "frames": 10,
      "do": [
       {
        "action": "react",
@@ -534,12 +610,12 @@
        "prop": "mouse",
        "attached": {
         "mode": "free",
-        "x": -1.62,
+        "x": -1.7,
         "y": -1.05
        },
-       "frames": 6,
-       "at": 0,
-       "beat": "pointer_to_compute"
+       "frames": 8,
+       "at": 2,
+       "beat": "mouse.move.button_compute.partial"
       }
      ]
     }
@@ -547,27 +623,39 @@
   },
   "s02.b04c": {
    "scene": "scene2",
-   "note": "'Wait.  One chance in six it's wrong, and nobody tells you.'  Eve says 'Wait' as she steps in and brings her hand down on his: the mouse stops, and he starts.  Her hand stays on his to the end of the line.",
+   "note": "'Wait.  One chance in six it's wrong, and nobody tells you.'  The pointer is still on its way when Eve steps in, bows over the desk and brings her hand down on Adam's: the mouse stops short of Compute, and he starts.  She says 'Wait' as her hand lands, and keeps it there to the end of the line.",
    "steps": [
     {
      "action": "parallel",
      "id": "s02.b04c.stop",
      "do": [
       {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.665,
+        "y": -1.05
+       },
+       "frames": 11,
+       "at": 0,
+       "beat": "mouse.move.button_compute.partial"
+      },
+      {
        "action": "sequence",
-       "id": "eve_lunges",
+       "id": "eve_steps_in",
        "at": 0,
        "do": [
         {
          "action": "walk_to",
          "who": "eve",
-         "x": 0.15,
+         "x": 0.45,
          "frames": 7
         },
         {
          "action": "morph",
          "who": "eve",
-         "pose": "bend_reach_r_left",
+         "pose": "bow_left",
          "frames": 4
         }
        ]
@@ -578,7 +666,7 @@
        "text": "Wait. One chance in six it's wrong, and nobody tells you.",
        "line": "s02.b04a.l01",
        "side": "right",
-       "at": 2
+       "at": 10
       },
       {
        "action": "constrain",
@@ -589,15 +677,15 @@
        "target": "adam",
        "target_joint": "rwrist",
        "blend": 3,
-       "at": 10,
-       "beat": "hand_stops_hand"
+       "at": 11,
+       "beat": "mouse.stop.begin"
       },
       {
        "action": "react",
        "who": "adam",
        "fragment": "startle",
        "frames": 6,
-       "at": 13
+       "at": 14
       }
      ]
     },
@@ -635,22 +723,22 @@
        "text": "I'll take it.",
        "line": "s02.b04a.l02",
        "side": "left",
-       "at": 8
+       "at": 11
       },
       {
        "action": "morph",
        "who": "eve",
        "pose": "standing_side_left",
-       "frames": 5,
-       "at": 8,
-       "beat": "eve_lets_go"
+       "frames": 6,
+       "at": 13,
+       "beat": "mouse.stop.end"
       },
       {
        "action": "react",
        "who": "adam",
        "fragment": "shrug",
        "frames": 8,
-       "at": 10
+       "at": 13
       }
      ]
     }
@@ -658,12 +746,12 @@
   },
   "s02.b05": {
    "scene": "scene2",
-   "note": "Eve steps back.  Adam clicks Compute; C.1 appears and he is pleased with it.",
+   "note": "Eve steps back.  Adam finishes the move to Compute and clicks; C.1 appears and he is pleased with it.",
    "steps": [
     {
      "action": "parallel",
      "id": "s02.b05.compute",
-     "frames": 26,
+     "frames": 34,
      "do": [
       {
        "action": "sequence",
@@ -674,7 +762,7 @@
          "action": "walk_to",
          "who": "eve",
          "x": 2.5,
-         "frames": 7
+         "frames": 8
         },
         {
          "action": "turn",
@@ -685,21 +773,33 @@
        ]
       },
       {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.6,
+        "y": -1.05
+       },
+       "frames": 6,
+       "at": 6,
+       "beat": "mouse.move.button_compute"
+      },
+      {
        "action": "sound_cue",
        "label": "click",
-       "x": -1.6,
+       "x": -1.55,
        "y": -0.6,
        "font_size": 18,
        "color": "#3c4350",
        "frames": 8,
-       "beat": "click_compute",
-       "at": 10
+       "at": 16,
+       "beat": "mouse.click.button_compute"
       },
       {
        "action": "wait",
-       "at": 20,
-       "frames": 6,
-       "beat": "c1_appears"
+       "at": 26,
+       "frames": 8,
+       "beat": "screen.c1_appears"
       }
      ]
     },
@@ -724,6 +824,10 @@
      "scale": 1.9
     },
     {
+     "action": "wait",
+     "frames": 4
+    },
+    {
      "action": "point",
      "who": "eve",
      "target": [
@@ -740,29 +844,41 @@
   },
   "s02.b07": {
    "scene": "scene2",
-   "note": "Adam clicks Inspect.  The inspector REJECTS C.1.  Adam starts, his hand comes off the mouse and he turns a fallen face to the audience; Eve folds her arms.  Hold on Adam, who then turns back to Eve.",
+   "note": "Adam moves to Inspect and clicks.  The inspector REJECTS C.1.  Adam starts, his hand comes off the mouse and he turns a fallen face to the audience; Eve folds her arms.  Hold on Adam, who then turns back to Eve.",
    "steps": [
     {
      "action": "parallel",
      "id": "s02.b07.inspect",
-     "frames": 12,
+     "frames": 30,
      "do": [
+      {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.52,
+        "y": -1.05
+       },
+       "frames": 7,
+       "at": 5,
+       "beat": "mouse.move.button_inspect"
+      },
       {
        "action": "sound_cue",
        "label": "click",
-       "x": -1.6,
+       "x": -1.47,
        "y": -0.6,
        "font_size": 18,
        "color": "#3c4350",
        "frames": 8,
-       "beat": "click_inspect",
-       "at": 0
+       "at": 16,
+       "beat": "mouse.click.button_inspect"
       },
       {
        "action": "wait",
-       "at": 9,
-       "frames": 3,
-       "beat": "rejected"
+       "at": 26,
+       "frames": 4,
+       "beat": "screen.rejected"
       }
      ]
     },
@@ -787,7 +903,7 @@
     {
      "action": "parallel",
      "id": "s02.b07.reaction",
-     "frames": 26,
+     "frames": 28,
      "do": [
       {
        "action": "react",
@@ -809,7 +925,7 @@
       {
        "action": "wait",
        "at": 8,
-       "frames": 18,
+       "frames": 20,
        "beat": "hold_on_adam"
       }
      ]
@@ -837,14 +953,14 @@
        "text": "How'd you know?",
        "line": "s02.b07.l04",
        "side": "left",
-       "at": 6
+       "at": 8
       },
       {
        "action": "react",
        "who": "adam",
        "fragment": "shrug",
        "frames": 8,
-       "at": 6
+       "at": 8
       }
      ]
     }
@@ -857,12 +973,12 @@
     {
      "action": "parallel",
      "id": "s02.b07b.take",
-     "frames": 12,
+     "frames": 16,
      "do": [
       {
        "action": "wait",
        "at": 0,
-       "frames": 12,
+       "frames": 16,
        "beat": "adam_works_it_out"
       }
      ]
@@ -929,7 +1045,7 @@
        "who": "eve",
        "pose": "palms_up_left",
        "frames": 5,
-       "at": 4
+       "at": 8
       },
       {
        "action": "say",
@@ -937,7 +1053,7 @@
        "text": "Worth the two coins?",
        "line": "s02.b07.l02",
        "side": "right",
-       "at": 8
+       "at": 12
       }
      ]
     }

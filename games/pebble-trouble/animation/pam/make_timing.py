@@ -1,7 +1,16 @@
-"""Write timing.json: when each staged cue, line and beat of a scene happens.
+"""Write timing.json and the shared mouse choreography from a render.
 
-    python make_timing.py MARKERS.json            # write timing.json
-    python make_timing.py MARKERS.json --check    # is timing.json up to date?
+    python make_timing.py MARKERS.json            # write both files
+    python make_timing.py MARKERS.json --check    # are they up to date, and
+                                                  # are the footage's
+                                                  # constraints met?
+
+Writes  timing.json                    every cue, line and beat of the scene
+        ../mouse-choreography.json     the mouse moves, clicks, hand stop and
+                                       screen events of the staged beats, for
+                                       the game footage to match
+Reads   ../board-footage-constraints.json   what the game footage needs of
+                                       those times (kept by its maker)
 
 MARKERS.json is the editing-marker file PAM's player writes beside a scene's
 video when it is rendered with PAM_MARKERS=1 (sceneN.markers.json).  The
@@ -47,7 +56,7 @@ def block_beats(step):
         length = t
     else:
         start, length = {}, step.get("frames")      # None: as long as its steps
-    beats = [(s["beat"], start.get(s.get("phase"), 0) + s.get("at", 0))
+    beats = [(s["beat"], start.get(s.get("phase"), 0) + s.get("at", 0), s)
              for s in step["do"] if "beat" in s]
     return length, beats
 
@@ -62,7 +71,7 @@ def cue_beats(cue_id, steps):
             continue
         if a in ("parallel", "perform") and lost is None:
             length, beats = block_beats(s)
-            out += [(b, t + at) for b, at in beats]
+            out += [(b, t + at, st) for b, at, st in beats]
             if length is None:      # a block that lasts as long as a spoken line
                 lost = f"block {s.get('id')} states no length"
             else:
@@ -96,6 +105,7 @@ def build(markers):
         "staged is false for a beat whose cue is still a placeholder: its time will change when it is staged."],
         "scene": scene, "fps": fps, "frames": markers["frames"], "seconds": sec(markers["frames"]),
         "cues": [], "beats": [], "lines": []}
+    steps_of = {}
     for m in markers["markers"]:
         if m["kind"] != "cue":
             continue
@@ -105,9 +115,10 @@ def build(markers):
         staged = not str(cue.get("note", "")).startswith("PLACEHOLDER")
         out["cues"].append({"id": m["label"], "frame": m["frame"], "seconds": sec(m["frame"]), "staged": staged})
         if staged:
-            for beat, at in cue_beats(m["label"], cue["steps"]):
+            for beat, at, step in cue_beats(m["label"], cue["steps"]):
                 out["beats"].append({"beat": beat, "cue": m["label"],
                                      "frame": m["frame"] + at, "seconds": sec(m["frame"] + at)})
+                steps_of[(beat, m["frame"] + at)] = step
     for lid, m in zip(ids, said):
         line = script["lines"][lid]
         if m["label"].lower() != line["speaker"] or m["note"] != line["text"]:
@@ -115,7 +126,136 @@ def build(markers):
         n = audio[lid]["frames"]
         out["lines"].append({"id": lid, "speaker": line["speaker"], "frame": m["frame"], "frames": n,
                              "seconds": sec(m["frame"]), "end_seconds": sec(m["frame"] + n)})
+    return out, steps_of
+
+
+# ── the mouse choreography shared with the game footage ──────────────────
+
+TARGETS = {
+    "rest": "Where the pointer waits before the sequence: on the board, clear of every control.",
+    "library_a": "The blue pebble A in the Library column.",
+    "library_b": "The blue pebble B in the Library column.",
+    "button_compute": "The Compute button of row C.",
+    "button_inspect": "The Inspect button of row C, with its price on it.",
+}
+SCREEN = {
+    "copies_arrive": "The copies of A and B have reached Memory (the library still shows A and B).",
+    "c1_appears": "C.1 is in Memory.",
+    "rejected": "The message that the inspector REJECTS C.1 can be read.",
+}
+CLICK_HOLD = 2          # base frames between a click's press and its release
+ORIGIN = "s02.b03"      # the sequence's times are counted from this cue
+
+
+def choreography(timing, steps_of):
+    """The mouse choreography of the staged beats, from their step beats."""
+    fps = timing["fps"]
+    origin = next(c["frame"] for c in timing["cues"] if c["id"] == ORIGIN)
+    staging = load(HERE / "staging.json")
+    rest_x = staging["props"]["mouse"]["x"]
+
+    def t(frame):
+        return round((frame - origin) / fps, 3)
+
+    moves, clicks, screen, stop = [], [], [], {}
+    at, x_at = "rest", rest_x          # where the pointer is, and the mouse
+    for b in sorted(timing["beats"], key=lambda b: b["frame"]):
+        name, frame = b["beat"], b["frame"]
+        step = steps_of[(name, frame)]
+        if name.startswith("mouse.move."):
+            parts = name.split(".")
+            target, partial = parts[2], parts[-1] == "partial"
+            end = frame + step["frames"]
+            x_end = step["attached"]["x"]
+            if moves and moves[-1]["to"] == target and moves[-1]["end_frame"] == frame \
+                    and not moves[-1]["reaches_target"]:
+                m = moves[-1]                    # one move, written in two cues
+                m["end_frame"], m["end"] = end, t(end)
+            else:
+                m = {"from": at, "to": target, "start": t(frame), "end": t(end),
+                     "start_frame": frame, "end_frame": end, "_x0": x_at}
+                moves.append(m)
+            m["reaches_target"] = not partial
+            m["_x1"] = x_end
+            x_at = x_end
+            at = target if not partial else f"short of {target}"
+        elif name.startswith("mouse.click."):
+            target = name.split(".")[2]
+            if at != target:
+                sys.exit(f"{b['cue']}: a click on {target} while the pointer is at {at}")
+            clicks.append({"on": target, "press": t(frame), "release": t(frame + CLICK_HOLD),
+                           "press_frame": frame, "release_frame": frame + CLICK_HOLD})
+        elif name == "mouse.stop.begin":
+            stop.update(start=t(frame), start_frame=frame)
+        elif name == "mouse.stop.end":
+            stop.update(end=t(frame), end_frame=frame)
+        elif name.startswith("screen."):
+            ev = name.split(".", 1)[1]
+            screen.append({"event": ev, "by": t(frame), "frame": frame, "what": SCREEN[ev]})
+    if set(stop) != {"start", "start_frame", "end", "end_frame"}:
+        sys.exit("the cues need both mouse.stop.begin and mouse.stop.end")
+    # how far along its path an interrupted move got, from the mouse on the desk
+    xs = {"rest": rest_x}
+    for m in moves:
+        if m["reaches_target"]:
+            xs[m["to"]] = m["_x1"]
+    for m in moves:
+        x0, x1 = m.pop("_x0"), m.pop("_x1")
+        if m["reaches_target"]:
+            m["fraction_of_path"] = 1.0
+        else:
+            full = xs[m["to"]] - x0
+            m["fraction_of_path"] = round((x1 - x0) / full, 2) if full else 0.0
+    stop["pointer"] = ("Held still where the interrupted move left it, short of the Compute "
+                       "button and not on it, from start to end.  It does not move again "
+                       "before the next move in this file starts.")
+    end = next(c["frame"] for c in timing["cues"] if c["id"] == "s02.b08")
+    return {"_about": [
+        "The mouse choreography of the staged beats (s02.b03 to s02.b07c), shared by the character animation and the game footage.  Generated by pam/make_timing.py from the cue file and a render of scene 2; do not edit by hand.  To ask for a change, edit board-footage-constraints.json beside this file.",
+        "Adam's hand moves the mouse on these times in the character animation.  The pointer in the game footage should start and end each move, press and release each click, and stand still through the hand stop, on the same times.",
+        "Times are seconds from the first frame of the cue s02.b03 (origin).  The _frame values are PAM base frames (15 a second) from the first frame of scene 2's video, for whoever reads the two renders side by side.",
+        "A move goes from one target to another.  reaches_target false: the move is interrupted (Eve's hand); fraction_of_path says how far along the straight path from its start to its target the pointer is when it stops.",
+        "A click is on the target the pointer is resting on.  press and release are 2 frames apart.",
+        "screen lists what the footage must show by a given time, because a character reacts to it then.",
+        "The pointer does nothing that is not listed: between events it stands still."],
+        "format": 1, "fps": fps, "scene": timing["scene"],
+        "origin": {"cue": ORIGIN, "scene_frame": origin, "scene_seconds": round(origin / fps, 3)},
+        "length": t(end),
+        "targets": TARGETS,
+        "moves": moves, "clicks": clicks, "hand_stop": stop, "screen": screen}
+
+
+def events(ch):
+    """Every named instant of a choreography: name -> seconds."""
+    out = {}
+    for m in ch["moves"]:
+        tag = m["to"] + ("" if m["reaches_target"] else ".partial")
+        out[f"move:{tag}.start"], out[f"move:{tag}.end"] = m["start"], m["end"]
+    for c in ch["clicks"]:
+        out[f"click:{c['on']}.press"], out[f"click:{c['on']}.release"] = c["press"], c["release"]
+    out["hand_stop.start"], out["hand_stop.end"] = ch["hand_stop"]["start"], ch["hand_stop"]["end"]
+    for s in ch["screen"]:
+        out[f"screen:{s['event']}"] = s["by"]
     return out
+
+
+def unmet(ch):
+    """The constraints of board-footage-constraints.json that *ch* breaks."""
+    path = HERE.parent / "board-footage-constraints.json"
+    if not path.exists():
+        return []
+    ev, bad = events(ch), []
+    for c in load(path).get("constraints", []):
+        a, b = c["from"], c["to"]
+        if a not in ev or b not in ev:
+            bad.append(f"constraint names an unknown event: {a if a not in ev else b}")
+            continue
+        gap = round(ev[b] - ev[a], 3)
+        if "min_seconds" in c and gap < c["min_seconds"]:
+            bad.append(f"{a} to {b} is {gap} s; the footage needs at least {c['min_seconds']} s ({c.get('why', '')})")
+        if "max_seconds" in c and gap > c["max_seconds"]:
+            bad.append(f"{a} to {b} is {gap} s; the footage allows at most {c['max_seconds']} s ({c.get('why', '')})")
+    return bad
 
 
 def main():
@@ -123,15 +263,26 @@ def main():
     ap.add_argument("markers")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
-    text = json.dumps(build(load(a.markers)), indent=1, ensure_ascii=False) + "\n"
-    target = HERE / "timing.json"
+    timing, steps_of = build(load(a.markers))
+    ch = choreography(timing, steps_of)
+    outputs = [(HERE / "timing.json", timing), (HERE.parent / "mouse-choreography.json", ch)]
+    texts = [(p, json.dumps(o, indent=1, ensure_ascii=False) + "\n") for p, o in outputs]
+    bad = unmet(ch)
     if a.check:
-        if not target.exists() or target.read_text(encoding="utf-8") != text:
-            sys.exit("timing.json is not what make_timing.py writes from these markers")
-        print("timing.json is up to date")
+        for p, text in texts:
+            if not p.exists() or p.read_text(encoding="utf-8") != text:
+                sys.exit(f"{p.name} is not what make_timing.py writes from these markers")
+        if bad:
+            sys.exit("\n".join(bad))
+        print("timing.json and mouse-choreography.json are up to date; the footage's constraints are met")
         return
-    target.write_text(text, encoding="utf-8")
-    print("wrote", target)
+    for p, text in texts:
+        p.write_text(text, encoding="utf-8")
+        print("wrote", p)
+    for line in bad:
+        print("NOT MET:", line)
+    if bad:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
