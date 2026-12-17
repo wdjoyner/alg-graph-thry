@@ -84,3 +84,24 @@ Claude (Anthropic), for David Joyner. Draft 3 cuts Draft 2 to the editor's rule 
 - **Added:** `s01.b01.l04`, `s01.b01.l05`, and `s01.b03.l03` (Adam's question, reworded from `s01.b02.l01` and moved after the Find beat, so it takes a number in the beat where it now sits).
 - **Reworded:** `s01.b04.l03b`, `s01.b04.l04a`, `s01.b05.l01a`, `s01.b05.l02a`, `s02.b02.l02a`, `s02.b04.l02a`, `s02.b06.l02a`, `s02.b08.l01a`, `s02.b09.l01a`, `s03.b03.l01a`, `s03.b03.l03a`, `s03.b05.l01a`, `s03.b06.l01a`, `s03.b06.l03a`, `s03.b07.l03a`, `s03.b08.l01a`, `s03.b08.l02a`, `s04.b01.l04d`.
 - **Dropped and never to be reused:** `s01.b01.l01a`, `s01.b01.l02`, `s01.b01.l03`, `s01.b02.l01` to `l04`, `s01.b03.l01`, `s01.b03.l02`, `s01.b04.l01`, `s01.b04.l02`, `s01.b04.l03a`, `s02.b01.l02`, `s02.b02.l03`, `s02.b06.l03`, `s02.b06.l04`, `s02.b07.l03`, `s02.b09.l02`, `s03.b08.l03`, `s03.b08.l04a`, `s03.b12.l01` to `l03`, and the beat `s03.b12`. The superseded notes of every reworded line are dropped too.
+
+## Draft 4 (December 17, 2026)
+
+Claude (Anthropic), for David Joyner, who merged Draft 3 (pull request 77) and then gave four notes on it. No click, counter, seed or odds reading changed.
+
+**Checked.** `python3 referee/2026-12-16-claude/check_script_claims.py`: 49 checks, all passing. 33 beats, 69 lines of dialogue, 488 spoken words (Draft 3: 33, 68, 494). `script.pdf` is rebuilt from Draft 4 with fountain2latex and pdflatex.
+
+**Not done.** Nobody has read Draft 4 but its writer and the editor's notes cover Scenes 1 and 2 only. The running time has not been re-estimated.
+
+### The editor's notes
+
+- **No money.** Children will not be playing a game that needs money, and a reach for a wallet is hard to animate. "This one costs you money," the wallet action and "Game money" are cut. The word "money" is no longer spoken; the game's coins are a score.
+- **The rules come when asked for.** Eve: "Here's a game that'll help." Adam: "What are the rules?" Eve: "Get the right answer. Spend as few coins as you can." The explain-it-back joke is cut.
+- **The seed talk moves.** Seed 5 is still chosen on screen in s02.b02, but nobody discusses it there. Adam asks "A board game?" and Eve answers "For one. You, against the dice." The seed is explained in s02.b07, after the inspector rejects C.1: "How'd you know?" / "Seed five. Same seed, same dice." / "You picked the seed!"
+- **Not taken from the editor's wording:** that Eve draws the board (the web game draws it, and the film is a capture of the game), that the pebbles are numbered (they are lettered and face down), and naming the inspector in s02.b02 (it is introduced in s02.b06, where its button and price are on screen). "Anybody can replay your mess" is lost with the seed talk; the end card's invitation stands in for it.
+
+### Line notes
+
+- **Added:** `s01.b05.l04`, `s01.b05.l05`, `s02.b02.l04`, `s02.b02.l05`, `s02.b07.l04`, `s02.b07.l05`.
+- **Reworded:** `s01.b05.l01b`.
+- **Dropped and never to be reused:** `s01.b05.l01a`, `s01.b05.l02a`, `s01.b05.l03`, `s02.b01.l01`, `s02.b02.l01`, `s02.b02.l02a`.
