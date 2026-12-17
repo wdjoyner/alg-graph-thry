@@ -1,0 +1,613 @@
+[
+ {
+  "_comment": "# Compiled by fountain2pam.py --project from source/script.fountain (scene 3) and cues/animation_cues.json.  Edit those, not this file."
+ },
+ {
+  "_comment": "# SCENE: INT. ADAM'S ROOM - CONTINUOUS"
+ },
+ {
+  "action": "set_background",
+  "color": "#efe9dc"
+ },
+ {
+  "action": "fade_in",
+  "who": "adam",
+  "rt": 0.2
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "fade_in",
+  "who": "eve",
+  "rt": 0.2
+ },
+ {
+  "action": "attach_face",
+  "who": "eve",
+  "image": "eve",
+  "view": "lside",
+  "scale": 1.9
+ },
+ {
+  "action": "sit_on",
+  "who": "adam",
+  "prop": "chair",
+  "walk": false
+ },
+ {
+  "action": "constrain",
+  "id": "adam_on_mouse",
+  "type": "joint_to_prop",
+  "who": "adam",
+  "joint": "rwrist",
+  "prop": "mouse",
+  "point": "top",
+  "blend": 6
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "_comment": "# CUE s03.b01 (1 step): Adam takes the mouse. The classic board (Section 2), Nothing (face down)"
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "_comment": "# REVIEW: The board picture. Trace the arrows into F, the goal, then back to D and E."
+ },
+ {
+  "_comment": "# REVIEW: Insert: Memory 0/4. One slot more than the apprentice's board had."
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "My turn to pick the seed. What's the goal?",
+  "side": "left",
+  "frames": 32,
+  "sfx": "build/audio/s03.b01.l01a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "F. You need D plus E.",
+  "side": "right",
+  "frames": 26,
+  "sfx": "build/audio/s03.b01.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "D's a sum. E's a product. They both use B.",
+  "side": "left",
+  "frames": 39,
+  "sfx": "build/audio/s03.b01.l03.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s03.b02 (1 step): Adam loads A and B. Compute D. D.1 appears. Coins spent 3. His pointer s"
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Check D first. The inspector needs A and B there.",
+  "side": "right",
+  "frames": 44,
+  "sfx": "build/audio/s03.b02.l00.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# REVIEW: Inspect D. The inspector ACCEPTS D.1. Coins spent 5. His pointer moves toward Forget on B."
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "You done with that B?",
+  "side": "right",
+  "frames": 23,
+  "sfx": "build/audio/s03.b02.l01a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Almost paid to load it twice.",
+  "side": "left",
+  "frames": 24,
+  "sfx": "build/audio/s03.b02.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s03.b03 (1 step): He clicks Forget A instead. Load C. Red slots now hold B, C and D. Coins"
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "_comment": "# REVIEW: Freeze on Next calculation wrong: 50.0%, in red."
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Fifty percent? I've still got an empty spot.",
+  "side": "left",
+  "frames": 36,
+  "sfx": "build/audio/s03.b03.l01a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Where's the answer going to go?",
+  "side": "right",
+  "frames": 28,
+  "sfx": "build/audio/s03.b03.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "That fills the last one.",
+  "side": "left",
+  "frames": 18,
+  "sfx": "build/audio/s03.b03.l03a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s03.b04 (1 step): Frame the red B, C and D together."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "I need B and C to multiply. I need D at the end. Where am I supposed to put...",
+  "side": "left",
+  "frames": 78,
+  "sfx": "build/audio/s03.b04.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# REVIEW: Superimpose, clear of the pebbles: HOW WOULD YOU GET THE ODDS BACK DOWN? Large pause icon. Hold six seconds."
+ },
+ {
+  "_comment": "# CUE s03.b05 (1 step): His eyes follow the cursor across the D row to the empty library cell."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Can I park D over here?",
+  "side": "left",
+  "frames": 22,
+  "sfx": "build/audio/s03.b05.l01a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "What's it going to cost you?",
+  "side": "right",
+  "frames": 24,
+  "sfx": "build/audio/s03.b05.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s03.b06 (1 step): Store D. A blue D.1 appears in the library. The red copy stays. Coins sp"
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "One coin. And nothing happened.",
+  "side": "left",
+  "frames": 24,
+  "sfx": "build/audio/s03.b06.l01a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Count the red ones.",
+  "side": "right",
+  "frames": 22,
+  "sfx": "build/audio/s03.b06.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "I made a copy.",
+  "side": "left",
+  "frames": 15,
+  "sfx": "build/audio/s03.b06.l03a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s03.b07 (1 step): Forget D. The blue copy remains."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "_comment": "# REVIEW: Insert: Next calculation wrong drops from 50.0% to 16.7%."
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "There! Back to one chance in six.",
+  "side": "left",
+  "frames": 27,
+  "sfx": "build/audio/s03.b07.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "And you'll pay another coin to bring D back.",
+  "side": "right",
+  "frames": 35,
+  "sfx": "build/audio/s03.b07.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "I'll pay it.",
+  "side": "left",
+  "frames": 12,
+  "sfx": "build/audio/s03.b07.l03a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s03.b08 (1 step): Compute E. Inspect E. The inspector ACCEPTS E.1. Coins spent 10."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Why check E? You'll check F anyway.",
+  "side": "right",
+  "frames": 32,
+  "sfx": "build/audio/s03.b08.l01a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "I got six once.",
+  "side": "left",
+  "frames": 16,
+  "sfx": "build/audio/s03.b08.l02b.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# REVIEW: Forget B, then C. Load the saved blue D.1. Coins spent 11. Hold on D and E together in memory."
+ },
+ {
+  "_comment": "# CUE s03.b09 (1 step): Compute F. Inspect F. The inspector ACCEPTS F.1. Store F. Submit. Coins "
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "_comment": "# REVIEW: After the reveal, build D = 2 + 3 = 5 and E = 3 x 4 = 12, then F = 5 + 12 = 17."
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Seventeen. Fifteen coins. Beat that.",
+  "side": "left",
+  "frames": 33,
+  "sfx": "build/audio/s03.b09.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s03.b10 (1 step): Eve clicks Compare with the computer players (same dice). A table fills "
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "I meant you.",
+  "side": "left",
+  "frames": 13,
+  "sfx": "build/audio/s03.b10.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s03.b11 (1 step): Insert: the row gambler-3. WIN, 9 coins, no inspections."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Nine coins?",
+  "side": "left",
+  "frames": 14,
+  "sfx": "build/audio/s03.b11.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "It never pays the inspector. It got lucky.",
+  "side": "right",
+  "frames": 38,
+  "sfx": "build/audio/s03.b11.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# REVIEW: Insert: the same row's last columns, its record over 1,000 games. It wins a little under six in ten."
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "And loses four games in ten.",
+  "side": "left",
+  "frames": 24,
+  "sfx": "build/audio/s03.b11.l03.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "My turn. Same dice.",
+  "side": "right",
+  "frames": 25,
+  "sfx": "build/audio/s03.b11.l04.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s03.b13 (1 step): Eve takes the mouse. Seed 2, New game. Load A and B. Compute D. Inspect "
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "_comment": "# REVIEW: Freeze on Next calculation wrong: 50.0%, in red."
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "You're at fifty percent.",
+  "side": "left",
+  "frames": 17,
+  "sfx": "build/audio/s03.b13.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "I'll check F.",
+  "side": "right",
+  "frames": 16,
+  "sfx": "build/audio/s03.b13.l03.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# REVIEW: Compute E. Memory 4/4. She does not inspect it. Forget B, then C. Compute F. Coins spent 8."
+ },
+ {
+  "_comment": "# CUE s03.b14 (1 step): Inspect F. The inspector ACCEPTS F.1. Coins spent 10."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "_comment": "# REVIEW: Store F. Coins spent 11."
+ },
+ {
+  "_comment": "# REVIEW: Insert: the hint beside Submit. Submit would use F.1 (step accepted). Not certified."
+ },
+ {
+  "_comment": "# REVIEW: Submit. The banner: The goal is not reached. You spent 11 coins."
+ },
+ {
+  "_comment": "# CUE s03.b15 (1 step): After the reveal, build E = 3 x 4 = 13, in red, then F = 5 + 13 = 18."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Three times four is thirteen?",
+  "side": "left",
+  "frames": 23,
+  "sfx": "build/audio/s03.b15.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "What's five plus thirteen?",
+  "side": "right",
+  "frames": 27,
+  "sfx": "build/audio/s03.b15.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Eighteen. It checked your adding.",
+  "side": "left",
+  "frames": 23,
+  "sfx": "build/audio/s03.b15.l03.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Nobody checked my multiplying.",
+  "side": "right",
+  "frames": 32,
+  "sfx": "build/audio/s03.b15.l04.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 6,
+  "beat": "s03_end_hold"
+ }
+]

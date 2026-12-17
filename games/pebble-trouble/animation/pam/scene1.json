@@ -1,0 +1,173 @@
+[
+ {
+  "_comment": "# Compiled by fountain2pam.py --project from source/script.fountain (scene 1) and cues/animation_cues.json.  Edit those, not this file."
+ },
+ {
+  "_comment": "# SCENE: INT. ADAM'S ROOM - DAY"
+ },
+ {
+  "action": "set_background",
+  "color": "#efe9dc"
+ },
+ {
+  "action": "fade_in",
+  "who": "adam",
+  "rt": 0.2
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "fade_in",
+  "who": "eve",
+  "rt": 0.2
+ },
+ {
+  "action": "attach_face",
+  "who": "eve",
+  "image": "eve",
+  "view": "lside",
+  "scale": 1.9
+ },
+ {
+  "action": "sit_on",
+  "who": "adam",
+  "prop": "chair",
+  "walk": false
+ },
+ {
+  "action": "constrain",
+  "id": "adam_on_mouse",
+  "type": "joint_to_prop",
+  "who": "adam",
+  "joint": "rwrist",
+  "prop": "mouse",
+  "point": "top",
+  "blend": 6
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "_comment": "# CUE s01.b01 (1 step): Adam at his computer. A chatbot reply fills the screen: CHESS CLUB MEETS"
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Chess club's Friday.",
+  "side": "left",
+  "frames": 19,
+  "sfx": "build/audio/s01.b01.l04.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Thursday. Hit Find.",
+  "side": "right",
+  "frames": 24,
+  "sfx": "build/audio/s01.b01.l05.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s01.b02 (1 step): He drags the school newsletter up beside the reply. Pages of it."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "_comment": "# CUE s01.b03 (1 step): Adam tries Find. One match. THURSDAY."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "_comment": "# REVIEW: Insert: the newsletter's THURSDAY beside the reply's FRIDAY."
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Why do these things hallucinate? The computer's got tons of memory. I gave it the whole newsletter.",
+  "side": "left",
+  "frames": 86,
+  "sfx": "build/audio/s01.b03.l03.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s01.b04 (1 step): Adam gives her the mouse."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Because it wasn't finding, it was writing. A piece at a time, from what it can hold at once. That's its context window. The new ones hold a lot.",
+  "side": "right",
+  "frames": 113,
+  "sfx": "build/audio/s01.b04.l03c.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "But the whole thing fits. How'd it get Friday?",
+  "side": "left",
+  "frames": 34,
+  "sfx": "build/audio/s01.b04.l04a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s01.b05 (1 step): Eve opens a tab. The title PEBBLE TROUBLE fills the screen."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "I don't know. Here's a game that'll help.",
+  "side": "right",
+  "frames": 30,
+  "sfx": "build/audio/s01.b05.l01b.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 6,
+  "beat": "s01_end_hold"
+ }
+]

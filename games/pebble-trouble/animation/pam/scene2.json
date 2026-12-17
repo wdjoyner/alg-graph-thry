@@ -1,0 +1,839 @@
+[
+ {
+  "_comment": "# Compiled by fountain2pam.py --project from source/script.fountain (scene 2) and cues/animation_cues.json.  Edit those, not this file."
+ },
+ {
+  "_comment": "# SCENE: INT. ADAM'S ROOM - CONTINUOUS"
+ },
+ {
+  "action": "set_background",
+  "color": "#efe9dc"
+ },
+ {
+  "action": "fade_in",
+  "who": "adam",
+  "rt": 0.2
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "fade_in",
+  "who": "eve",
+  "rt": 0.2
+ },
+ {
+  "action": "attach_face",
+  "who": "eve",
+  "image": "eve",
+  "view": "lside",
+  "scale": 1.9
+ },
+ {
+  "action": "sit_on",
+  "who": "adam",
+  "prop": "chair",
+  "walk": false
+ },
+ {
+  "action": "constrain",
+  "id": "adam_on_mouse",
+  "type": "joint_to_prop",
+  "who": "adam",
+  "joint": "rwrist",
+  "prop": "mouse",
+  "point": "top",
+  "blend": 6
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "_comment": "# CUE s02.b01 (1 step): Close on Coins spent."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "_comment": "# CUE s02.b02 (1 step): After Python loads, Eve chooses The apprentice's board (one step), Pebbl"
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "_comment": "# REVIEW: The board picture. Hold on A and B feeding C, the goal."
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "What are the rules?",
+  "side": "left",
+  "frames": 14,
+  "sfx": "build/audio/s02.b02.l06.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Get the right answer. Spend as few coins as you can.",
+  "side": "right",
+  "frames": 43,
+  "sfx": "build/audio/s02.b02.l07.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "That's the goal. What can I do?",
+  "side": "left",
+  "frames": 23,
+  "sfx": "build/audio/s02.b02.l08.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Load a pebble from the library. Compute a new one, and that's when the dice roll. Store it back. One coin each. Forget is free.",
+  "side": "right",
+  "frames": 95,
+  "sfx": "build/audio/s02.b02.l09a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Who checks my answer?",
+  "side": "left",
+  "frames": 18,
+  "sfx": "build/audio/s02.b02.l10.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "The inspector. Two coins, and it never lies.",
+  "side": "right",
+  "frames": 41,
+  "sfx": "build/audio/s02.b02.l11.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b03 (1 step): Eve traces the two arrows into C, then points to the row C (goal), A + B"
+ },
+ {
+  "action": "parallel",
+  "id": "s02.b03.trace",
+  "frames": 25,
+  "do": [
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.55,
+     0.75
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 4,
+    "at": 0,
+    "beat": "eve_traces_arrows"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.2,
+     1.45
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 4,
+    "frames_hold": 5,
+    "at": 9
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     0.4,
+     0.25
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 4,
+    "frames_hold": 2,
+    "at": 18,
+    "beat": "eve_points_row_c"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.78,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 18,
+    "beat": "pointer_hovers"
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "The goal is C. The arrows say what it needs: A and B, both in memory.",
+  "side": "right",
+  "frames": 55,
+  "sfx": "build/audio/s02.b03.l01b.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "What are they?",
+  "side": "left",
+  "frames": 11,
+  "sfx": "build/audio/s02.b03.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Pebbles. Each one hides a number. Click the blue ones to load them.",
+  "side": "right",
+  "frames": 51,
+  "sfx": "build/audio/s02.b03.l03b.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b04 (1 step): Adam clicks blue A, then B. Follow the copies into the red Memory column"
+ },
+ {
+  "action": "parallel",
+  "id": "s02.b04.load",
+  "frames": 36,
+  "do": [
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 0
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.75,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "beat": "click_load_a",
+    "at": 5
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.75,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "beat": "click_load_b",
+    "at": 15
+   },
+   {
+    "action": "wait",
+    "at": 21,
+    "frames": 6,
+    "beat": "copies_arrive"
+   },
+   {
+    "action": "constrain",
+    "id": "adam_points",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.9,
+     0.5
+    ],
+    "blend": 5,
+    "at": 27
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Hey, they're still over there.",
+  "side": "left",
+  "frames": 19,
+  "sfx": "build/audio/s02.b04.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "The library keeps a copy. The red ones are what you can work with.",
+  "side": "right",
+  "frames": 53,
+  "sfx": "build/audio/s02.b04.l02a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b04a (3 steps): His pointer goes to Compute in row C. Eve's hand stops his."
+ },
+ {
+  "action": "release",
+  "id": "adam_points"
+ },
+ {
+  "action": "perform",
+  "id": "s02.b04a.stop",
+  "phases": {
+   "anticipation": 8,
+   "action": 5,
+   "reaction": 9,
+   "recovery": 4
+  },
+  "do": [
+   {
+    "phase": "anticipation",
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.62,
+     "y": -1.05
+    },
+    "frames": 9,
+    "beat": "pointer_to_compute"
+   },
+   {
+    "phase": "anticipation",
+    "at": 3,
+    "action": "sequence",
+    "id": "eve_lunges",
+    "do": [
+     {
+      "action": "walk_to",
+      "who": "eve",
+      "x": 0.15,
+      "frames": 7
+     },
+     {
+      "action": "morph",
+      "who": "eve",
+      "pose": "bend_reach_r_left",
+      "frames": 4
+     }
+    ]
+   },
+   {
+    "phase": "action",
+    "at": 1,
+    "action": "constrain",
+    "id": "eve_stops_adam",
+    "type": "joint_to_joint",
+    "who": "eve",
+    "joint": "rwrist",
+    "target": "adam",
+    "target_joint": "rwrist",
+    "blend": 3,
+    "beat": "hand_stops_hand"
+   },
+   {
+    "phase": "reaction",
+    "action": "react",
+    "who": "adam",
+    "fragment": "startle",
+    "frames": 6
+   }
+  ]
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam_flat",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "_comment": "# REVIEW: Insert: Next calculation wrong, 16.7%."
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Wait. One chance in six it's wrong, and nobody tells you.",
+  "side": "right",
+  "frames": 49,
+  "sfx": "build/audio/s02.b04a.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "I'll take it.",
+  "side": "left",
+  "frames": 13,
+  "sfx": "build/audio/s02.b04a.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b05 (3 steps): In row C he clicks Compute. C.1 appears. Memory 3/3. Coins spent 3."
+ },
+ {
+  "action": "release",
+  "id": "eve_stops_adam"
+ },
+ {
+  "action": "parallel",
+  "id": "s02.b05.compute",
+  "frames": 30,
+  "do": [
+   {
+    "action": "sequence",
+    "id": "eve_back",
+    "at": 0,
+    "do": [
+     {
+      "action": "morph",
+      "who": "eve",
+      "pose": "standing_side_left",
+      "frames": 5
+     },
+     {
+      "action": "walk_to",
+      "who": "eve",
+      "x": 2.5,
+      "frames": 7
+     },
+     {
+      "action": "turn",
+      "who": "eve",
+      "pose": "standing_side_left",
+      "frames": 2
+     }
+    ]
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.6,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "beat": "click_compute",
+    "at": 14
+   },
+   {
+    "action": "wait",
+    "at": 24,
+    "frames": 6,
+    "beat": "c1_appears"
+   }
+  ]
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam_smile",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "There. Where do I turn it in?",
+  "side": "left",
+  "frames": 20,
+  "sfx": "build/audio/s02.b05.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b06 (2 steps): Eve points at the Inspect button in row C. Its price is on it: 2."
+ },
+ {
+  "action": "attach_face",
+  "who": "eve",
+  "image": "eve_wry",
+  "view": "lside",
+  "scale": 1.9
+ },
+ {
+  "action": "point",
+  "who": "eve",
+  "target": [
+   1.2,
+   0.25
+  ],
+  "view": "side",
+  "stay": true,
+  "frames_reach": 5,
+  "frames_hold": 3,
+  "id": "s02.b06.inspect"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Bet you two coins it's wrong.",
+  "side": "right",
+  "frames": 29,
+  "sfx": "build/audio/s02.b06.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b07 (6 steps): He clicks Inspect on C. The inspector REJECTS C.1. Coins spent 5. Hold o"
+ },
+ {
+  "action": "parallel",
+  "id": "s02.b07.inspect",
+  "frames": 12,
+  "do": [
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.6,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "beat": "click_inspect",
+    "at": 0
+   },
+   {
+    "action": "wait",
+    "at": 9,
+    "frames": 3,
+    "beat": "rejected"
+   }
+  ]
+ },
+ {
+  "action": "release",
+  "id": "adam_on_mouse"
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam_dismay",
+  "view": "front",
+  "scale": 2.28
+ },
+ {
+  "action": "attach_face",
+  "who": "eve",
+  "image": "eve_smile",
+  "view": "lside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s02.b07.reaction",
+  "frames": 26,
+  "do": [
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "startle",
+    "frames": 6,
+    "at": 0,
+    "beat": "adam_reacts"
+   },
+   {
+    "action": "cross_arms",
+    "who": "eve",
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 2,
+    "at": 2
+   },
+   {
+    "action": "wait",
+    "at": 8,
+    "frames": 18,
+    "beat": "hold_on_adam"
+   }
+  ]
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam_dismay",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "How'd you know?",
+  "side": "left",
+  "frames": 12,
+  "sfx": "build/audio/s02.b07.l04.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Seed five. Same seed, same dice.",
+  "side": "right",
+  "frames": 36,
+  "sfx": "build/audio/s02.b07.l05.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 14
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "You picked the seed!",
+  "side": "left",
+  "frames": 16,
+  "sfx": "build/audio/s02.b07.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 8
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Worth the two coins?",
+  "side": "right",
+  "frames": 23,
+  "sfx": "build/audio/s02.b07.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b08 (1 step): Adam clicks Forget on C. The counter stays at 5. A and B stay put."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Keep A and B. Try again.",
+  "side": "left",
+  "frames": 23,
+  "sfx": "build/audio/s02.b08.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b09 (1 step): Compute C, then Inspect C. The inspector ACCEPTS C.2. Coins spent 8."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "_comment": "# REVIEW: Insert: the mark on C.2 now reads certified."
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Now I can submit.",
+  "side": "left",
+  "frames": 16,
+  "sfx": "build/audio/s02.b09.l01a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b10 (1 step): He tries the disabled Submit button. Nothing. He reads the hint beside i"
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Oh. It wants a copy in the library.",
+  "side": "left",
+  "frames": 27,
+  "sfx": "build/audio/s02.b10.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "The library's what you hand in.",
+  "side": "right",
+  "frames": 30,
+  "sfx": "build/audio/s02.b10.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b11 (1 step): Store C, then Submit. Coins spent 9. The banner: The goal is reached, fo"
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "_comment": "# REVIEW: The panel The pebbles turned over opens below. The pebbles in the table stay face down."
+ },
+ {
+  "_comment": "# REVIEW: Editorial replay of the two attempts. Overlay 2 + 3 = 6, then 2 + 3 = 5."
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Nine coins to find out two plus three is five.",
+  "side": "left",
+  "frames": 39,
+  "sfx": "build/audio/s02.b11.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "What did you get the first time?",
+  "side": "right",
+  "frames": 28,
+  "sfx": "build/audio/s02.b11.l02.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 5
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Six.",
+  "side": "left",
+  "frames": 9,
+  "sfx": "build/audio/s02.b11.l03.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b12 (1 step): He clicks over to the chatbot's reply. FRIDAY. He clicks back."
+ },
+ {
+  "action": "wait",
+  "frames": 15
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Friday.",
+  "side": "left",
+  "frames": 10,
+  "sfx": "build/audio/s02.b12.l01.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 6,
+  "beat": "s02_end_hold"
+ }
+]

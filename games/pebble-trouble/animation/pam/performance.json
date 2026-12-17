@@ -1,0 +1,17 @@
+{
+ "_about": [
+  "Timing choices for the recorded dialogue that are not in the script.  make_audio.py reads this file when it writes line_audio.json.",
+  "pause_before is the silence before a line, in base frames (15 a second).  Without an entry a line gets the series' gaps (style guide A-7): none before a scene's first line, 4 frames after the same speaker, 5 after the other.",
+  "A line in a cued beat's dialogue starts when that cue's steps end, so the cue already holds the picture before it; these entries are for takes between lines, where the script has no beat for a cue."
+ ],
+ "pause_before": {
+  "s02.b07.l04": 6,
+  "s02.b07.l01": 14,
+  "s02.b07.l02": 8
+ },
+ "pause_notes": {
+  "s02.b07.l04": "Adam, after the hold on him, finds his voice.",
+  "s02.b07.l01": "The take: Adam works it out before 'You picked the seed!'",
+  "s02.b07.l02": "Eve lets the accusation land."
+ }
+}
