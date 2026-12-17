@@ -90,7 +90,7 @@ PAM_MARKERS=1 PAM_SCRIPT=$P/scene2.json manim -ql -o scene2.mp4 pam_player.py PA
 python make_timing.py /path/to/scene2.markers.json      # timing.json
 ```
 
-The staged beats run from `s02.b03` to the start of `s02.b08` in `timing.json` (27.3 to 69.2 seconds of scene 2 at 15 fps).
+The staged beats run from `s02.b03` to the start of `s02.b08` in `timing.json` (27.7 to 69.5 seconds of scene 2 at 15 fps).
 
 ## For the game footage
 
