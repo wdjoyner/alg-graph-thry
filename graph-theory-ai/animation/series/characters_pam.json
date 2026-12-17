@@ -5,6 +5,7 @@
   "What tells them apart is never color alone (V-6): Adam is the taller and broader one, with short dark hair, a short-sleeved shirt and light shoes; Eve is slighter, with a chin-length bob, and wears a long-sleeved dress over leggings, narrow at the shoulder and wider at the hip, with dark shoes.",
   "The colors avoid the four palette colors of series.json, which each have one meaning on screen (V-5), and the web game's red (memory) and blue (library).  Adam's plum and Eve's raspberry are the torso colors of the Episode 1 stand-ins.",
   "Editor's notes of December 17, 2026, applied: the collar under each head is small (the head's own clothing shape is a narrow panel, not the wide trapezoid), and Eve's torso is narrower at the shoulders and wider at the hips (PAM's dress, which is nipped at the waist).",
+  "Editor's notes of December 17, second round, applied with three settings added to PAM that day (pam pull request 80; an older PAM ignores them): in profile the ear is on the side of the head (side_ear), Eve's bob is fuller at the back (hair_back_scale), and her dress is narrower at the shoulders and wider at the hips in profile as well as from the front (shape).",
   "height is the figure's size relative to the project's stage scale.  head is the size of the drawn head (attach_face's scale) per unit of stage scale, the same for both, so the heads match.  A project attaches the faces in its scene setup with make_cast.attach_face(): PAM does not draw a face until attach_face runs, and a head must be attached again when it turns (front, lside, rside) or changes expression."
  ],
  "format": 1,
@@ -36,6 +37,7 @@
     "eye_type": "human",
     "eye_color": "#3a2412",
     "brow_thick": true,
+    "side_ear": "near",
     "mouth": "neutral",
     "cloth_color": "#6a4c93",
     "cloth_style": "panel",
@@ -58,6 +60,7 @@
     "build": "narrow",
     "gender": "female",
     "torso_color": "#8c2d4f",
+    "shape": {"shoulders": 0.82, "hips": 1.25},
     "outfit": [
      {"type": "dress", "color": "#8c2d4f"},
      {"type": "sleeves", "style": "long", "color": "#8c2d4f"},
@@ -74,6 +77,8 @@
     "eye_type": "human",
     "eye_color": "#2f5a3a",
     "brow_thick": false,
+    "side_ear": "near",
+    "hair_back_scale": 1.3,
     "mouth": "neutral",
     "cloth_color": "#8c2d4f",
     "cloth_style": "panel",
