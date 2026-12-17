@@ -1,3 +1,9 @@
+# Pass 5 • Synchronized with the PAM clip in 7a1dd27
+
+[Board footage](Pebble-Trouble-P5-board.mp4) · [Combined review](Pebble-Trouble-P5-review.mp4) · [Captions](Pebble-Trouble-P5-review.srt) · [Source and handoff](Pebble-Trouble-P5-handoff.zip)
+
+Align the board and the [PAM blocking clip](../pam/review/Pebble-Trouble_s02-b03-b07_PAM-blocking.mp4) at frame zero. Both contain 1,586 frames at 30 fps, including the six-frame lead-in. Extract the ZIP into a separate folder to rebuild. The original pilot below uses provisional timing.
+
 # Pebble Trouble • Draft 6 production test
 
 [Watch the captioned board pilot](Pebble-Trouble-pilot.mp4) · [Draft 6 screenplay](../script.fountain) · [Dialogue list](dialogue.csv)
