@@ -105,3 +105,25 @@ Claude (Anthropic), for David Joyner, who merged Draft 3 (pull request 77) and t
 - **Added:** `s01.b05.l04`, `s01.b05.l05`, `s02.b02.l04`, `s02.b02.l05`, `s02.b07.l04`, `s02.b07.l05`.
 - **Reworded:** `s01.b05.l01b`.
 - **Dropped and never to be reused:** `s01.b05.l01a`, `s01.b05.l02a`, `s01.b05.l03`, `s02.b01.l01`, `s02.b02.l01`, `s02.b02.l02a`.
+
+## Draft 5 (December 17, 2026)
+
+Claude (Anthropic), for David Joyner, who merged Draft 4 (pull request 78) and then gave one note on it. No click, counter, seed or odds reading changed.
+
+**Checked.** `python3 referee/2026-12-16-claude/check_script_claims.py`: 49 checks, all passing. 33 beats, 70 lines of dialogue, 509 spoken words (Draft 4: 33, 69, 488). The prices Eve names (Load 1, Compute 1, Store 1, Forget free, Inspect 2) are those of the coin counter in the replayed games. `script.pdf` is rebuilt from Draft 5 with fountain2latex and pdflatex.
+
+**Not done.** Nobody has read Draft 5 but its writer. The running time has not been re-estimated.
+
+### The editor's note
+
+"Get the right answer. Spend as few coins as you can" is the goal, not the rules, and a curious child with the board in front of him would say so.
+
+- **s02.b02.** The question moves here, where the board is on screen, and Adam pushes back: "That's the goal. What can I do?" Eve gives the four moves and their prices and says the dice roll on Compute. Adam: "Who checks my answer?" Eve: "The inspector. Two coins, and it never lies."
+- **Not explained here,** by agreement with the editor: that a full memory raises the odds (Adam finds it in s03.b03) and that the inspector checks only the step (s03.b08). Both are his discoveries.
+- **Cut, because s02.b02 now says them:** "That's the inspector's fee. And the inspector never lies" (s02.b06), "Forgetting's free" (s02.b08), and "A board game?" / "For one. You, against the dice."
+
+### Line notes
+
+- **Added:** `s02.b02.l06` to `s02.b02.l11`. The first two have the words of Draft 4's `s01.b05.l04` and `s01.b05.l05`, moved to this beat.
+- **Restored:** `s02.b06.l02`, with Draft 1's words exactly ("Bet you two coins it's wrong.").
+- **Dropped and never to be reused:** `s01.b05.l04`, `s01.b05.l05`, `s02.b02.l04`, `s02.b02.l05`, `s02.b06.l02a`, `s02.b08.l01a`.
