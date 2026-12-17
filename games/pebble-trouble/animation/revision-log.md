@@ -54,3 +54,33 @@ David Joyner merged Draft 2 (pull request 75) and settled the three questions it
 - **Length.** About seven minutes is accepted. Nothing is cut. The beat s03.b12 stays in the script, still marked OPTIONAL in case a later cut is wanted.
 - **Authors.** Claude (Anthropic) and ChatGPT (OpenAI). The title page now says so.
 - **The seed.** Scene 3 stays on seed 2.
+
+## Draft 3 (December 17, 2026)
+
+Claude (Anthropic), for David Joyner. Draft 3 cuts Draft 2 to the editor's rule of December 17: compact dialogue reads better, and overused phrases go. It reverses the December 16 decision that nothing is cut. No click, counter, seed or odds reading changed.
+
+**Checked.** `python3 referee/2026-12-16-claude/check_script_claims.py`: 49 checks, all passing. The series' script reader reads the script with no error: 33 beats, 68 lines of dialogue, 494 spoken words (Draft 2: 34, 87, 665). `script.pdf` is rebuilt from Draft 3 with fountain2latex and pdflatex: 9 pages.
+
+**Not done.** Nobody has read Draft 3 but its writer. The running time has not been re-estimated.
+
+### Scene 1, the opening
+
+- The editor cut the "good news, bad news" exchange and asked that Eve answer Adam's *why*.
+- The Find beat stays, in two lines ("Chess club's Friday." / "Thursday. Hit Find."), because three later moments rest on it: "Find's my inspector" (s04.b02.l00), "This time he scrolls down a line" (s04.b02), and the FRIDAY/THURSDAY pairing of s02.b12 and s04.b01.
+- Adam's question now comes after he has seen THURSDAY, so there is a mistake on screen to ask about.
+- Eve's answer is one speech: the chatbot does not look anything up; it writes an answer from what it can hold at once. The editor's proposed wording (a conversation mode that blocks the computer's memory) is not used: it states a mechanism the film cannot source (`M-10`), and it would contradict Eve's "I don't know" in s01.b05 and "We don't know" in s04.b01.
+
+### The rest
+
+- **Reaction lines cut:** "I like it better already," "Encouraging," "Do I get a refund?", "Go ahead," and the first, quiet "You picked the seed" (the shouted one in s02.b07 now lands once).
+- **Interjections cut:** Adam's "Hang on," "Okay," "Whoa," "Wait," "Watch," "Sure" (Eve's), and three of his four "Oh"s.
+- **s02.b06.** With the quiet "You picked the seed" gone, Eve's two lines are one: the bet, the fee, and that the inspector never lies.
+- **s03.b08.** Four lines are two. It is still Eve's mistake and Adam's discovery (`C-1`), but Adam no longer turns the question back on her.
+- **s03.b12,** the OPTIONAL beat, is cut with its production note.
+- **s04.b01.** "The dice are ours, not the chatbot's" replaces "We made the game roll dice. Those odds are ours."
+
+### Line notes
+
+- **Added:** `s01.b01.l04`, `s01.b01.l05`, and `s01.b03.l03` (Adam's question, reworded from `s01.b02.l01` and moved after the Find beat, so it takes a number in the beat where it now sits).
+- **Reworded:** `s01.b04.l03b`, `s01.b04.l04a`, `s01.b05.l01a`, `s01.b05.l02a`, `s02.b02.l02a`, `s02.b04.l02a`, `s02.b06.l02a`, `s02.b08.l01a`, `s02.b09.l01a`, `s03.b03.l01a`, `s03.b03.l03a`, `s03.b05.l01a`, `s03.b06.l01a`, `s03.b06.l03a`, `s03.b07.l03a`, `s03.b08.l01a`, `s03.b08.l02a`, `s04.b01.l04d`.
+- **Dropped and never to be reused:** `s01.b01.l01a`, `s01.b01.l02`, `s01.b01.l03`, `s01.b02.l01` to `l04`, `s01.b03.l01`, `s01.b03.l02`, `s01.b04.l01`, `s01.b04.l02`, `s01.b04.l03a`, `s02.b01.l02`, `s02.b02.l03`, `s02.b06.l03`, `s02.b06.l04`, `s02.b07.l03`, `s02.b09.l02`, `s03.b08.l03`, `s03.b08.l04a`, `s03.b12.l01` to `l03`, and the beat `s03.b12`. The superseded notes of every reworded line are dropped too.
