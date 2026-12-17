@@ -3,9 +3,9 @@ Credit: Written by
 Author: Claude (Anthropic) and ChatGPT (OpenAI)
 Source: Story premise by David Joyner
 Draft date: December 17, 2026
-Notes: Draft 5, revised by Claude (Anthropic) to the editor's notes of December 17, 2026 on Drafts 3 and 4. Draft 3 was Claude's cut to the editor's rule of the same day: compact dialogue, no overused phrases (what changed and why is in animation/revision-log.md). Draft 1 was written by ChatGPT; Draft 2 was Claude's revision for the referee report in referee/2026-12-16-claude/. Standalone introduction. This draft has 70 lines and 509 spoken words to Draft 4's 69 and 488, Draft 3's 68 and 494, Draft 2's 87 and 665 and Draft 1's 74 and 574. Its running time has not been re-estimated. A line kept from an earlier draft keeps its line note; a reworded or added line has a letter suffix or a number no earlier draft used; a dropped line's number is never reused. Never renumber a line. Both games are replays of recorded dice (seed 5 on the apprentice's board, seed 2 on the classic board): referee/2026-12-16-claude/check_script_claims.py replays them and checks every counter, odds reading and inspector's answer named below.
+Notes: Draft 6, revised by Claude (Anthropic) for ChatGPT's referee report on Draft 5 (referee/2026-12-17-chatgpt/; what changed and why is in animation/revision-log.md). Draft 1 was written by ChatGPT; Draft 2 was Claude's revision for the referee report in referee/2026-12-16-claude/; Drafts 3 to 5 were Claude's cuts and revisions to the editor's notes of December 17, 2026: compact dialogue, no overused phrases. Standalone introduction. This draft has 77 lines and 545 spoken words to Draft 5's 70 and 509, Draft 2's 87 and 665 and Draft 1's 74 and 574. Its running time has not been measured. A line kept from an earlier draft keeps its line note; a reworded or added line has a letter suffix or a number no earlier draft used; a dropped line's number is never reused. Never renumber a line. All three games are replays of recorded dice (seed 5 on the apprentice's board; seed 2 on the classic board, played twice): referee/2026-12-16-claude/check_script_claims.py and referee/2026-12-17-claude/check_draft6_claims.py replay them and check every counter, odds reading and inspector's answer named below.
 
-[[ Capture the actual web game at https://wdjoyner.github.io/alg-graph-thry/games/pebble-trouble/web/ . Keep the game face down throughout. Show the pointer before every click. Let each move register before the next. Equations with revealed values are editorial overlays after submission only. The odds meter reads in percent (16.7%, 50.0%); the script quotes it that way in action. Speech is never sped up; the routine clicks of s03.b08 and s03.b09 may run as a fast-forward under it. ]]
+[[ Capture the actual web game at https://wdjoyner.github.io/alg-graph-thry/games/pebble-trouble/web/ . Keep the game face down throughout. Show the pointer before every click. Let each move register before the next. Equations with revealed values are editorial overlays after submission only. The odds meter reads in percent (16.7%, 50.0%); the script quotes it that way in action. Speech is never sped up; the routine clicks of s03.b08 and of Eve's game in s03.b13 may run as a fast-forward under it. Every Inspect, Store and Submit plays at speed, as its own visual beat. Keep the memory slots and the coin counter in frame during those moves, and enlarge the interface element a line is about: a full browser window is unreadable on a phone. ]]
 
 INT. ADAM'S ROOM - DAY
 
@@ -29,7 +29,7 @@ Why do these things hallucinate? The computer's got tons of memory. I gave it th
 Adam gives her the mouse. [[beat: s01.b04]]
 
 EVE
-Because it doesn't look anything up. It writes an answer, a word at a time, from what it can hold at once. That's its context window. The new ones hold a lot. [[line: s01.b04.l03b]]
+Because it wasn't finding, it was writing. A piece at a time, from what it can hold at once. That's its context window. The new ones hold a lot. [[line: s01.b04.l03c]]
 
 ADAM
 But the whole thing fits. How'd it get Friday? [[line: s01.b04.l04a]]
@@ -57,7 +57,7 @@ ADAM
 That's the goal. What can I do? [[line: s02.b02.l08]]
 
 EVE
-Four moves. Load a pebble, one coin. Compute, one coin, and that's when the dice roll. Store, one coin. Forget is free. [[line: s02.b02.l09]]
+Load a pebble from the library. Compute a new one, and that's when the dice roll. Store it back. One coin each. Forget is free. [[line: s02.b02.l09a]]
 
 ADAM
 Who checks my answer? [[line: s02.b02.l10]]
@@ -65,16 +65,16 @@ Who checks my answer? [[line: s02.b02.l10]]
 EVE
 The inspector. Two coins, and it never lies. [[line: s02.b02.l11]]
 
-Eve points to the row C (goal), A + B. Adam hovers over the blue pebbles. [[beat: s02.b03]]
+Eve traces the two arrows into C, then points to the row C (goal), A + B. Adam hovers over the blue pebbles. [[beat: s02.b03]]
 
 EVE
-The goal is C. Add A and B. [[line: s02.b03.l01a]]
+The goal is C. The arrows say what it needs: A and B, both in memory. [[line: s02.b03.l01b]]
 
 ADAM
 What are they? [[line: s02.b03.l02]]
 
 EVE
-Pebbles. Face down. Click the blue ones to load them. [[line: s02.b03.l03a]]
+Pebbles. Each one hides a number. Click the blue ones to load them. [[line: s02.b03.l03b]]
 
 Adam clicks blue A, then B. Follow the copies into the red Memory column. Coins spent 2. [[beat: s02.b04]]
 
@@ -164,6 +164,8 @@ Adam takes the mouse. The classic board (Section 2), Nothing (face down), Seed 2
 
 The board picture. Trace the arrows into F, the goal, then back to D and E.
 
+Insert: Memory 0/4. One slot more than the apprentice's board had.
+
 ADAM
 My turn to pick the seed. What's the goal? [[line: s03.b01.l01a]]
 
@@ -206,7 +208,7 @@ Frame the red B, C and D together. [[beat: s03.b04]]
 ADAM
 I need B and C to multiply. I need D at the end. Where am I supposed to put... [[line: s03.b04.l01]]
 
-Superimpose, clear of the pebbles: WHICH PEBBLE WOULD YOU MOVE? Large pause icon. Hold six seconds.
+Superimpose, clear of the pebbles: HOW WOULD YOU GET THE ODDS BACK DOWN? Large pause icon. Hold six seconds.
 
 His eyes follow the cursor across the D row to the empty library cell. [[beat: s03.b05]]
 
@@ -246,7 +248,7 @@ EVE
 Why check E? You'll check F anyway. [[line: s03.b08.l01a]]
 
 ADAM
-If E's wrong and I add it right, the inspector passes a wrong F. [[line: s03.b08.l02a]]
+I got six once. [[line: s03.b08.l02b]]
 
 Forget B, then C. Load the saved blue D.1. Coins spent 11. Hold on D and E together in memory.
 
@@ -275,6 +277,43 @@ Insert: the same row's last columns, its record over 1,000 games. It wins a litt
 ADAM
 And loses four games in ten. [[line: s03.b11.l03]]
 
+EVE
+My turn. Same dice. [[line: s03.b11.l04]]
+
+Eve takes the mouse. Seed 2, New game. Load A and B. Compute D. Inspect D. The inspector ACCEPTS D.1. Forget A. Load C. Coins spent 6. She leaves D in memory. [[beat: s03.b13]]
+
+Freeze on Next calculation wrong: 50.0%, in red.
+
+ADAM
+You're at fifty percent. [[line: s03.b13.l02]]
+
+EVE
+I'll check F. [[line: s03.b13.l03]]
+
+Compute E. Memory 4/4. She does not inspect it. Forget B, then C. Compute F. Coins spent 8.
+
+Inspect F. The inspector ACCEPTS F.1. Coins spent 10. [[beat: s03.b14]]
+
+Store F. Coins spent 11.
+
+Insert: the hint beside Submit. Submit would use F.1 (step accepted). Not certified.
+
+Submit. The banner: The goal is not reached. You spent 11 coins.
+
+After the reveal, build E = 3 x 4 = 13, in red, then F = 5 + 13 = 18. [[beat: s03.b15]]
+
+ADAM
+Three times four is thirteen? [[line: s03.b15.l01]]
+
+EVE
+What's five plus thirteen? [[line: s03.b15.l02]]
+
+ADAM
+Eighteen. It checked your adding. [[line: s03.b15.l03]]
+
+EVE
+Nobody checked my multiplying. [[line: s03.b15.l04]]
+
 INT. ADAM'S ROOM - CONTINUOUS
 
 Adam switches back to the chatbot. He sets its FRIDAY beside the newsletter's THURSDAY. [[beat: s04.b01]]
@@ -283,16 +322,16 @@ ADAM
 So the chatbot's memory got too crowded? [[line: s04.b01.l01a]]
 
 EVE
-Was yours crowded when you got six? [[line: s04.b01.l02a]]
+What were your odds when you got six? [[line: s04.b01.l02b]]
 
 ADAM
-No. Best odds on the board. [[line: s04.b01.l03a]]
+One in six. Best on the board. [[line: s04.b01.l03b]]
 
 EVE
 Mistakes happen at the best odds. Crowding makes them likelier. [[line: s04.b01.l04a]]
 
 ADAM
-So which was it? [[line: s04.b01.l04b]]
+Like your thirteen. So which was it? [[line: s04.b01.l04e]]
 
 EVE
 We don't know. The dice are ours, not the chatbot's. [[line: s04.b01.l04d]]
@@ -303,7 +342,7 @@ But I know how to check it. [[line: s04.b01.l05]]
 He finds CHESS CLUB in the newsletter. This time he scrolls down a line. THURSDAYS AT FOUR. BRING A FRIEND. [[beat: s04.b02]]
 
 ADAM
-The newsletter's my library. Find's my inspector. [[line: s04.b02.l00]]
+The newsletter's my library. And I'm the inspector. [[line: s04.b02.l00b]]
 
 EVE
 Cheaper, too. [[line: s04.b02.l00a]]
