@@ -6,7 +6,8 @@
   "gaps are the silences between lines, in base frames (15 a second): after the same speaker and after the other speaker.  The series' own are 4 and 5 (A-7 asks for at least 5 between speakers).",
   "pause_before sets the silence before one line.  A line that a cue speaks (the lines with a beat note of their own) is timed by its cue, not here.",
   "respell changes how a phrase is said, not what the script says: the voice read the letter A in 'A and B' as the article ('uh'), and 'eh and B' makes it say the letter's name.  These are added to the series' respellings (pronunciation.json).",
-  "History: 0.9 speed and wider gaps after the editor's first notes (December 17, 2026); sentence pauses and wider gaps again after his notes on cadence the same day."
+  "tail holds the dying away of a character's sentences to so many seconds (shorten_tail in make_audio.py).  Eve's voice, slowed, let its last syllables trail for 0.3 to 0.4 seconds where Adam's take 0.2; hers are held to 0.22.",
+  "History: 0.9 speed and wider gaps after the editor's first notes (December 17, 2026); sentence pauses and wider gaps again after his notes on cadence the same day.  Eve's tails shortened after his note of the same evening."
  ],
  "speed": 0.9,
  "gaps": {
@@ -17,5 +18,8 @@
  "respell": {
   "A and B": "eh and B"
  },
- "sentence_pause": 0.25
+ "sentence_pause": 0.25,
+ "tail": {
+  "eve": 0.22
+ }
 }

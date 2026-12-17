@@ -8,7 +8,7 @@ The game on the screen is not drawn here. The game footage is made separately ([
 
 - **Staged:** the twelve beats from `s02.b03` to `s02.b07c`.
 - **Placeholders:** the other 30 beats each hold the picture for a second, so that the four scenes compile, every line is voiced and the staged beats can be watched in place.
-- **Voices:** all 77 lines, with the series' voices (Adam `am_fenrir`, Eve `af_jessica`) at nine tenths of their speed. Each sentence of a line is spoken by itself and the sentences are joined with a quarter second between them; the gaps between lines are 7 frames after the same speaker and 11 after the other (`performance.json`). 190 seconds of speech, where the first pass had 155.
+- **Voices:** all 78 lines, with the series' voices (Adam `am_fenrir`, Eve `af_jessica`) at nine tenths of their speed. Each sentence of a line is spoken by itself and the sentences are joined with a quarter second between them; the gaps between lines are 7 frames after the same speaker and 11 after the other (`performance.json`). 190 seconds of speech, where the first pass had 155.
 - **Designs:** Adam and Eve are the series' designs, approved by the editor on December 17, 2026: [`graph-theory-ai/animation/series/characters_pam.json`](../../../../graph-theory-ai/animation/series/characters_pam.json). They use settings added to PAM that day (`side_ear`, `hair_back_scale`, `shape`, `bubble_lift`), so render with a PAM that has them.
 
 ## What to look at
@@ -36,9 +36,19 @@ Adam sits at the left of the desk with his hand on the mouse. Eve stands at the 
 | `s02.b07` | Adam moves to Inspect and clicks. On the rejection he starts, his hand comes off the mouse and he turns a fallen face to the audience; Eve folds her arms. Hold on Adam, who turns back to Eve | `mouse.move.button_inspect`, `mouse.click.button_inspect`, `screen.rejected` |
 | `s02.b07a` | "How'd you know?" Adam shrugs as he asks | |
 | `s02.b07b` | Sixteen frames while Adam works it out; then his arm comes up, pointing at Eve, on "You picked the seed!" | |
-| `s02.b07c` | His arm drops. Eve unfolds her arms and opens her hands on "Worth the two coins?" | |
+| `s02.b07c` | His arm drops. Eve unfolds her arms and opens her hands on "The inspector caught it. Worth its two coins?" | |
 
 The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s02.b07c` are on lines of dialogue. Their cues speak the line themselves, with a `say` step that names it, so the gesture and the words share frames and the recorded clip is still the one played.
+
+## Sixth pass: Draft 7 (December 17, 2026, evening)
+
+On the editor's notes on ChatGPT's first composite.
+
+- **Screenplay, Draft 7.** Eve plants the seed as she sets it ("Seed five. I've seen how these dice fall.", `s02.b02.l12`), and her last line of the bet is "The inspector caught it. Worth its two coins?" (`s02.b07.l02a`). See `../revision-log.md`.
+- **Eve's line endings.** Her voice let last syllables trail for 0.3 to 0.4 seconds, Adam's about 0.2. Each of her sentences is now held to 0.22 seconds after its last loud stretch and faded (`tail` in `performance.json`). This was set by measurement, not by ear: listen for a clipped final consonant.
+- **Eve's pointing** is aimed at the real board (`board_points` in `layout.json`): the goal C, the nodes A and B, the row's label, and the Inspect button, which her hand now lands on. She is too far from the graph to touch it; her arm points at it.
+- **Every time in `../mouse-choreography.json` changed** (the staged beats start 3.1 seconds later in the scene, and the events inside them are up to 1.3 seconds earlier). The Pass 5 board footage has to be rendered again from it.
+- **The review clip's lead-in.** The clip starts exactly 6 frames (0.2 s) before the first frame of the cue `s02.b03`, the origin of the choreography's times, and has 1,588 frames at 30 fps.
 
 ## Fixed in the fifth pass
 
@@ -97,7 +107,7 @@ PAM_MARKERS=1 PAM_SCRIPT=$P/scene2.json manim -ql -o scene2.mp4 pam_player.py PA
 python make_timing.py /path/to/scene2.markers.json      # timing.json and ../mouse-choreography.json
 ```
 
-The staged beats run from `s02.b03` to the start of `s02.b08` in `timing.json` (33.5 to 86.1 seconds of scene 2 at 15 fps).
+The staged beats run from `s02.b03` to the start of `s02.b08` in `timing.json` (36.7 to 89.4 seconds of scene 2 at 15 fps).
 
 ## For the game footage
 

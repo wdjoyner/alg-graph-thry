@@ -76,10 +76,33 @@ def sentences(spoken):
     return parts or [spoken]
 
 
-def speak(engine, spoken, voice, speed, pause):
-    """One clip for a line: its sentences, with *pause* seconds between."""
+def shorten_tail(clip, limit):
+    """*clip* with its dying away held to *limit* seconds: what follows
+    the last loud stretch (within 12 dB of the clip's loudest 20 ms) is
+    cut there and faded over its last 80 ms.  A voice that lets its last
+    syllable trail (Eve's, slowed) ends as promptly as the other."""
     import numpy as np
-    clips = [np.asarray(engine.speak(part, voice, speed), dtype=np.float32)
+    n = int(0.02 * SAMPLE_RATE)
+    if limit <= 0 or len(clip) < 3 * n:
+        return clip
+    rms = np.array([np.sqrt(np.mean(clip[i:i + n] ** 2))
+                    for i in range(0, len(clip) - n, n)])
+    loud = np.nonzero(rms > rms.max() * 10 ** (-12 / 20))[0]
+    end = (int(loud[-1]) + 1) * n + int(limit * SAMPLE_RATE)
+    if end >= len(clip):
+        return clip
+    out = clip[:end].copy()
+    fade = min(int(0.08 * SAMPLE_RATE), end)
+    out[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)
+    return out
+
+
+def speak(engine, spoken, voice, speed, pause, tail=0.0):
+    """One clip for a line: its sentences, with *pause* seconds between,
+    each sentence's dying away held to *tail* seconds (0: as spoken)."""
+    import numpy as np
+    clips = [shorten_tail(np.asarray(engine.speak(part, voice, speed),
+                                     dtype=np.float32), tail)
              for part in sentences(spoken)]
     if len(clips) == 1 or pause <= 0:
         return np.concatenate(clips)
@@ -153,6 +176,8 @@ def main():
                 bad.append(f"{lid}: text, speaker, voice or speed changed since it was recorded")
             if m and m.get("sentence_pause", 0.0) != float(performance.get("sentence_pause", 0.0)):
                 bad.append(f"{lid}: recorded with another sentence_pause")
+            if m and m.get("tail", 0.0) != float((performance.get("tail") or {}).get(line["speaker"], 0.0)):
+                bad.append(f"{lid}: recorded with another tail")
         if not bad and load(lpath) != line_audio(script, manifest, performance):
             bad.append("line_audio.json is not what make_audio.py writes today")
         if bad:
@@ -176,12 +201,13 @@ def main():
         spoken = spoken_text(line["text"])
         wav = HERE / "build" / "audio" / f"{lid}.wav"
         prev = old.get(lid, {})
+        tail = float((performance.get("tail") or {}).get(line["speaker"], 0.0))
         same = (prev.get("spoken"), prev.get("voice"), prev.get("speed"),
-                prev.get("sentence_pause", 0.0)) == (spoken, voice, speed, pause)
+                prev.get("sentence_pause", 0.0), prev.get("tail", 0.0)) == (spoken, voice, speed, pause, tail)
         if a.force or not same or not wav.exists():
             if engine is None:
                 engine = make_voices.Engine(a.onnx_dir)
-            audio = speak(engine, spoken, voice, speed, pause)
+            audio = speak(engine, spoken, voice, speed, pause, tail)
             make_voices.write_wav(wav, audio)
             made += 1
         audio = make_voices.read_wav(wav)
@@ -190,6 +216,7 @@ def main():
             "speaker": line["speaker"], "voice": voice, "speed": speed,
             "engine": prev.get("engine") if (same and not a.force and engine is None) else (engine.name if engine else prev.get("engine")),
             "text": line["text"], "spoken": spoken, "sentence_pause": pause,
+            "tail": tail,
             "samples": int(len(pcm)),
             "seconds": round(len(pcm) / SAMPLE_RATE, 4),
             "sha256": hashlib.sha256(pcm.tobytes()).hexdigest(),

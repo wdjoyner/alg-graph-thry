@@ -189,3 +189,24 @@ Claude (Anthropic), on the editor's decision of December 17. Six lines of scene 
 | `s02.b07.l02` | Worth the two coins? | `s02.b07c` | His arm drops; Eve opens her hands |
 
 A line keeps its identifier inside its new beat (`s02.b07.l01` is in `s02.b07b`): the series' script reader (`graph-theory-ai/animation/series/script_tools.py`) now accepts a line that names an earlier beat of the same number. `referee/2026-12-17-claude/check_draft6_claims.py` still passes its 20 checks. `script.pdf` was not rebuilt; notes do not print, so its pages are the same.
+
+## Draft 7: the seed is planted and the bet's last line is bridged (December 17, 2026)
+
+Claude (Anthropic), on the editor's notes on the first composite of scene 2 (ChatGPT's board on the monitor). He found the end of the bet confusing: nobody had said what a seed is, or that Eve knew this one, before "Seed five. Same seed, same dice"; and "Worth the two coins?" answered Adam's accusation with the lesson about the inspector, with nothing between. No click, counter, seed or odds reading changed.
+
+| Line | Was | Is | Why |
+|---|---|---|---|
+| `s02.b02.l12` (added, in `s02.b02`, as Eve sets the seed) | | Seed five. I've seen how these dice fall. | Plants that a seed fixes the dice and that she has seen them, slyly enough that Adam can miss it. "How'd you know?" and "You picked the seed!" stay his discoveries. The editor chose the wording. |
+| `s02.b07.l02a` (reworded, was `s02.b07.l02`; still in `s02.b07c`) | Worth the two coins? | The inspector caught it. Worth its two coins? | Says what the two coins bought before asking, and "its" makes them the inspector's price, not the bet. |
+
+### Line notes
+
+- **Added:** `s02.b02.l12`.
+- **Reworded:** `s02.b07.l02a`.
+- **Dropped and never to be reused:** the superseded note `s02.b07.l02`.
+
+**Counts.** 78 lines and 557 spoken words (Draft 6: 77 and 545).
+
+**Checked.** `referee/2026-12-16-claude/check_script_claims.py` and `referee/2026-12-17-claude/check_draft6_claims.py` still pass; neither names a line that changed. `script.pdf` was not rebuilt and is Draft 6's: it lacks the new line and has the old last line of the bet.
+
+**For the footage.** `board-pilot/dialogue.csv` and the subtitles of the Pass 5 review are ChatGPT's and still carry Draft 6's lines. The new line and the shorter endings of Eve's lines (see `pam/performance.json`, `tail`) moved every time in `mouse-choreography.json`, so the Pass 5 board footage no longer matches the character animation and has to be rendered again from the file.
