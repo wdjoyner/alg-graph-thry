@@ -9,7 +9,8 @@ The film borrows the series' cast and tools (graph-theory-ai/animation/series):
 Adam and Eve keep the voices of cast.json (am_fenrir, af_jessica; style guide
 A-3), and script_tools.py and make_voices.py do the reading and the speaking.
 
-Reads   ../script.fountain (never written), performance.json
+Reads   ../script.fountain (never written), performance.json (the film's
+        speaking speed and the gaps between lines)
 Writes  build/audio/<line id>.wav      the clips (not kept in the repository)
         audio_manifest.json            each line's speaker, voice, text, samples,
                                        length, hash and mouth envelope
@@ -36,7 +37,8 @@ from script_tools import parse  # noqa: E402
 
 SAMPLE_RATE, BASE_FPS = 24000, 15
 SAMPLES_PER_FRAME = SAMPLE_RATE // BASE_FPS
-SAME_SPEAKER, OTHER_SPEAKER = 4, 5          # A-7, as in series/make_timing.py
+SAME_SPEAKER, OTHER_SPEAKER = 4, 5          # A-7, as in series/make_timing.py;
+                                            # performance.json may widen them
 
 
 def load(path):
@@ -47,14 +49,16 @@ def dump(path, obj):
     Path(path).write_text(json.dumps(obj, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def voices():
+def voices(film_speed=1.0):
+    """Each character's voice and speed: the series' cast, with the film's
+    own speed (performance.json) multiplied in."""
     cast = load(SERIES / "cast.json")["characters"]
     out = {}
     for who, c in cast.items():
         v = c["voice"]
         if not v.get("chosen"):
             sys.exit(f"cast.json: no voice chosen for {who}")
-        out[who] = (v["chosen"], v.get("speed", 1.0))
+        out[who] = (v["chosen"], round(v.get("speed", 1.0) * film_speed, 3))
     return out
 
 
@@ -67,6 +71,9 @@ def spoken_text(text):
 def line_audio(script, manifest, performance):
     """line_audio.json from the manifest: the script's order decides the gaps."""
     pauses = performance.get("pause_before", {})
+    gaps = performance.get("gaps", {})
+    same = gaps.get("same_speaker", SAME_SPEAKER)
+    other = gaps.get("other_speaker", OTHER_SPEAKER)
     unknown = sorted(set(pauses) - set(script["lines"]))
     if unknown:
         sys.exit(f"performance.json: no such line: {', '.join(unknown)}")
@@ -74,7 +81,7 @@ def line_audio(script, manifest, performance):
     for lid, line in script["lines"].items():
         if lid[:3] != scene:
             scene, previous = lid[:3], None
-        gap = 0 if previous is None else (SAME_SPEAKER if previous == line["speaker"] else OTHER_SPEAKER)
+        gap = 0 if previous is None else (same if previous == line["speaker"] else other)
         lines[lid] = {"audio": f"build/audio/{lid}.wav",
                       "frames": math.ceil(manifest["lines"][lid]["samples"] / SAMPLES_PER_FRAME),
                       "pause_before": pauses.get(lid, gap)}
@@ -96,7 +103,8 @@ def main():
     script = parse(SCRIPT)
     if script["errors"]:
         sys.exit("script.fountain: " + "; ".join(script["errors"]))
-    cast, performance = voices(), load(HERE / "performance.json")
+    performance = load(HERE / "performance.json")
+    cast = voices(performance.get("speed", 1.0))
     mpath, lpath = HERE / "audio_manifest.json", HERE / "line_audio.json"
 
     if a.check:
@@ -106,8 +114,8 @@ def main():
             bad.append("the manifest's lines are not the script's, in the script's order")
         for lid, line in script["lines"].items():
             m = manifest["lines"].get(lid)
-            if m and (m["text"], m["speaker"], m["voice"]) != (line["text"], line["speaker"], cast[line["speaker"]][0]):
-                bad.append(f"{lid}: text, speaker or voice changed since it was recorded")
+            if m and (m["text"], m["speaker"], m["voice"], m["speed"]) != (line["text"], line["speaker"], *cast[line["speaker"]]):
+                bad.append(f"{lid}: text, speaker, voice or speed changed since it was recorded")
         if not bad and load(lpath) != line_audio(script, manifest, performance):
             bad.append("line_audio.json is not what make_audio.py writes today")
         if bad:

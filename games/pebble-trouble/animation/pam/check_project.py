@@ -22,7 +22,11 @@ SERIES = HERE.parents[3] / "graph-theory-ai" / "animation" / "series"
 sys.path.insert(0, str(SERIES))
 from script_tools import parse  # noqa: E402
 
-STAGED = ["s02.b03", "s02.b04", "s02.b04a", "s02.b05", "s02.b06", "s02.b07"]
+STAGED = ["s02.b03", "s02.b04", "s02.b04a", "s02.b04b", "s02.b05", "s02.b06",
+          "s02.b07", "s02.b07a", "s02.b07b", "s02.b07c"]
+# The lines with a beat note of their own, and the beat: its cue speaks the line.
+LINE_BEATS = {"s02.b04a.l02": "s02.b04b", "s02.b07.l04": "s02.b07a",
+              "s02.b07.l01": "s02.b07b", "s02.b07.l02": "s02.b07c"}
 
 
 def load(name):
@@ -55,10 +59,18 @@ def main():
         note = str(cues.get(b, {}).get("note", "")) if isinstance(cues.get(b), dict) else ""
         if b not in cues or note.startswith("PLACEHOLDER"):
             bad.append(f"{b} is not staged")
+    spoken = {}
     for cid, cue in cues.items():
-        for s in json.dumps(cue).split('"line"')[1:]:
-            bad.append(f"cue {cid} speaks a line itself; the script's lines are not cued")
-            break
+        for lid in re.findall(r'"line": "(.*?)"', json.dumps(cue)):
+            spoken[lid] = cid
+    if spoken != LINE_BEATS:
+        bad.append(f"the cues speak {spoken}; the script's line beats are {LINE_BEATS}")
+    for lid, bid in LINE_BEATS.items():
+        if not re.search(re.escape(f"[[line: {lid}]] [[beat: {bid}]]"), text):
+            bad.append(f"the script does not put beat {bid} on line {lid}")
+        said = [x for x in re.findall(r'"text": "(.*?)"', json.dumps(cues.get(bid, {})))]
+        if said != [script["lines"][lid]["text"]]:
+            bad.append(f"cue {bid} does not say line {lid} word for word")
 
     for cmd in (["make_audio.py", "--check"],):
         r = subprocess.run([sys.executable, str(HERE / cmd[0])] + cmd[1:], capture_output=True, text=True)

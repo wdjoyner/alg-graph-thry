@@ -1,21 +1,21 @@
 # Pebble Trouble: the PAM character animation
 
-Adam and Eve at Adam's computer, for the film whose script is [`../script.fountain`](../script.fountain) (Draft 6). This folder is a PAM project. The script is read and never written: `source/script.fountain` is a link to it, and every line and beat identifier here is the script's own.
+Adam and Eve at Adam's computer, for the film whose script is [`../script.fountain`](../script.fountain) (Draft 6). This folder is a PAM project. Nothing here writes to the script: `source/script.fountain` is a link to it, and every line and beat identifier here is the script's own. On the editor's decision of December 17, four lines of scene 2 were given a beat note in the script, so that a cue can act on them ([`../revision-log.md`](../revision-log.md)); no word or identifier changed.
 
 The game on the screen is not drawn here. The game footage is made separately ([`../board-pilot`](../board-pilot)); [`timing.json`](timing.json) and [`layout.json`](layout.json) are what it is matched to.
 
-**Status, December 17, 2026: a first blocking pass, not reviewed by the editor.**
+**Status, December 17, 2026: the second blocking pass, after the editor's first notes** (smaller collars, slower speech, Eve's torso, acting on four lines).
 
-- **Staged:** `s02.b03`, `s02.b04`, `s02.b04a`, `s02.b05`, `s02.b06`, `s02.b07`.
+- **Staged:** the ten beats from `s02.b03` to `s02.b07c`.
 - **Placeholders:** the other 30 beats each hold the picture for a second, so that the four scenes compile, every line is voiced and the staged beats can be watched in place.
-- **Voices:** all 77 lines, with the series' voices (Adam `am_fenrir`, Eve `af_jessica`), 155 seconds of speech.
-- **Designs:** Adam and Eve are the series' proposed designs, [`graph-theory-ai/animation/series/characters_pam.json`](../../../../graph-theory-ai/animation/series/characters_pam.json). They wait for the editor's approval.
+- **Voices:** all 77 lines, with the series' voices (Adam `am_fenrir`, Eve `af_jessica`) at nine tenths of their speed, and wider gaps between lines (`performance.json`): 167 seconds of speech, where the first pass had 155.
+- **Designs:** Adam and Eve are the series' proposed designs, [`graph-theory-ai/animation/series/characters_pam.json`](../../../../graph-theory-ai/animation/series/characters_pam.json). Revision 2: a small collar under each head, and Eve in a dress that is narrow at the shoulder and wider at the hip. They wait for the editor's approval.
 
 ## What to look at
 
 | File | What it is |
 |---|---|
-| [`review/Pebble-Trouble_s02-b03-b07_PAM-blocking.mp4`](review/Pebble-Trouble_s02-b03-b07_PAM-blocking.mp4) | The staged beats with their voices, 41.5 seconds, 1280 by 720 |
+| [`review/Pebble-Trouble_s02-b03-b07_PAM-blocking.mp4`](review/Pebble-Trouble_s02-b03-b07_PAM-blocking.mp4) | The staged beats with their voices, 45 seconds, 1280 by 720 |
 | [`review/s02-b03-b07_contact-sheet.png`](review/s02-b03-b07_contact-sheet.png) | Sixteen frames of that clip |
 | [`review/Adam-and-Eve_character-sheet.png`](review/Adam-and-Eve_character-sheet.png) | Adam and Eve from the front and both sides, and in every expression |
 
@@ -27,18 +27,24 @@ Adam sits at the left of the desk with his hand on the mouse. Eve stands at the 
 |---|---|---|
 | `s02.b03` | Eve traces the two arrows into C and ends pointing at the row C; her arm stays up through the three lines. Adam's pointer hovers | `pointer_hovers` |
 | `s02.b04` | Eve lowers her arm. Adam clicks A, then B. He lifts his free hand toward the library column for "they're still over there" | `click_load_a`, `click_load_b`, `copies_arrive` |
-| `s02.b04a` | Adam's mouse hand slides toward Compute. Eve steps in and brings her hand down on his. He starts. Her hand stays on his through "Wait." and "I'll take it." | `pointer_to_compute`, `hand_stops_hand` |
-| `s02.b05` | Eve lets go and steps back. Adam clicks Compute and is pleased with C.1 | `click_compute`, `c1_appears` |
+| `s02.b04a` | Adam's mouse hand slides toward Compute. Eve steps in and brings her hand down on his. He starts. Her hand stays on his through "Wait." | `pointer_to_compute`, `hand_stops_hand` |
+| `s02.b04b` | "I'll take it." Adam shrugs as he says it; Eve takes her hand away and straightens | `eve_lets_go` |
+| `s02.b05` | Eve steps back. Adam clicks Compute and is pleased with C.1 | `click_compute`, `c1_appears` |
 | `s02.b06` | Eve points at Inspect and keeps pointing through her bet | |
-| `s02.b07` | Adam clicks Inspect. On the rejection he starts, his hand comes off the mouse and he turns a fallen face to the audience; Eve folds her arms. Hold on Adam, who turns back to Eve before "How'd you know?" | `click_inspect`, `rejected`, `hold_on_adam` |
+| `s02.b07` | Adam clicks Inspect. On the rejection he starts, his hand comes off the mouse and he turns a fallen face to the audience; Eve folds her arms. Hold on Adam, who turns back to Eve | `click_inspect`, `rejected`, `hold_on_adam` |
+| `s02.b07a` | "How'd you know?" Adam shrugs as he asks | |
+| `s02.b07b` | Twelve frames while Adam works it out; then his arm comes up, pointing at Eve, on "You picked the seed!" | `adam_works_it_out`, `adam_points_at_eve` |
+| `s02.b07c` | His arm drops. Eve unfolds her arms and opens her hands on "Worth the two coins?" | |
 
-The pause before "You picked the seed!" is 14 frames (just under a second), set in [`performance.json`](performance.json).
+The four beats `s02.b04b`, `s02.b07a`, `s02.b07b` and `s02.b07c` are on lines of dialogue. Their cues speak the line themselves, with a `say` step that names it, so the gesture and the words share frames and the recorded clip is still the one played.
 
 ## Known problems
 
-- **No acting between the lines of one beat.** The script has beat notes on action paragraphs only, and a cue belongs to a beat. So a cue can hold a pose through the lines that follow it, but nothing can change between two lines of the same beat: Adam cannot point at Eve on "You picked the seed!". The pause before that line is all the take he gets. Two ways out, both the editor's call: a beat note on that line in the script, or a change to PAM so that a cue may speak a later line without the line being spoken twice.
+- **A line without a beat note still cannot be acted on.** Four lines have one now. Any other line that needs a gesture of its own needs a beat note in the script first.
 - **Eve's speech bubbles sit on her hair**, and "Worth the two coins?" is close to the right edge (style guide `P-2`).
-- **Eve's stoop** for the hand stop is PAM's `bend_reach_r` pose: her knees splay, and for those two seconds she is in front of the screen. The script cuts to an insert there.
+- **Eve's stoop** for the hand stop is PAM's `bend_reach_r` pose: her knees splay, her dress hangs oddly, and for those few seconds she is in front of the screen. The script cuts to an insert there.
+- **Eve's shape** is PAM's `dress` as it comes: PAM has no key for a garment's shoulder or hip width, so this is the nearest ready-made shape. In profile it reads as a straight column; the taper shows from the front. A torso shaped to order would be a change to PAM's wardrobe.
+- **The slower speech is this film's only.** `performance.json` sets it; the series' `cast.json` and Episode 1 are unchanged.
 - **Adam's hand rests just short of the mouse** in some frames.
 - **The 30 fps render starts the staged beats 5 base frames earlier** than the 15 fps one (scene setup steps given in seconds round differently). Times from one beat to another are the same. `timing.json` is from the 15 fps render.
 - The hands are stick-figure hands: the hand stop reads from the whole arm, not from fingers. No close shot is cut yet.
@@ -51,7 +57,7 @@ The pause before "You picked the seed!" is 14 frames (just under a second), set 
 | `staging.json` | The room and where Adam and Eve start. Hand-written |
 | `pam_sidecar.json` | The cast and props. Written by `series/make_cast.py` from `staging.json` and the series' designs |
 | `cues/animation_cues.json` | The choreography, one cue for each beat of the script. Hand-written |
-| `performance.json` | Pauses before lines that the script has no beat for. Hand-written |
+| `performance.json` | The film's speaking speed and the gaps between lines. Hand-written |
 | `audio_manifest.json`, `line_audio.json` | Written by `make_audio.py`: each line's voice, text, length and hash; and, for PAM, its clip, its length in frames and the pause before it |
 | `scene1.json` to `scene4.json` | Compiled by PAM's `fountain2pam.py --project`; never edited |
 | `timing.json` | Written by `make_timing.py` from a render of scene 2: the frame and second of each cue, line and named beat |
@@ -80,7 +86,7 @@ PAM_MARKERS=1 PAM_SCRIPT=$P/scene2.json manim -ql -o scene2.mp4 pam_player.py PA
 python make_timing.py /path/to/scene2.markers.json      # timing.json
 ```
 
-The staged beats run from `s02.b03` to the start of `s02.b08` in `timing.json` (25.4 to 66.9 seconds of scene 2 at 15 fps).
+The staged beats run from `s02.b03` to the start of `s02.b08` in `timing.json` (27.7 to 72.5 seconds of scene 2 at 15 fps).
 
 ## For the game footage
 

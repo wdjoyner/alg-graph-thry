@@ -33,6 +33,11 @@ def _is_character_cue(s):
         and not t.startswith("MONTAGE")
 
 
+def _beat_number(beat_id):
+    """A beat identifier without its letter: s02.b07b -> s02.b07."""
+    return re.sub(r"[a-z]$", "", beat_id)
+
+
 def parse(path):
     """Return {"beats": [...], "lines": {id: line}, "errors": [...]}.
 
@@ -75,7 +80,11 @@ def parse(path):
             if not m:
                 errors.append(f"bad line id {lid!r}")
                 continue
-            if current is None or m.group(1) != current["id"]:
+            # A beat note on a line of dialogue (for a cue that acts the line)
+            # opens a beat with a new letter; the line keeps its identifier,
+            # so it may name an earlier beat of the same number (s02.b07.l01
+            # inside s02.b07b).
+            if current is None or _beat_number(m.group(1)) != _beat_number(current["id"]):
                 errors.append(f"line {lid} is not inside beat {m.group(1)}")
             if lid in lines:
                 errors.append(f"line {lid} used twice")

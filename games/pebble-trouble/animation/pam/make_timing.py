@@ -36,7 +36,9 @@ def load(p):
 
 
 def block_beats(step):
-    """(length, [(beat, frame in block)]) of a timed parallel or a perform."""
+    """(length, [(beat, frame in block)]) of a timed parallel or a perform.
+    The length is None for a block that gives none (it lasts as long as its
+    steps, a spoken line among them)."""
     if step["action"] == "perform":
         start, t = {}, 0
         for ph in PHASES:
@@ -44,9 +46,7 @@ def block_beats(step):
             t += step["phases"].get(ph, 0)
         length = t
     else:
-        if "frames" not in step:
-            raise ValueError(f"block {step.get('id')} states no length")
-        start, length = {}, step["frames"]
+        start, length = {}, step.get("frames")      # None: as long as its steps
     beats = [(s["beat"], start.get(s.get("phase"), 0) + s.get("at", 0))
              for s in step["do"] if "beat" in s]
     return length, beats
@@ -61,13 +61,12 @@ def cue_beats(cue_id, steps):
         if a in NO_TIME or "_comment" in s:
             continue
         if a in ("parallel", "perform") and lost is None:
-            try:
-                length, beats = block_beats(s)
-            except ValueError as e:
-                lost = str(e)
-                continue
+            length, beats = block_beats(s)
             out += [(b, t + at) for b, at in beats]
-            t += length
+            if length is None:      # a block that lasts as long as a spoken line
+                lost = f"block {s.get('id')} states no length"
+            else:
+                t += length
         else:
             if lost is None:
                 lost = f"step {a} has no stated length"

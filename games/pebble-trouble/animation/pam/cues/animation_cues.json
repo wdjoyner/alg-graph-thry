@@ -2,8 +2,8 @@
  "cue_format": 1,
  "_about": [
   "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 6).  scene1 to scene4 are the script's four scene headings.",
-  "Staged so far: s02.b03, s02.b04, s02.b04a, s02.b05, s02.b06 and s02.b07.  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
-  "The lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip.  A cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.",
+  "Staged so far: s02.b03 to s02.b07c (ten beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
+  "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Four lines have a beat note of their own (s02.b04b, s02.b07a, s02.b07b, s02.b07c): their cues speak them with a say step that names the line, so the acting and the words share frames.",
   "The game is not drawn here.  The step beats click_load_a, click_load_b, copies_arrive, pointer_to_compute, hand_stops_hand, click_compute, c1_appears, click_inspect and rejected name the frames the game footage must match; make_timing.py writes them to timing.json.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks of a stated length, and every beat is on a step written directly in a block.",
   "Faces: attach_face steps written with series/make_cast.py's attach_face(), so the head size is the design's."
  ],
@@ -495,6 +495,13 @@
      "do": [
       {
        "phase": "anticipation",
+       "action": "react",
+       "who": "adam",
+       "fragment": "nod",
+       "frames": 4
+      },
+      {
+       "phase": "anticipation",
        "action": "prop_transition",
        "prop": "mouse",
        "attached": {
@@ -556,30 +563,66 @@
     }
    ]
   },
-  "s02.b05": {
+  "s02.b04b": {
    "scene": "scene2",
-   "note": "Eve lets go, straightens and steps back.  Adam clicks Compute; C.1 appears and he is pleased with it.",
+   "note": "'I'll take it.'  Adam shrugs as he says it, and Eve takes her hand off his and straightens.",
    "steps": [
     {
      "action": "release",
      "id": "eve_stops_adam"
     },
     {
+     "action": "attach_face",
+     "who": "adam",
+     "image": "adam_wry",
+     "view": "rside",
+     "scale": 1.9
+    },
+    {
+     "action": "parallel",
+     "id": "s02.b04b.take_it",
+     "do": [
+      {
+       "action": "say",
+       "who": "adam",
+       "text": "I'll take it.",
+       "line": "s02.b04a.l02",
+       "side": "left",
+       "at": 8
+      },
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "standing_side_left",
+       "frames": 5,
+       "at": 8,
+       "beat": "eve_lets_go"
+      },
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "shrug",
+       "frames": 8,
+       "at": 10
+      }
+     ]
+    }
+   ]
+  },
+  "s02.b05": {
+   "scene": "scene2",
+   "note": "Eve steps back.  Adam clicks Compute; C.1 appears and he is pleased with it.",
+   "steps": [
+    {
      "action": "parallel",
      "id": "s02.b05.compute",
-     "frames": 30,
+     "frames": 26,
      "do": [
       {
        "action": "sequence",
        "id": "eve_back",
        "at": 0,
        "do": [
-        {
-         "action": "morph",
-         "who": "eve",
-         "pose": "standing_side_left",
-         "frames": 5
-        },
         {
          "action": "walk_to",
          "who": "eve",
@@ -603,11 +646,11 @@
        "color": "#3c4350",
        "frames": 8,
        "beat": "click_compute",
-       "at": 14
+       "at": 10
       },
       {
        "action": "wait",
-       "at": 24,
+       "at": 20,
        "frames": 6,
        "beat": "c1_appears"
       }
@@ -730,6 +773,126 @@
      "image": "adam_dismay",
      "view": "rside",
      "scale": 1.9
+    }
+   ]
+  },
+  "s02.b07a": {
+   "scene": "scene2",
+   "note": "'How'd you know?'  Adam, turned back to Eve, shrugs as he asks.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s02.b07a.how",
+     "do": [
+      {
+       "action": "say",
+       "who": "adam",
+       "text": "How'd you know?",
+       "line": "s02.b07.l04",
+       "side": "left",
+       "at": 6
+      },
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "shrug",
+       "frames": 8,
+       "at": 6
+      }
+     ]
+    }
+   ]
+  },
+  "s02.b07b": {
+   "scene": "scene2",
+   "note": "'You picked the seed!'  A beat while Adam works it out; then his arm comes up, pointing at Eve, as he says it.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s02.b07b.take",
+     "frames": 12,
+     "do": [
+      {
+       "action": "wait",
+       "at": 0,
+       "frames": 12,
+       "beat": "adam_works_it_out"
+      }
+     ]
+    },
+    {
+     "action": "attach_face",
+     "who": "adam",
+     "image": "adam_flat",
+     "view": "rside",
+     "scale": 1.9
+    },
+    {
+     "action": "parallel",
+     "id": "s02.b07b.accuse",
+     "do": [
+      {
+       "action": "constrain",
+       "id": "adam_accuses",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.3,
+        1.0
+       ],
+       "blend": 3,
+       "at": 0,
+       "beat": "adam_points_at_eve"
+      },
+      {
+       "action": "say",
+       "who": "adam",
+       "text": "You picked the seed!",
+       "line": "s02.b07.l01",
+       "side": "left",
+       "at": 2
+      }
+     ]
+    }
+   ]
+  },
+  "s02.b07c": {
+   "scene": "scene2",
+   "note": "'Worth the two coins?'  Adam's arm drops.  Eve unfolds her arms and opens her hands as she asks.",
+   "steps": [
+    {
+     "action": "release",
+     "id": "adam_accuses"
+    },
+    {
+     "action": "parallel",
+     "id": "s02.b07c.worth",
+     "do": [
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "nod",
+       "frames": 4,
+       "at": 0,
+       "beat": "adam_arm_drops"
+      },
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "palms_up_left",
+       "frames": 5,
+       "at": 4
+      },
+      {
+       "action": "say",
+       "who": "eve",
+       "text": "Worth the two coins?",
+       "line": "s02.b07.l02",
+       "side": "right",
+       "at": 8
+      }
+     ]
     }
    ]
   },

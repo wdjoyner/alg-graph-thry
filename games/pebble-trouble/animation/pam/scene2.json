@@ -75,72 +75,72 @@
   "who": "adam",
   "text": "What are the rules?",
   "side": "left",
-  "frames": 14,
+  "frames": 15,
   "sfx": "build/audio/s02.b02.l06.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "eve",
   "text": "Get the right answer. Spend as few coins as you can.",
   "side": "right",
-  "frames": 43,
+  "frames": 47,
   "sfx": "build/audio/s02.b02.l07.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "adam",
   "text": "That's the goal. What can I do?",
   "side": "left",
-  "frames": 23,
+  "frames": 25,
   "sfx": "build/audio/s02.b02.l08.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "eve",
   "text": "Load a pebble from the library. Compute a new one, and that's when the dice roll. Store it back. One coin each. Forget is free.",
   "side": "right",
-  "frames": 95,
+  "frames": 100,
   "sfx": "build/audio/s02.b02.l09a.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "adam",
   "text": "Who checks my answer?",
   "side": "left",
-  "frames": 18,
+  "frames": 21,
   "sfx": "build/audio/s02.b02.l10.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "eve",
   "text": "The inspector. Two coins, and it never lies.",
   "side": "right",
-  "frames": 41,
+  "frames": 45,
   "sfx": "build/audio/s02.b02.l11.wav",
   "sfx_trigger": "start"
  },
@@ -209,40 +209,40 @@
  },
  {
   "action": "wait",
-  "frames": 4
+  "frames": 5
  },
  {
   "action": "say",
   "who": "eve",
   "text": "The goal is C. The arrows say what it needs: A and B, both in memory.",
   "side": "right",
-  "frames": 55,
+  "frames": 60,
   "sfx": "build/audio/s02.b03.l01b.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "adam",
   "text": "What are they?",
   "side": "left",
-  "frames": 11,
+  "frames": 12,
   "sfx": "build/audio/s02.b03.l02.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "eve",
   "text": "Pebbles. Each one hides a number. Click the blue ones to load them.",
   "side": "right",
-  "frames": 51,
+  "frames": 55,
   "sfx": "build/audio/s02.b03.l03b.wav",
   "sfx_trigger": "start"
  },
@@ -306,27 +306,27 @@
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "adam",
   "text": "Hey, they're still over there.",
   "side": "left",
-  "frames": 19,
+  "frames": 21,
   "sfx": "build/audio/s02.b04.l01.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "eve",
   "text": "The library keeps a copy. The red ones are what you can work with.",
   "side": "right",
-  "frames": 53,
+  "frames": 57,
   "sfx": "build/audio/s02.b04.l02a.wav",
   "sfx_trigger": "start"
  },
@@ -347,6 +347,13 @@
    "recovery": 4
   },
   "do": [
+   {
+    "phase": "anticipation",
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4
+   },
    {
     "phase": "anticipation",
     "action": "prop_transition",
@@ -413,53 +420,75 @@
  },
  {
   "action": "wait",
-  "frames": 4
+  "frames": 5
  },
  {
   "action": "say",
   "who": "eve",
   "text": "Wait. One chance in six it's wrong, and nobody tells you.",
   "side": "right",
-  "frames": 49,
+  "frames": 51,
   "sfx": "build/audio/s02.b04a.l01.wav",
   "sfx_trigger": "start"
  },
  {
-  "action": "wait",
-  "frames": 5
- },
- {
-  "action": "say",
-  "who": "adam",
-  "text": "I'll take it.",
-  "side": "left",
-  "frames": 13,
-  "sfx": "build/audio/s02.b04a.l02.wav",
-  "sfx_trigger": "start"
- },
- {
-  "_comment": "# CUE s02.b05 (3 steps): In row C he clicks Compute. C.1 appears. Memory 3/3. Coins spent 3."
+  "_comment": "# CUE s02.b04b (3 steps): I'll take it."
  },
  {
   "action": "release",
   "id": "eve_stops_adam"
  },
  {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam_wry",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s02.b04b.take_it",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "I'll take it.",
+    "side": "left",
+    "at": 8,
+    "frames": 14,
+    "sfx": "build/audio/s02.b04a.l02.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 8,
+    "beat": "eve_lets_go"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "shrug",
+    "frames": 8,
+    "at": 10
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s02.b05 (2 steps): In row C he clicks Compute. C.1 appears. Memory 3/3. Coins spent 3."
+ },
+ {
   "action": "parallel",
   "id": "s02.b05.compute",
-  "frames": 30,
+  "frames": 26,
   "do": [
    {
     "action": "sequence",
     "id": "eve_back",
     "at": 0,
     "do": [
-     {
-      "action": "morph",
-      "who": "eve",
-      "pose": "standing_side_left",
-      "frames": 5
-     },
      {
       "action": "walk_to",
       "who": "eve",
@@ -483,11 +512,11 @@
     "color": "#3c4350",
     "frames": 8,
     "beat": "click_compute",
-    "at": 14
+    "at": 10
    },
    {
     "action": "wait",
-    "at": 24,
+    "at": 20,
     "frames": 6,
     "beat": "c1_appears"
    }
@@ -502,14 +531,14 @@
  },
  {
   "action": "wait",
-  "frames": 4
+  "frames": 5
  },
  {
   "action": "say",
   "who": "adam",
   "text": "There. Where do I turn it in?",
   "side": "left",
-  "frames": 20,
+  "frames": 22,
   "sfx": "build/audio/s02.b05.l01.wav",
   "sfx_trigger": "start"
  },
@@ -538,14 +567,14 @@
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "eve",
   "text": "Bet you two coins it's wrong.",
   "side": "right",
-  "frames": 29,
+  "frames": 31,
   "sfx": "build/audio/s02.b06.l02.wav",
   "sfx_trigger": "start"
  },
@@ -632,43 +661,30 @@
   "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 6
+  "_comment": "# CUE s02.b07a (1 step): How'd you know?"
  },
  {
-  "action": "say",
-  "who": "adam",
-  "text": "How'd you know?",
-  "side": "left",
-  "frames": 12,
-  "sfx": "build/audio/s02.b07.l04.wav",
-  "sfx_trigger": "start"
- },
- {
-  "action": "wait",
-  "frames": 5
- },
- {
-  "action": "say",
-  "who": "eve",
-  "text": "Seed five. Same seed, same dice.",
-  "side": "right",
-  "frames": 36,
-  "sfx": "build/audio/s02.b07.l05.wav",
-  "sfx_trigger": "start"
- },
- {
-  "action": "wait",
-  "frames": 14
- },
- {
-  "action": "say",
-  "who": "adam",
-  "text": "You picked the seed!",
-  "side": "left",
-  "frames": 16,
-  "sfx": "build/audio/s02.b07.l01.wav",
-  "sfx_trigger": "start"
+  "action": "parallel",
+  "id": "s02.b07a.how",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "How'd you know?",
+    "side": "left",
+    "at": 6,
+    "frames": 14,
+    "sfx": "build/audio/s02.b07.l04.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "shrug",
+    "frames": 8,
+    "at": 6
+   }
+  ]
  },
  {
   "action": "wait",
@@ -677,11 +693,102 @@
  {
   "action": "say",
   "who": "eve",
-  "text": "Worth the two coins?",
+  "text": "Seed five. Same seed, same dice.",
   "side": "right",
-  "frames": 23,
-  "sfx": "build/audio/s02.b07.l02.wav",
+  "frames": 38,
+  "sfx": "build/audio/s02.b07.l05.wav",
   "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b07b (3 steps): You picked the seed!"
+ },
+ {
+  "action": "parallel",
+  "id": "s02.b07b.take",
+  "frames": 12,
+  "do": [
+   {
+    "action": "wait",
+    "at": 0,
+    "frames": 12,
+    "beat": "adam_works_it_out"
+   }
+  ]
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam_flat",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s02.b07b.accuse",
+  "do": [
+   {
+    "action": "constrain",
+    "id": "adam_accuses",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.3,
+     1.0
+    ],
+    "blend": 3,
+    "at": 0,
+    "beat": "adam_points_at_eve"
+   },
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "You picked the seed!",
+    "side": "left",
+    "at": 2,
+    "frames": 18,
+    "sfx": "build/audio/s02.b07.l01.wav",
+    "sfx_trigger": "start"
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s02.b07c (2 steps): Worth the two coins?"
+ },
+ {
+  "action": "release",
+  "id": "adam_accuses"
+ },
+ {
+  "action": "parallel",
+  "id": "s02.b07c.worth",
+  "do": [
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 0,
+    "beat": "adam_arm_drops"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "palms_up_left",
+    "frames": 5,
+    "at": 4
+   },
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "Worth the two coins?",
+    "side": "right",
+    "at": 8,
+    "frames": 24,
+    "sfx": "build/audio/s02.b07.l02.wav",
+    "sfx_trigger": "start"
+   }
+  ]
  },
  {
   "_comment": "# CUE s02.b08 (1 step): Adam clicks Forget on C. The counter stays at 5. A and B stay put."
@@ -692,14 +799,14 @@
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "adam",
   "text": "Keep A and B. Try again.",
   "side": "left",
-  "frames": 23,
+  "frames": 24,
   "sfx": "build/audio/s02.b08.l02.wav",
   "sfx_trigger": "start"
  },
@@ -715,14 +822,14 @@
  },
  {
   "action": "wait",
-  "frames": 4
+  "frames": 5
  },
  {
   "action": "say",
   "who": "adam",
   "text": "Now I can submit.",
   "side": "left",
-  "frames": 16,
+  "frames": 18,
   "sfx": "build/audio/s02.b09.l01a.wav",
   "sfx_trigger": "start"
  },
@@ -735,27 +842,27 @@
  },
  {
   "action": "wait",
-  "frames": 4
+  "frames": 5
  },
  {
   "action": "say",
   "who": "adam",
   "text": "Oh. It wants a copy in the library.",
   "side": "left",
-  "frames": 27,
+  "frames": 30,
   "sfx": "build/audio/s02.b10.l01.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "eve",
   "text": "The library's what you hand in.",
   "side": "right",
-  "frames": 30,
+  "frames": 32,
   "sfx": "build/audio/s02.b10.l02.wav",
   "sfx_trigger": "start"
  },
@@ -774,40 +881,40 @@
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "adam",
   "text": "Nine coins to find out two plus three is five.",
   "side": "left",
-  "frames": 39,
+  "frames": 42,
   "sfx": "build/audio/s02.b11.l01.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "eve",
   "text": "What did you get the first time?",
   "side": "right",
-  "frames": 28,
+  "frames": 29,
   "sfx": "build/audio/s02.b11.l02.wav",
   "sfx_trigger": "start"
  },
  {
   "action": "wait",
-  "frames": 5
+  "frames": 8
  },
  {
   "action": "say",
   "who": "adam",
   "text": "Six.",
   "side": "left",
-  "frames": 9,
+  "frames": 10,
   "sfx": "build/audio/s02.b11.l03.wav",
   "sfx_trigger": "start"
  },
@@ -820,14 +927,14 @@
  },
  {
   "action": "wait",
-  "frames": 4
+  "frames": 5
  },
  {
   "action": "say",
   "who": "adam",
   "text": "Friday.",
   "side": "left",
-  "frames": 10,
+  "frames": 12,
   "sfx": "build/audio/s02.b12.l01.wav",
   "sfx_trigger": "start"
  },
