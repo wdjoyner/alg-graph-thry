@@ -127,3 +127,50 @@ Claude (Anthropic), for David Joyner, who merged Draft 4 (pull request 78) and t
 - **Added:** `s02.b02.l06` to `s02.b02.l11`. The first two have the words of Draft 4's `s01.b05.l04` and `s01.b05.l05`, moved to this beat.
 - **Restored:** `s02.b06.l02`, with Draft 1's words exactly ("Bet you two coins it's wrong.").
 - **Dropped and never to be reused:** `s01.b05.l04`, `s01.b05.l05`, `s02.b02.l04`, `s02.b02.l05`, `s02.b06.l02a`, `s02.b08.l01a`.
+
+## Draft 6 (December 17, 2026)
+
+Claude (Anthropic), for David Joyner. Draft 6 revises Draft 5 (pull request 79) for ChatGPT's referee report,
+[`../referee/2026-12-17-chatgpt/`](../referee/2026-12-17-chatgpt/chatgpt_referee_report_animation-script_draft5.md).
+Adam's two games are unchanged, click for click.
+
+**Checked.** `python3 referee/2026-12-16-claude/check_script_claims.py`: 49 checks, all passing. `python3 referee/2026-12-17-claude/check_draft6_claims.py` replays Eve's new game and checks each thing the script says of it: 20 checks, all passing. 36 beats, 77 lines of dialogue, 545 spoken words (Draft 5: 33, 70, 509). `script.pdf` is rebuilt from Draft 6.
+
+**Not done.** Nobody has read Draft 6 but its writer. The running time has not been measured; the referee estimated 4:35 to 5:50 for Draft 5, and Draft 6 adds a third game.
+
+### The recorded dice (`M-14`)
+
+| Game | Seed | Dice, in the order rolled |
+|---|---|---|
+| Scene 3, Eve's game on the classic board | 2 | D.1: 6; E.1: 3 (wrong, at four slots); F.1: 2 |
+
+The dice are those of Adam's game. The die for E shows 3, which is right at three slots and wrong at four: Adam parked D and got 12, Eve leaves D in memory and gets 13.
+
+### Answers to the referee's points
+
+| Point | Draft 6 |
+|---|---|
+| 3.1. The apprentice's memory was full when Adam got six | Taken. Eve asks "What were your odds when you got six?" and Adam answers "One in six. Best on the board." Nobody says the memory was not crowded |
+| 3.2. There are more than four moves | Taken. The count is gone, and Eve says what each move does: load from the library, compute a new pebble, store it back, one coin each. "That's when the dice roll" stays, against the referee's suggestion, because the editor asked on December 17 that the rules say when the dice are rolled |
+| 3.3. "It doesn't look anything up" is too categorical | Taken. "Because it wasn't finding, it was writing." It says what this reply did, not what chatbots cannot do, and it still answers Adam's *why*, as the editor asked. Eve's "I don't know" stays |
+| 3.4 and 4. Show a wrong answer passing inspection | Taken, as Eve's game (new beats s03.b13 to s03.b15), 13 clicks on the same seed. She leaves D in memory, computes E at 50.0%, does not inspect it, and the inspector accepts F. She submits and the goal is not reached, for 11 coins. After the reveal: 3 x 4 = 13 and 5 + 13 = 18. "It checked your adding." / "Nobody checked my multiplying." It is Eve who plays it, not an editorial replay of Adam: it answers his "I meant you," and it is Eve's mistake and Adam's discovery (`C-1`) |
+| 3.4. Adam knows the inspector's limit before he has seen it | Taken. In s03.b08 he no longer states the rule. Asked why he checks E, he says "I got six once." The rule arrives with Eve's game |
+| 5.1. What a pebble is | Taken. "Pebbles. Each one hides a number." |
+| 5.2. The arrows | Taken. Eve traces them: "The arrows say what it needs: A and B, both in memory." |
+| 5.3. Three slots, then four | Taken in the picture, with no line: an insert on Memory 0/4 as the classic board opens |
+| 5.4. Certified | Taken in the picture, with no line: before Eve submits, the hint beside the button reads "Submit would use F.1 (step accepted)," against the "certified" of Adam's C.2 |
+| 6. The pause question | Taken: HOW WOULD YOU GET THE ODDS BACK DOWN? |
+| 7. Find is not the inspector | Taken, in one line and not four: "The newsletter's my library. And I'm the inspector." Eve's "Cheaper, too" stays |
+| 8. Production | The production note now says that every Inspect, Store and Submit plays at speed, that the memory slots and the coin counter stay in frame, and that the interface element a line is about is enlarged |
+
+### Smaller points
+
+- **s04.b01.** Adam adds "Like your thirteen" to Eve's "Crowding makes them likelier": Scene 4 now has one mistake at the best odds (his six) and one at the worst (her thirteen).
+- **The comparison table** (s03.b10, s03.b11) is unchanged and still shows Adam's game.
+- **Length.** The report asks that the rest not grow. Eve's game adds seven lines and about thirty spoken words; the other changes add seven words between them.
+
+### Line notes
+
+- **Added:** `s03.b11.l04`, `s03.b13.l02`, `s03.b13.l03`, `s03.b15.l01` to `s03.b15.l04`. New beats: `s03.b13`, `s03.b14`, `s03.b15`.
+- **Reworded:** `s01.b04.l03c`, `s02.b02.l09a`, `s02.b03.l01b`, `s02.b03.l03b`, `s03.b08.l02b`, `s04.b01.l02b`, `s04.b01.l03b`, `s04.b01.l04e`, `s04.b02.l00b`.
+- **Dropped and never to be reused:** the superseded notes `s01.b04.l03b`, `s02.b02.l09`, `s02.b03.l01a`, `s02.b03.l03a`, `s03.b08.l02a`, `s04.b01.l02a`, `s04.b01.l03a`, `s04.b01.l04b`, `s04.b02.l00`.
