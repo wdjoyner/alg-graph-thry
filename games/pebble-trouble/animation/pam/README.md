@@ -9,7 +9,7 @@ The game on the screen is not drawn here. The game footage is made separately ([
 - **Staged:** the twelve beats from `s02.b03` to `s02.b07c`.
 - **Placeholders:** the other 30 beats each hold the picture for a second, so that the four scenes compile, every line is voiced and the staged beats can be watched in place.
 - **Voices:** all 77 lines, with the series' voices (Adam `am_fenrir`, Eve `af_jessica`) at nine tenths of their speed, and wider gaps between lines (`performance.json`): 167 seconds of speech, where the first pass had 155.
-- **Designs:** Adam and Eve are the series' proposed designs, [`graph-theory-ai/animation/series/characters_pam.json`](../../../../graph-theory-ai/animation/series/characters_pam.json). Revision 2: a small collar under each head, and Eve in a dress that is narrow at the shoulder and wider at the hip. They wait for the editor's approval.
+- **Designs:** Adam and Eve are the series' proposed designs, [`graph-theory-ai/animation/series/characters_pam.json`](../../../../graph-theory-ai/animation/series/characters_pam.json). Revision 3: a small collar under each head; in profile, the ear on the side of the head and a fuller back to Eve's bob; Eve in a dress that is narrower at the shoulders and wider at the hips from the front and in profile. The last three use settings added to PAM on December 17 (pam pull request 80), so render with a PAM that has them. They wait for the editor's approval.
 
 ## What to look at
 
@@ -44,10 +44,8 @@ The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s0
 
 - **A line without a beat note still cannot be acted on.** Six lines have one now. Any other line that needs a gesture of its own needs a beat note in the script first.
 - **A bubble stays where it appeared.** Eve's "Wait." bubble opens over her while she is still standing and stays there when she stoops.
-- **Waiting on PAM** (the editor's notes, not for this pull request): in profile the ear is misplaced and Eve's bob should be a little larger at the back; shoulder and hip widths need a setting.
 - **Eve's speech bubbles sit on her hair**, and "Worth the two coins?" is close to the right edge (style guide `P-2`).
 - **Eve's stoop** for the hand stop is PAM's `bend_reach_r` pose: her knees splay, her dress hangs oddly, and for those few seconds she is in front of the screen. The script cuts to an insert there.
-- **Eve's shape** is PAM's `dress` as it comes: PAM has no key for a garment's shoulder or hip width, so this is the nearest ready-made shape. In profile it reads as a straight column; the taper shows from the front. A torso shaped to order would be a change to PAM's wardrobe.
 - **The slower speech is this film's only.** `performance.json` sets it; the series' `cast.json` and Episode 1 are unchanged.
 - **Adam's hand rests just short of the mouse** in some frames.
 - **The 30 fps render starts the staged beats 5 base frames earlier** than the 15 fps one (scene setup steps given in seconds round differently). Times from one beat to another are the same. `timing.json` is from the 15 fps render.

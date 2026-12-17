@@ -38,7 +38,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 FRONT_FACE = 1.2     # PAM draws a front-view head narrower than a profile;
                      # this keeps the head the same size when it turns
-DESIGN_KEYS = ("figure_type", "build", "gender", "torso_color", "outfit",
+DESIGN_KEYS = ("figure_type", "build", "gender", "torso_color", "outfit", "shape",
                "style", "expressions", "scale")
 
 
