@@ -2,20 +2,20 @@
 
 Adam and Eve at Adam's computer, for the film whose script is [`../script.fountain`](../script.fountain) (Draft 6). This folder is a PAM project. Nothing here writes to the script: `source/script.fountain` is a link to it, and every line and beat identifier here is the script's own. On the editor's decision of December 17, six lines of scene 2 were given a beat note in the script, so that a cue can act on them ([`../revision-log.md`](../revision-log.md)); no word or identifier changed.
 
-The game on the screen is not drawn here. The game footage is made separately ([`../board-pilot`](../board-pilot)); [`timing.json`](timing.json) and [`layout.json`](layout.json) are what it is matched to.
+The game on the screen is not drawn here. The game footage is made separately ([`../board-pilot`](../board-pilot)). The two are matched through [`../mouse-choreography.json`](../mouse-choreography.json), which this folder generates, and [`../board-footage-constraints.json`](../board-footage-constraints.json), which the footage's maker keeps; [`layout.json`](layout.json) says where the screen is in the frame.
 
-**Status, December 17, 2026: the third blocking pass, after the editor's notes** (smaller collars, slower speech, Eve's torso, acting on six lines, the letter A said as a letter, Eve speaking as she moves).
+**Status, December 17, 2026: the fourth pass on one short sequence.** The editor approved the designs and asked for this sequence to work well before the rest of scene 2 is animated: a chair that fits Adam, a more natural cadence, a mouse choreography shared with the game footage, and the speech-bubble and stooping problems.
 
 - **Staged:** the twelve beats from `s02.b03` to `s02.b07c`.
 - **Placeholders:** the other 30 beats each hold the picture for a second, so that the four scenes compile, every line is voiced and the staged beats can be watched in place.
-- **Voices:** all 77 lines, with the series' voices (Adam `am_fenrir`, Eve `af_jessica`) at nine tenths of their speed, and wider gaps between lines (`performance.json`): 167 seconds of speech, where the first pass had 155.
-- **Designs:** Adam and Eve are the series' proposed designs, [`graph-theory-ai/animation/series/characters_pam.json`](../../../../graph-theory-ai/animation/series/characters_pam.json). Revision 3: a small collar under each head; in profile, the ear on the side of the head and a fuller back to Eve's bob; Eve in a dress that is narrower at the shoulders and wider at the hips from the front and in profile. The last three use settings added to PAM on December 17 (pam pull request 80), so render with a PAM that has them. They wait for the editor's approval.
+- **Voices:** all 77 lines, with the series' voices (Adam `am_fenrir`, Eve `af_jessica`) at nine tenths of their speed. Each sentence of a line is spoken by itself and the sentences are joined with a quarter second between them; the gaps between lines are 7 frames after the same speaker and 11 after the other (`performance.json`). 190 seconds of speech, where the first pass had 155.
+- **Designs:** Adam and Eve are the series' designs, approved by the editor on December 17, 2026: [`graph-theory-ai/animation/series/characters_pam.json`](../../../../graph-theory-ai/animation/series/characters_pam.json). They use settings added to PAM that day (`side_ear`, `hair_back_scale`, `shape`, `bubble_lift`), so render with a PAM that has them.
 
 ## What to look at
 
 | File | What it is |
 |---|---|
-| [`review/Pebble-Trouble_s02-b03-b07_PAM-blocking.mp4`](review/Pebble-Trouble_s02-b03-b07_PAM-blocking.mp4) | The staged beats with their voices, 42 seconds, 1280 by 720 |
+| [`review/Pebble-Trouble_s02-b03-b07_PAM-blocking.mp4`](review/Pebble-Trouble_s02-b03-b07_PAM-blocking.mp4) | The staged beats with their voices, 53 seconds, 1280 by 720 |
 | [`review/s02-b03-b07_contact-sheet.png`](review/s02-b03-b07_contact-sheet.png) | Sixteen frames of that clip |
 | [`review/Adam-and-Eve_character-sheet.png`](review/Adam-and-Eve_character-sheet.png) | Adam and Eve from the front and both sides, and in every expression |
 
@@ -25,17 +25,17 @@ Adam sits at the left of the desk with his hand on the mouse. Eve stands at the 
 
 | Beat | What happens | Beats for the game footage |
 |---|---|---|
-| `s02.b03` | Adam's pointer hovers over the blue pebbles | `pointer_hovers` |
-| `s02.b03a` | "The goal is C..." Eve points at C as she starts, traces the arrows and ends on the row C; her arm stays up through the next two lines | `eve_points_goal_c`, `eve_traces_arrows`, `eve_points_row_c` |
-| `s02.b04` | Eve lowers her arm. Adam clicks A, then B. He lifts his free hand toward the library column for "they're still over there" | `click_load_a`, `click_load_b`, `copies_arrive` |
-| `s02.b04a` | Adam's free hand drops and his mouse hand slides toward Compute | `pointer_to_compute` |
-| `s02.b04c` | "Wait..." Eve says it as she steps in and brings her hand down on his. He starts. Her hand stays on his to the end of the line | `hand_stops_hand` |
-| `s02.b04b` | "I'll take it." Adam shrugs as he says it; Eve takes her hand away and straightens | `eve_lets_go` |
-| `s02.b05` | Eve steps back. Adam clicks Compute and is pleased with C.1 | `click_compute`, `c1_appears` |
+| `s02.b03` | Adam moves the pointer to the blue pebble A | `mouse.move.library_a` |
+| `s02.b03a` | "The goal is C..." Eve points at C as she starts, traces the arrows and ends on the row C; her arm stays up through the next two lines | |
+| `s02.b04` | Eve lowers her arm. Adam clicks A, moves to B and clicks it. He lifts his free hand toward the library column for "they're still over there" | `mouse.click.library_a`, `mouse.move.library_b`, `mouse.click.library_b`, `screen.copies_arrive` |
+| `s02.b04a` | Adam's free hand drops and his mouse hand starts toward Compute | `mouse.move.button_compute.partial` |
+| `s02.b04c` | "Wait..." The pointer is still moving when Eve steps in, bows over the desk and brings her hand down on his. The mouse stops halfway to Compute; he starts. She says "Wait" as her hand lands and keeps it there to the end of the line | `mouse.stop.begin` |
+| `s02.b04b` | "I'll take it." Adam shrugs as he says it; Eve takes her hand away and straightens | `mouse.stop.end` |
+| `s02.b05` | Eve steps back. Adam finishes the move to Compute, clicks, and is pleased with C.1 | `mouse.move.button_compute`, `mouse.click.button_compute`, `screen.c1_appears` |
 | `s02.b06` | Eve points at Inspect and keeps pointing through her bet | |
-| `s02.b07` | Adam clicks Inspect. On the rejection he starts, his hand comes off the mouse and he turns a fallen face to the audience; Eve folds her arms. Hold on Adam, who turns back to Eve | `click_inspect`, `rejected`, `hold_on_adam` |
+| `s02.b07` | Adam moves to Inspect and clicks. On the rejection he starts, his hand comes off the mouse and he turns a fallen face to the audience; Eve folds her arms. Hold on Adam, who turns back to Eve | `mouse.move.button_inspect`, `mouse.click.button_inspect`, `screen.rejected` |
 | `s02.b07a` | "How'd you know?" Adam shrugs as he asks | |
-| `s02.b07b` | Twelve frames while Adam works it out; then his arm comes up, pointing at Eve, on "You picked the seed!" | `adam_works_it_out`, `adam_points_at_eve` |
+| `s02.b07b` | Sixteen frames while Adam works it out; then his arm comes up, pointing at Eve, on "You picked the seed!" | |
 | `s02.b07c` | His arm drops. Eve unfolds her arms and opens her hands on "Worth the two coins?" | |
 
 The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s02.b07c` are on lines of dialogue. Their cues speak the line themselves, with a `say` step that names it, so the gesture and the words share frames and the recorded clip is still the one played.
@@ -43,13 +43,13 @@ The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s0
 ## Known problems
 
 - **A line without a beat note still cannot be acted on.** Six lines have one now. Any other line that needs a gesture of its own needs a beat note in the script first.
-- **A bubble stays where it appeared.** Eve's "Wait." bubble opens over her while she is still standing and stays there when she stoops.
-- **Eve's speech bubbles sit on her hair**, and "Worth the two coins?" is close to the right edge (style guide `P-2`).
-- **Eve's stoop** for the hand stop is PAM's `bend_reach_r` pose: her knees splay, her dress hangs oddly, and for those few seconds she is in front of the screen. The script cuts to an insert there.
+- **Eve covers the screen while she stops Adam's hand.** She bows from the waist with her legs straight (PAM's `bow` pose; the earlier `bend_reach_r` splayed her knees), and for about five seconds her head and shoulders are in front of the screen. The script cuts to an insert there.
+- **A bubble stays where it opened.** Eve's "Wait." bubble now opens when she has bowed, so it sits over her; a speaker who moved a long way during a line would still leave the bubble behind.
+- **The tails of Eve's bubbles touch the top of her hair.** The bubbles themselves are clear of it.
+- **Adam's mouse moves are small.** The mouse travels a third of a stage unit in all (the pointer crosses a screen with a few centimeters of hand). The moves are there and on time, but they read as a hand settling, not as a sweep.
+- **The cadence was set by measurement, not by ear.** Claude cannot listen to the clips. The pauses are the lengths `performance.json` gives; whether they sound natural is the editor's to say.
+- **The 30 fps render starts the staged beats a few base frames earlier** than the 15 fps one (scene setup steps given in seconds round differently). Times from one beat to another are the same. `timing.json` and the choreography are from the 15 fps render, and the choreography counts from the cue `s02.b03`, so it does not depend on this.
 - **The slower speech is this film's only.** `performance.json` sets it; the series' `cast.json` and Episode 1 are unchanged.
-- **Adam's hand rests just short of the mouse** in some frames.
-- **The 30 fps render starts the staged beats 5 base frames earlier** than the 15 fps one (scene setup steps given in seconds round differently). Times from one beat to another are the same. `timing.json` is from the 15 fps render.
-- The hands are stick-figure hands: the hand stop reads from the whole arm, not from fingers. No close shot is cut yet.
 
 ## Files
 
@@ -59,10 +59,12 @@ The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s0
 | `staging.json` | The room and where Adam and Eve start. Hand-written |
 | `pam_sidecar.json` | The cast and props. Written by `series/make_cast.py` from `staging.json` and the series' designs |
 | `cues/animation_cues.json` | The choreography, one cue for each beat of the script. Hand-written |
-| `performance.json` | The film's speaking speed, the gaps between lines, and respellings for the voice (the letter A). Hand-written |
+| `performance.json` | The film's speaking speed, the pause between sentences, the gaps between lines, and respellings for the voice (the letter A). Hand-written |
 | `audio_manifest.json`, `line_audio.json` | Written by `make_audio.py`: each line's voice, text, length and hash; and, for PAM, its clip, its length in frames and the pause before it |
 | `scene1.json` to `scene4.json` | Compiled by PAM's `fountain2pam.py --project`; never edited |
 | `timing.json` | Written by `make_timing.py` from a render of scene 2: the frame and second of each cue, line and named beat |
+| `../mouse-choreography.json` | Written by `make_timing.py` too: the mouse moves, clicks, hand stop and screen events of the staged beats. The file shared with the game footage |
+| `../board-footage-constraints.json` | Kept by the game footage's maker: the least and most time the footage needs between events. `make_timing.py` reports any it does not meet |
 | `layout.json` | Where the screen is in the frame |
 | `make_audio.py`, `make_timing.py`, `check_project.py` | The tools; each begins with how to run it |
 | `build/` | The voice clips. Not kept in the repository |
@@ -85,20 +87,28 @@ python3 fountain2pam.py --project $P --check            # are they up to date?
 PAM_MARKERS=1 PAM_SCRIPT=$P/scene2.json manim -ql -o scene2.mp4 pam_player.py PAMPlayer
 
 # from this folder again, with the markers file the render wrote beside scene2.mp4
-python make_timing.py /path/to/scene2.markers.json      # timing.json
+python make_timing.py /path/to/scene2.markers.json      # timing.json and ../mouse-choreography.json
 ```
 
-The staged beats run from `s02.b03` to the start of `s02.b08` in `timing.json` (27.7 to 69.5 seconds of scene 2 at 15 fps).
+The staged beats run from `s02.b03` to the start of `s02.b08` in `timing.json` (33.5 to 86.1 seconds of scene 2 at 15 fps).
 
 ## For the game footage
 
-1. Take the click and reveal times from `timing.json` (`beats`), not from `../board-pilot/timing.py`, whose times were provisional. Subtract the time of `s02.b03` to count from the start of the staged beats.
-2. The pointer should stop on `hand_stops_hand` and stay stopped until `click_compute`.
-3. The rejection should be readable by `rejected`; Adam reacts three frames later.
-4. Lay the footage on the rectangle in `layout.json`, under the figures, or cut to it full frame.
+The pointer in the game footage and Adam's hand are driven from one file, [`../mouse-choreography.json`](../mouse-choreography.json):
+
+- `moves`: each move's start and end, where it goes from and to, and whether it reaches its target. The move toward Compute is interrupted: it ends halfway (`fraction_of_path` 0.5) when Eve's hand lands.
+- `clicks`: each click's press and release, and the target the pointer is resting on.
+- `hand_stop`: the interval in which Eve's hand is on Adam's. The pointer stands still, short of Compute, for all of it.
+- `screen`: what the footage must show by when (the copies in Memory, C.1, the rejection), because a character reacts then.
+
+Times are seconds from the first frame of the cue `s02.b03`. The file is generated: the times follow the recorded dialogue, so they change when the voices or the cues do, and `make_timing.py` writes them again.
+
+If the footage cannot be made to those times, its maker adds a constraint to [`../board-footage-constraints.json`](../board-footage-constraints.json) (the least or most time between two events, and why). `make_timing.py` then fails until the cues are retimed to meet it. The two constraints in it now are placeholders of Claude's.
+
+Lay the footage on the rectangle in `layout.json`, under the figures, or cut to it full frame.
 
 ## Next
 
-1. The editor's review of the designs and of this blocking.
-2. Stage scene 1 (the newsletter, the mouse given to Eve) and the rest of scene 2.
-3. A close shot for the hand stop, if the wide shot does not carry it.
+1. The editor's review of this sequence.
+2. The game footage for it, made to `../mouse-choreography.json`, and a first composite.
+3. Then the rest of scene 2, and scene 1.

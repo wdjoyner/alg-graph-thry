@@ -2,7 +2,7 @@
  {
   "_comment": [
    "Written by graph-theory-ai/animation/series/make_cast.py from series/characters_pam.json and this project's staging.json; do not edit by hand.",
-   "Designs: proposed (characters_pam.json)."
+   "Designs: approved (characters_pam.json)."
   ]
  },
  {
@@ -86,7 +86,8 @@
      "head_color": "#c98f62",
      "head_stroke": "#2a2420",
      "bubble_color": "#2a2420",
-     "bubble_text_color": "#1f2428"
+     "bubble_text_color": "#1f2428",
+     "bubble_lift": 0.552
     },
     "expressions": {
      "adam_smile": {
@@ -152,7 +153,8 @@
      "head_color": "#e0b48c",
      "head_stroke": "#2a2420",
      "bubble_color": "#2a2420",
-     "bubble_text_color": "#1f2428"
+     "bubble_text_color": "#1f2428",
+     "bubble_lift": 0.552
     },
     "expressions": {
      "eve_smile": {
@@ -178,11 +180,20 @@
  {
   "action": "props",
   "items": {
+   "wall": {
+    "type": "backdrop",
+    "x": 0.0,
+    "y": -4.0,
+    "width": 14.2,
+    "height": 8.0,
+    "color": "#efe9dc",
+    "depth": -7
+   },
    "floor": {
     "type": "backdrop",
     "x": 0.0,
     "y": -3.3,
-    "width": 15.0,
+    "width": 14.2,
     "height": 1.4,
     "color": "#d8cdb8",
     "depth": -6
@@ -233,7 +244,10 @@
     "type": "chair",
     "x": -2.75,
     "y": -2.6,
-    "color": "#55606e"
+    "color": "#55606e",
+    "attrs": {
+     "scale": 2.0
+    }
    },
    "mouse": {
     "type": "rock",

@@ -46,7 +46,7 @@ def designs():
     return json.loads((HERE / "characters_pam.json").read_text(encoding="utf-8"))
 
 
-def style_of(design, ink):
+def style_of(design, ink, lift=0.0):
     """The PAM style of a figure: skin-colored joints, dark outlines, a
     dark speech bubble outline with dark text."""
     skin = design["skin"]
@@ -56,6 +56,7 @@ def style_of(design, ink):
         "node_color": skin, "node_stroke": ink,
         "head_color": skin, "head_stroke": ink,
         "bubble_color": ink, "bubble_text_color": "#1f2428",
+        "bubble_lift": round(lift, 3),
     }
 
 
@@ -63,7 +64,7 @@ def face_key(name, expression=None):
     return name if not expression else f"{name}_{expression}"
 
 
-def cast_entry(name, design, ink, scale, placement):
+def cast_entry(name, design, ink, scale, placement, bubble_lift=0.0):
     clash = sorted(k for k in placement if k in DESIGN_KEYS)
     if clash:
         raise SystemExit(f"staging.json: {name}: {', '.join(clash)} belong to "
@@ -71,7 +72,7 @@ def cast_entry(name, design, ink, scale, placement):
     k = round(scale * design["height"], 4)
     entry = dict(design["cast"])
     entry["scale"] = {"sy": k, "sx": k, "anchor": "lankle"}
-    entry["style"] = style_of(design, ink)
+    entry["style"] = style_of(design, ink, bubble_lift * scale)
     entry["expressions"] = {face_key(name, e): dict(v)
                             for e, v in design["expressions"].items()}
     entry.update(placement)
@@ -99,7 +100,8 @@ def sidecar(staging):
     for name, placement in staging.get("characters", {}).items():
         if name not in d["characters"]:
             raise SystemExit(f"staging.json: no design for {name!r}")
-        cast[name] = cast_entry(name, d["characters"][name], d["ink"], scale, placement)
+        cast[name] = cast_entry(name, d["characters"][name], d["ink"], scale, placement,
+                                d.get("bubble_lift", 0.0))
     out = [{"_comment": [
         "Written by graph-theory-ai/animation/series/make_cast.py from "
         "series/characters_pam.json and this project's staging.json; do not "
