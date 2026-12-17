@@ -519,12 +519,30 @@
     "sfx_trigger": "start"
    },
    {
-    "action": "morph",
-    "who": "eve",
-    "pose": "standing_side_left",
-    "frames": 6,
+    "action": "sequence",
+    "id": "eve_straightens",
     "at": 13,
-    "beat": "mouse.stop.end"
+    "beat": "mouse.stop.end",
+    "do": [
+     {
+      "action": "morph",
+      "who": "eve",
+      "pose": "bow_left",
+      "frames": 2
+     },
+     {
+      "action": "morph",
+      "who": "eve",
+      "pose": "offer_r_left",
+      "frames": 4
+     },
+     {
+      "action": "morph",
+      "who": "eve",
+      "pose": "standing_side_left",
+      "frames": 4
+     }
+    ]
    },
    {
     "action": "react",

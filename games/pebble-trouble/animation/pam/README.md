@@ -40,6 +40,13 @@ Adam sits at the left of the desk with his hand on the mouse. Eve stands at the 
 
 The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s02.b07c` are on lines of dialogue. Their cues speak the line themselves, with a `say` step that names it, so the gesture and the words share frames and the recorded clip is still the one played.
 
+## Fixed in the fifth pass
+
+Both were reported by ChatGPT against the fourth pass. No time in `timing.json` or `../mouse-choreography.json` changed, and the screenplay is as it was.
+
+- **Adam's hand left the mouse.** He sat with the mouse at the end of his reach, his arm already straight at rest, so the hand stayed behind as the mouse moved toward Compute and Inspect. His chair and he are 0.4 of a stage unit nearer the desk (`staging.json`). His elbow is bent at rest and still bent at Inspect, the farthest position, and the hand is on the mouse from the opening until he lets go at the rejection.
+- **Eve's arm came apart as she straightened.** This was a fault in PAM, not in the poses: a figure dressed in sleeves or a dress is drawn in layers, and Manim painted her far arm and her waist once for the whole step, where they had been, while her sleeves and dress moved on. It showed on any fast move in a timed block. The fix is in PAM (pull request "Layered figures: draw every part on every frame"), and **this project needs that PAM** to render without the fault. In the cue itself, her arm is first put back in the bow's pose (the hand stop leaves it where Adam's hand was), then she comes up with the hand held out, and it drops; the block is the same length.
+
 ## Known problems
 
 - **A line without a beat note still cannot be acted on.** Six lines have one now. Any other line that needs a gesture of its own needs a beat note in the script first.
