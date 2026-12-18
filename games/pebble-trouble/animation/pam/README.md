@@ -28,6 +28,12 @@ Adam sits at the left of the desk with his hand on the mouse. Eve stands at the 
 | `s02.b01` | Close on Coins spent: the page is up. The two of them look at the screen | `screen.page_ready` |
 | `s02.b02` | Eve chooses and Adam clicks. She points at the setup controls and keeps pointing; he sets the board, then Pebbles show, and puts the pointer in the Seed box | `mouse.move/click.setup_board`, `.setup_show`, `.setup_seed`, `screen.board_chosen`, `screen.show_chosen` |
 | `s02.b02a` | "Seed five. I've seen how these dice fall." He types the 5 on her first words. After the line he clicks New game; the board comes up, her arm drops, the pointer goes to rest | `key.5.setup_seed`, `screen.seed_is_5`, `mouse.move/click.setup_new_game`, `screen.board_appears`, `mouse.move.rest` |
+| `s02.b02b` | "What are the rules?" Adam shrugs the question at her | |
+| `s02.b02c` | "Get the right answer. Spend as few coins as you can." Eve points at the goal C, then at Coins spent | |
+| `s02.b02d` | "That's the goal. What can I do?" Her arm drops; he nods, then shrugs | |
+| `s02.b02e` | "Load a pebble from the library. Compute a new one… Store it back. One coin each. Forget is free." She points at the Library column, then the Compute, Store and Forget buttons of row C, each as she names it | |
+| `s02.b02f` | "Who checks my answer?" Her arm drops; he lifts his free hand toward the screen | |
+| `s02.b02g` | "The inspector. Two coins, and it never lies." His hand goes down; she points at the Inspect button and keeps her hand there | |
 | `s02.b03` | Adam moves the pointer to the blue pebble A | `mouse.move.library_a` |
 | `s02.b03a` | "The goal is C..." Eve points at C as she starts, traces the arrows and ends on the row C; her arm stays up through the next two lines | |
 | `s02.b04` | Eve lowers her arm. Adam clicks A, moves to B and clicks it. He lifts his free hand toward the library column for "they're still over there" | `mouse.click.library_a`, `mouse.move.library_b`, `mouse.click.library_b`, `screen.copies_arrive` |
@@ -43,6 +49,13 @@ Adam sits at the left of the desk with his hand on the mouse. Eve stands at the 
 
 The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s02.b07c` are on lines of dialogue. Their cues speak the line themselves, with a `say` step that names it, so the gesture and the words share frames and the recorded clip is still the one played.
 
+## Ninth pass: the rules are acted (December 18, 2026)
+
+The six lines of rules each have a beat note now (`s02.b02b` to `s02.b02g`; no word changed), and their cues act them: twenty-one beats are staged. Eve points at each thing as she names it, aimed at the real board (`board_points` in `layout.json`); Adam shrugs, nods and lifts a hand with his questions.
+
+- **No time changed.** The lines start when they did (the cues keep the pauses between speakers), so `../mouse-choreography.json` differs from the eighth pass by nothing but its generated frame notes, and the review clip is still 2,616 frames.
+- **Her pointing is by direction for the far things** (the goal, the Library column): she is too far to touch them. Her hand lands on Coins spent and on the buttons of row C.
+
 ## Eighth pass: the opening of scene 2 (December 18, 2026)
 
 `s02.b01`, `s02.b02` and the new `s02.b02a` are staged; fifteen beats are now.
@@ -51,7 +64,7 @@ The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s0
 - **The seed line has a beat note** (`s02.b02a`), so that Adam types the 5 as she says "Seed five" and New game waits for the end of her line. No word of the script changed.
 - **The choreography's origin moved** from `s02.b03` to `s02.b01`: every time in `../mouse-choreography.json` is larger by the opening's 34.6 seconds, and the file has new targets (`setup_board`, `setup_show`, `setup_seed`, `setup_new_game`), new screen events, and `keys` for what is typed.
 - **The review clip** is now `review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4`: 2,616 frames at 30 fps, starting 6 frames before the cue `s02.b01`.
-- **Not acted yet:** the six lines of rules (about 25 seconds, from "What are the rules?" to "it never lies") are spoken with both figures still. They have no beat notes, so nothing can move on a word. Adam's key tap is a small twitch of his free hand and hard to see.
+- Adam's key tap is a small twitch of his free hand and hard to see. (The rules, static in this pass, are acted in the ninth.)
 
 ## Seventh pass: Draft 8 (December 18, 2026)
 

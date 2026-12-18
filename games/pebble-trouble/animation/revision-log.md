@@ -240,3 +240,7 @@ The editor chose the line's wording ("nothing warns you": it is the game that st
 ### Later the same day: a beat note on the seed line
 
 `s02.b02.l12` ("Seed five. I've seen how these dice fall.") gained the beat note `s02.b02a`, as six lines did in Draft 6, so that its PAM cue can have Adam type the 5 while she says it and click New game after it. No word changed and no line or earlier beat identifier changed; the draft number stays 8. The script now has 43 beats.
+
+### Beat notes on the six lines of rules
+
+On the editor's word of December 18. `s02.b02.l06`, `l07`, `l08`, `l09a`, `l10` and `l11` gained the beat notes `s02.b02b` to `s02.b02g`, in that order, so that Eve can point at each thing as she names it and Adam can act his questions. No word changed and no line or earlier beat identifier changed; the draft number stays 8. The script now has 49 beats.
