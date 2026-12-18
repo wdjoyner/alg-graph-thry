@@ -295,3 +295,9 @@ The end of scene 2, on the editor's instruction. Dialogue changed, so the draft 
 - **Counts:** 78 lines (one dropped, one added) and 559 spoken words to Draft 8's 78 and 556; 62 beats to 63.
 - **Voice:** only `s02.b11.l04` was recorded; no other clip changed. Its direction is in `pam/performance.json`.
 - **Timing:** every cue, line and beat of scene 2 up to the end of "Six." is at the same frame.
+
+### Beat notes on the 32 lines of scene 3
+
+December 18, when scene 3 was staged. Every line of scene 3 gained a beat note, so that its cue can act on it: `s03.b01a` to `s03.b15d`, each beat's lines lettered in order (`s03.b01.l01a`, `l02` and `l03` have `s03.b01a`, `b` and `c`, and so on). No word changed and no line or earlier beat identifier changed; the draft number stays 9. The script now has 94 beats.
+
+Not changed, and waiting for the editor: the action paragraphs of `s03.b10` (Eve clicks Compare) and `s03.b13` (Eve takes the mouse). They are staged with Adam clicking to Eve's pointing, as scene 2's setup was.
