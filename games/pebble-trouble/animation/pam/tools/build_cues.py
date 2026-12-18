@@ -22,7 +22,9 @@ def face(who,expr=None,view=None):
     return make_cast.attach_face(d,who,0.85,view or ("rside" if who=="adam" else "lside"),expr)
 X={"setup_board":-1.80,"setup_show":-1.77,"setup_seed":-1.74,"setup_new_game":-1.70,"rest":-1.85,"library_a":-1.78,"library_b":-1.73,"stopped":-1.665,"button_compute":-1.60,"button_inspect":-1.52,
    # scene 1 (the chatbot's reply, the newsletter, the link to the game)
-   "newsletter":-1.76,"newsletter_placed":-1.64,"pebble_trouble_link":-1.60}
+   "newsletter":-1.76,"newsletter_placed":-1.64,"pebble_trouble_link":-1.60,
+   # the end of scene 2 (s02.b08 on): the other two buttons of row C, Submit, and the browser's two tabs
+   "button_store":-1.50,"button_forget":-1.47,"button_submit":-1.68,"tab_chatbot":-1.82,"tab_game":-1.78}
 def click(target,at):
     return {"action":"sound_cue","label":"click","x":X[target]+0.05,"y":-0.6,"font_size":18,"color":"#3c4350","frames":8,"at":at,"beat":"mouse.click."+target}
 def move(to,frames,at,partial=False,**kw):
@@ -303,6 +305,122 @@ def scene1():
    pose("eve","standing_side_left",6+L(l01b)+1)]},
   face("adam","wry")]}}
 staged.update(scene1())
+# ── the end of scene 2 (s02.b08 to s02.b12a) ─────────────────────────────
+# Adam's hand came off the mouse at the rejection (s02.b07); he takes it
+# again here and lets go for good after the last click.  Nothing before
+# s02.b08 is touched.
+BOARD={k:v["stage"] for k,v in json.load(open(HERE.parent/'layout.json'))["board_points"].items() if k!="_about"}
+def scene2_end():
+    l08,l09,l10,l10e,l11,l11e,l11s,l12="s02.b08.l02","s02.b09.l01a","s02.b10.l01","s02.b10.l02","s02.b11.l01","s02.b11.l02","s02.b11.l03","s02.b12.l01"
+    a=11; k=S(l08); o=S(l10)
+    return {
+ "s02.b08":{"scene":"scene2","note":"Eve's hands go down.  Adam takes the mouse again, moves to Forget in row C and clicks.  C.1 is gone; Coins spent stays at 5; A and B stay in Memory.  He nods.","steps":[
+  face("eve"),
+  {"action":"parallel","id":"s02.b08.forget","frames":36,"do":[
+   pose("eve","standing_side_left",0),
+   {"action":"constrain","id":"adam_on_mouse_again","type":"joint_to_prop","who":"adam","joint":"rwrist","prop":"mouse","point":"top","blend":6,"at":0,"beat":"adam_takes_mouse"},
+   move("button_forget",6,10),
+   click("button_forget",19),
+   beat("screen.c1_forgotten",25),
+   tic("adam","nod",28,4)]}]},
+ "s02.b08a":{"scene":"scene2","note":"'Keep A and B.  Try again.'  Adam lifts his free hand at the two pebbles still in Memory, and drops it on 'Try again'.  Eve nods.","steps":[
+  {"action":"parallel","id":"s02.b08a.keep","do":[
+   say("adam","Keep A and B. Try again.",l08,at=4),
+   hand("adam_keeps",[-1.5,0.35],4,beat="adam_points_memory"),
+   drop("adam_keeps",4+k[1]-1),
+   tic("adam","nod",4+k[1],4),
+   tic("eve","nod",4+k[1]+4,4)]}]},
+ "s02.b09":{"scene":"scene2","note":"Adam moves to Compute and clicks: C.2 is in Memory.  He moves to Inspect and clicks: the inspector ACCEPTS C.2, and Coins spent is 8.  They both smile and he nods.  Hold for the insert: the mark on C.2 reads certified.","steps":[
+  {"action":"parallel","id":"s02.b09.again","frames":48,"do":[
+   move("button_compute",6,2),
+   click("button_compute",11),
+   beat("screen.c2_appears",21),
+   move("button_inspect",7,26),
+   click("button_inspect",36),
+   beat("screen.accepted",46)]},
+  face("adam","smile"),
+  face("eve","smile"),
+  {"action":"parallel","id":"s02.b09.accepted","frames":24,"do":[
+   tic("adam","nod",0,4,beat="adam_pleased"),
+   tic("eve","nod",3,4),
+   beat("screen.insert_certified",6,18)]}]},
+ "s02.b09a":{"scene":"scene2","note":"'Now I can submit.'  Adam is already moving to the Submit button as he says it.","steps":[
+  {"action":"parallel","id":"s02.b09a.submit","do":[
+   say("adam","Now I can submit.",l09,at=3),
+   move("button_submit",7,8)]}]},
+ "s02.b10":{"scene":"scene2","note":"Adam clicks Submit.  Nothing: the button is disabled.  He clicks again.  Nothing.  Eve folds her arms and waits.  He reads the hint beside the button: Store a pebble of C first.  His smile goes.","steps":[
+  {"action":"parallel","id":"s02.b10.nothing","frames":22,"do":[
+   click("button_submit",2),
+   beat("screen.submit_disabled",8),
+   click("button_submit",13),
+   {"action":"cross_arms","who":"eve","view":"side","stay":True,"frames_reach":5,"frames_hold":2,"at":10}]},
+  face("adam","flat"),
+  face("eve","wry"),
+  {"action":"parallel","id":"s02.b10.hint","frames":26,"do":[
+   tic("adam","head_shake",0,8,beat="adam_puzzled"),
+   beat("adam_reads_hint",8,18)]}]},
+ "s02.b10a":{"scene":"scene2","note":"'Oh.  It wants a copy in the library.'  Adam nods on 'Oh' and lifts his free hand at the Library column.","steps":[
+  {"action":"parallel","id":"s02.b10a.oh","do":[
+   say("adam","Oh. It wants a copy in the library.",l10,at=3),
+   tic("adam","nod",3,4),
+   hand("adam_library",[-1.5,0.3],3+o[1]+2,beat="adam_points_library")]}]},
+ "s02.b10b":{"scene":"scene2","note":"'The library's what you hand in.'  Adam's hand goes down.  Eve unfolds her arms and points at the Library column as she says it.","steps":[
+  {"action":"release","id":"adam_library"},
+  {"action":"parallel","id":"s02.b10b.hand_in","do":[
+   tic("adam","nod",0,4),
+   point(BOARD["library_column"],5,L(l10e)+a-5-5,beat="eve_points_library"),
+   say("eve","The library's what you hand in.",l10e,at=a)]}]},
+ "s02.b11":{"scene":"scene2","note":"Eve's arm drops.  Adam moves to Store and clicks: a pebble of C is in the Library, and Coins spent is 9.  He moves to Submit and clicks: the banner, The goal is reached, for 9 coins.  His free hand goes up at the banner; Eve nods, smiling.  The panel The pebbles turned over opens, and four seconds are held for the editorial replay of the two attempts (2 + 3 = 6, then 2 + 3 = 5).","steps":[
+  {"action":"parallel","id":"s02.b11.store","frames":44,"do":[
+   pose("eve","standing_side_left",0),
+   move("button_store",6,2),
+   click("button_store",11),
+   beat("screen.c_stored",19),
+   move("button_submit",7,23),
+   click("button_submit",33),
+   beat("screen.goal_reached",41)]},
+  face("adam","smile"),
+  face("eve","smile"),
+  {"action":"parallel","id":"s02.b11.reached","frames":76,"do":[
+   hand("adam_cheers",[-1.3,1.25],0,3,beat="adam_arm_up"),
+   tic("eve","nod",3,4),
+   beat("screen.panel_opens",8),
+   drop("adam_cheers",14),
+   tic("adam","nod",15,4),
+   beat("screen.replay_begins",16,60)]}]},
+ "s02.b11a":{"scene":"scene2","note":"'Nine coins to find out two plus three is five.'  Adam, wry, shrugs it.","steps":[
+  face("adam","wry"),
+  {"action":"parallel","id":"s02.b11a.nine","do":[
+   say("adam","Nine coins to find out two plus three is five.",l11,at=4),
+   tic("adam","shrug",6,8,beat="adam_shrugs")]}]},
+ "s02.b11b":{"scene":"scene2","note":"'What did you get the first time?'  Eve opens her hands as she asks.","steps":[
+  {"action":"parallel","id":"s02.b11b.first_time","do":[
+   pose("eve","palms_up_left",a-3,beat="eve_asks"),
+   say("eve","What did you get the first time?",l11e,at=a)]}]},
+ "s02.b11c":{"scene":"scene2","note":"'Six.'  Adam's face falls as he says it.  Eve's hands go down.","steps":[
+  face("adam","flat"),
+  {"action":"parallel","id":"s02.b11c.six","do":[
+   say("adam","Six.",l11s,at=a),
+   pose("eve","standing_side_left",a+4)]}]},
+ "s02.b12":{"scene":"scene2","note":"A beat: Adam thinks.  He clicks over to the chatbot's tab: the reply, FRIDAY.  Hold on it.  He clicks back to the game.  Then his hand comes off the mouse and he turns a fallen face to the audience, as he did at the rejection; Eve folds her arms.","steps":[
+  {"action":"parallel","id":"s02.b12.tabs","frames":66,"do":[
+   beat("adam_thinks",0,10),
+   move("tab_chatbot",8,10),
+   click("tab_chatbot",20),
+   beat("screen.reply_friday",26,20),
+   move("tab_game",4,47),
+   click("tab_game",53),
+   beat("screen.game_back",59),
+   {"action":"cross_arms","who":"eve","view":"side","stay":True,"frames_reach":5,"frames_hold":2,"at":57}]},
+  {"action":"release","id":"adam_on_mouse_again"},
+  face("adam","dismay","front"),
+  face("eve","wry")]},
+ "s02.b12a":{"scene":"scene2","note":"'Friday.'  Adam, to the audience, shaking his head.","steps":[
+  {"action":"parallel","id":"s02.b12a.friday","do":[
+   tic("adam","nod",0,4),
+   say("adam","Friday.",l12,at=7),
+   tic("adam","head_shake",9,8,beat="adam_shakes_head")]}]}}
+staged.update(scene2_end())
 # Scene 1 opens with Eve behind Adam's chair, facing the screen (the room's
 # own start, staging.json, has her at the right end of the desk facing him).
 for st in base["scenes"]["scene1"]["before"]:
@@ -318,8 +436,8 @@ cues={k:cues[k] for k in order}
 # after rejection the mouse hand is free: scene 2's later beats still expect it; put it back in s02.b08 placeholder
 out={"cue_format":1,"_about":[
  "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 8).  scene1 to scene4 are the script's four scene headings.",
- "Staged so far: scene 1 (s01.b01 to s01.b05a, eleven beats) and s02.b01 to s02.b07c (twenty-one beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
- "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Nineteen lines have a beat note of their own (the six lines of scene 1: s01.b01a, s01.b01b, s01.b03a, s01.b04a, s01.b04b, s01.b05a; and s02.b02a to s02.b02g, s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c): their cues speak them with a say step that names the line, so the acting and the words share frames.",
+ "Staged so far: scene 1 (s01.b01 to s01.b05a, eleven beats) and s02.b01 to s02.b12a (thirty-four beats: all of scene 2).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
+ "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Nineteen lines have a beat note of their own (the six lines of scene 1: s01.b01a, s01.b01b, s01.b03a, s01.b04a, s01.b04b, s01.b05a; and s02.b02a to s02.b02g, s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c, and s02.b08a to s02.b12a): their cues speak them with a say step that names the line, so the acting and the words share frames.",
  "The game is not drawn here.  Step beats name what the game footage must match: mouse.move.<target> on a move of the mouse (.partial: it stops short), mouse.click.<target> on a click, mouse.stop.begin and mouse.stop.end round Adam's hesitation before Compute, mouse.down.<target> and mouse.up.<target> round a drag, mouse.scroll.<target> while the wheel rolls, key.<key>.<target> on a key typed into a target, and screen.<event> where the screen must show something (copies_arrive, c1_appears, rejected).  make_timing.py turns them into ../mouse-choreography.json (scene 2) and ../mouse-choreography-scene1.json, the files shared with the screen footage.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks, and every beat is on a step written directly in a block.",
  "Faces: attach_face steps written with series/make_cast.py's attach_face(), so the head size is the design's."],
  "scenes":base["scenes"],"cues":cues}
