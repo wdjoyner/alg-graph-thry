@@ -24,6 +24,11 @@ the design's keys (build, colors, outfit, style, expressions) cannot be
 overridden there, and this program says so if staging.json tries.  "props"
 is copied into the sidecar as it is.
 
+A project may name a reusable set of the series, "set": "adams-bedroom",
+which is sets/adams-bedroom.json here: its props come first, then the
+project's.  A project prop with a set prop's name replaces it, and one of
+{"type": null} drops it.  The set's "scale" must be the project's.
+
 The sidecar it writes holds a comment, the faces, the cast and the props.
 A project that keeps a continuity ledger in its sidecar should not use
 --project as it stands: the ledger is not carried over.
@@ -93,6 +98,26 @@ def attach_face(d, name, stage_scale, view="front", expression=None):
             "scale": round(k, 3)}
 
 
+def set_props(staging):
+    """The project's props, after those of the set it names, if any."""
+    props = {}
+    if staging.get("set"):
+        path = HERE / "sets" / f"{staging['set']}.json"
+        if not path.exists():
+            raise SystemExit(f"staging.json: no set {staging['set']!r} ({path})")
+        the_set = json.loads(path.read_text(encoding="utf-8"))
+        if the_set.get("scale") not in (None, staging["scale"]):
+            raise SystemExit(f"staging.json: the set {staging['set']!r} is drawn "
+                             f"for scale {the_set['scale']}, not {staging['scale']}")
+        props.update(the_set["props"])
+    for name, item in (staging.get("props") or {}).items():
+        if isinstance(item, dict) and "type" in item and item["type"] is None:
+            props.pop(name, None)
+        else:
+            props[name] = item
+    return props
+
+
 def sidecar(staging):
     d = designs()
     scale = staging["scale"]
@@ -109,8 +134,9 @@ def sidecar(staging):
         f"Designs: {d['status']} (characters_pam.json)."]},
         {"action": "faces", "characters": {n: f for n, f in faces(d).items() if n in cast}},
         {"action": "cast", "characters": cast}]
-    if staging.get("props"):
-        out.append({"action": "props", "items": staging["props"]})
+    props = set_props(staging)
+    if props:
+        out.append({"action": "props", "items": props})
     return out
 
 
