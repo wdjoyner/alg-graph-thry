@@ -24,7 +24,7 @@ What scene 1 added to the tools:
 - A face cannot change inside a timed block (`attach_face` takes no time): change it between blocks.
 - Two wrist constraints on one joint must not overlap: `drop` the first a frame before the second (see `typing`).
 - Scene 1 opens with Eve somewhere else than `staging.json` puts her: `tools/build_cues.py` changes that scene's opening steps (`fade_in` takes `x` and `pose`). A walk is a `walk_to` inside the line's block; `turn` does not turn an attached face, so call `face(...)` again after the block.
-- Two dressed figures at one depth interleave where they overlap (an arm of one over the other, the rest under). Give the one that crosses in front a positive `depth` on its `fade_in` (scene 1: Eve, 0.5). This and the bubble that follows a walker need PAM's pull request of December 18 merged.
+- Two dressed figures at one depth interleave where they overlap (an arm of one over the other, the rest under). Give the one that crosses in front a positive `depth` on its `fade_in` (scene 1: Eve, 0.5). This and the bubble that follows a walker need PAM's pull request 84 merged.
 - A long speech's bubble goes off the top of the frame: `bubble_scale` on its `say`.
 - The 30 fps render's marker frames are base frames too: a cue's second is its frame / 15, whatever the render's rate.
 
