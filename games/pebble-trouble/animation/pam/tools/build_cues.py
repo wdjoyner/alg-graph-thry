@@ -201,56 +201,60 @@ def drop(cid,at): return {"action":"release","id":cid,"at":at}
 def pose(who,name,at,frames=5,**kw): return dict({"action":"morph","who":who,"pose":name,"frames":frames,"at":at},**kw)
 def tic(who,fragment,at,frames,**kw): return dict({"action":"react","who":who,"fragment":fragment,"frames":frames,"at":at},**kw)
 def point(target,at,hold,**kw): return dict({"action":"point","who":"eve","target":target,"view":"side","stay":True,"frames_reach":5,"frames_hold":hold,"at":at},**kw)
+EVE_START=json.load(open(HERE.parent/'layout.json'))["scene1_eve"]["start_x"]   # behind Adam's chair
+EVE_END=2.5                    # the right end of the desk, where scene 2 finds her
+OVER_HIS_HEAD=[-0.47,3.6]     # the reply, aimed high: from behind Adam her arm goes over his head
 def scene1():
     l04,l05,l03,l03c,l04a,l01b="s01.b01.l04","s01.b01.l05","s01.b03.l03","s01.b04.l03c","s01.b04.l04a","s01.b05.l01b"
     a=11; b=S(l05); c=S(l03); e=S(l03c); f=S(l04a); g=S(l01b)
+    walk0=4+e[1]; walk1=4+L(l03c)-5          # she walks from her second sentence to the end of the line
     return {
- "s01.b01":{"scene":"scene1","note":"The chatbot's reply is up: CHESS CLUB MEETS FRIDAY.  Adam, at the mouse, is pleased with it.  Eve, at the right end of the desk, leans in toward the screen with her hands together, and reads.  (She stands where scene 2 finds her, and touches nobody.)","steps":[
+ "s01.b01":{"scene":"scene1","note":"The chatbot's reply is up: CHESS CLUB MEETS FRIDAY.  Adam, at the mouse, is pleased with it.  Eve stands behind his chair, leans in with her hands together, and reads over his shoulder.  She touches nobody.","steps":[
   face("adam","smile"),
   {"action":"parallel","id":"s01.b01.reads","frames":34,"do":[
    beat("screen.reply_up",0),
-   pose("eve","shoo_left",6,6,beat="eve_leans_in"),
-   {"action":"constrain","id":"eve_hand_r","type":"joint_to_point","who":"eve","joint":"rwrist","point":[1.75,-0.55],"blend":5,"at":6},
-   {"action":"constrain","id":"eve_hand_l","type":"joint_to_point","who":"eve","joint":"lwrist","point":[1.78,-0.6],"blend":5,"at":6},
+   pose("eve","shoo",6,6,beat="eve_leans_in"),
+   {"action":"constrain","id":"eve_hand_r","type":"joint_to_point","who":"eve","joint":"rwrist","point":[EVE_START+0.75,-0.55],"blend":5,"at":6},
+   {"action":"constrain","id":"eve_hand_l","type":"joint_to_point","who":"eve","joint":"lwrist","point":[EVE_START+0.72,-0.6],"blend":5,"at":6},
    tic("adam","nod",22,4,beat="adam_reads")]}]},
  "s01.b01a":{"scene":"scene1","note":"'Chess club's Friday.'  Adam lifts his free hand at the reply as he reads it out.","steps":[
   {"action":"parallel","id":"s01.b01a.friday","do":[
    say("adam","Chess club's Friday.",l04,at=3),
    hand("adam_shows",[-1.5,0.35],3,beat="adam_shows_reply")]}]},
- "s01.b01b":{"scene":"scene1","note":"'Thursday.  Hit Find.'  Adam's hand goes down.  Eve straightens and shakes her head on 'Thursday'; on 'Hit Find' she points down at his keys, and keeps pointing.  Then his smile goes.","steps":[
+ "s01.b01b":{"scene":"scene1","note":"'Thursday.  Hit Find.'  Adam's hand goes down.  Behind him Eve straightens and shakes her head on 'Thursday'; on 'Hit Find' she points past him at the screen, over his head, and keeps pointing.  Then his smile goes.","steps":[
   {"action":"release","id":"adam_shows"},
   {"action":"parallel","id":"s01.b01b.thursday","do":[
    tic("adam","nod",0,4),
    drop("eve_hand_r",a-2),drop("eve_hand_l",a-2),
-   pose("eve","standing_side_left",a-2,4),
-   say("eve","Thursday. Hit Find.",l05,at=a),
+   pose("eve","standing_side",a-2,4),
+   dict(say("eve","Thursday. Hit Find.",l05,at=a),side="left"),
    tic("eve","head_shake",a+3,8,beat="eve_shakes_head"),
-   point(KEYS,a+b[1]-2,3,beat="eve_points_keys")]},
+   point(OVER_HIS_HEAD,a+b[1]-2,3,beat="eve_points_screen")]},
   face("adam","flat")]},
- "s01.b02":{"scene":"scene1","note":"Eve's arm drops.  Adam takes hold of the school newsletter, drags it up beside the reply and lets go, then rolls through it: pages of it.  Eve watches, chin in hand.","steps":[
+ "s01.b02":{"scene":"scene1","note":"Eve's arm drops.  Adam takes hold of the school newsletter, drags it up beside the reply and lets go, then rolls through it: pages of it.  Eve watches over his shoulder, chin in hand.","steps":[
   {"action":"parallel","id":"s01.b02.newsletter","frames":50,"do":[
-   pose("eve","standing_side_left",0),
+   pose("eve","standing_side",0),
    move("newsletter",6,3),
    beat("mouse.down.newsletter",11),
    move("newsletter_placed",10,14),
    beat("mouse.up.newsletter_placed",26),
    beat("screen.newsletter_beside_reply",28),
-   pose("eve","chin_hand_left",30,beat="eve_watches"),
+   pose("eve","chin_hand",30,beat="eve_watches"),
    beat("mouse.scroll.newsletter",31,14),
    beat("screen.pages_scrolled",45)]}]},
- "s01.b03":{"scene":"scene1","note":"Adam tries Find: his free hand goes to the keys, Ctrl+F, 'chess', Enter.  One match: THURSDAY.  He starts, and his face falls; Eve folds her arms.  Hold for the insert: the newsletter's THURSDAY beside the reply's FRIDAY.","steps":[
+ "s01.b03":{"scene":"scene1","note":"Adam tries Find: his free hand goes to the keys, Ctrl+F, 'chess', Enter.  One match: THURSDAY.  He starts, and his face falls; behind him Eve folds her arms.  Hold for the insert: the newsletter's THURSDAY beside the reply's FRIDAY.","steps":[
   {"action":"parallel","id":"s01.b03.find","frames":36,"do":[
    *typing([("ctrl_f","newsletter",5),("c","find_box",13),("h","find_box",16),("e","find_box",19),("s","find_box",22),("s","find_box",25),("enter","find_box",30)],0),
    beat("screen.find_box_opens",8),
    beat("screen.one_match",34)]},
   {"action":"release","id":"adam_types_7"},
   face("adam","dismay"),
-  face("eve","wry"),
+  face("eve","wry","rside"),
   {"action":"parallel","id":"s01.b03.thursday","frames":30,"do":[
    tic("adam","startle",0,6,beat="adam_sees_thursday"),
    {"action":"cross_arms","who":"eve","view":"side","stay":True,"frames_reach":5,"frames_hold":2,"at":3},
    beat("screen.insert_thursday_friday",10,20)]}]},
- "s01.b03a":{"scene":"scene1","note":"'Why do these things hallucinate?  The computer's got tons of memory.  I gave it the whole newsletter.'  Adam shakes his head on the question, lifts his free hand at the computer on the second sentence and at the newsletter on the third.  Eve, arms folded, nods once.","steps":[
+ "s01.b03a":{"scene":"scene1","note":"'Why do these things hallucinate?  The computer's got tons of memory.  I gave it the whole newsletter.'  Adam shakes his head on the question, lifts his free hand at the computer on the second sentence and at the newsletter on the third.  Eve, arms folded behind him, nods once.","steps":[
   {"action":"parallel","id":"s01.b03a.why","do":[
    say("adam","Why do these things hallucinate? The computer's got tons of memory. I gave it the whole newsletter.",l03,at=5),
    tic("adam","head_shake",7,8,beat="adam_shakes_head"),
@@ -258,32 +262,30 @@ def scene1():
    drop("adam_computer",5+c[2]-1),
    hand("adam_newsletter",[-1.42,0.8],5+c[2],beat="adam_points_newsletter"),
    tic("eve","nod",5+c[2]+10,4)]}]},
- "s01.b04":{"scene":"scene1","note":"Adam's hand drops and he shrugs at Eve: over to her.  She unfolds her arms.  (He keeps the mouse, as in scene 2, where he clicks and she points: the editor's decision of December 18, 2026.)","steps":[
+ "s01.b04":{"scene":"scene1","note":"Adam's hand drops and he shrugs.  Behind him Eve unfolds her arms.  Adam keeps the mouse: nobody hands it over, in this scene or the next.","steps":[
   {"action":"release","id":"adam_newsletter"},
-  {"action":"parallel","id":"s01.b04.over_to_her","frames":18,"do":[
-   tic("adam","shrug",0,8,beat="adam_asks_her"),
-   pose("eve","standing_side_left",6)]},
+  {"action":"parallel","id":"s01.b04.shrug","frames":18,"do":[
+   tic("adam","shrug",0,8,beat="adam_shrugs"),
+   pose("eve","standing_side",6)]},
   face("adam","flat"),
-  face("eve","flat")]},
- "s01.b04a":{"scene":"scene1","note":"'Because it wasn't finding, it was writing.  A piece at a time, from what it can hold at once.  That's its context window.  The new ones hold a lot.'  Eve shakes her head on 'wasn't finding' and points at the reply on 'writing'; counts off on 'a piece at a time' and opens her hands on 'hold at once'; points at the screen for the context window; opens her hands again on 'hold a lot'.  Adam nods after the first sentence and the third.","steps":[
+  face("eve","flat","rside")]},
+ "s01.b04a":{"scene":"scene1","note":"'Because it wasn't finding, it was writing.  A piece at a time, from what it can hold at once.  That's its context window.  The new ones hold a lot.'  Behind Adam, Eve shakes her head on 'wasn't finding' and points past him at the reply on 'writing'.  From the second sentence she walks round the desk on the audience's side, in front of Adam and then of the screen, talking; she reaches the right end of the desk as the line ends and turns to face him.  Adam nods after the first sentence and the third.","steps":[
   {"action":"parallel","id":"s01.b04a.because","do":[
    dict(say("eve","Because it wasn't finding, it was writing. A piece at a time, from what it can hold at once. That's its context window. The new ones hold a lot.",l03c,at=4),bubble_scale=0.85),
    tic("eve","head_shake",4,8,beat="eve_shakes_head"),
-   point(SCREEN1["reply_friday"],4+19,e[1]-19-5-2,beat="eve_points_reply"),
+   point(OVER_HIS_HEAD,4+19,e[1]-19-5-2,beat="eve_points_reply"),
    tic("adam","nod",4+e[1]-6,4),
-   pose("eve","count_hand_left",4+e[1],beat="eve_a_piece_at_a_time"),
-   pose("eve","palms_up_left",4+e[1]+21,beat="eve_holds"),
-   point(SCREEN1["reply"],4+e[2],e[3]-e[2]-5-1,beat="eve_points_window"),
+   {"action":"walk_to","who":"eve","x":EVE_END,"frames":walk1-walk0,"at":walk0,"beat":"eve_walks_round"},
    tic("adam","nod",4+e[3]-7,4),
-   pose("eve","palms_up_left",4+e[3]+2,beat="eve_a_lot")]}]},
- "s01.b04b":{"scene":"scene1","note":"'But the whole thing fits.  How'd it get Friday?'  Eve's hands go down.  Adam lifts his free hand at the newsletter on 'the whole thing', drops it and shrugs the question.","steps":[
+   {"action":"turn","who":"eve","pose":"standing_side_left","frames":4,"at":walk1,"beat":"eve_arrives"}]},
+  face("eve","flat")]},
+ "s01.b04b":{"scene":"scene1","note":"'But the whole thing fits.  How'd it get Friday?'  Eve, at the right end of the desk now, faces him.  Adam lifts his free hand at the newsletter on 'the whole thing', drops it and shrugs the question.","steps":[
   {"action":"parallel","id":"s01.b04b.but","do":[
-   pose("eve","standing_side_left",0),
    say("adam","But the whole thing fits. How'd it get Friday?",l04a,at=a),
    hand("adam_whole",[-1.42,0.8],a,beat="adam_points_newsletter"),
    drop("adam_whole",a+f[1]-3),
    tic("adam","shrug",a+f[1],8,beat="adam_asks_how")]}]},
- "s01.b05":{"scene":"scene1","note":"Eve thinks, chin in hand; then points at the link to the game at the top of the screen.  Adam moves the pointer to it and clicks: a new tab, and the title PEBBLE TROUBLE fills the screen.","steps":[
+ "s01.b05":{"scene":"scene1","note":"Eve thinks, chin in hand; then points at the link to the game at the top of the screen: open that.  Adam moves the pointer to it and clicks: a new tab, and the title PEBBLE TROUBLE fills the screen.","steps":[
   {"action":"parallel","id":"s01.b05.tab","frames":48,"do":[
    pose("eve","chin_hand_left",0,beat="eve_thinks"),
    point(SCREEN1["pebble_trouble_link"],14,3,beat="eve_points_link"),
@@ -301,6 +303,11 @@ def scene1():
    pose("eve","standing_side_left",6+L(l01b)+1)]},
   face("adam","wry")]}}
 staged.update(scene1())
+# Scene 1 opens with Eve behind Adam's chair, facing the screen (the room's
+# own start, staging.json, has her at the right end of the desk facing him).
+for st in base["scenes"]["scene1"]["before"]:
+    if st.get("who")=="eve" and st.get("action")=="fade_in": st.update(x=EVE_START,pose="standing_side")
+    if st.get("who")=="eve" and st.get("action")=="attach_face": st["view"]="rside"
 cues=dict(base["cues"]); cues.update(staged)
 # keep script order
 order=json.load(open(HERE/'order.json'))

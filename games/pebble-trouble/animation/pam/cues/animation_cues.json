@@ -39,13 +39,15 @@
     {
      "action": "fade_in",
      "who": "eve",
-     "rt": 0.2
+     "rt": 0.2,
+     "x": -4.9,
+     "pose": "standing_side"
     },
     {
      "action": "attach_face",
      "who": "eve",
      "image": "eve",
-     "view": "lside",
+     "view": "rside",
      "scale": 1.9
     },
     {
@@ -344,7 +346,7 @@
  "cues": {
   "s01.b01": {
    "scene": "scene1",
-   "note": "The chatbot's reply is up: CHESS CLUB MEETS FRIDAY.  Adam, at the mouse, is pleased with it.  Eve, at the right end of the desk, leans in toward the screen with her hands together, and reads.  (She stands where scene 2 finds her, and touches nobody.)",
+   "note": "The chatbot's reply is up: CHESS CLUB MEETS FRIDAY.  Adam, at the mouse, is pleased with it.  Eve stands behind his chair, leans in with her hands together, and reads over his shoulder.  She touches nobody.",
    "steps": [
     {
      "action": "attach_face",
@@ -367,7 +369,7 @@
       {
        "action": "morph",
        "who": "eve",
-       "pose": "shoo_left",
+       "pose": "shoo",
        "frames": 6,
        "at": 6,
        "beat": "eve_leans_in"
@@ -379,7 +381,7 @@
        "who": "eve",
        "joint": "rwrist",
        "point": [
-        1.75,
+        -4.15,
         -0.55
        ],
        "blend": 5,
@@ -392,7 +394,7 @@
        "who": "eve",
        "joint": "lwrist",
        "point": [
-        1.78,
+        -4.180000000000001,
         -0.6
        ],
        "blend": 5,
@@ -446,7 +448,7 @@
   },
   "s01.b01b": {
    "scene": "scene1",
-   "note": "'Thursday.  Hit Find.'  Adam's hand goes down.  Eve straightens and shakes her head on 'Thursday'; on 'Hit Find' she points down at his keys, and keeps pointing.  Then his smile goes.",
+   "note": "'Thursday.  Hit Find.'  Adam's hand goes down.  Behind him Eve straightens and shakes her head on 'Thursday'; on 'Hit Find' she points past him at the screen, over his head, and keeps pointing.  Then his smile goes.",
    "steps": [
     {
      "action": "release",
@@ -476,7 +478,7 @@
       {
        "action": "morph",
        "who": "eve",
-       "pose": "standing_side_left",
+       "pose": "standing_side",
        "frames": 4,
        "at": 9
       },
@@ -485,7 +487,7 @@
        "who": "eve",
        "text": "Thursday. Hit Find.",
        "line": "s01.b01.l05",
-       "side": "right",
+       "side": "left",
        "at": 11
       },
       {
@@ -500,15 +502,15 @@
        "action": "point",
        "who": "eve",
        "target": [
-        -1.36,
-        -0.86
+        -0.47,
+        3.6
        ],
        "view": "side",
        "stay": true,
        "frames_reach": 5,
        "frames_hold": 3,
        "at": 32,
-       "beat": "eve_points_keys"
+       "beat": "eve_points_screen"
       }
      ]
     },
@@ -523,7 +525,7 @@
   },
   "s01.b02": {
    "scene": "scene1",
-   "note": "Eve's arm drops.  Adam takes hold of the school newsletter, drags it up beside the reply and lets go, then rolls through it: pages of it.  Eve watches, chin in hand.",
+   "note": "Eve's arm drops.  Adam takes hold of the school newsletter, drags it up beside the reply and lets go, then rolls through it: pages of it.  Eve watches over his shoulder, chin in hand.",
    "steps": [
     {
      "action": "parallel",
@@ -533,7 +535,7 @@
       {
        "action": "morph",
        "who": "eve",
-       "pose": "standing_side_left",
+       "pose": "standing_side",
        "frames": 5,
        "at": 0
       },
@@ -582,7 +584,7 @@
       {
        "action": "morph",
        "who": "eve",
-       "pose": "chin_hand_left",
+       "pose": "chin_hand",
        "frames": 5,
        "at": 30,
        "beat": "eve_watches"
@@ -605,7 +607,7 @@
   },
   "s01.b03": {
    "scene": "scene1",
-   "note": "Adam tries Find: his free hand goes to the keys, Ctrl+F, 'chess', Enter.  One match: THURSDAY.  He starts, and his face falls; Eve folds her arms.  Hold for the insert: the newsletter's THURSDAY beside the reply's FRIDAY.",
+   "note": "Adam tries Find: his free hand goes to the keys, Ctrl+F, 'chess', Enter.  One match: THURSDAY.  He starts, and his face falls; behind him Eve folds her arms.  Hold for the insert: the newsletter's THURSDAY beside the reply's FRIDAY.",
    "steps": [
     {
      "action": "parallel",
@@ -823,7 +825,7 @@
      "action": "attach_face",
      "who": "eve",
      "image": "eve_wry",
-     "view": "lside",
+     "view": "rside",
      "scale": 1.9
     },
     {
@@ -860,7 +862,7 @@
   },
   "s01.b03a": {
    "scene": "scene1",
-   "note": "'Why do these things hallucinate?  The computer's got tons of memory.  I gave it the whole newsletter.'  Adam shakes his head on the question, lifts his free hand at the computer on the second sentence and at the newsletter on the third.  Eve, arms folded, nods once.",
+   "note": "'Why do these things hallucinate?  The computer's got tons of memory.  I gave it the whole newsletter.'  Adam shakes his head on the question, lifts his free hand at the computer on the second sentence and at the newsletter on the third.  Eve, arms folded behind him, nods once.",
    "steps": [
     {
      "action": "parallel",
@@ -928,7 +930,7 @@
   },
   "s01.b04": {
    "scene": "scene1",
-   "note": "Adam's hand drops and he shrugs at Eve: over to her.  She unfolds her arms.  (He keeps the mouse, as in scene 2, where he clicks and she points: the editor's decision of December 18, 2026.)",
+   "note": "Adam's hand drops and he shrugs.  Behind him Eve unfolds her arms.  Adam keeps the mouse: nobody hands it over, in this scene or the next.",
    "steps": [
     {
      "action": "release",
@@ -936,7 +938,7 @@
     },
     {
      "action": "parallel",
-     "id": "s01.b04.over_to_her",
+     "id": "s01.b04.shrug",
      "frames": 18,
      "do": [
       {
@@ -945,12 +947,12 @@
        "fragment": "shrug",
        "frames": 8,
        "at": 0,
-       "beat": "adam_asks_her"
+       "beat": "adam_shrugs"
       },
       {
        "action": "morph",
        "who": "eve",
-       "pose": "standing_side_left",
+       "pose": "standing_side",
        "frames": 5,
        "at": 6
       }
@@ -967,14 +969,14 @@
      "action": "attach_face",
      "who": "eve",
      "image": "eve_flat",
-     "view": "lside",
+     "view": "rside",
      "scale": 1.9
     }
    ]
   },
   "s01.b04a": {
    "scene": "scene1",
-   "note": "'Because it wasn't finding, it was writing.  A piece at a time, from what it can hold at once.  That's its context window.  The new ones hold a lot.'  Eve shakes her head on 'wasn't finding' and points at the reply on 'writing'; counts off on 'a piece at a time' and opens her hands on 'hold at once'; points at the screen for the context window; opens her hands again on 'hold a lot'.  Adam nods after the first sentence and the third.",
+   "note": "'Because it wasn't finding, it was writing.  A piece at a time, from what it can hold at once.  That's its context window.  The new ones hold a lot.'  Behind Adam, Eve shakes her head on 'wasn't finding' and points past him at the reply on 'writing'.  From the second sentence she walks round the desk on the audience's side, in front of Adam and then of the screen, talking; she reaches the right end of the desk as the line ends and turns to face him.  Adam nods after the first sentence and the third.",
    "steps": [
     {
      "action": "parallel",
@@ -1002,7 +1004,7 @@
        "who": "eve",
        "target": [
         -0.47,
-        1.12
+        3.6
        ],
        "view": "side",
        "stay": true,
@@ -1019,34 +1021,12 @@
        "at": 39
       },
       {
-       "action": "morph",
+       "action": "walk_to",
        "who": "eve",
-       "pose": "count_hand_left",
-       "frames": 5,
+       "x": 2.5,
+       "frames": 96,
        "at": 45,
-       "beat": "eve_a_piece_at_a_time"
-      },
-      {
-       "action": "morph",
-       "who": "eve",
-       "pose": "palms_up_left",
-       "frames": 5,
-       "at": 66,
-       "beat": "eve_holds"
-      },
-      {
-       "action": "point",
-       "who": "eve",
-       "target": [
-        -0.47,
-        0.94
-       ],
-       "view": "side",
-       "stay": true,
-       "frames_reach": 5,
-       "frames_hold": 28,
-       "at": 88,
-       "beat": "eve_points_window"
+       "beat": "eve_walks_round"
       },
       {
        "action": "react",
@@ -1056,32 +1036,32 @@
        "at": 115
       },
       {
-       "action": "morph",
+       "action": "turn",
        "who": "eve",
-       "pose": "palms_up_left",
-       "frames": 5,
-       "at": 124,
-       "beat": "eve_a_lot"
+       "pose": "standing_side_left",
+       "frames": 4,
+       "at": 141,
+       "beat": "eve_arrives"
       }
      ]
+    },
+    {
+     "action": "attach_face",
+     "who": "eve",
+     "image": "eve_flat",
+     "view": "lside",
+     "scale": 1.9
     }
    ]
   },
   "s01.b04b": {
    "scene": "scene1",
-   "note": "'But the whole thing fits.  How'd it get Friday?'  Eve's hands go down.  Adam lifts his free hand at the newsletter on 'the whole thing', drops it and shrugs the question.",
+   "note": "'But the whole thing fits.  How'd it get Friday?'  Eve, at the right end of the desk now, faces him.  Adam lifts his free hand at the newsletter on 'the whole thing', drops it and shrugs the question.",
    "steps": [
     {
      "action": "parallel",
      "id": "s01.b04b.but",
      "do": [
-      {
-       "action": "morph",
-       "who": "eve",
-       "pose": "standing_side_left",
-       "frames": 5,
-       "at": 0
-      },
       {
        "action": "say",
        "who": "adam",
@@ -1123,7 +1103,7 @@
   },
   "s01.b05": {
    "scene": "scene1",
-   "note": "Eve thinks, chin in hand; then points at the link to the game at the top of the screen.  Adam moves the pointer to it and clicks: a new tab, and the title PEBBLE TROUBLE fills the screen.",
+   "note": "Eve thinks, chin in hand; then points at the link to the game at the top of the screen: open that.  Adam moves the pointer to it and clicks: a new tab, and the title PEBBLE TROUBLE fills the screen.",
    "steps": [
     {
      "action": "parallel",

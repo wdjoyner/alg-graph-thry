@@ -13,7 +13,7 @@ Written by Claude (Anthropic) on December 18, 2026, at the end of a long working
 
 ## Scene 1 (done December 18, later the same day, in a second session)
 
-Scene 1 is staged, all eleven beats; `README.md` has the table, the editor's three decisions (beat notes on its six lines; Adam keeps the mouse; Eve at the right end of the desk), the known problems and the findings about Kokoro. Its review clip is `review/Pebble-Trouble_s01_PAM-blocking.mp4` (1,293 frames at 30 fps) and its choreography `../mouse-choreography-scene1.json`. Scene 2's files did not change by a byte.
+Scene 1 is staged, all eleven beats; `README.md` has the table, the known problems and the findings about Kokoro. The editor's decisions: beat notes on its six lines; Adam keeps the mouse through both scenes; Eve starts behind Adam's chair, looking over his shoulder, and walks round the desk during `s01.b04a` to her scene 2 place (a restaging after pull request 90, with no time changed). Its review clip is `review/Pebble-Trouble_s01_PAM-blocking.mp4` (1,293 frames at 30 fps) and its choreography `../mouse-choreography-scene1.json`. Scene 2's files did not change by a byte.
 
 Waiting on the editor: his review of the clip; his ear on `review/voice-direction_stress-AB.wav` (stress marks, built and unused). (The script's action paragraphs for `s01.b01`, `s01.b04` and `s01.b05` were rewritten to what is staged, on his word.) Waiting on ChatGPT: the screen's contents for scene 1, and where its things are (`scene1_points` in `layout.json` are proposals).
 
@@ -23,6 +23,7 @@ What scene 1 added to the tools:
 - `make_audio.py` records where each sentence starts (`sentences` in the manifest) and reads `direction` from `performance.json`. In `tools/build_cues.py`, `S(line)` and `L(line)` give a line's sentence starts and length in frames: time the acting from them.
 - A face cannot change inside a timed block (`attach_face` takes no time): change it between blocks.
 - Two wrist constraints on one joint must not overlap: `drop` the first a frame before the second (see `typing`).
+- Scene 1 opens with Eve somewhere else than `staging.json` puts her: `tools/build_cues.py` changes that scene's opening steps (`fade_in` takes `x` and `pose`). A walk is a `walk_to` inside the line's block; `turn` does not turn an attached face, so call `face(...)` again after the block. A timed line's bubble does not follow a walker.
 - A long speech's bubble goes off the top of the frame: `bubble_scale` on its `say`.
 - The 30 fps render's marker frames are base frames too: a cue's second is its frame / 15, whatever the render's rate.
 
