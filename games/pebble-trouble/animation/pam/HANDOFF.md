@@ -4,12 +4,18 @@ Written by Claude (Anthropic) on December 18, 2026, at the end of a long working
 
 ## Where things stand
 
-- **Screenplay:** `../script.fountain`, Draft 9. 78 lines, 94 beats. `../revision-log.md` has every change and why. `../script.pdf` is still Draft 6's.
-- **Staged:** scene 1 (11 beats, see below) and all of scene 2, `s02.b01` to `s02.b11d`, 33 beats (the last 12 staged later on December 18, with Draft 9's ending; see README). Through `s02.b07c`: the setup, the seed line, the rules, the load, Adam's hesitation before Compute, the bet, the rejection. Everything else is a placeholder cue that holds for a second.
-- **Review clip:** `review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4`, 2,616 frames at 30 fps, starting 6 frames before the cue `s02.b01`. The monitor is blank on purpose.
-- **Board footage:** ChatGPT's, in `../board-pilot/`. Its Pass 5 footage was made for Draft 6 and matches nothing now. ChatGPT builds from `../mouse-choreography.json`.
-- **PAM:** `wdjoyner/pam` main, after pull request 83 (layered figures are redrawn every frame). This project needs that fix.
-- **Editor's approvals so far:** the character designs; Eve never touches Adam; the cadence of the voices pending review with synchronized footage.
+**December 18, 2026, evening: Draft 10 is in production.** Everything below this section describes earlier passes and is history.
+
+- **Screenplay:** `../script.fountain`, Draft 10. It has 87 lines and 105 beats. `../script.pdf` is rebuilt from it.
+- **Change log:** `../revision-log.md` has every change and why.
+- **Staged:** all four scenes, with every beat staged and no placeholders. Scene 4 is in `tools/scene4_cues.py`.
+- **The frame:** the film cuts between the room and the game filling the frame. The cut points are `CUTS` and `shot()` in `tools/build_cues.py`.
+- **Timing:** written for all four scenes from 480p15 renders: `timing*.json` here and the four `../mouse-choreography*.json` files.
+- **ChatGPT:** has been told the timing is ready, in `../TIMING-READY_Draft-10.md`.
+- **Voices:** Kokoro, temporary until the end of editing (the editor's call). Re-recording changes line lengths. After that, rebuild and re-render, then run `make_timing.py` for every scene.
+- **Room:** the series set `adams-bedroom` (`graph-theory-ai/animation/series/sets/`), with the chair under Adam. The set's props appear at once (`"rt": 0`), so each scene's origin cue is 2.07 s into its video.
+- **Waiting on the editor:** his review of the four 720p clips in `review/`.
+- **Waiting on ChatGPT:** footage cut to the new choreography, scene 4's screen included.
 
 ## Scene 1 (done December 18, later the same day, in a second session)
 

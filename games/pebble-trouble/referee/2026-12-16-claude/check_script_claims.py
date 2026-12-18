@@ -173,7 +173,9 @@ def spoken(text: str) -> dict:
         ids = re.findall(r"\[\[\s*line\s*:\s*([A-Za-z0-9_.]+)\s*\]\]", block)
         if len(rows) >= 2 and ids and rows[0] == rows[0].upper():
             said = re.sub(r"\[\[.*?\]\]", "", " ".join(rows[1:])).strip()
-            lines[ids[0]] = (rows[0].strip(), said)
+            # the speaker without an extension: (O.S.) since Draft 10, when a line
+            # is spoken over the game filling the frame
+            lines[ids[0]] = (re.sub(r"\s*\(.*?\)\s*$", "", rows[0].strip()), said)
     return lines
 
 

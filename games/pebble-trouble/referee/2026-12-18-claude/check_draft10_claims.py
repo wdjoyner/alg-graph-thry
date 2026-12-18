@@ -18,7 +18,9 @@ spec = importlib.util.spec_from_file_location(
 base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 check, play, web = base.check, base.play, base.web
-DRAFT = os.path.join(HERE, "..", "..", "animation", "script-draft10.fountain")
+# Draft 10 was adopted for production on December 18, 2026, as animation/script.fountain
+# (script-draft10.fountain was removed), with the inspector's price made an exchange.
+DRAFT = os.path.join(HERE, "..", "..", "animation", "script.fountain")
 
 EVE = ["load A", "load B", "compute D", "inspect D", "forget A", "load C", "compute E",
        "forget B", "forget C", "compute F", "inspect F", "store F", "submit"]
@@ -33,7 +35,8 @@ def main() -> int:
           trust[-1]["won"] is False)
     check("the odds of a wrong C were 1 in 6 (right five times in six)",
           f"{trust[1]['rate'] * 100:.1f}" == "16.7")
-    # s02.b05: "Six coins if he says yes. Nine if he says no."
+    # s02.b05.l05a: "Six if he says yes."  (Draft 10 for review: "Six coins if he says
+    # yes. Nine if he says no.")
     for seed in range(1, 200):
         g = play("apprentice", seed, ["load A", "load B", "compute C", "inspect C"])
         if "ACCEPTS" in g[-1]["message"]:
@@ -44,6 +47,12 @@ def main() -> int:
     no = play("apprentice", 5, base.APPRENTICE)
     check("seed 5, where he says no once: 9 coins, goal reached",
           "REJECTS" in no[3]["message"] and no[-1]["coins"] == 9 and no[-1]["won"] is True)
+    # s02.b05.l07: "Try again. Three more coins every time you compute and check."
+    moves = [m["move"] for m in no]
+    i_no, i_yes = moves.index("inspect C"), len(moves) - 1 - moves[::-1].index("inspect C")
+    check("after a no: forget C (free), compute C (1) and inspect C (2) cost 3 more coins (5 to 8)",
+          no[i_no]["coins"] == 5 and no[i_yes]["coins"] == 8 and "ACCEPTS" in no[i_yes]["message"]
+          and moves[i_no + 1:i_yes + 1] == ["forget C", "compute C", "inspect C"])
     # s03.b02.l00a: "Check D now. Later, A and B cost two coins to load again."
     late = play("classic", 2, ["load A", "load B", "compute D", "forget A", "forget B", "inspect D"])
     check("the classic board: with A and B forgotten, Inspect D is refused (illegal, no coins)",
@@ -83,7 +92,9 @@ def main() -> int:
               for m in ("store D", "load D", "inspect E")) == 4)
     text = open(DRAFT, encoding="utf-8").read()
     for words in ("Store it and submit. Four coins. Right five times in six.",
-                  "Six coins if he says yes. Nine if he says no.",
+                  "Six if he says yes.",
+                  "And if he says no?",
+                  "Try again. Three more coins every time you compute and check.",
                   "Better than four coins for a wrong answer.",
                   "Check D now. Later, A and B cost two coins to load again.",
                   "One coin to store it. One to bring it back.",
@@ -92,7 +103,7 @@ def main() -> int:
                   "No parking D this time. No checking E. Four coins cheaper.",
                   "Same die gave me twelve. I had a free slot.",
                   "Four coins cheaper. And wrong."):
-        check(f"Draft 10 says '{words}'", words in text)
+        check(f"the script says '{words}'", words in text)
     print(f"\n{base.PASSED} checks passed, {base.FAILED} failed.")
     return 1 if base.FAILED else 0
 

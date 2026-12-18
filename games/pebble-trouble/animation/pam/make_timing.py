@@ -53,6 +53,15 @@ def load(p):
     return json.loads(Path(p).read_text(encoding="utf-8"))
 
 
+def room_props():
+    """The room's props, as the sidecar has them (the series set
+    adams-bedroom, with staging.json's changes: series/make_cast.py)."""
+    for step in load(HERE / "pam_sidecar.json"):
+        if step.get("action") == "props":
+            return step["items"]
+    sys.exit("pam_sidecar.json has no props")
+
+
 def block_beats(step):
     """(length, [(beat, frame in block)]) of a timed parallel or a perform.
     The length is None for a block that gives none (it lasts as long as its
@@ -203,7 +212,20 @@ SCENES = {
                "constraints": "screen-footage-constraints-scene1.json"},
     "scene3": {"timing": "timing-scene3.json", "choreography": "mouse-choreography-scene3.json",
                "constraints": "board-footage-constraints-scene3.json"},
+    "scene4": {"timing": "timing-scene4.json", "choreography": "mouse-choreography-scene4.json",
+               "constraints": "screen-footage-constraints-scene4.json"},
 }
+# What fills the frame when each scene opens (Draft 10): the room, or the
+# game.  shot.<frame> beats change it (tools/build_cues.py, CUTS).
+FIRST_FRAME = {"scene1": "room", "scene2": "board", "scene3": "room", "scene4": "room"}
+SHOTS_ABOUT = (
+    "shots and frames (Draft 10): what fills the frame, and when it changes.  frame room: the room, with the screen laid "
+    "over the monitor.  frame board: the game fills the whole frame, and the lines over it are off screen (O.S.).  "
+    "push_in: from start to end the camera moves in on the monitor until the screen fills the frame; the screen's "
+    "footage, laid over the monitor, grows with it.  dissolve: the room dissolves to the game over the dissolve's "
+    "length, from start.  A cut takes no time.  frames lists the stretches of one frame from the start of the scene's "
+    "video to its end; the room stretches are the character animation's, the board stretches the footage's.  Over the "
+    "board, zoom in on the part a line is about (the script's note).")
 
 
 def choreography_3(timing, steps_of):
@@ -216,7 +238,7 @@ def choreography_3(timing, steps_of):
     targets, shown = scene3_cues.target_notes(), scene3_cues.SCREEN_NOTES
     fps = timing["fps"]
     origin = next(c["frame"] for c in timing["cues"] if c["id"] == "s03.b01")
-    rest_x = load(HERE / "staging.json")["props"]["mouse"]["x"]
+    rest_x = room_props()["mouse"]["x"]
 
     def t(frame):
         return round((frame - origin) / fps, 3)
@@ -283,7 +305,7 @@ def choreography_1(timing, steps_of):
     screen must show, from the step beats of its cues."""
     fps = timing["fps"]
     origin = next(c["frame"] for c in timing["cues"] if c["id"] == "s01.b01")
-    rest_x = load(HERE / "staging.json")["props"]["mouse"]["x"]
+    rest_x = room_props()["mouse"]["x"]
 
     def t(frame):
         return round((frame - origin) / fps, 3)
@@ -329,7 +351,7 @@ def choreography_1(timing, steps_of):
         elif name == "eve_walks_round":
             # Eve crosses in front of the screen on her way round the desk.
             # The walk eases in and out, so the times are padded by 6 frames.
-            lay, mon = load(HERE / "layout.json"), load(HERE / "staging.json")["props"]["screen"]
+            lay, mon = load(HERE / "layout.json"), room_props()["screen"]
             x0, x1, n = lay["scene1_eve"]["start_x"], step["x"], step["frames"]
             left, right = mon["x"] - mon["width"] / 2 - 0.6, mon["x"] + mon["width"] / 2 + 0.6
             f0 = frame + max(int(n * (left - x0) / (x1 - x0)) - 6, 0)
@@ -358,12 +380,109 @@ def choreography_1(timing, steps_of):
         "screen": screen, "screen_crossed": crossings, "lines": lines}
 
 
+def shot_list(timing, steps_of, origin, first):
+    """(shots, frames): each change of frame, and the stretches of one
+    frame from the start of the scene's video to its end."""
+    fps = timing["fps"]
+
+    def t(frame):
+        return round((frame - origin) / fps, 3)
+
+    shots, frames, cur, since = [], [], first, 0
+    for b in sorted(timing["beats"], key=lambda b: b["frame"]):
+        if not b["beat"].startswith("shot."):
+            continue
+        step, f = steps_of[(b["beat"], b["frame"])], b["frame"]
+        kind, how = b["beat"].split(".", 1)[1], step.get("transition", "cut")
+        n = step.get("frames", step.get("shot_frames", 0))
+        shots.append({"to": kind, "transition": how, "start": t(f), "end": t(f + n),
+                      "start_frame": f, "end_frame": f + n, "cue": b["cue"]})
+        if kind != cur:
+            frames.append({"frame": cur, "start": t(since), "end": t(f), "start_frame": since, "end_frame": f})
+            if n:
+                frames.append({"frame": how, "start": t(f), "end": t(f + n), "start_frame": f, "end_frame": f + n})
+            cur, since = kind, f + n
+    end = timing["frames"]
+    frames.append({"frame": cur, "start": t(since), "end": t(end), "start_frame": since, "end_frame": end})
+    return shots, frames
+
+
+def choreography_4(timing, steps_of):
+    """Scene 4's choreography: the chatbot's tab, the drag, Find, the
+    scroll, the reminder (Adam's keys and Eve's), the dissolve to the game
+    and the end card, from the step beats of its cues."""
+    sys.path.insert(0, str(HERE / "tools"))
+    import scene4_cues
+    fps = timing["fps"]
+    origin = next(c["frame"] for c in timing["cues"] if c["id"] == "s04.b01")
+
+    def t(frame):
+        return round((frame - origin) / fps, 3)
+
+    moves, clicks, keys, screen, drags, scrolls = [], [], [], [], [], []
+    at, held = "rest", None
+    for b in sorted(timing["beats"], key=lambda b: b["frame"]):
+        name, frame = b["beat"], b["frame"]
+        step = steps_of[(name, frame)]
+        kind = name.split(".")
+        if name.startswith("mouse.move."):
+            end = frame + step["frames"]
+            if kind[2] not in scene4_cues.TARGET_NOTES:
+                sys.exit(f"{b['cue']}: a move to {kind[2]}, which scene4_cues.TARGET_NOTES does not name")
+            moves.append({"from": at, "to": kind[2], "start": t(frame), "end": t(end),
+                          "start_frame": frame, "end_frame": end, "reaches_target": True,
+                          "fraction_of_path": 1.0, "button_held": held is not None})
+            at = kind[2]
+        elif name.startswith("mouse.click."):
+            if at != kind[2]:
+                sys.exit(f"{b['cue']}: a click on {kind[2]} while the pointer is at {at}")
+            clicks.append({"on": kind[2], "press": t(frame), "release": t(frame + CLICK_HOLD),
+                           "press_frame": frame, "release_frame": frame + CLICK_HOLD})
+        elif name.startswith("mouse.down."):
+            held = {"from": kind[2], "press": t(frame), "press_frame": frame}
+        elif name.startswith("mouse.up."):
+            held.update(to=kind[2], release=t(frame), release_frame=frame)
+            drags.append({k: held[k] for k in ("from", "to", "press", "release", "press_frame", "release_frame")})
+            held = None
+        elif name.startswith("mouse.scroll."):
+            end = frame + step["frames"]
+            scrolls.append({"on": kind[2], "lines": 1, "start": t(frame), "end": t(end),
+                            "start_frame": frame, "end_frame": end})
+        elif name.startswith("key."):
+            into, by = (kind[2][:-4], "eve") if kind[2].endswith("_eve") else (kind[2], "adam")
+            if into not in scene4_cues.FOCUS_NOTES:
+                sys.exit(f"{b['cue']}: a key typed into {into}, which scene4_cues.FOCUS_NOTES does not name")
+            keys.append({"key": kind[1], "into": into, "typed_by": by, "press": t(frame), "press_frame": frame})
+        elif name.startswith("screen."):
+            ev = name.split(".", 1)[1]
+            end = frame + step["frames"]
+            screen.append({"event": ev, "by": t(frame), "frame": frame,
+                           **({"until": t(end), "until_frame": end} if step["frames"] > 1 else {}),
+                           "what": scene4_cues.SCREEN_NOTES[ev]})
+    if held:
+        sys.exit("a drag in scene 4 never ends")
+    lines = [{"id": l["id"], "speaker": l["speaker"], "start": t(l["frame"]),
+              "end": t(l["frame"] + l["frames"])} for l in timing["lines"]]
+    return {"_about": [
+        "The screen choreography of scene 4 (s04.b01 to s04.b04), shared by the character animation and whoever makes the screen's contents.  Generated by pam/make_timing.py from the cue file and a render of scene 4; do not edit by hand.  To ask for a change, write screen-footage-constraints-scene4.json beside this file (the format of board-footage-constraints.json).",
+        "It has the form of mouse-choreography-scene1.json: moves, a drag, a scroll, clicks, keys and screen events, and each line's start and end.  Keys go to the thing that has the keyboard (focus); typed_by says whose hand: Adam types CHESS CLUB 4PM into the reminder, and Eve, leaning in, adds PICK UP ADAM.  space is the space bar.",
+        "Times are seconds from the first frame of the cue s04.b01 (origin).  The _frame values are PAM base frames (15 a second) from the first frame of scene 4's video.",
+        "screen lists what the screen must show by a given time, because a character reacts to it or speaks of it then; an event with until is held from by to until.  The pointer does nothing that is not listed: between events it stands still.",
+        "The scene is in the room until the hold on the reminder (s04.b03): there the film cuts to the screen full frame, the reminder dissolves to the game with a blank seed, Eve's last line is off screen, and the end card holds eight seconds to the end of the film."],
+        "format": 1, "fps": fps, "scene": timing["scene"],
+        "origin": {"cue": "s04.b01", "scene_frame": origin, "scene_seconds": round(origin / fps, 3)},
+        "length": t(timing["frames"]),
+        "targets": {k: v for k, v in scene4_cues.TARGET_NOTES.items() if k == "rest" or any(m["to"] == k for m in moves)},
+        "focus": scene4_cues.FOCUS_NOTES,
+        "moves": moves, "drags": drags, "scrolls": scrolls, "clicks": clicks, "keys": keys,
+        "screen": screen, "lines": lines}
+
+
 def choreography(timing, steps_of):
     """The mouse choreography of the staged beats, from their step beats."""
     fps = timing["fps"]
     origin = next(c["frame"] for c in timing["cues"] if c["id"] == ORIGIN)
-    staging = load(HERE / "staging.json")
-    rest_x = staging["props"]["mouse"]["x"]
+    rest_x = room_props()["mouse"]["x"]
 
     def t(frame):
         return round((frame - origin) / fps, 3)
@@ -429,7 +548,7 @@ def choreography(timing, steps_of):
     lines = [{"id": l["id"], "speaker": l["speaker"], "start": t(l["frame"]),
               "end": t(l["frame"] + l["frames"])} for l in timing["lines"]]
     return {"_about": [
-        "The mouse choreography of scene 2 (s02.b01 to s02.b11d: all of it since December 18, 2026; until then it ended at s02.b07c).  Every time up to beat_8_starts is what it was before the scene's end was staged.  Shared by the character animation and the game footage.  Generated by pam/make_timing.py from the cue file and a render of scene 2; do not edit by hand.  To ask for a change, edit board-footage-constraints.json beside this file.",
+        "The mouse choreography of scene 2 (s02.b01 to s02.b11d), for Draft 10.  Draft 10 adds lines over the board (s02.b05.l03 to l07, s02.b07.l06), so every time from s02.b05 on is later than in Draft 9's file.  Shared by the character animation and the game footage.  Generated by pam/make_timing.py from the cue file and a render of scene 2; do not edit by hand.  To ask for a change, edit board-footage-constraints.json beside this file.",
         "Adam's hand moves the mouse on these times in the character animation.  The pointer in the game footage should start and end each move, press and release each click, and stand still through Adam's hesitation (hand_stop), on the same times.",
         "Times are seconds from the first frame of the cue s02.b01 (origin; it was s02.b03 until the scene's opening was staged on December 18, 2026, so every time is larger than before by the length of the opening).  The _frame values are PAM base frames (15 a second) from the first frame of scene 2's video, for whoever reads the two renders side by side.",
         "A move goes from one target to another.  reaches_target false: the move is interrupted (Adam hesitates at Eve's warning; until Draft 8 her hand stopped his, and the key hand_stop keeps its name so that tools reading this file need no change); fraction_of_path says how far along the straight path from its start to its target the pointer is when it stops.",
@@ -437,7 +556,7 @@ def choreography(timing, steps_of):
         "keys lists what is typed, and into which target; the pointer is resting on that target.",
         "screen lists what the footage must show by a given time, because a character reacts to it then.",
         "The pointer does nothing that is not listed: between events it stands still.",
-        "length is the end of the scene.  beat_8_starts is where the choreography ended until the last five beats were staged (it was the length then).  Adam's hand is off the mouse from the rejection to beat_8_starts, and after Eve's last line; the pointer stands still then.  From the banner to the end of the scene the finished game stays on the screen (Draft 9: he no longer clicks over to the chatbot and back).",
+        "length is the end of the scene.  beat_8_starts is where the cue s02.b08 starts (Adam takes the mouse again, and the game fills the frame again).  Adam's hand is off the mouse from the rejection to beat_8_starts, and after Eve's last line; the pointer stands still then.  From the banner to the end of the scene the finished game stays on the screen (Draft 9: he no longer clicks over to the chatbot and back).",
         "lines gives each spoken line's start and end, for the cuts.",
         "In board-footage-constraints.json, the second move to a target, click on it or key into it is named TARGET#2, the third TARGET#3 (click:button_submit#2.press); the first keeps the plain name, so the constraints already written still mean what they meant."],
         "format": 1, "fps": fps, "scene": timing["scene"],
@@ -506,7 +625,13 @@ def main():
     files = SCENES.get(timing["scene"])
     if files is None:
         sys.exit(f"{timing['scene']}: no choreography is written for this scene yet (SCENES)")
-    ch = {"scene1": choreography_1, "scene2": choreography, "scene3": choreography_3}[timing["scene"]](timing, steps_of)
+    ch = {"scene1": choreography_1, "scene2": choreography, "scene3": choreography_3,
+          "scene4": choreography_4}[timing["scene"]](timing, steps_of)
+    shots, frames = shot_list(timing, steps_of, ch["origin"]["scene_frame"], FIRST_FRAME[timing["scene"]])
+    ch["_about"].append(SHOTS_ABOUT)
+    ch.update(first_frame=FIRST_FRAME[timing["scene"]], shots=shots, frames=frames)
+    shots0, frames0 = shot_list(timing, steps_of, 0, FIRST_FRAME[timing["scene"]])   # seconds of the video
+    timing.update(first_frame=FIRST_FRAME[timing["scene"]], shots=shots0, frames_shown=frames0)
     outputs = [(HERE / files["timing"], timing), (HERE.parent / files["choreography"], ch)]
     texts = [(p, json.dumps(o, indent=1, ensure_ascii=False) + "\n") for p, o in outputs]
     bad = unmet(ch, files["constraints"])

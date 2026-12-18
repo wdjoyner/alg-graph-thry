@@ -8,18 +8,19 @@
   "screen lists what the footage must show by a given time, because a character reacts to it or speaks of it then.  An event with until is one of the script's inserts, freezes or holds: the room is held from by to until for it.",
   "lines gives each spoken line's start and end, for the cuts.  The pointer does nothing that is not listed: between events it stands still.",
   "In a constraints file, the second move to a target, click on it or key into it is TARGET#2 (click:a_load#2.press is Eve's game), as are screen events that happen twice (screen:board_appears is Adam's game; the constraint names only the last one that carries a name, so name Eve's by its click).",
-  "Where Eve's arm is aimed on the screen is in pam/layout.json (scene3_points): proposed places, to be corrected there when the footage of the classic board exists."
+  "Where Eve's arm is aimed on the screen is in pam/layout.json (scene3_points): proposed places, to be corrected there when the footage of the classic board exists.",
+  "shots and frames (Draft 10): what fills the frame, and when it changes.  frame room: the room, with the screen laid over the monitor.  frame board: the game fills the whole frame, and the lines over it are off screen (O.S.).  push_in: from start to end the camera moves in on the monitor until the screen fills the frame; the screen's footage, laid over the monitor, grows with it.  dissolve: the room dissolves to the game over the dissolve's length, from start.  A cut takes no time.  frames lists the stretches of one frame from the start of the scene's video to its end; the room stretches are the character animation's, the board stretches the footage's.  Over the board, zoom in on the part a line is about (the script's note)."
  ],
  "format": 1,
  "fps": 15.0,
  "scene": "scene3",
  "origin": {
   "cue": "s03.b01",
-  "scene_frame": 103,
-  "scene_seconds": 6.867
+  "scene_frame": 31,
+  "scene_seconds": 2.067
  },
- "length": 192.2,
- "eves_game_starts": 146.6,
+ "length": 208.133,
+ "eves_game_starts": 148.533,
  "targets": {
   "rest": "Where the pointer waits: clear of every control.",
   "setup_board": "The Board menu of the setup controls.  The click on it chooses The classic board (Section 2).",
@@ -52,8 +53,8 @@
    "to": "setup_board",
    "start": 0.8,
    "end": 1.2,
-   "start_frame": 115,
-   "end_frame": 121,
+   "start_frame": 43,
+   "end_frame": 49,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
@@ -62,8 +63,8 @@
    "to": "setup_show",
    "start": 2.267,
    "end": 2.667,
-   "start_frame": 137,
-   "end_frame": 143,
+   "start_frame": 65,
+   "end_frame": 71,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
@@ -72,8 +73,8 @@
    "to": "setup_seed",
    "start": 3.733,
    "end": 4.133,
-   "start_frame": 159,
-   "end_frame": 165,
+   "start_frame": 87,
+   "end_frame": 93,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
@@ -82,8 +83,8 @@
    "to": "setup_new_game",
    "start": 5.2,
    "end": 5.6,
-   "start_frame": 181,
-   "end_frame": 187,
+   "start_frame": 109,
+   "end_frame": 115,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
@@ -92,8 +93,8 @@
    "to": "a_load",
    "start": 22.867,
    "end": 23.267,
-   "start_frame": 446,
-   "end_frame": 452,
+   "start_frame": 374,
+   "end_frame": 380,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
@@ -102,8 +103,8 @@
    "to": "b_load",
    "start": 24.333,
    "end": 24.733,
-   "start_frame": 468,
-   "end_frame": 474,
+   "start_frame": 396,
+   "end_frame": 402,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
@@ -112,8 +113,8 @@
    "to": "d_compute",
    "start": 25.8,
    "end": 26.2,
-   "start_frame": 490,
-   "end_frame": 496,
+   "start_frame": 418,
+   "end_frame": 424,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
@@ -122,318 +123,318 @@
    "to": "a_forget",
    "start": 27.267,
    "end": 27.533,
-   "start_frame": 512,
-   "end_frame": 516,
+   "start_frame": 440,
+   "end_frame": 444,
    "reaches_target": false,
    "fraction_of_path": 0.31
   },
   {
    "from": "short of a_forget",
    "to": "d_inspect",
-   "start": 32.267,
-   "end": 32.667,
-   "start_frame": 587,
-   "end_frame": 593,
+   "start": 32.667,
+   "end": 33.067,
+   "start_frame": 521,
+   "end_frame": 527,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "d_inspect",
    "to": "b_forget",
-   "start": 33.733,
-   "end": 34.0,
-   "start_frame": 609,
-   "end_frame": 613,
+   "start": 34.133,
+   "end": 34.4,
+   "start_frame": 543,
+   "end_frame": 547,
    "reaches_target": false,
    "fraction_of_path": 0.25
   },
   {
    "from": "short of b_forget",
    "to": "a_forget",
-   "start": 39.333,
-   "end": 39.733,
-   "start_frame": 693,
-   "end_frame": 699,
+   "start": 39.733,
+   "end": 40.133,
+   "start_frame": 627,
+   "end_frame": 633,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "a_forget",
    "to": "c_load",
-   "start": 40.8,
-   "end": 41.2,
-   "start_frame": 715,
-   "end_frame": 721,
+   "start": 41.2,
+   "end": 41.6,
+   "start_frame": 649,
+   "end_frame": 655,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "c_load",
    "to": "d_library_cell",
-   "start": 66.467,
-   "end": 67.4,
-   "start_frame": 1100,
-   "end_frame": 1114,
+   "start": 66.867,
+   "end": 67.8,
+   "start_frame": 1034,
+   "end_frame": 1048,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "d_library_cell",
    "to": "d_store",
-   "start": 73.2,
-   "end": 73.6,
-   "start_frame": 1201,
-   "end_frame": 1207,
+   "start": 80.667,
+   "end": 81.067,
+   "start_frame": 1241,
+   "end_frame": 1247,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "d_store",
    "to": "d_forget",
-   "start": 83.867,
-   "end": 84.267,
-   "start_frame": 1361,
-   "end_frame": 1367,
+   "start": 91.333,
+   "end": 91.733,
+   "start_frame": 1401,
+   "end_frame": 1407,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "d_forget",
    "to": "e_compute",
-   "start": 95.867,
-   "end": 96.267,
-   "start_frame": 1541,
-   "end_frame": 1547,
+   "start": 97.6,
+   "end": 98.0,
+   "start_frame": 1495,
+   "end_frame": 1501,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "e_compute",
    "to": "e_inspect",
-   "start": 97.333,
-   "end": 97.733,
-   "start_frame": 1563,
-   "end_frame": 1569,
+   "start": 99.067,
+   "end": 99.467,
+   "start_frame": 1517,
+   "end_frame": 1523,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "e_inspect",
    "to": "b_forget",
-   "start": 105.533,
-   "end": 105.933,
-   "start_frame": 1686,
-   "end_frame": 1692,
+   "start": 107.467,
+   "end": 107.867,
+   "start_frame": 1643,
+   "end_frame": 1649,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "b_forget",
    "to": "c_forget",
-   "start": 107.0,
-   "end": 107.4,
-   "start_frame": 1708,
-   "end_frame": 1714,
+   "start": 108.933,
+   "end": 109.333,
+   "start_frame": 1665,
+   "end_frame": 1671,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "c_forget",
    "to": "d1_load",
-   "start": 108.467,
-   "end": 108.867,
-   "start_frame": 1730,
-   "end_frame": 1736,
+   "start": 110.4,
+   "end": 110.8,
+   "start_frame": 1687,
+   "end_frame": 1693,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "d1_load",
    "to": "f_compute",
-   "start": 111.4,
-   "end": 111.8,
-   "start_frame": 1774,
-   "end_frame": 1780,
+   "start": 113.333,
+   "end": 113.733,
+   "start_frame": 1731,
+   "end_frame": 1737,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "f_compute",
    "to": "f_inspect",
-   "start": 112.867,
-   "end": 113.267,
-   "start_frame": 1796,
-   "end_frame": 1802,
+   "start": 114.8,
+   "end": 115.2,
+   "start_frame": 1753,
+   "end_frame": 1759,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "f_inspect",
    "to": "f_store",
-   "start": 114.333,
-   "end": 114.733,
-   "start_frame": 1818,
-   "end_frame": 1824,
+   "start": 116.267,
+   "end": 116.667,
+   "start_frame": 1775,
+   "end_frame": 1781,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "f_store",
    "to": "button_submit",
-   "start": 115.8,
-   "end": 116.2,
-   "start_frame": 1840,
-   "end_frame": 1846,
+   "start": 117.733,
+   "end": 118.133,
+   "start_frame": 1797,
+   "end_frame": 1803,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "button_submit",
    "to": "button_compare",
-   "start": 126.6,
-   "end": 127.0,
-   "start_frame": 2002,
-   "end_frame": 2008,
+   "start": 128.533,
+   "end": 128.933,
+   "start_frame": 1959,
+   "end_frame": 1965,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "button_compare",
    "to": "setup_new_game",
-   "start": 147.0,
-   "end": 147.4,
-   "start_frame": 2308,
-   "end_frame": 2314,
+   "start": 148.933,
+   "end": 149.333,
+   "start_frame": 2265,
+   "end_frame": 2271,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "setup_new_game",
    "to": "a_load",
-   "start": 148.2,
-   "end": 148.6,
-   "start_frame": 2326,
-   "end_frame": 2332,
+   "start": 157.0,
+   "end": 157.4,
+   "start_frame": 2386,
+   "end_frame": 2392,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "a_load",
    "to": "b_load",
-   "start": 149.4,
-   "end": 149.8,
-   "start_frame": 2344,
-   "end_frame": 2350,
+   "start": 158.2,
+   "end": 158.6,
+   "start_frame": 2404,
+   "end_frame": 2410,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "b_load",
    "to": "d_compute",
-   "start": 150.6,
-   "end": 151.0,
-   "start_frame": 2362,
-   "end_frame": 2368,
+   "start": 159.4,
+   "end": 159.8,
+   "start_frame": 2422,
+   "end_frame": 2428,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "d_compute",
    "to": "d_inspect",
-   "start": 151.8,
-   "end": 152.2,
-   "start_frame": 2380,
-   "end_frame": 2386,
+   "start": 160.6,
+   "end": 161.0,
+   "start_frame": 2440,
+   "end_frame": 2446,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "d_inspect",
    "to": "a_forget",
-   "start": 153.0,
-   "end": 153.4,
-   "start_frame": 2398,
-   "end_frame": 2404,
+   "start": 161.8,
+   "end": 162.2,
+   "start_frame": 2458,
+   "end_frame": 2464,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "a_forget",
    "to": "c_load",
-   "start": 154.2,
-   "end": 154.6,
-   "start_frame": 2416,
-   "end_frame": 2422,
+   "start": 163.0,
+   "end": 163.4,
+   "start_frame": 2476,
+   "end_frame": 2482,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "c_load",
    "to": "e_compute",
-   "start": 162.0,
-   "end": 162.4,
-   "start_frame": 2533,
-   "end_frame": 2539,
+   "start": 170.8,
+   "end": 171.2,
+   "start_frame": 2593,
+   "end_frame": 2599,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "e_compute",
    "to": "b_forget",
-   "start": 163.2,
-   "end": 163.6,
-   "start_frame": 2551,
-   "end_frame": 2557,
+   "start": 172.0,
+   "end": 172.4,
+   "start_frame": 2611,
+   "end_frame": 2617,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "b_forget",
    "to": "c_forget",
-   "start": 164.4,
-   "end": 164.8,
-   "start_frame": 2569,
-   "end_frame": 2575,
+   "start": 173.2,
+   "end": 173.6,
+   "start_frame": 2629,
+   "end_frame": 2635,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "c_forget",
    "to": "f_compute",
-   "start": 165.6,
-   "end": 166.0,
-   "start_frame": 2587,
-   "end_frame": 2593,
+   "start": 174.4,
+   "end": 174.8,
+   "start_frame": 2647,
+   "end_frame": 2653,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "f_compute",
    "to": "f_inspect",
-   "start": 167.6,
-   "end": 168.0,
-   "start_frame": 2617,
-   "end_frame": 2623,
+   "start": 176.4,
+   "end": 176.8,
+   "start_frame": 2677,
+   "end_frame": 2683,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "f_inspect",
    "to": "f_store",
-   "start": 168.8,
-   "end": 169.2,
-   "start_frame": 2635,
-   "end_frame": 2641,
+   "start": 177.6,
+   "end": 178.0,
+   "start_frame": 2695,
+   "end_frame": 2701,
    "reaches_target": true,
    "fraction_of_path": 1.0
   },
   {
    "from": "f_store",
    "to": "button_submit",
-   "start": 173.067,
-   "end": 173.467,
-   "start_frame": 2699,
-   "end_frame": 2705,
+   "start": 181.867,
+   "end": 182.267,
+   "start_frame": 2759,
+   "end_frame": 2765,
    "reaches_target": true,
    "fraction_of_path": 1.0
   }
@@ -443,253 +444,253 @@
    "on": "setup_board",
    "press": 1.4,
    "release": 1.533,
-   "press_frame": 124,
-   "release_frame": 126
+   "press_frame": 52,
+   "release_frame": 54
   },
   {
    "on": "setup_show",
    "press": 2.867,
    "release": 3.0,
-   "press_frame": 146,
-   "release_frame": 148
+   "press_frame": 74,
+   "release_frame": 76
   },
   {
    "on": "setup_seed",
    "press": 4.333,
    "release": 4.467,
-   "press_frame": 168,
-   "release_frame": 170
+   "press_frame": 96,
+   "release_frame": 98
   },
   {
    "on": "setup_new_game",
    "press": 5.8,
    "release": 5.933,
-   "press_frame": 190,
-   "release_frame": 192
+   "press_frame": 118,
+   "release_frame": 120
   },
   {
    "on": "a_load",
    "press": 23.467,
    "release": 23.6,
-   "press_frame": 455,
-   "release_frame": 457
+   "press_frame": 383,
+   "release_frame": 385
   },
   {
    "on": "b_load",
    "press": 24.933,
    "release": 25.067,
-   "press_frame": 477,
-   "release_frame": 479
+   "press_frame": 405,
+   "release_frame": 407
   },
   {
    "on": "d_compute",
    "press": 26.4,
    "release": 26.533,
-   "press_frame": 499,
-   "release_frame": 501
+   "press_frame": 427,
+   "release_frame": 429
   },
   {
    "on": "d_inspect",
-   "press": 32.867,
-   "release": 33.0,
-   "press_frame": 596,
-   "release_frame": 598
+   "press": 33.267,
+   "release": 33.4,
+   "press_frame": 530,
+   "release_frame": 532
   },
   {
    "on": "a_forget",
-   "press": 39.933,
-   "release": 40.067,
-   "press_frame": 702,
-   "release_frame": 704
+   "press": 40.333,
+   "release": 40.467,
+   "press_frame": 636,
+   "release_frame": 638
   },
   {
    "on": "c_load",
-   "press": 41.4,
-   "release": 41.533,
-   "press_frame": 724,
-   "release_frame": 726
+   "press": 41.8,
+   "release": 41.933,
+   "press_frame": 658,
+   "release_frame": 660
   },
   {
    "on": "d_store",
-   "press": 73.8,
-   "release": 73.933,
-   "press_frame": 1210,
-   "release_frame": 1212
+   "press": 81.267,
+   "release": 81.4,
+   "press_frame": 1250,
+   "release_frame": 1252
   },
   {
    "on": "d_forget",
-   "press": 84.467,
-   "release": 84.6,
-   "press_frame": 1370,
-   "release_frame": 1372
+   "press": 91.933,
+   "release": 92.067,
+   "press_frame": 1410,
+   "release_frame": 1412
   },
   {
    "on": "e_compute",
-   "press": 96.467,
-   "release": 96.6,
-   "press_frame": 1550,
-   "release_frame": 1552
+   "press": 98.2,
+   "release": 98.333,
+   "press_frame": 1504,
+   "release_frame": 1506
   },
   {
    "on": "e_inspect",
-   "press": 97.933,
-   "release": 98.067,
-   "press_frame": 1572,
-   "release_frame": 1574
+   "press": 99.667,
+   "release": 99.8,
+   "press_frame": 1526,
+   "release_frame": 1528
   },
   {
    "on": "b_forget",
-   "press": 106.133,
-   "release": 106.267,
-   "press_frame": 1695,
-   "release_frame": 1697
+   "press": 108.067,
+   "release": 108.2,
+   "press_frame": 1652,
+   "release_frame": 1654
   },
   {
    "on": "c_forget",
-   "press": 107.6,
-   "release": 107.733,
-   "press_frame": 1717,
-   "release_frame": 1719
+   "press": 109.533,
+   "release": 109.667,
+   "press_frame": 1674,
+   "release_frame": 1676
   },
   {
    "on": "d1_load",
-   "press": 109.067,
-   "release": 109.2,
-   "press_frame": 1739,
-   "release_frame": 1741
+   "press": 111.0,
+   "release": 111.133,
+   "press_frame": 1696,
+   "release_frame": 1698
   },
   {
    "on": "f_compute",
-   "press": 112.0,
-   "release": 112.133,
-   "press_frame": 1783,
-   "release_frame": 1785
+   "press": 113.933,
+   "release": 114.067,
+   "press_frame": 1740,
+   "release_frame": 1742
   },
   {
    "on": "f_inspect",
-   "press": 113.467,
-   "release": 113.6,
-   "press_frame": 1805,
-   "release_frame": 1807
+   "press": 115.4,
+   "release": 115.533,
+   "press_frame": 1762,
+   "release_frame": 1764
   },
   {
    "on": "f_store",
-   "press": 114.933,
-   "release": 115.067,
-   "press_frame": 1827,
-   "release_frame": 1829
+   "press": 116.867,
+   "release": 117.0,
+   "press_frame": 1784,
+   "release_frame": 1786
   },
   {
    "on": "button_submit",
-   "press": 116.4,
-   "release": 116.533,
-   "press_frame": 1849,
-   "release_frame": 1851
+   "press": 118.333,
+   "release": 118.467,
+   "press_frame": 1806,
+   "release_frame": 1808
   },
   {
    "on": "button_compare",
-   "press": 127.2,
-   "release": 127.333,
-   "press_frame": 2011,
-   "release_frame": 2013
+   "press": 129.133,
+   "release": 129.267,
+   "press_frame": 1968,
+   "release_frame": 1970
   },
   {
    "on": "setup_new_game",
-   "press": 147.6,
-   "release": 147.733,
-   "press_frame": 2317,
-   "release_frame": 2319
+   "press": 149.533,
+   "release": 149.667,
+   "press_frame": 2274,
+   "release_frame": 2276
   },
   {
    "on": "a_load",
-   "press": 148.8,
-   "release": 148.933,
-   "press_frame": 2335,
-   "release_frame": 2337
+   "press": 157.6,
+   "release": 157.733,
+   "press_frame": 2395,
+   "release_frame": 2397
   },
   {
    "on": "b_load",
-   "press": 150.0,
-   "release": 150.133,
-   "press_frame": 2353,
-   "release_frame": 2355
+   "press": 158.8,
+   "release": 158.933,
+   "press_frame": 2413,
+   "release_frame": 2415
   },
   {
    "on": "d_compute",
-   "press": 151.2,
-   "release": 151.333,
-   "press_frame": 2371,
-   "release_frame": 2373
+   "press": 160.0,
+   "release": 160.133,
+   "press_frame": 2431,
+   "release_frame": 2433
   },
   {
    "on": "d_inspect",
-   "press": 152.4,
-   "release": 152.533,
-   "press_frame": 2389,
-   "release_frame": 2391
+   "press": 161.2,
+   "release": 161.333,
+   "press_frame": 2449,
+   "release_frame": 2451
   },
   {
    "on": "a_forget",
-   "press": 153.6,
-   "release": 153.733,
-   "press_frame": 2407,
-   "release_frame": 2409
+   "press": 162.4,
+   "release": 162.533,
+   "press_frame": 2467,
+   "release_frame": 2469
   },
   {
    "on": "c_load",
-   "press": 154.8,
-   "release": 154.933,
-   "press_frame": 2425,
-   "release_frame": 2427
+   "press": 163.6,
+   "release": 163.733,
+   "press_frame": 2485,
+   "release_frame": 2487
   },
   {
    "on": "e_compute",
-   "press": 162.6,
-   "release": 162.733,
-   "press_frame": 2542,
-   "release_frame": 2544
+   "press": 171.4,
+   "release": 171.533,
+   "press_frame": 2602,
+   "release_frame": 2604
   },
   {
    "on": "b_forget",
-   "press": 163.8,
-   "release": 163.933,
-   "press_frame": 2560,
-   "release_frame": 2562
+   "press": 172.6,
+   "release": 172.733,
+   "press_frame": 2620,
+   "release_frame": 2622
   },
   {
    "on": "c_forget",
-   "press": 165.0,
-   "release": 165.133,
-   "press_frame": 2578,
-   "release_frame": 2580
+   "press": 173.8,
+   "release": 173.933,
+   "press_frame": 2638,
+   "release_frame": 2640
   },
   {
    "on": "f_compute",
-   "press": 166.2,
-   "release": 166.333,
-   "press_frame": 2596,
-   "release_frame": 2598
+   "press": 175.0,
+   "release": 175.133,
+   "press_frame": 2656,
+   "release_frame": 2658
   },
   {
    "on": "f_inspect",
-   "press": 168.2,
-   "release": 168.333,
-   "press_frame": 2626,
-   "release_frame": 2628
+   "press": 177.0,
+   "release": 177.133,
+   "press_frame": 2686,
+   "release_frame": 2688
   },
   {
    "on": "f_store",
-   "press": 169.4,
-   "release": 169.533,
-   "press_frame": 2644,
-   "release_frame": 2646
+   "press": 178.2,
+   "release": 178.333,
+   "press_frame": 2704,
+   "release_frame": 2706
   },
   {
    "on": "button_submit",
-   "press": 173.667,
-   "release": 173.8,
-   "press_frame": 2708,
-   "release_frame": 2710
+   "press": 182.467,
+   "release": 182.6,
+   "press_frame": 2768,
+   "release_frame": 2770
   }
  ],
  "keys": [
@@ -697,336 +698,336 @@
    "key": "2",
    "into": "setup_seed",
    "press": 4.6,
-   "press_frame": 172
+   "press_frame": 100
   }
  ],
  "screen": [
   {
    "event": "board_chosen",
    "by": 1.933,
-   "frame": 132,
+   "frame": 60,
    "what": "The Board menu shows The classic board (Section 2)."
   },
   {
    "event": "show_chosen",
    "by": 3.4,
-   "frame": 154,
+   "frame": 82,
    "what": "Pebbles show shows Nothing (face down)."
   },
   {
    "event": "seed_is_2",
    "by": 4.867,
-   "frame": 176,
+   "frame": 104,
    "what": "The Seed box shows 2."
   },
   {
    "event": "board_appears",
    "by": 6.333,
-   "frame": 198,
+   "frame": 126,
    "what": "The new game's board is up: the classic board, Memory 0/4, Coins spent 0.  (Its second time, for Eve's game: the same.)"
   },
   {
    "event": "trace_arrows",
    "by": 6.667,
-   "frame": 203,
+   "frame": 131,
    "until": 9.6,
-   "until_frame": 247,
+   "until_frame": 175,
    "what": "The board picture: the arrows into F, the goal, are traced, then back to D and E.  It has until the insert."
   },
   {
    "event": "insert_memory",
    "by": 9.733,
-   "frame": 249,
+   "frame": 177,
    "until": 11.2,
-   "until_frame": 271,
+   "until_frame": 199,
    "what": "The script's insert: Memory 0/4.  It lasts until Adam's line starts."
   },
   {
    "event": "a_loaded",
    "by": 24.0,
-   "frame": 463,
+   "frame": 391,
    "what": "A copy of A is in Memory."
   },
   {
    "event": "b_loaded",
    "by": 25.467,
-   "frame": 485,
+   "frame": 413,
    "what": "A copy of B is in Memory."
   },
   {
    "event": "d1_appears",
    "by": 26.933,
-   "frame": 507,
+   "frame": 435,
    "what": "D.1 is in Memory, and Coins spent shows 3."
   },
   {
    "event": "d1_accepted",
-   "by": 33.4,
-   "frame": 604,
+   "by": 33.8,
+   "frame": 538,
    "what": "The message that the inspector ACCEPTS D.1 can be read, and Coins spent shows 5."
   },
   {
    "event": "a_forgotten",
-   "by": 40.467,
-   "frame": 710,
+   "by": 40.867,
+   "frame": 644,
    "what": "A is gone from Memory."
   },
   {
    "event": "c_loaded",
-   "by": 41.933,
-   "frame": 732,
+   "by": 42.333,
+   "frame": 666,
    "what": "A copy of C is in Memory: the red slots hold B, C and D, and Coins spent shows 6."
   },
   {
    "event": "freeze_fifty",
-   "by": 42.267,
-   "frame": 737,
-   "until": 44.0,
-   "until_frame": 763,
+   "by": 42.667,
+   "frame": 671,
+   "until": 44.4,
+   "until_frame": 697,
    "what": "The script's freeze: Next calculation wrong: 50.0%, in red.  It lasts until Adam's line starts."
   },
   {
    "event": "frame_b_c_d",
-   "by": 53.333,
-   "frame": 903,
-   "until": 54.533,
-   "until_frame": 921,
+   "by": 53.733,
+   "frame": 837,
+   "until": 54.933,
+   "until_frame": 855,
    "what": "The red B, C and D are framed together."
   },
   {
    "event": "pause_card",
-   "by": 60.333,
-   "frame": 1008,
-   "until": 66.333,
-   "until_frame": 1098,
+   "by": 60.733,
+   "frame": 942,
+   "until": 66.733,
+   "until_frame": 1032,
    "what": "The card HOW WOULD YOU GET THE ODDS BACK DOWN?, with a large pause icon, clear of the pebbles.  It is held six seconds."
   },
   {
    "event": "d_stored",
-   "by": 74.333,
-   "frame": 1218,
+   "by": 81.8,
+   "frame": 1258,
    "what": "A blue D.1 is in the Library; the red D.1 is still in Memory; Coins spent shows 7."
   },
   {
    "event": "still_fifty",
-   "by": 74.667,
-   "frame": 1223,
-   "until": 76.133,
-   "until_frame": 1245,
+   "by": 82.133,
+   "frame": 1263,
+   "until": 83.6,
+   "until_frame": 1285,
    "what": "Next calculation wrong still reads 50.0%.  Adam waits on it until his line."
   },
   {
    "event": "d_forgotten",
-   "by": 85.0,
-   "frame": 1378,
+   "by": 92.467,
+   "frame": 1418,
    "what": "The red D.1 is gone from Memory; the blue copy stays in the Library."
   },
   {
    "event": "insert_odds_drop",
-   "by": 85.333,
-   "frame": 1383,
-   "until": 86.8,
-   "until_frame": 1405,
+   "by": 92.8,
+   "frame": 1423,
+   "until": 94.267,
+   "until_frame": 1445,
    "what": "The script's insert: Next calculation wrong drops from 50.0% to 16.7%.  It lasts until Adam's line starts."
   },
   {
    "event": "e1_appears",
-   "by": 97.0,
-   "frame": 1558,
+   "by": 98.733,
+   "frame": 1512,
    "what": "E.1 is in Memory."
   },
   {
    "event": "e1_accepted",
-   "by": 98.467,
-   "frame": 1580,
+   "by": 100.2,
+   "frame": 1534,
    "what": "The message that the inspector ACCEPTS E.1 can be read, and Coins spent shows 10."
   },
   {
    "event": "b_forgotten",
-   "by": 106.667,
-   "frame": 1703,
+   "by": 108.6,
+   "frame": 1660,
    "what": "B is gone from Memory."
   },
   {
    "event": "c_forgotten",
-   "by": 108.133,
-   "frame": 1725,
+   "by": 110.067,
+   "frame": 1682,
    "what": "C is gone from Memory."
   },
   {
    "event": "d_loaded",
-   "by": 109.6,
-   "frame": 1747,
+   "by": 111.533,
+   "frame": 1704,
    "what": "The saved D.1 is back in Memory, and Coins spent shows 11."
   },
   {
    "event": "hold_d_and_e",
-   "by": 109.933,
-   "frame": 1752,
-   "until": 111.267,
-   "until_frame": 1772,
+   "by": 111.867,
+   "frame": 1709,
+   "until": 113.2,
+   "until_frame": 1729,
    "what": "Hold on D and E together in Memory."
   },
   {
    "event": "f1_appears",
-   "by": 112.533,
-   "frame": 1791,
+   "by": 114.467,
+   "frame": 1748,
    "what": "F.1 is in Memory.  (In Eve's game: Coins spent shows 8.)"
   },
   {
    "event": "f1_accepted",
-   "by": 114.0,
-   "frame": 1813,
+   "by": 115.933,
+   "frame": 1770,
    "what": "The message that the inspector ACCEPTS F.1 can be read.  (In Eve's game: Coins spent shows 10.)"
   },
   {
    "event": "f_stored",
-   "by": 115.467,
-   "frame": 1835,
+   "by": 117.4,
+   "frame": 1792,
    "what": "A pebble of F is in the Library.  (In Eve's game: Coins spent shows 11.)"
   },
   {
    "event": "goal_reached",
-   "by": 116.933,
-   "frame": 1857,
+   "by": 118.867,
+   "frame": 1814,
    "what": "The banner can be read: The goal is reached, for 15 coins."
   },
   {
    "event": "reveal_builds",
-   "by": 117.8,
-   "frame": 1870,
-   "until": 121.8,
-   "until_frame": 1930,
+   "by": 119.733,
+   "frame": 1827,
+   "until": 123.733,
+   "until_frame": 1887,
    "what": "After the reveal, the sums are built: D = 2 + 3 = 5, E = 3 x 4 = 12, then F = 5 + 12 = 17.  Four seconds, to Adam's line."
   },
   {
    "event": "table_fills",
-   "by": 127.733,
-   "frame": 2019,
+   "by": 129.667,
+   "frame": 1976,
    "what": "The table of the five computer players, the same dice, fills the panel."
   },
   {
    "event": "insert_gambler",
-   "by": 130.4,
-   "frame": 2059,
-   "until": 131.867,
-   "until_frame": 2081,
+   "by": 132.333,
+   "frame": 2016,
+   "until": 133.8,
+   "until_frame": 2038,
    "what": "The script's insert: the row gambler-3.  WIN, 9 coins, no inspections."
   },
   {
    "event": "insert_record",
-   "by": 138.733,
-   "frame": 2184,
-   "until": 140.733,
-   "until_frame": 2214,
+   "by": 140.667,
+   "frame": 2141,
+   "until": 142.667,
+   "until_frame": 2171,
    "what": "The script's insert: the same row's last columns, its record over 1,000 games (it wins a little under six in ten).  Two seconds."
   },
   {
    "event": "board_appears",
-   "by": 148.133,
-   "frame": 2325,
+   "by": 150.067,
+   "frame": 2282,
    "what": "The new game's board is up: the classic board, Memory 0/4, Coins spent 0.  (Its second time, for Eve's game: the same.)"
   },
   {
    "event": "a_loaded",
-   "by": 149.333,
-   "frame": 2343,
+   "by": 158.133,
+   "frame": 2403,
    "what": "A copy of A is in Memory."
   },
   {
    "event": "b_loaded",
-   "by": 150.533,
-   "frame": 2361,
+   "by": 159.333,
+   "frame": 2421,
    "what": "A copy of B is in Memory."
   },
   {
    "event": "d1_appears",
-   "by": 151.733,
-   "frame": 2379,
+   "by": 160.533,
+   "frame": 2439,
    "what": "D.1 is in Memory, and Coins spent shows 3."
   },
   {
    "event": "d1_accepted",
-   "by": 152.933,
-   "frame": 2397,
+   "by": 161.733,
+   "frame": 2457,
    "what": "The message that the inspector ACCEPTS D.1 can be read, and Coins spent shows 5."
   },
   {
    "event": "a_forgotten",
-   "by": 154.133,
-   "frame": 2415,
+   "by": 162.933,
+   "frame": 2475,
    "what": "A is gone from Memory."
   },
   {
    "event": "c_loaded",
-   "by": 155.333,
-   "frame": 2433,
+   "by": 164.133,
+   "frame": 2493,
    "what": "A copy of C is in Memory: the red slots hold B, C and D, and Coins spent shows 6."
   },
   {
    "event": "freeze_fifty_eve",
-   "by": 155.8,
-   "frame": 2440,
-   "until": 157.267,
-   "until_frame": 2462,
+   "by": 164.6,
+   "frame": 2500,
+   "until": 166.067,
+   "until_frame": 2522,
    "what": "The script's freeze, in Eve's game: Next calculation wrong: 50.0%, in red."
   },
   {
    "event": "e1_appears_memory_full",
-   "by": 163.133,
-   "frame": 2550,
+   "by": 171.933,
+   "frame": 2610,
    "what": "E.1 is in Memory, which shows 4/4.  It is not inspected."
   },
   {
    "event": "b_forgotten",
-   "by": 164.333,
-   "frame": 2568,
+   "by": 173.133,
+   "frame": 2628,
    "what": "B is gone from Memory."
   },
   {
    "event": "c_forgotten",
-   "by": 165.533,
-   "frame": 2586,
+   "by": 174.333,
+   "frame": 2646,
    "what": "C is gone from Memory."
   },
   {
    "event": "f1_appears",
-   "by": 166.733,
-   "frame": 2604,
+   "by": 175.533,
+   "frame": 2664,
    "what": "F.1 is in Memory.  (In Eve's game: Coins spent shows 8.)"
   },
   {
    "event": "f1_accepted",
-   "by": 168.733,
-   "frame": 2634,
+   "by": 177.533,
+   "frame": 2694,
    "what": "The message that the inspector ACCEPTS F.1 can be read.  (In Eve's game: Coins spent shows 10.)"
   },
   {
    "event": "f_stored",
-   "by": 169.933,
-   "frame": 2652,
+   "by": 178.733,
+   "frame": 2712,
    "what": "A pebble of F is in the Library.  (In Eve's game: Coins spent shows 11.)"
   },
   {
    "event": "insert_hint_not_certified",
-   "by": 170.267,
-   "frame": 2657,
-   "until": 172.667,
-   "until_frame": 2693,
+   "by": 179.067,
+   "frame": 2717,
+   "until": 181.467,
+   "until_frame": 2753,
    "what": "The script's insert: the hint beside Submit.  Submit would use F.1 (step accepted).  Not certified.  2.4 seconds."
   },
   {
    "event": "goal_not_reached",
-   "by": 174.2,
-   "frame": 2716,
+   "by": 183.0,
+   "frame": 2776,
    "what": "The banner can be read: The goal is not reached.  You spent 11 coins."
   },
   {
    "event": "reveal_wrong",
-   "by": 175.867,
-   "frame": 2741,
-   "until": 179.867,
-   "until_frame": 2801,
+   "by": 184.667,
+   "frame": 2801,
+   "until": 188.667,
+   "until_frame": 2861,
    "what": "After the reveal, the sums are built: E = 3 x 4 = 13, in red, then F = 5 + 13 = 18.  Four seconds, to Adam's line."
   }
  ],
@@ -1050,178 +1051,272 @@
    "end": 22.267
   },
   {
-   "id": "s03.b02.l00",
+   "id": "s03.b02.l00a",
    "speaker": "eve",
    "start": 27.8,
-   "end": 31.533
+   "end": 31.933
   },
   {
    "id": "s03.b02.l01a",
    "speaker": "eve",
-   "start": 34.267,
-   "end": 35.867
+   "start": 34.667,
+   "end": 36.267
   },
   {
    "id": "s03.b02.l02",
    "speaker": "adam",
-   "start": 37.067,
-   "end": 38.733
+   "start": 37.467,
+   "end": 39.133
   },
   {
    "id": "s03.b03.l01a",
    "speaker": "adam",
-   "start": 44.267,
-   "end": 47.133
+   "start": 44.667,
+   "end": 47.533
   },
   {
    "id": "s03.b03.l02",
    "speaker": "eve",
-   "start": 48.333,
-   "end": 50.333
+   "start": 48.733,
+   "end": 50.733
   },
   {
    "id": "s03.b03.l03a",
    "speaker": "adam",
-   "start": 51.533,
-   "end": 52.867
+   "start": 51.933,
+   "end": 53.267
   },
   {
    "id": "s03.b04.l01",
    "speaker": "adam",
-   "start": 54.8,
-   "end": 59.867
+   "start": 55.2,
+   "end": 60.267
   },
   {
    "id": "s03.b05.l01a",
    "speaker": "adam",
-   "start": 68.067,
-   "end": 69.6
+   "start": 68.467,
+   "end": 70.0
   },
   {
    "id": "s03.b05.l02",
    "speaker": "eve",
-   "start": 70.8,
-   "end": 72.6
+   "start": 71.2,
+   "end": 73.0
+  },
+  {
+   "id": "s03.b05.l03",
+   "speaker": "adam",
+   "start": 74.2,
+   "end": 76.867
+  },
+  {
+   "id": "s03.b05.l04",
+   "speaker": "eve",
+   "start": 77.6,
+   "end": 80.533
   },
   {
    "id": "s03.b06.l01a",
    "speaker": "adam",
-   "start": 76.4,
-   "end": 78.533
+   "start": 83.867,
+   "end": 86.0
   },
   {
    "id": "s03.b06.l02",
    "speaker": "eve",
-   "start": 79.733,
-   "end": 81.0
+   "start": 87.2,
+   "end": 88.467
   },
   {
    "id": "s03.b06.l03a",
    "speaker": "adam",
-   "start": 82.2,
-   "end": 83.267
+   "start": 89.667,
+   "end": 90.733
   },
   {
    "id": "s03.b07.l01",
    "speaker": "adam",
-   "start": 87.067,
-   "end": 89.533
+   "start": 94.533,
+   "end": 97.0
   },
   {
-   "id": "s03.b07.l02",
+   "id": "s03.b08.l01b",
    "speaker": "eve",
-   "start": 90.733,
-   "end": 93.133
-  },
-  {
-   "id": "s03.b07.l03a",
-   "speaker": "adam",
-   "start": 94.333,
-   "end": 95.267
-  },
-  {
-   "id": "s03.b08.l01a",
-   "speaker": "eve",
-   "start": 99.467,
-   "end": 102.4
+   "start": 101.2,
+   "end": 104.333
   },
   {
    "id": "s03.b08.l02b",
    "speaker": "adam",
-   "start": 103.6,
-   "end": 104.8
+   "start": 105.533,
+   "end": 106.733
   },
   {
    "id": "s03.b09.l01",
    "speaker": "adam",
-   "start": 122.067,
-   "end": 125.2
+   "start": 124.0,
+   "end": 127.133
   },
   {
    "id": "s03.b10.l01",
    "speaker": "adam",
-   "start": 128.6,
-   "end": 129.533
+   "start": 130.533,
+   "end": 131.467
   },
   {
    "id": "s03.b11.l01",
    "speaker": "adam",
-   "start": 132.267,
-   "end": 133.267
+   "start": 134.2,
+   "end": 135.2
   },
   {
    "id": "s03.b11.l02",
    "speaker": "eve",
-   "start": 134.467,
-   "end": 138.0
+   "start": 136.4,
+   "end": 139.933
   },
   {
    "id": "s03.b11.l03",
    "speaker": "adam",
-   "start": 141.0,
-   "end": 142.8
+   "start": 142.933,
+   "end": 144.733
   },
   {
    "id": "s03.b11.l04",
    "speaker": "eve",
-   "start": 144.0,
-   "end": 146.133
+   "start": 145.933,
+   "end": 148.067
+  },
+  {
+   "id": "s03.b13.l04",
+   "speaker": "eve",
+   "start": 151.267,
+   "end": 156.133
   },
   {
    "id": "s03.b13.l02",
    "speaker": "adam",
-   "start": 157.533,
-   "end": 158.8
+   "start": 166.333,
+   "end": 167.6
   },
   {
    "id": "s03.b13.l03",
    "speaker": "eve",
-   "start": 160.0,
-   "end": 161.133
+   "start": 168.8,
+   "end": 169.933
   },
   {
    "id": "s03.b15.l01",
    "speaker": "adam",
-   "start": 180.133,
-   "end": 181.8
+   "start": 188.933,
+   "end": 190.6
   },
   {
    "id": "s03.b15.l02",
    "speaker": "eve",
-   "start": 183.0,
-   "end": 184.867
+   "start": 191.8,
+   "end": 193.667
   },
   {
    "id": "s03.b15.l03",
    "speaker": "adam",
-   "start": 186.067,
-   "end": 188.133
+   "start": 194.867,
+   "end": 196.933
   },
   {
    "id": "s03.b15.l04",
    "speaker": "eve",
-   "start": 189.333,
-   "end": 191.333
+   "start": 198.133,
+   "end": 200.133
+  },
+  {
+   "id": "s03.b15.l05",
+   "speaker": "adam",
+   "start": 201.333,
+   "end": 204.267
+  },
+  {
+   "id": "s03.b15.l06",
+   "speaker": "eve",
+   "start": 205.0,
+   "end": 207.733
+  }
+ ],
+ "first_frame": "room",
+ "shots": [
+  {
+   "to": "board",
+   "transition": "cut",
+   "start": 0.533,
+   "end": 0.533,
+   "start_frame": 39,
+   "end_frame": 39,
+   "cue": "s03.b01"
+  },
+  {
+   "to": "room",
+   "transition": "cut",
+   "start": 123.667,
+   "end": 123.667,
+   "start_frame": 1886,
+   "end_frame": 1886,
+   "cue": "s03.b09"
+  },
+  {
+   "to": "board",
+   "transition": "cut",
+   "start": 129.6,
+   "end": 129.6,
+   "start_frame": 1975,
+   "end_frame": 1975,
+   "cue": "s03.b10"
+  },
+  {
+   "to": "room",
+   "transition": "cut",
+   "start": 188.6,
+   "end": 188.6,
+   "start_frame": 2860,
+   "end_frame": 2860,
+   "cue": "s03.b15"
+  }
+ ],
+ "frames": [
+  {
+   "frame": "room",
+   "start": -2.067,
+   "end": 0.533,
+   "start_frame": 0,
+   "end_frame": 39
+  },
+  {
+   "frame": "board",
+   "start": 0.533,
+   "end": 123.667,
+   "start_frame": 39,
+   "end_frame": 1886
+  },
+  {
+   "frame": "room",
+   "start": 123.667,
+   "end": 129.6,
+   "start_frame": 1886,
+   "end_frame": 1975
+  },
+  {
+   "frame": "board",
+   "start": 129.6,
+   "end": 188.6,
+   "start_frame": 1975,
+   "end_frame": 2860
+  },
+  {
+   "frame": "room",
+   "start": 188.6,
+   "end": 208.133,
+   "start_frame": 2860,
+   "end_frame": 3153
   }
  ]
 }

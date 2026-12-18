@@ -884,7 +884,7 @@
   "scale": 1.9
  },
  {
-  "_comment": "# CUE s01.b05a (2 steps): I don't know. Here's a game that'll help."
+  "_comment": "# CUE s01.b05a (3 steps): I don't know. Here's a game that'll help."
  },
  {
   "action": "parallel",
@@ -948,7 +948,8 @@
     "frames": 5,
     "at": 54
    }
-  ]
+  ],
+  "frames": 59
  },
  {
   "action": "attach_face",
@@ -956,6 +957,31 @@
   "image": "adam_wry",
   "view": "rside",
   "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s01.b05a.push_in",
+  "frames": 30,
+  "do": [
+   {
+    "_subscene_marker": "shot01_board",
+    "_shot_meta": {
+     "framing": "insert",
+     "subject": "screen",
+     "move": "static",
+     "fit": "bounds",
+     "margin": 0.0,
+     "transition": "push_in"
+    },
+    "at": 0,
+    "beat": "shot.board",
+    "transition": "push_in",
+    "frames": 30
+   }
+  ]
+ },
+ {
+  "_comment": "# REVIEW: Push in on the monitor until the game fills the frame."
  },
  {
   "action": "wait",

@@ -198,6 +198,21 @@ def typing(strokes,first_at):
     return out
 def beat(name,at,frames=1): return {"action":"wait","at":at,"frames":frames,"beat":name}
 def key(k,into,at): return beat("key."+k+"."+into,at)
+# The frame (Draft 10): the room, or the game filling the frame.  A shot step
+# is a camera marker in a timed block: a cut on its frame, or (push_in) a move
+# of the camera onto the monitor that takes `frames`.  Its beat, shot.<kind>,
+# is how make_timing.py lists the shots for the footage.  A dissolve is cut
+# here on its first frame; its length (shot_frames) is the editor's.
+SHOT_META={"board":{"framing":"insert","subject":"screen","move":"static","fit":"bounds","margin":0.0},
+           "room":{"framing":"wide","subject":"wall","move":"static","fit":"bounds","margin":0.0}}
+_shot_no=[0]
+def shot(kind,at,transition="cut",frames=0):
+    _shot_no[0]+=1
+    s={"_subscene_marker":"shot%02d_%s"%(_shot_no[0],kind),"_shot_meta":dict(SHOT_META[kind],transition=transition),
+       "at":at,"beat":"shot."+kind,"transition":transition}
+    if transition=="push_in": s["frames"]=frames
+    elif frames: s["shot_frames"]=frames
+    return s
 def hand(cid,point,at,blend=4,**kw): return dict({"action":"constrain","id":cid,"type":"joint_to_point","who":"adam","joint":"lwrist","point":point,"blend":blend,"at":at},**kw)
 def drop(cid,at): return {"action":"release","id":cid,"at":at}
 def pose(who,name,at,frames=5,**kw): return dict({"action":"morph","who":who,"pose":name,"frames":frames,"at":at},**kw)
@@ -295,15 +310,17 @@ def scene1():
    click("pebble_trouble_link",29),
    beat("screen.title_fills",35,13)]},
   face("eve","smile")]},
- "s01.b05a":{"scene":"scene1","note":"'I don't know.  Here's a game that'll help.'  Eve opens her hands on 'I don't know', then points at the title.  Adam nods; the pointer goes to where it waits; her arm comes down, and scene 2 finds them so.","steps":[
+ "s01.b05a":{"scene":"scene1","note":"'I don't know.  Here's a game that'll help.'  Eve opens her hands on 'I don't know', then points at the title.  Adam nods; the pointer goes to where it waits; her arm comes down, and scene 2 finds them so.  Then the camera pushes in on the monitor until the game fills the frame (two seconds).","steps":[
   {"action":"parallel","id":"s01.b05a.game","do":[
    pose("eve","palms_up_left",3,beat="eve_does_not_know"),
    say("eve","I don't know. Here's a game that'll help.",l01b,at=6),
    point(SCREEN1["title"],6+g[1],L(l01b)-g[1]-5-4,beat="eve_points_title"),
    move("rest",6,6+g[1]+8),
    tic("adam","nod",6+L(l01b)-8,4),
-   pose("eve","standing_side_left",6+L(l01b)+1)]},
-  face("adam","wry")]}}
+   pose("eve","standing_side_left",6+L(l01b)+1)],"frames":6+L(l01b)+6},
+  face("adam","wry"),
+  {"action":"parallel","id":"s01.b05a.push_in","frames":30,"do":[
+   shot("board",0,"push_in",30)]}]}}
 staged.update(scene1())
 # ── the end of scene 2 (s02.b08 to s02.b11d) ─────────────────────────────
 # Adam's hand came off the mouse at the rejection (s02.b07); he takes it
@@ -421,6 +438,29 @@ import scene3_cues, script_tools
 X.update(scene3_cues.targets())
 TEXT={k:v["text"] for k,v in script_tools.parse(HERE.parents[1]/"script.fountain")["lines"].items()}
 staged.update(scene3_cues.cues(dict(say=say,move=move,click=click,face=face,pose=pose,tic=tic,point=point,hand=hand,drop=drop,beat=beat,key=key,S=S,L=L,TEXT=TEXT)))
+# ── scene 4 (tools/scene4_cues.py) ───────────────────────────────────────
+import scene4_cues
+X.update(scene4_cues.TARGETS_X)
+staged.update(scene4_cues.cues(dict(say=say,move=move,click=click,face=face,pose=pose,tic=tic,point=point,hand=hand,drop=drop,beat=beat,key=key,typing=typing,shot=shot,S=S,L=L,TEXT=TEXT)))
+# ── the cuts between the room and the game (Draft 10) ────────────────────
+# (block, frame in the block, the frame cut to).  Scene 1 ends on the
+# push-in (s01.b05a); scene 2 opens on the game (its setup's marker);
+# scene 4's dissolve is in its own cue.
+CUTS=[("s02.b01.look",0,"board"),
+      ("s02.b07.inspect",29,"room"),      # the rejection has registered: BACK TO THE ROOM, hold on Adam
+      ("s02.b08.forget",8,"board"),       # he has the mouse again: the game fills the frame again
+      ("s02.b11.reached",75,"room"),      # the replay is over: BACK TO THE ROOM
+      ("s03.b01.setup",8,"board"),        # he has taken the mouse: the game fills the frame
+      ("s03.b09.reached",67,"room"),      # the reveal is built: BACK TO THE ROOM
+      ("s03.b10.compare",30,"board"),     # the click on Compare, in the room; the table fills the frame
+      ("s03.b15.reveal",59,"room")]       # Eve's reveal is built: BACK TO THE ROOM
+for bid,at,kind in CUTS:
+    hits=[b for c in staged.values() for b in c["steps"] if b.get("id")==bid]
+    if len(hits)!=1: sys.exit(f"no block {bid} for a cut")
+    if hits[0].get("frames") is not None and at>=hits[0]["frames"]: sys.exit(f"{bid}: a cut on frame {at} is past the block's end")
+    hits[0]["do"].append(shot(kind,at))
+base["scenes"]["scene2"]["before"]=[dict(st,_subscene_marker="scene2_board",_shot_meta=SHOT_META["board"]) if "_subscene_marker" in st else st
+                                    for st in base["scenes"]["scene2"]["before"]]
 # Scene 3 opens with Adam's hand off the mouse, where scene 2 left it: he
 # takes the mouse in s03.b01.
 base["scenes"]["scene3"]["before"]=[st for st in base["scenes"]["scene3"]["before"] if st.get("id")!="adam_on_mouse"]
@@ -438,10 +478,11 @@ order=json.load(open(HERE/'order.json'))
 cues={k:cues[k] for k in order}
 # after rejection the mouse hand is free: scene 2's later beats still expect it; put it back in s02.b08 placeholder
 out={"cue_format":1,"_about":[
- "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 9).  scene1 to scene4 are the script's four scene headings.",
- "Staged so far: scene 1 (s01.b01 to s01.b05a, eleven beats) and s02.b01 to s02.b11d (thirty-three beats: all of scene 2) and scene 3 (s03.b01 to s03.b15d, forty-six beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
- "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Nineteen lines have a beat note of their own (the six lines of scene 1: s01.b01a, s01.b01b, s01.b03a, s01.b04a, s01.b04b, s01.b05a; and s02.b02a to s02.b02g, s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c, and s02.b08a to s02.b11d): their cues speak them with a say step that names the line, so the acting and the words share frames.",
- "The game is not drawn here.  Step beats name what the game footage must match: mouse.move.<target> on a move of the mouse (.partial: it stops short), mouse.click.<target> on a click, mouse.stop.begin and mouse.stop.end round Adam's hesitation before Compute, mouse.down.<target> and mouse.up.<target> round a drag, mouse.scroll.<target> while the wheel rolls, key.<key>.<target> on a key typed into a target, and screen.<event> where the screen must show something (copies_arrive, c1_appears, rejected).  make_timing.py turns them into ../mouse-choreography.json (scene 2) and ../mouse-choreography-scene1.json, the files shared with the screen footage.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks, and every beat is on a step written directly in a block.",
+ "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 10).  scene1 to scene4 are the script's four scene headings.",
+ "Every beat is staged: scene 1 (s01.b01 to s01.b05a), scene 2 (s02.b01 to s02.b11d), scene 3 (s03.b01 to s03.b15d) and scene 4 (s04.b01 to s04.b04).",
+ "The frame (Draft 10): the film opens in the room and pushes in on the monitor at the end of scene 1 (s01.b05a, two seconds) until the game fills the frame.  It cuts back to the room only where the script says BACK TO THE ROOM, and to the game again where it says the game fills the frame.  Each change is a camera marker in a timed block whose beat is shot.board or shot.room (CUTS in tools/build_cues.py; scene 4's dissolve is in its own cue).  In the render the game's frame is the blank monitor, framed edge to edge: the footage takes the whole frame there.",
+ "Lines with no beat note of their own are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  A line with a beat note of its own is spoken by its cue, with a say step that names the line, so that the acting and the words share frames.",
+ "The game is not drawn here.  Step beats name what the footage must match: mouse.move.<target> on a move of the mouse (.partial: it stops short), mouse.click.<target> on a click, mouse.stop.begin and mouse.stop.end round Adam's hesitation before Compute, mouse.down.<target> and mouse.up.<target> round a drag, mouse.scroll.<target> while the wheel rolls, key.<key>.<target> on a key typed into a target, screen.<event> where the screen must show something, and shot.<frame> where the frame changes.  make_timing.py turns them into the mouse choreography files shared with the footage.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks, and every beat is on a step written directly in a block.",
  "Faces: attach_face steps written with series/make_cast.py's attach_face(), so the head size is the design's."],
  "scenes":base["scenes"],"cues":cues}
 json.dump(out,open(HERE.parent/'cues'/'animation_cues.json','w'),indent=1,ensure_ascii=False)

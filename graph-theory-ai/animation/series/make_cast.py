@@ -27,7 +27,9 @@ is copied into the sidecar as it is.
 A project may name a reusable set of the series, "set": "adams-bedroom",
 which is sets/adams-bedroom.json here: its props come first, then the
 project's.  A project prop with a set prop's name replaces it, and one of
-{"type": null} drops it.  The set's "scale" must be the project's.
+{"type": null} drops it.  The set's "scale" must be the project's.  The
+set's "rt" (or the project's "props_rt") is how long each prop takes to
+fade in at the start of a scene; 0 puts the room there at once.
 
 The sidecar it writes holds a comment, the faces, the cast and the props.
 A project that keeps a continuity ledger in its sidecar should not use
@@ -118,6 +120,14 @@ def set_props(staging):
     return props
 
 
+def set_rt(staging):
+    """The set's "rt": how long each of its props takes to fade in (0: the
+    room is there at once).  None: PAM's default (half a second each)."""
+    if not staging.get("set"):
+        return None
+    return json.loads((HERE / "sets" / f"{staging['set']}.json").read_text(encoding="utf-8")).get("rt")
+
+
 def sidecar(staging):
     d = designs()
     scale = staging["scale"]
@@ -136,7 +146,11 @@ def sidecar(staging):
         {"action": "cast", "characters": cast}]
     props = set_props(staging)
     if props:
-        out.append({"action": "props", "items": props})
+        step = {"action": "props", "items": props}
+        rt = staging.get("props_rt", set_rt(staging))
+        if rt is not None:
+            step["rt"] = rt
+        out.append(step)
     return out
 
 

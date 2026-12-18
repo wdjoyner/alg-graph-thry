@@ -1,6 +1,6 @@
 # Pebble Trouble: the PAM character animation
 
-Adam and Eve at Adam's computer, for the film whose script is [`../script.fountain`](../script.fountain) (Draft 6). This folder is a PAM project. Nothing here writes to the script: `source/script.fountain` is a link to it, and every line and beat identifier here is the script's own. On the editor's decision of December 17, six lines of scene 2 were given a beat note in the script, so that a cue can act on them ([`../revision-log.md`](../revision-log.md)); no word or identifier changed.
+Adam and Eve at Adam's computer, for the film whose script is [`../script.fountain`](../script.fountain) (Draft 10). This folder is a PAM project. Nothing here writes to the script: `source/script.fountain` is a link to it, and every line and beat identifier here is the script's own. On the editor's decision of December 17, six lines of scene 2 were given a beat note in the script, so that a cue can act on them ([`../revision-log.md`](../revision-log.md)); no word or identifier changed.
 
 The game on the screen is not drawn here. The game footage is made separately ([`../board-pilot`](../board-pilot)). The two are matched through [`../mouse-choreography.json`](../mouse-choreography.json), which this folder generates, and [`../board-footage-constraints.json`](../board-footage-constraints.json), which the footage's maker keeps; [`layout.json`](layout.json) says where the screen is in the frame.
 
@@ -10,6 +10,18 @@ The game on the screen is not drawn here. The game footage is made separately ([
 - **Placeholders:** the other 30 beats each hold the picture for a second, so that the four scenes compile, every line is voiced and the staged beats can be watched in place.
 - **Voices:** all 78 lines, with the series' voices (Adam `am_fenrir`, Eve `af_jessica`) at nine tenths of their speed. Each sentence of a line is spoken by itself and the sentences are joined with a quarter second between them; the gaps between lines are 7 frames after the same speaker and 11 after the other (`performance.json`). 190 seconds of speech, where the first pass had 155.
 - **Designs:** Adam and Eve are the series' designs, approved by the editor on December 17, 2026: [`graph-theory-ai/animation/series/characters_pam.json`](../../../../graph-theory-ai/animation/series/characters_pam.json). They use settings added to PAM that day (`side_ear`, `hair_back_scale`, `shape`, `bubble_lift`), so render with a PAM that has them.
+
+**Status, December 18, 2026, evening: Draft 10 in production.** The editor adopted Draft 10, with the inspector's price made an exchange (`s02.b05.l05a`, `l06`, `l07`; see `../revision-log.md`).
+
+- **Every beat is staged,** scene 4 included (`tools/scene4_cues.py`), and all 87 lines are voiced with Kokoro, which is temporary until the end of editing.
+- **The frame follows the script.**
+  - Scene 1 is in the room and ends on a two-second push-in on the monitor.
+  - Over the game, the game fills the frame. In the render that is the blank monitor framed edge to edge, which the footage replaces.
+  - The film cuts back to the room at the rejection, the end of scene 2, "Beat that", the end of scene 3 and for most of scene 4. Scene 4 cuts to the screen for the hold on the reminder.
+  - The cuts are camera markers in timed blocks (`shot()` and `CUTS` in `tools/build_cues.py`). Their beats, `shot.board` and `shot.room`, become `shots` and `frames` in the timing and choreography files.
+- **Timing:** written for all four scenes. `../TIMING-READY_Draft-10.md` tells ChatGPT what changed.
+- **Review clips:** at 720p, in `review/`: `Pebble-Trouble_s01_PAM-blocking.mp4` to `Pebble-Trouble_s04_PAM-blocking.mp4`, about 8 minutes in all.
+- **Known problem:** when Eve reaches over to type PICK UP ADAM (`s04.b03`), her head passes in front of the right edge of the monitor for about a second.
 
 **Picking this work up?** Read [`HANDOFF.md`](HANDOFF.md) first: where things stand, the next task, how to set up, and what was learned the hard way.
 

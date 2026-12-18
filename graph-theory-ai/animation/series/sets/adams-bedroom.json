@@ -1,11 +1,13 @@
 {
  "_about": [
   "Adam's bedroom: a reusable set for Clocks, Graphs, and Pebbles.  A project names it in its staging.json (\"set\": \"adams-bedroom\"); series/make_cast.py copies these props into the project's sidecar, before the project's own props (a project prop of the same name replaces the set's, so a project can move or drop anything here; {\"type\": null} drops it).",
-  "Stage: 14.2 by 8 at scale 0.85, PAM's floor (y = -2.6).  The desk, computer screen, chair and mouse are where Pebble Trouble put them; Adam sits at x = -3.2 and Eve stands at x = 2.5.  Keep x from -5.0 to 2.9 free of anything in front of the cast: Eve walks along it.",
+  "Stage: 14.2 by 8 at scale 0.85, PAM's floor (y = -2.6).  The desk, computer screen and mouse are where Pebble Trouble put them, and the chair is under Adam's hips (x = -2.95; it was at -2.35, its back in front of his body, until December 18); Adam sits at x = -3.2 and Eve stands at x = 2.5.  Keep x from -5.0 to 2.9 free of anything in front of the cast: Eve walks along it.",
   "Everything but the desk, chair and mouse is behind the cast (negative depth).  The room props (bed, bookshelf, side table, chessboard, poster, framed picture, baseball cap) are PAM's pam/props_room.py; the backpack is PAM's, recolored.",
-  "The chessboard's game: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6 5.d4 exd4 6.cxd4 Bb4+ (white to move).  The framed picture is the Petersen graph."
+  "The chessboard's game: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6 5.d4 exd4 6.cxd4 Bb4+ (white to move).  The framed picture is the Petersen graph.",
+  "rt 0: the room is there at once when a scene opens (PAM fades in each prop for half a second by default, and seventeen props would take eight and a half seconds)."
  ],
  "scale": 0.85,
+ "rt": 0,
  "props": {
   "wall": {
    "type": "backdrop",
@@ -145,7 +147,7 @@
   },
   "chair": {
    "type": "chair",
-   "x": -2.35,
+   "x": -2.95,
    "y": -2.6,
    "color": "#55606e",
    "attrs": {
