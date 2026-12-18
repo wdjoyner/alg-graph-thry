@@ -301,3 +301,13 @@ The end of scene 2, on the editor's instruction. Dialogue changed, so the draft 
 December 18, when scene 3 was staged. Every line of scene 3 gained a beat note, so that its cue can act on it: `s03.b01a` to `s03.b15d`, each beat's lines lettered in order (`s03.b01.l01a`, `l02` and `l03` have `s03.b01a`, `b` and `c`, and so on). No word changed and no line or earlier beat identifier changed; the draft number stays 9. The script now has 94 beats.
 
 Not changed, and waiting for the editor: the action paragraphs of `s03.b10` (Eve clicks Compare) and `s03.b13` (Eve takes the mouse). They are staged with Adam clicking to Eve's pointing, as scene 2's setup was.
+
+## Draft 10, proposed (December 18, 2026; not yet adopted)
+
+On the editor's notes of December 18: open in Adam's room as before, push in until the game fills the frame, and keep the play on the board, cutting back to the room at key moments; the dialogue over the board is about why one move and not another, and what each costs. It is in `script-draft10.fountain` (and `script-draft10.pdf`, a reading copy) for review. `script.fountain` stays Draft 9, and the animation is untouched, until the editor approves.
+
+- **Same games, same moves.** Every counter and odds reading is as in Draft 9; `referee/2026-12-18-claude/check_draft10_claims.py` checks the new cost comparisons (25 checks, all passed).
+- **Board full frame** from the push-in at the end of scene 1; BACK TO THE ROOM at the rejection, the end of scene 2, "Beat that", the end of scene 3, and all of scene 4. Over the board the two are heard off screen (O.S.).
+- **Eleven new lines:** `s02.b05.l03`, `l04`, `l05` (trust it for 4 coins, or pay the inspector: 6 if yes, 9 if no); `s02.b07.l06`; `s03.b02.l00a` (replaces `l00`); `s03.b05.l03`, `l04` (2 coins to turn a coin flip into one in six); `s03.b08.l01b` (replaces `l01a`); `s03.b13.l04` (Eve's plan: four coins cheaper); `s03.b15.l05`, `l06` (same die, a free slot; four coins cheaper and wrong).
+- **Retired:** `s03.b02.l00`, `s03.b07.l02`, `s03.b07.l03a`, `s03.b08.l01a`, and the beat notes `s03.b07b`, `s03.b07c`.
+- **Counts:** 85 lines and 630 spoken words, to Draft 9's 78 and 559 (about 30 seconds more).
