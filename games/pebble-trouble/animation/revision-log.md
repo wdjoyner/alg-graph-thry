@@ -262,3 +262,15 @@ On the editor's word of December 18 ("those lines must be rewritten"). No spoken
 | `s01.b05` | Eve opens a tab. The title PEBBLE TROUBLE fills the screen. | Eve points at a link. Adam clicks it. A new tab: the title PEBBLE TROUBLE fills the screen. |
 
 `script.pdf` was not rebuilt and is Draft 6's.
+
+### Scene 1 restaged: Eve starts behind Adam and walks round the desk
+
+On the editor's instruction of December 18 (after pull request 90 was merged). Staging only: no spoken word, line identifier or beat identifier changed, no beat note was added, and the draft number stays 8. No time of scene 1 or scene 2 changed.
+
+Adam has the mouse throughout both scenes; there is no handoff. Eve looks over his shoulder from behind his chair, walks round the desk while she explains the context window (`s01.b04a`), and is at her scene 2 place when that line ends. She tells Adam to open Pebble Trouble, and he does.
+
+| Where | Was (earlier on December 18) | Is |
+|---|---|---|
+| `s01.b01` | … Eve, at the end of the desk, leans in to read. | … Eve looks over his shoulder. |
+| `s01.b04` | Adam shrugs at Eve: over to her. | Adam shrugs. Eve comes around the desk as she answers. |
+| `s01.b05` | Eve points at a link. Adam clicks it. … | Eve, at the end of the desk now, points at a link. Adam clicks it. … |

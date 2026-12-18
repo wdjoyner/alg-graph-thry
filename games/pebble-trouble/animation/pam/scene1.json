@@ -34,13 +34,15 @@
  {
   "action": "fade_in",
   "who": "eve",
-  "rt": 0.2
+  "rt": 0.2,
+  "x": -4.9,
+  "pose": "standing_side"
  },
  {
   "action": "attach_face",
   "who": "eve",
   "image": "eve",
-  "view": "lside",
+  "view": "rside",
   "scale": 1.9
  },
  {
@@ -93,7 +95,7 @@
    {
     "action": "morph",
     "who": "eve",
-    "pose": "shoo_left",
+    "pose": "shoo",
     "frames": 6,
     "at": 6,
     "beat": "eve_leans_in"
@@ -105,7 +107,7 @@
     "who": "eve",
     "joint": "rwrist",
     "point": [
-     1.75,
+     -4.15,
      -0.55
     ],
     "blend": 5,
@@ -118,7 +120,7 @@
     "who": "eve",
     "joint": "lwrist",
     "point": [
-     1.78,
+     -4.180000000000001,
      -0.6
     ],
     "blend": 5,
@@ -198,7 +200,7 @@
    {
     "action": "morph",
     "who": "eve",
-    "pose": "standing_side_left",
+    "pose": "standing_side",
     "frames": 4,
     "at": 9
    },
@@ -206,7 +208,7 @@
     "action": "say",
     "who": "eve",
     "text": "Thursday. Hit Find.",
-    "side": "right",
+    "side": "left",
     "at": 11,
     "frames": 39,
     "sfx": "build/audio/s01.b01.l05.wav",
@@ -224,15 +226,15 @@
     "action": "point",
     "who": "eve",
     "target": [
-     -1.36,
-     -0.86
+     -0.47,
+     3.6
     ],
     "view": "side",
     "stay": true,
     "frames_reach": 5,
     "frames_hold": 3,
     "at": 32,
-    "beat": "eve_points_keys"
+    "beat": "eve_points_screen"
    }
   ]
  },
@@ -254,7 +256,7 @@
    {
     "action": "morph",
     "who": "eve",
-    "pose": "standing_side_left",
+    "pose": "standing_side",
     "frames": 5,
     "at": 0
    },
@@ -303,7 +305,7 @@
    {
     "action": "morph",
     "who": "eve",
-    "pose": "chin_hand_left",
+    "pose": "chin_hand",
     "frames": 5,
     "at": 30,
     "beat": "eve_watches"
@@ -541,7 +543,7 @@
   "action": "attach_face",
   "who": "eve",
   "image": "eve_wry",
-  "view": "lside",
+  "view": "rside",
   "scale": 1.9
  },
  {
@@ -645,7 +647,7 @@
   ]
  },
  {
-  "_comment": "# CUE s01.b04 (4 steps): Adam shrugs at Eve: over to her."
+  "_comment": "# CUE s01.b04 (4 steps): Adam shrugs. Eve comes around the desk as she answers."
  },
  {
   "action": "release",
@@ -653,7 +655,7 @@
  },
  {
   "action": "parallel",
-  "id": "s01.b04.over_to_her",
+  "id": "s01.b04.shrug",
   "frames": 18,
   "do": [
    {
@@ -662,12 +664,12 @@
     "fragment": "shrug",
     "frames": 8,
     "at": 0,
-    "beat": "adam_asks_her"
+    "beat": "adam_shrugs"
    },
    {
     "action": "morph",
     "who": "eve",
-    "pose": "standing_side_left",
+    "pose": "standing_side",
     "frames": 5,
     "at": 6
    }
@@ -684,11 +686,11 @@
   "action": "attach_face",
   "who": "eve",
   "image": "eve_flat",
-  "view": "lside",
+  "view": "rside",
   "scale": 1.9
  },
  {
-  "_comment": "# CUE s01.b04a (1 step): Because it wasn't finding, it was writing. A piece at a time, from what "
+  "_comment": "# CUE s01.b04a (2 steps): Because it wasn't finding, it was writing. A piece at a time, from what "
  },
  {
   "action": "parallel",
@@ -718,7 +720,7 @@
     "who": "eve",
     "target": [
      -0.47,
-     1.12
+     3.6
     ],
     "view": "side",
     "stay": true,
@@ -735,34 +737,12 @@
     "at": 39
    },
    {
-    "action": "morph",
+    "action": "walk_to",
     "who": "eve",
-    "pose": "count_hand_left",
-    "frames": 5,
+    "x": 2.5,
+    "frames": 96,
     "at": 45,
-    "beat": "eve_a_piece_at_a_time"
-   },
-   {
-    "action": "morph",
-    "who": "eve",
-    "pose": "palms_up_left",
-    "frames": 5,
-    "at": 66,
-    "beat": "eve_holds"
-   },
-   {
-    "action": "point",
-    "who": "eve",
-    "target": [
-     -0.47,
-     0.94
-    ],
-    "view": "side",
-    "stay": true,
-    "frames_reach": 5,
-    "frames_hold": 28,
-    "at": 88,
-    "beat": "eve_points_window"
+    "beat": "eve_walks_round"
    },
    {
     "action": "react",
@@ -772,14 +752,21 @@
     "at": 115
    },
    {
-    "action": "morph",
+    "action": "turn",
     "who": "eve",
-    "pose": "palms_up_left",
-    "frames": 5,
-    "at": 124,
-    "beat": "eve_a_lot"
+    "pose": "standing_side_left",
+    "frames": 4,
+    "at": 141,
+    "beat": "eve_arrives"
    }
   ]
+ },
+ {
+  "action": "attach_face",
+  "who": "eve",
+  "image": "eve_flat",
+  "view": "lside",
+  "scale": 1.9
  },
  {
   "_comment": "# CUE s01.b04b (1 step): But the whole thing fits. How'd it get Friday?"
@@ -788,13 +775,6 @@
   "action": "parallel",
   "id": "s01.b04b.but",
   "do": [
-   {
-    "action": "morph",
-    "who": "eve",
-    "pose": "standing_side_left",
-    "frames": 5,
-    "at": 0
-   },
    {
     "action": "say",
     "who": "adam",
@@ -835,7 +815,7 @@
   ]
  },
  {
-  "_comment": "# CUE s01.b05 (2 steps): Eve points at a link. Adam clicks it. A new tab: the title PEBBLE TROUBL"
+  "_comment": "# CUE s01.b05 (2 steps): Eve, at the end of the desk now, points at a link. Adam clicks it. A new"
  },
  {
   "action": "parallel",
