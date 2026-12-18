@@ -415,6 +415,15 @@ def scene2_end():
    {"action":"cross_arms","who":"eve","view":"side","stay":True,"frames_reach":5,"frames_hold":2,"at":4},
    beat("hold_on_adam",8,14)]}]}}
 staged.update(scene2_end())
+# ── scene 3 (tools/scene3_cues.py) ───────────────────────────────────────
+sys.path.insert(0,str(HERE))
+import scene3_cues, script_tools
+X.update(scene3_cues.targets())
+TEXT={k:v["text"] for k,v in script_tools.parse(HERE.parents[1]/"script.fountain")["lines"].items()}
+staged.update(scene3_cues.cues(dict(say=say,move=move,click=click,face=face,pose=pose,tic=tic,point=point,hand=hand,drop=drop,beat=beat,key=key,S=S,L=L,TEXT=TEXT)))
+# Scene 3 opens with Adam's hand off the mouse, where scene 2 left it: he
+# takes the mouse in s03.b01.
+base["scenes"]["scene3"]["before"]=[st for st in base["scenes"]["scene3"]["before"] if st.get("id")!="adam_on_mouse"]
 # Scene 1 opens with Eve behind Adam's chair, facing the screen (the room's
 # own start, staging.json, has her at the right end of the desk facing him).
 for st in base["scenes"]["scene1"]["before"]:
@@ -430,7 +439,7 @@ cues={k:cues[k] for k in order}
 # after rejection the mouse hand is free: scene 2's later beats still expect it; put it back in s02.b08 placeholder
 out={"cue_format":1,"_about":[
  "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 9).  scene1 to scene4 are the script's four scene headings.",
- "Staged so far: scene 1 (s01.b01 to s01.b05a, eleven beats) and s02.b01 to s02.b11d (thirty-three beats: all of scene 2).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
+ "Staged so far: scene 1 (s01.b01 to s01.b05a, eleven beats) and s02.b01 to s02.b11d (thirty-three beats: all of scene 2) and scene 3 (s03.b01 to s03.b15d, forty-six beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
  "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Nineteen lines have a beat note of their own (the six lines of scene 1: s01.b01a, s01.b01b, s01.b03a, s01.b04a, s01.b04b, s01.b05a; and s02.b02a to s02.b02g, s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c, and s02.b08a to s02.b11d): their cues speak them with a say step that names the line, so the acting and the words share frames.",
  "The game is not drawn here.  Step beats name what the game footage must match: mouse.move.<target> on a move of the mouse (.partial: it stops short), mouse.click.<target> on a click, mouse.stop.begin and mouse.stop.end round Adam's hesitation before Compute, mouse.down.<target> and mouse.up.<target> round a drag, mouse.scroll.<target> while the wheel rolls, key.<key>.<target> on a key typed into a target, and screen.<event> where the screen must show something (copies_arrive, c1_appears, rejected).  make_timing.py turns them into ../mouse-choreography.json (scene 2) and ../mouse-choreography-scene1.json, the files shared with the screen footage.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks, and every beat is on a step written directly in a block.",
  "Faces: attach_face steps written with series/make_cast.py's attach_face(), so the head size is the design's."],

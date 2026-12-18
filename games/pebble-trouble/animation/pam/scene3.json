@@ -56,25 +56,199 @@
   "frames": 3
  },
  {
-  "action": "constrain",
-  "id": "adam_on_mouse",
-  "type": "joint_to_prop",
-  "who": "adam",
-  "joint": "rwrist",
-  "prop": "mouse",
-  "point": "top",
-  "blend": 6
- },
- {
   "action": "wait",
   "frames": 6
  },
  {
-  "_comment": "# CUE s03.b01 (1 step): Adam takes the mouse. The classic board (Section 2), Nothing (face down)"
+  "_comment": "# CUE s03.b01 (2 steps): Adam takes the mouse. The classic board (Section 2), Nothing (face down)"
  },
  {
-  "action": "wait",
-  "frames": 15
+  "action": "parallel",
+  "id": "s03.b01.setup",
+  "do": [
+   {
+    "action": "constrain",
+    "id": "adam_on_mouse",
+    "type": "joint_to_prop",
+    "who": "adam",
+    "joint": "rwrist",
+    "prop": "mouse",
+    "point": "top",
+    "blend": 6,
+    "at": 0,
+    "beat": "adam_takes_mouse"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.8,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 12,
+    "beat": "mouse.move.setup_board"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.75,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 21,
+    "beat": "mouse.click.setup_board"
+   },
+   {
+    "action": "wait",
+    "at": 29,
+    "frames": 1,
+    "beat": "screen.board_chosen"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.77,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 34,
+    "beat": "mouse.move.setup_show"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.72,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 43,
+    "beat": "mouse.click.setup_show"
+   },
+   {
+    "action": "wait",
+    "at": 51,
+    "frames": 1,
+    "beat": "screen.show_chosen"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.74,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 56,
+    "beat": "mouse.move.setup_seed"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.69,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 65,
+    "beat": "mouse.click.setup_seed"
+   },
+   {
+    "action": "wait",
+    "at": 69,
+    "frames": 1,
+    "beat": "key.2.setup_seed"
+   },
+   {
+    "action": "wait",
+    "at": 73,
+    "frames": 1,
+    "beat": "screen.seed_is_2"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.7,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 78,
+    "beat": "mouse.move.setup_new_game"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.65,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 87,
+    "beat": "mouse.click.setup_new_game"
+   },
+   {
+    "action": "wait",
+    "at": 95,
+    "frames": 1,
+    "beat": "screen.board_appears"
+   }
+  ],
+  "frames": 100
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b01.picture",
+  "do": [
+   {
+    "action": "wait",
+    "at": 0,
+    "frames": 44,
+    "beat": "screen.trace_arrows"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.04,
+     1.6
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 30,
+    "at": 4,
+    "beat": "eve_points_goal"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 40
+   },
+   {
+    "action": "wait",
+    "at": 46,
+    "frames": 22,
+    "beat": "screen.insert_memory"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 50
+   }
+  ],
+  "frames": 68
  },
  {
   "_comment": "# REVIEW: The board picture. Trace the arrows into F, the goal, then back to D and E."
@@ -83,157 +257,745 @@
   "_comment": "# REVIEW: Insert: Memory 0/4. One slot more than the apprentice's board had."
  },
  {
-  "action": "say",
+  "_comment": "# CUE s03.b01a (2 steps): My turn to pick the seed. What's the goal?"
+ },
+ {
+  "action": "attach_face",
   "who": "adam",
-  "text": "My turn to pick the seed. What's the goal?",
-  "side": "left",
-  "frames": 39,
-  "sfx": "build/audio/s03.b01.l01a.wav",
-  "sfx_trigger": "start"
+  "image": "adam_smile",
+  "view": "rside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "parallel",
+  "id": "s03.b01a.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "My turn to pick the seed. What's the goal?",
+    "side": "left",
+    "at": 4,
+    "frames": 39,
+    "sfx": "build/audio/s03.b01.l01a.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "shrug",
+    "frames": 8,
+    "at": 28
+   }
+  ],
+  "frames": 50
  },
  {
-  "action": "say",
-  "who": "eve",
-  "text": "F. You need D plus E.",
-  "side": "right",
-  "frames": 34,
-  "sfx": "build/audio/s03.b01.l02.wav",
-  "sfx_trigger": "start"
+  "_comment": "# CUE s03.b01b (1 step): F. You need D plus E."
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "parallel",
+  "id": "s03.b01b.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "F. You need D plus E.",
+    "side": "right",
+    "at": 11,
+    "frames": 34,
+    "sfx": "build/audio/s03.b01.l02.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.04,
+     1.6
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 8,
+    "at": 8
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.59
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 16,
+    "at": 23
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 46
+   }
+  ],
+  "frames": 52
  },
  {
-  "action": "say",
+  "_comment": "# CUE s03.b01c (2 steps): D's a sum. E's a product. They both use B."
+ },
+ {
+  "action": "attach_face",
   "who": "adam",
-  "text": "D's a sum. E's a product. They both use B.",
-  "side": "left",
-  "frames": 53,
-  "sfx": "build/audio/s03.b01.l03.wav",
-  "sfx_trigger": "start"
+  "image": "adam_flat",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b01c.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "D's a sum. E's a product. They both use B.",
+    "side": "left",
+    "at": 11,
+    "frames": 53,
+    "sfx": "build/audio/s03.b01.l03.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "constrain",
+    "id": "adam_hand_1",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.5,
+     0.35
+    ],
+    "blend": 4,
+    "at": 11
+   },
+   {
+    "action": "release",
+    "id": "adam_hand_1",
+    "at": 43
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 44
+   }
+  ],
+  "frames": 71
  },
  {
   "_comment": "# CUE s03.b02 (1 step): Adam loads A and B. Compute D. D.1 appears. Coins spent 3. His pointer s"
  },
  {
-  "action": "wait",
-  "frames": 15
+  "action": "parallel",
+  "id": "s03.b02.loads",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.8,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 2,
+    "beat": "mouse.move.a_load"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.75,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 11,
+    "beat": "mouse.click.a_load"
+   },
+   {
+    "action": "wait",
+    "at": 19,
+    "frames": 1,
+    "beat": "screen.a_loaded"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.794,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 24,
+    "beat": "mouse.move.b_load"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.744,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 33,
+    "beat": "mouse.click.b_load"
+   },
+   {
+    "action": "wait",
+    "at": 41,
+    "frames": 1,
+    "beat": "screen.b_loaded"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.602,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 46,
+    "beat": "mouse.move.d_compute"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.552,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 55,
+    "beat": "mouse.click.d_compute"
+   },
+   {
+    "action": "wait",
+    "at": 63,
+    "frames": 1,
+    "beat": "screen.d1_appears"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.57,
+     "y": -1.05
+    },
+    "frames": 4,
+    "at": 68,
+    "beat": "mouse.move.a_forget.partial"
+   }
+  ],
+  "frames": 74
  },
  {
-  "action": "wait",
-  "frames": 11
+  "_comment": "# CUE s03.b02a (2 steps): Check D first. The inspector needs A and B there."
  },
  {
-  "action": "say",
-  "who": "eve",
-  "text": "Check D first. The inspector needs A and B there.",
-  "side": "right",
-  "frames": 56,
-  "sfx": "build/audio/s03.b02.l00.wav",
-  "sfx_trigger": "start"
+  "action": "parallel",
+  "id": "s03.b02a.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "Check D first. The inspector needs A and B there.",
+    "side": "right",
+    "at": 2,
+    "frames": 56,
+    "sfx": "build/audio/s03.b02.l00.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.59
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 52,
+    "at": 0
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 23
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 59
+   }
+  ],
+  "frames": 65
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b02a.inspect",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.542,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 4,
+    "beat": "mouse.move.d_inspect"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.492,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 13,
+    "beat": "mouse.click.d_inspect"
+   },
+   {
+    "action": "wait",
+    "at": 21,
+    "frames": 1,
+    "beat": "screen.d1_accepted"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.53,
+     "y": -1.05
+    },
+    "frames": 4,
+    "at": 26,
+    "beat": "mouse.move.b_forget.partial"
+   }
+  ],
+  "frames": 32
  },
  {
   "_comment": "# REVIEW: Inspect D. The inspector ACCEPTS D.1. Coins spent 5. His pointer moves toward Forget on B."
  },
  {
-  "action": "wait",
-  "frames": 7
+  "_comment": "# CUE s03.b02b (2 steps): You done with that B?"
  },
  {
-  "action": "say",
+  "action": "attach_face",
   "who": "eve",
-  "text": "You done with that B?",
-  "side": "right",
-  "frames": 24,
-  "sfx": "build/audio/s03.b02.l01a.wav",
-  "sfx_trigger": "start"
+  "image": "eve_wry",
+  "view": "lside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "parallel",
+  "id": "s03.b02b.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "You done with that B?",
+    "side": "right",
+    "at": 2,
+    "frames": 24,
+    "sfx": "build/audio/s03.b02.l01a.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "palms_up_left",
+    "frames": 5,
+    "at": 0
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 27
+   }
+  ],
+  "frames": 33
  },
  {
-  "action": "say",
+  "_comment": "# CUE s03.b02c (2 steps): Almost paid to load it twice."
+ },
+ {
+  "action": "attach_face",
   "who": "adam",
-  "text": "Almost paid to load it twice.",
-  "side": "left",
-  "frames": 25,
-  "sfx": "build/audio/s03.b02.l02.wav",
-  "sfx_trigger": "start"
+  "image": "adam_wry",
+  "view": "rside",
+  "scale": 1.9
  },
  {
-  "_comment": "# CUE s03.b03 (1 step): He clicks Forget A instead. Load C. Red slots now hold B, C and D. Coins"
+  "action": "parallel",
+  "id": "s03.b02c.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "Almost paid to load it twice.",
+    "side": "left",
+    "at": 11,
+    "frames": 25,
+    "sfx": "build/audio/s03.b02.l02.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "head_shake",
+    "frames": 8,
+    "at": 11
+   }
+  ],
+  "frames": 43
  },
  {
-  "action": "wait",
-  "frames": 15
+  "_comment": "# CUE s03.b03 (5 steps): He clicks Forget A instead. Load C. Red slots now hold B, C and D. Coins"
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam_flat",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "attach_face",
+  "who": "eve",
+  "image": "eve",
+  "view": "lside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b03.forget_a",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.5,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 2,
+    "beat": "mouse.move.a_forget"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.45,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 11,
+    "beat": "mouse.click.a_forget"
+   },
+   {
+    "action": "wait",
+    "at": 19,
+    "frames": 1,
+    "beat": "screen.a_forgotten"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.788,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 24,
+    "beat": "mouse.move.c_load"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.738,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 33,
+    "beat": "mouse.click.c_load"
+   },
+   {
+    "action": "wait",
+    "at": 41,
+    "frames": 1,
+    "beat": "screen.c_loaded"
+   }
+  ],
+  "frames": 46
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam_dismay",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b03.fifty",
+  "do": [
+   {
+    "action": "wait",
+    "at": 0,
+    "frames": 26,
+    "beat": "screen.freeze_fifty"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "startle",
+    "frames": 6,
+    "at": 4
+   }
+  ],
+  "frames": 26
  },
  {
   "_comment": "# REVIEW: Freeze on Next calculation wrong: 50.0%, in red."
  },
  {
-  "action": "wait",
-  "frames": 7
+  "_comment": "# CUE s03.b03a (1 step): Fifty percent? I've still got an empty spot."
  },
  {
-  "action": "say",
+  "action": "parallel",
+  "id": "s03.b03a.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "Fifty percent? I've still got an empty spot.",
+    "side": "left",
+    "at": 4,
+    "frames": 43,
+    "sfx": "build/audio/s03.b03.l01a.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "constrain",
+    "id": "adam_hand_2",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.5,
+     0.35
+    ],
+    "blend": 4,
+    "at": 4
+   },
+   {
+    "action": "release",
+    "id": "adam_hand_2",
+    "at": 44
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 45
+   }
+  ],
+  "frames": 54
+ },
+ {
+  "_comment": "# CUE s03.b03b (1 step): Where's the answer going to go?"
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b03b.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "Where's the answer going to go?",
+    "side": "right",
+    "at": 11,
+    "frames": 30,
+    "sfx": "build/audio/s03.b03.l02.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     0.05,
+     1.22
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 26,
+    "at": 8
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 42
+   }
+  ],
+  "frames": 48
+ },
+ {
+  "_comment": "# CUE s03.b03c (2 steps): That fills the last one."
+ },
+ {
+  "action": "attach_face",
   "who": "adam",
-  "text": "Fifty percent? I've still got an empty spot.",
-  "side": "left",
-  "frames": 43,
-  "sfx": "build/audio/s03.b03.l01a.wav",
-  "sfx_trigger": "start"
+  "image": "adam_flat",
+  "view": "rside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
- },
- {
-  "action": "say",
-  "who": "eve",
-  "text": "Where's the answer going to go?",
-  "side": "right",
-  "frames": 30,
-  "sfx": "build/audio/s03.b03.l02.wav",
-  "sfx_trigger": "start"
- },
- {
-  "action": "wait",
-  "frames": 11
- },
- {
-  "action": "say",
-  "who": "adam",
-  "text": "That fills the last one.",
-  "side": "left",
-  "frames": 20,
-  "sfx": "build/audio/s03.b03.l03a.wav",
-  "sfx_trigger": "start"
+  "action": "parallel",
+  "id": "s03.b03c.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "That fills the last one.",
+    "side": "left",
+    "at": 11,
+    "frames": 20,
+    "sfx": "build/audio/s03.b03.l03a.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 15
+   }
+  ],
+  "frames": 38
  },
  {
   "_comment": "# CUE s03.b04 (1 step): Frame the red B, C and D together."
  },
  {
-  "action": "wait",
-  "frames": 15
+  "action": "parallel",
+  "id": "s03.b04.frame",
+  "do": [
+   {
+    "action": "wait",
+    "at": 0,
+    "frames": 18,
+    "beat": "screen.frame_b_c_d"
+   }
+  ],
+  "frames": 18
  },
  {
-  "action": "wait",
-  "frames": 7
+  "_comment": "# CUE s03.b04a (3 steps): I need B and C to multiply. I need D at the end. Where am I supposed to "
  },
  {
-  "action": "say",
-  "who": "adam",
-  "text": "I need B and C to multiply. I need D at the end. Where am I supposed to put...",
-  "side": "left",
-  "frames": 76,
-  "sfx": "build/audio/s03.b04.l01.wav",
-  "sfx_trigger": "start"
+  "action": "parallel",
+  "id": "s03.b04a.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "I need B and C to multiply. I need D at the end. Where am I supposed to put...",
+    "side": "left",
+    "at": 4,
+    "frames": 76,
+    "sfx": "build/audio/s03.b04.l01.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "constrain",
+    "id": "adam_stuck",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.5,
+     0.35
+    ],
+    "blend": 4,
+    "at": 4
+   }
+  ],
+  "frames": 87
+ },
+ {
+  "action": "release",
+  "id": "adam_stuck"
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b04a.pause_card",
+  "do": [
+   {
+    "action": "wait",
+    "at": 0,
+    "frames": 90,
+    "beat": "screen.pause_card"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 0
+   },
+   {
+    "action": "cross_arms",
+    "who": "eve",
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 2,
+    "at": 6
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "head_shake",
+    "frames": 8,
+    "at": 30
+   }
+  ],
+  "frames": 90
  },
  {
   "_comment": "# REVIEW: Superimpose, clear of the pebbles: HOW WOULD YOU GET THE ODDS BACK DOWN? Large pause icon. Hold six seconds."
@@ -242,316 +1004,2119 @@
   "_comment": "# CUE s03.b05 (1 step): His eyes follow the cursor across the D row to the empty library cell."
  },
  {
-  "action": "wait",
-  "frames": 15
+  "action": "parallel",
+  "id": "s03.b05.cursor",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.742,
+     "y": -1.05
+    },
+    "frames": 14,
+    "at": 2,
+    "beat": "mouse.move.d_library_cell"
+   },
+   {
+    "action": "wait",
+    "at": 16,
+    "frames": 6,
+    "beat": "adam_gets_idea"
+   }
+  ],
+  "frames": 22
  },
  {
-  "action": "wait",
-  "frames": 7
+  "_comment": "# CUE s03.b05a (2 steps): Can I park D over here?"
  },
  {
-  "action": "say",
+  "action": "attach_face",
   "who": "adam",
-  "text": "Can I park D over here?",
-  "side": "left",
-  "frames": 23,
-  "sfx": "build/audio/s03.b05.l01a.wav",
-  "sfx_trigger": "start"
+  "image": "adam_smile",
+  "view": "rside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "parallel",
+  "id": "s03.b05a.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "Can I park D over here?",
+    "side": "left",
+    "at": 4,
+    "frames": 23,
+    "sfx": "build/audio/s03.b05.l01a.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "constrain",
+    "id": "adam_hand_3",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.5,
+     0.3
+    ],
+    "blend": 4,
+    "at": 4
+   },
+   {
+    "action": "release",
+    "id": "adam_hand_3",
+    "at": 25
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 26
+   }
+  ],
+  "frames": 34
  },
  {
-  "action": "say",
+  "_comment": "# CUE s03.b05b (2 steps): What's it going to cost you?"
+ },
+ {
+  "action": "attach_face",
   "who": "eve",
-  "text": "What's it going to cost you?",
-  "side": "right",
-  "frames": 27,
-  "sfx": "build/audio/s03.b05.l02.wav",
-  "sfx_trigger": "start"
+  "image": "eve_wry",
+  "view": "lside",
+  "scale": 1.9
  },
  {
-  "_comment": "# CUE s03.b06 (1 step): Store D. A blue D.1 appears in the library. The red copy stays. Coins sp"
+  "action": "parallel",
+  "id": "s03.b05b.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "What's it going to cost you?",
+    "side": "right",
+    "at": 11,
+    "frames": 27,
+    "sfx": "build/audio/s03.b05.l02.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "palms_up_left",
+    "frames": 5,
+    "at": 7
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 39
+   }
+  ],
+  "frames": 45
  },
  {
-  "action": "wait",
-  "frames": 15
+  "_comment": "# CUE s03.b06 (3 steps): Store D. A blue D.1 appears in the library. The red copy stays. Coins sp"
  },
  {
-  "action": "wait",
-  "frames": 11
- },
- {
-  "action": "say",
+  "action": "attach_face",
   "who": "adam",
-  "text": "One coin. And nothing happened.",
-  "side": "left",
-  "frames": 32,
-  "sfx": "build/audio/s03.b06.l01a.wav",
-  "sfx_trigger": "start"
+  "image": "adam_flat",
+  "view": "rside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
- },
- {
-  "action": "say",
+  "action": "attach_face",
   "who": "eve",
-  "text": "Count the red ones.",
-  "side": "right",
-  "frames": 19,
-  "sfx": "build/audio/s03.b06.l02.wav",
-  "sfx_trigger": "start"
+  "image": "eve",
+  "view": "lside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "parallel",
+  "id": "s03.b06.store",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.512,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 2,
+    "beat": "mouse.move.d_store"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.462,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 11,
+    "beat": "mouse.click.d_store"
+   },
+   {
+    "action": "wait",
+    "at": 19,
+    "frames": 1,
+    "beat": "screen.d_stored"
+   },
+   {
+    "action": "wait",
+    "at": 24,
+    "frames": 22,
+    "beat": "screen.still_fifty"
+   }
+  ],
+  "frames": 46
  },
  {
-  "action": "say",
+  "_comment": "# CUE s03.b06a (2 steps): One coin. And nothing happened."
+ },
+ {
+  "action": "attach_face",
   "who": "adam",
-  "text": "I made a copy.",
-  "side": "left",
-  "frames": 16,
-  "sfx": "build/audio/s03.b06.l03a.wav",
-  "sfx_trigger": "start"
+  "image": "adam_dismay",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b06a.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "One coin. And nothing happened.",
+    "side": "left",
+    "at": 4,
+    "frames": 32,
+    "sfx": "build/audio/s03.b06.l01a.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "shrug",
+    "frames": 8,
+    "at": 19
+   }
+  ],
+  "frames": 43
+ },
+ {
+  "_comment": "# CUE s03.b06b (1 step): Count the red ones."
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b06b.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "Count the red ones.",
+    "side": "right",
+    "at": 11,
+    "frames": 19,
+    "sfx": "build/audio/s03.b06.l02.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     0.05,
+     1.22
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 16,
+    "at": 8
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 31
+   }
+  ],
+  "frames": 37
+ },
+ {
+  "_comment": "# CUE s03.b06c (2 steps): I made a copy."
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam_flat",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b06c.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "I made a copy.",
+    "side": "left",
+    "at": 11,
+    "frames": 16,
+    "sfx": "build/audio/s03.b06.l03a.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 13
+   }
+  ],
+  "frames": 34
  },
  {
   "_comment": "# CUE s03.b07 (1 step): Forget D. The blue copy remains."
  },
  {
-  "action": "wait",
-  "frames": 15
+  "action": "parallel",
+  "id": "s03.b07.forget_d",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.482,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 2,
+    "beat": "mouse.move.d_forget"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.432,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 11,
+    "beat": "mouse.click.d_forget"
+   },
+   {
+    "action": "wait",
+    "at": 19,
+    "frames": 1,
+    "beat": "screen.d_forgotten"
+   },
+   {
+    "action": "wait",
+    "at": 24,
+    "frames": 22,
+    "beat": "screen.insert_odds_drop"
+   }
+  ],
+  "frames": 46
  },
  {
   "_comment": "# REVIEW: Insert: Next calculation wrong drops from 50.0% to 16.7%."
  },
  {
-  "action": "wait",
-  "frames": 7
+  "_comment": "# CUE s03.b07a (2 steps): There! Back to one chance in six."
  },
  {
-  "action": "say",
+  "action": "attach_face",
   "who": "adam",
-  "text": "There! Back to one chance in six.",
-  "side": "left",
-  "frames": 37,
-  "sfx": "build/audio/s03.b07.l01.wav",
-  "sfx_trigger": "start"
+  "image": "adam_smile",
+  "view": "rside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "parallel",
+  "id": "s03.b07a.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "There! Back to one chance in six.",
+    "side": "left",
+    "at": 4,
+    "frames": 37,
+    "sfx": "build/audio/s03.b07.l01.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "constrain",
+    "id": "adam_hand_4",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.3,
+     1.25
+    ],
+    "blend": 4,
+    "at": 4
+   },
+   {
+    "action": "release",
+    "id": "adam_hand_4",
+    "at": 37
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 38
+   }
+  ],
+  "frames": 48
  },
  {
-  "action": "say",
+  "_comment": "# CUE s03.b07b (2 steps): And you'll pay another coin to bring D back."
+ },
+ {
+  "action": "attach_face",
   "who": "eve",
-  "text": "And you'll pay another coin to bring D back.",
-  "side": "right",
-  "frames": 36,
-  "sfx": "build/audio/s03.b07.l02.wav",
-  "sfx_trigger": "start"
+  "image": "eve_wry",
+  "view": "lside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "parallel",
+  "id": "s03.b07b.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "And you'll pay another coin to bring D back.",
+    "side": "right",
+    "at": 11,
+    "frames": 36,
+    "sfx": "build/audio/s03.b07.l02.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "wag_finger_left",
+    "frames": 5,
+    "at": 8
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 48
+   }
+  ],
+  "frames": 54
  },
  {
-  "action": "say",
+  "_comment": "# CUE s03.b07c (2 steps): I'll pay it."
+ },
+ {
+  "action": "attach_face",
   "who": "adam",
-  "text": "I'll pay it.",
-  "side": "left",
-  "frames": 14,
-  "sfx": "build/audio/s03.b07.l03a.wav",
-  "sfx_trigger": "start"
+  "image": "adam_wry",
+  "view": "rside",
+  "scale": 1.9
  },
  {
-  "_comment": "# CUE s03.b08 (1 step): Compute E. Inspect E. The inspector ACCEPTS E.1. Coins spent 10."
+  "action": "parallel",
+  "id": "s03.b07c.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "I'll pay it.",
+    "side": "left",
+    "at": 11,
+    "frames": 14,
+    "sfx": "build/audio/s03.b07.l03a.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "shrug",
+    "frames": 8,
+    "at": 11
+   }
+  ],
+  "frames": 32
  },
  {
-  "action": "wait",
-  "frames": 15
+  "_comment": "# CUE s03.b08 (3 steps): Compute E. Inspect E. The inspector ACCEPTS E.1. Coins spent 10."
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam_flat",
+  "view": "rside",
+  "scale": 1.9
  },
  {
-  "action": "say",
+  "action": "attach_face",
   "who": "eve",
-  "text": "Why check E? You'll check F anyway.",
-  "side": "right",
-  "frames": 44,
-  "sfx": "build/audio/s03.b08.l01a.wav",
-  "sfx_trigger": "start"
+  "image": "eve",
+  "view": "lside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "parallel",
+  "id": "s03.b08.e",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.596,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 2,
+    "beat": "mouse.move.e_compute"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.546,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 11,
+    "beat": "mouse.click.e_compute"
+   },
+   {
+    "action": "wait",
+    "at": 19,
+    "frames": 1,
+    "beat": "screen.e1_appears"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.536,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 24,
+    "beat": "mouse.move.e_inspect"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.486,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 33,
+    "beat": "mouse.click.e_inspect"
+   },
+   {
+    "action": "wait",
+    "at": 41,
+    "frames": 1,
+    "beat": "screen.e1_accepted"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 46
+   }
+  ],
+  "frames": 52
  },
  {
-  "action": "say",
-  "who": "adam",
-  "text": "I got six once.",
-  "side": "left",
-  "frames": 18,
-  "sfx": "build/audio/s03.b08.l02b.wav",
-  "sfx_trigger": "start"
+  "_comment": "# CUE s03.b08a (1 step): Why check E? You'll check F anyway."
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b08a.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "Why check E? You'll check F anyway.",
+    "side": "right",
+    "at": 4,
+    "frames": 44,
+    "sfx": "build/audio/s03.b08.l01a.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "palms_up_left",
+    "frames": 5,
+    "at": 1
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.33
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 18,
+    "at": 24
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 49
+   }
+  ],
+  "frames": 55
+ },
+ {
+  "_comment": "# CUE s03.b08b (2 steps): I got six once."
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b08b.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "I got six once.",
+    "side": "left",
+    "at": 11,
+    "frames": 18,
+    "sfx": "build/audio/s03.b08.l02b.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "head_shake",
+    "frames": 8,
+    "at": 11
+   }
+  ],
+  "frames": 36
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b08b.make_room",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.494,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 4,
+    "beat": "mouse.move.b_forget"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.444,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 13,
+    "beat": "mouse.click.b_forget"
+   },
+   {
+    "action": "wait",
+    "at": 21,
+    "frames": 1,
+    "beat": "screen.b_forgotten"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.488,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 26,
+    "beat": "mouse.move.c_forget"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.438,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 35,
+    "beat": "mouse.click.c_forget"
+   },
+   {
+    "action": "wait",
+    "at": 43,
+    "frames": 1,
+    "beat": "screen.c_forgotten"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.77,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 48,
+    "beat": "mouse.move.d1_load"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.72,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 57,
+    "beat": "mouse.click.d1_load"
+   },
+   {
+    "action": "wait",
+    "at": 65,
+    "frames": 1,
+    "beat": "screen.d_loaded"
+   },
+   {
+    "action": "wait",
+    "at": 70,
+    "frames": 20,
+    "beat": "screen.hold_d_and_e"
+   }
+  ],
+  "frames": 90
  },
  {
   "_comment": "# REVIEW: Forget B, then C. Load the saved blue D.1. Coins spent 11. Hold on D and E together in memory."
  },
  {
-  "_comment": "# CUE s03.b09 (1 step): Compute F. Inspect F. The inspector ACCEPTS F.1. Store F. Submit. Coins "
+  "_comment": "# CUE s03.b09 (4 steps): Compute F. Inspect F. The inspector ACCEPTS F.1. Store F. Submit. Coins "
  },
  {
-  "action": "wait",
-  "frames": 15
+  "action": "parallel",
+  "id": "s03.b09.f",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.59,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 2,
+    "beat": "mouse.move.f_compute"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.54,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 11,
+    "beat": "mouse.click.f_compute"
+   },
+   {
+    "action": "wait",
+    "at": 19,
+    "frames": 1,
+    "beat": "screen.f1_appears"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.53,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 24,
+    "beat": "mouse.move.f_inspect"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.48,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 33,
+    "beat": "mouse.click.f_inspect"
+   },
+   {
+    "action": "wait",
+    "at": 41,
+    "frames": 1,
+    "beat": "screen.f1_accepted"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.5,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 46,
+    "beat": "mouse.move.f_store"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.45,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 55,
+    "beat": "mouse.click.f_store"
+   },
+   {
+    "action": "wait",
+    "at": 63,
+    "frames": 1,
+    "beat": "screen.f_stored"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.68,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 68,
+    "beat": "mouse.move.button_submit"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.63,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 77,
+    "beat": "mouse.click.button_submit"
+   },
+   {
+    "action": "wait",
+    "at": 85,
+    "frames": 1,
+    "beat": "screen.goal_reached"
+   }
+  ],
+  "frames": 90
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam_smile",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "attach_face",
+  "who": "eve",
+  "image": "eve_smile",
+  "view": "lside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b09.reached",
+  "do": [
+   {
+    "action": "constrain",
+    "id": "adam_cheers",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.3,
+     1.25
+    ],
+    "blend": 3,
+    "at": 0,
+    "beat": "adam_arm_up"
+   },
+   {
+    "action": "react",
+    "who": "eve",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 3
+   },
+   {
+    "action": "release",
+    "id": "adam_cheers",
+    "at": 14
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 15
+   },
+   {
+    "action": "wait",
+    "at": 8,
+    "frames": 60,
+    "beat": "screen.reveal_builds"
+   }
+  ],
+  "frames": 68
  },
  {
   "_comment": "# REVIEW: After the reveal, build D = 2 + 3 = 5 and E = 3 x 4 = 12, then F = 5 + 12 = 17."
  },
  {
-  "action": "wait",
-  "frames": 7
+  "_comment": "# CUE s03.b09a (1 step): Seventeen. Fifteen coins. Beat that."
  },
  {
-  "action": "say",
+  "action": "parallel",
+  "id": "s03.b09a.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "Seventeen. Fifteen coins. Beat that.",
+    "side": "left",
+    "at": 4,
+    "frames": 47,
+    "sfx": "build/audio/s03.b09.l01.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "constrain",
+    "id": "adam_dares",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.3,
+     1.0
+    ],
+    "blend": 3,
+    "at": 39,
+    "beat": "adam_points_at_eve"
+   }
+  ],
+  "frames": 58
+ },
+ {
+  "_comment": "# CUE s03.b10 (2 steps): Eve clicks Compare with the computer players (same dice). A table fills "
+ },
+ {
+  "action": "release",
+  "id": "adam_dares"
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b10.compare",
+  "do": [
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 0
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     0.29,
+     0.04
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 12,
+    "at": 2,
+    "beat": "eve_points_compare"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.72,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 14,
+    "beat": "mouse.move.button_compare"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.67,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 23,
+    "beat": "mouse.click.button_compare"
+   },
+   {
+    "action": "wait",
+    "at": 31,
+    "frames": 1,
+    "beat": "screen.table_fills"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 32
+   }
+  ],
+  "frames": 40
+ },
+ {
+  "_comment": "# CUE s03.b10a (2 steps): I meant you."
+ },
+ {
+  "action": "attach_face",
   "who": "adam",
-  "text": "Seventeen. Fifteen coins. Beat that.",
-  "side": "left",
-  "frames": 47,
-  "sfx": "build/audio/s03.b09.l01.wav",
-  "sfx_trigger": "start"
+  "image": "adam_flat",
+  "view": "rside",
+  "scale": 1.9
  },
  {
-  "_comment": "# CUE s03.b10 (1 step): Eve clicks Compare with the computer players (same dice). A table fills "
+  "action": "parallel",
+  "id": "s03.b10a.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "I meant you.",
+    "side": "left",
+    "at": 4,
+    "frames": 14,
+    "sfx": "build/audio/s03.b10.l01.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "head_shake",
+    "frames": 8,
+    "at": 4
+   }
+  ],
+  "frames": 25
  },
  {
-  "action": "wait",
-  "frames": 15
+  "_comment": "# CUE s03.b11 (2 steps): Insert: the row gambler-3. WIN, 9 coins, no inspections."
  },
  {
-  "action": "wait",
-  "frames": 7
- },
- {
-  "action": "say",
-  "who": "adam",
-  "text": "I meant you.",
-  "side": "left",
-  "frames": 14,
-  "sfx": "build/audio/s03.b10.l01.wav",
-  "sfx_trigger": "start"
- },
- {
-  "_comment": "# CUE s03.b11 (1 step): Insert: the row gambler-3. WIN, 9 coins, no inspections."
- },
- {
-  "action": "wait",
-  "frames": 15
- },
- {
-  "action": "wait",
-  "frames": 7
- },
- {
-  "action": "say",
-  "who": "adam",
-  "text": "Nine coins?",
-  "side": "left",
-  "frames": 15,
-  "sfx": "build/audio/s03.b11.l01.wav",
-  "sfx_trigger": "start"
- },
- {
-  "action": "wait",
-  "frames": 11
- },
- {
-  "action": "say",
+  "action": "attach_face",
   "who": "eve",
-  "text": "It never pays the inspector. It got lucky.",
-  "side": "right",
-  "frames": 53,
-  "sfx": "build/audio/s03.b11.l02.wav",
-  "sfx_trigger": "start"
+  "image": "eve_wry",
+  "view": "lside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b11.gambler",
+  "do": [
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     0.29,
+     0.27
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 22,
+    "at": 0,
+    "beat": "eve_points_gambler"
+   },
+   {
+    "action": "wait",
+    "at": 6,
+    "frames": 22,
+    "beat": "screen.insert_gambler"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "startle",
+    "frames": 6,
+    "at": 14
+   }
+  ],
+  "frames": 30
+ },
+ {
+  "_comment": "# CUE s03.b11a (2 steps): Nine coins?"
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam_dismay",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b11a.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "Nine coins?",
+    "side": "left",
+    "at": 4,
+    "frames": 15,
+    "sfx": "build/audio/s03.b11.l01.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "constrain",
+    "id": "adam_hand_5",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.5,
+     0.35
+    ],
+    "blend": 4,
+    "at": 4
+   },
+   {
+    "action": "release",
+    "id": "adam_hand_5",
+    "at": 18
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 19
+   }
+  ],
+  "frames": 26
+ },
+ {
+  "_comment": "# CUE s03.b11b (2 steps): It never pays the inspector. It got lucky."
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b11b.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "It never pays the inspector. It got lucky.",
+    "side": "right",
+    "at": 11,
+    "frames": 53,
+    "sfx": "build/audio/s03.b11.l02.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "eve",
+    "fragment": "head_shake",
+    "frames": 8,
+    "at": 11
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "palms_up_left",
+    "frames": 5,
+    "at": 42
+   }
+  ],
+  "frames": 71
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b11b.record",
+  "do": [
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 0
+   },
+   {
+    "action": "wait",
+    "at": 4,
+    "frames": 30,
+    "beat": "screen.insert_record"
+   }
+  ],
+  "frames": 34
  },
  {
   "_comment": "# REVIEW: Insert: the same row's last columns, its record over 1,000 games. It wins a little under six in ten."
  },
  {
-  "action": "wait",
-  "frames": 11
+  "_comment": "# CUE s03.b11c (2 steps): And loses four games in ten."
  },
  {
-  "action": "say",
+  "action": "attach_face",
   "who": "adam",
-  "text": "And loses four games in ten.",
-  "side": "left",
-  "frames": 27,
-  "sfx": "build/audio/s03.b11.l03.wav",
-  "sfx_trigger": "start"
+  "image": "adam_flat",
+  "view": "rside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "parallel",
+  "id": "s03.b11c.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "And loses four games in ten.",
+    "side": "left",
+    "at": 4,
+    "frames": 27,
+    "sfx": "build/audio/s03.b11.l03.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 10
+   }
+  ],
+  "frames": 38
  },
  {
-  "action": "say",
+  "_comment": "# CUE s03.b11d (2 steps): My turn. Same dice."
+ },
+ {
+  "action": "attach_face",
   "who": "eve",
-  "text": "My turn. Same dice.",
-  "side": "right",
-  "frames": 32,
-  "sfx": "build/audio/s03.b11.l04.wav",
-  "sfx_trigger": "start"
+  "image": "eve_smile",
+  "view": "lside",
+  "scale": 1.9
  },
  {
-  "_comment": "# CUE s03.b13 (1 step): Eve takes the mouse. Seed 2, New game. Load A and B. Compute D. Inspect "
+  "action": "parallel",
+  "id": "s03.b11d.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "My turn. Same dice.",
+    "side": "right",
+    "at": 11,
+    "frames": 32,
+    "sfx": "build/audio/s03.b11.l04.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "wag_finger_left",
+    "frames": 5,
+    "at": 9
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     1.7
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 10,
+    "at": 28
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 44
+   }
+  ],
+  "frames": 50
  },
  {
-  "action": "wait",
-  "frames": 15
+  "_comment": "# CUE s03.b13 (4 steps): Eve takes the mouse. Seed 2, New game. Load A and B. Compute D. Inspect "
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "attach_face",
+  "who": "eve",
+  "image": "eve",
+  "view": "lside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b13.eve_plays",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.7,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 6,
+    "beat": "mouse.move.setup_new_game"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.65,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 15,
+    "beat": "mouse.click.setup_new_game"
+   },
+   {
+    "action": "wait",
+    "at": 23,
+    "frames": 1,
+    "beat": "screen.board_appears"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.8,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 24,
+    "beat": "mouse.move.a_load"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.75,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 33,
+    "beat": "mouse.click.a_load"
+   },
+   {
+    "action": "wait",
+    "at": 41,
+    "frames": 1,
+    "beat": "screen.a_loaded"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.794,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 42,
+    "beat": "mouse.move.b_load"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.744,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 51,
+    "beat": "mouse.click.b_load"
+   },
+   {
+    "action": "wait",
+    "at": 59,
+    "frames": 1,
+    "beat": "screen.b_loaded"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.602,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 60,
+    "beat": "mouse.move.d_compute"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.552,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 69,
+    "beat": "mouse.click.d_compute"
+   },
+   {
+    "action": "wait",
+    "at": 77,
+    "frames": 1,
+    "beat": "screen.d1_appears"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.542,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 78,
+    "beat": "mouse.move.d_inspect"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.492,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 87,
+    "beat": "mouse.click.d_inspect"
+   },
+   {
+    "action": "wait",
+    "at": 95,
+    "frames": 1,
+    "beat": "screen.d1_accepted"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.5,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 96,
+    "beat": "mouse.move.a_forget"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.45,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 105,
+    "beat": "mouse.click.a_forget"
+   },
+   {
+    "action": "wait",
+    "at": 113,
+    "frames": 1,
+    "beat": "screen.a_forgotten"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.788,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 114,
+    "beat": "mouse.move.c_load"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.738,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 123,
+    "beat": "mouse.click.c_load"
+   },
+   {
+    "action": "wait",
+    "at": 131,
+    "frames": 1,
+    "beat": "screen.c_loaded"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     1.7
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 18,
+    "at": 0,
+    "beat": "eve_calls_moves"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.99
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 12,
+    "at": 24
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.86
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 12,
+    "at": 42
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.59
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 12,
+    "at": 60
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.59
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 12,
+    "at": 78
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.99
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 12,
+    "at": 96
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.73
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 12,
+    "at": 114
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 132
+   }
+  ],
+  "frames": 138
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b13.fifty",
+  "do": [
+   {
+    "action": "wait",
+    "at": 0,
+    "frames": 22,
+    "beat": "screen.freeze_fifty_eve"
+   }
+  ],
+  "frames": 22
  },
  {
   "_comment": "# REVIEW: Freeze on Next calculation wrong: 50.0%, in red."
  },
  {
-  "action": "wait",
-  "frames": 11
+  "_comment": "# CUE s03.b13a (2 steps): You're at fifty percent."
  },
  {
-  "action": "say",
+  "action": "attach_face",
   "who": "adam",
-  "text": "You're at fifty percent.",
-  "side": "left",
-  "frames": 19,
-  "sfx": "build/audio/s03.b13.l02.wav",
-  "sfx_trigger": "start"
+  "image": "adam_wry",
+  "view": "rside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "parallel",
+  "id": "s03.b13a.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "You're at fifty percent.",
+    "side": "left",
+    "at": 4,
+    "frames": 19,
+    "sfx": "build/audio/s03.b13.l02.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "constrain",
+    "id": "adam_hand_6",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.5,
+     0.35
+    ],
+    "blend": 4,
+    "at": 4
+   },
+   {
+    "action": "release",
+    "id": "adam_hand_6",
+    "at": 22
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 23
+   }
+  ],
+  "frames": 30
  },
  {
-  "action": "say",
+  "_comment": "# CUE s03.b13b (3 steps): I'll check F."
+ },
+ {
+  "action": "attach_face",
   "who": "eve",
-  "text": "I'll check F.",
-  "side": "right",
-  "frames": 17,
-  "sfx": "build/audio/s03.b13.l03.wav",
-  "sfx_trigger": "start"
+  "image": "eve_smile",
+  "view": "lside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b13b.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "I'll check F.",
+    "side": "right",
+    "at": 11,
+    "frames": 17,
+    "sfx": "build/audio/s03.b13.l03.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.33
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 13,
+    "at": 8
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 29
+   }
+  ],
+  "frames": 35
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b13b.eve_plays_on",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.596,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 6,
+    "beat": "mouse.move.e_compute"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.546,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 15,
+    "beat": "mouse.click.e_compute"
+   },
+   {
+    "action": "wait",
+    "at": 23,
+    "frames": 1,
+    "beat": "screen.e1_appears_memory_full"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.494,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 24,
+    "beat": "mouse.move.b_forget"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.444,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 33,
+    "beat": "mouse.click.b_forget"
+   },
+   {
+    "action": "wait",
+    "at": 41,
+    "frames": 1,
+    "beat": "screen.b_forgotten"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.488,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 42,
+    "beat": "mouse.move.c_forget"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.438,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 51,
+    "beat": "mouse.click.c_forget"
+   },
+   {
+    "action": "wait",
+    "at": 59,
+    "frames": 1,
+    "beat": "screen.c_forgotten"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.59,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 60,
+    "beat": "mouse.move.f_compute"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.54,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 69,
+    "beat": "mouse.click.f_compute"
+   },
+   {
+    "action": "wait",
+    "at": 77,
+    "frames": 1,
+    "beat": "screen.f1_appears"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.46
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 18,
+    "at": 0
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.86
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 12,
+    "at": 24
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.73
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 12,
+    "at": 42
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.33
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 12,
+    "at": 60
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 78
+   }
+  ],
+  "frames": 84
  },
  {
   "_comment": "# REVIEW: Compute E. Memory 4/4. She does not inspect it. Forget B, then C. Compute F. Coins spent 8."
  },
  {
-  "_comment": "# CUE s03.b14 (1 step): Inspect F. The inspector ACCEPTS F.1. Coins spent 10."
+  "_comment": "# CUE s03.b14 (5 steps): Inspect F. The inspector ACCEPTS F.1. Coins spent 10."
  },
  {
-  "action": "wait",
-  "frames": 15
+  "action": "parallel",
+  "id": "s03.b14.f",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.53,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 6,
+    "beat": "mouse.move.f_inspect"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.48,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 15,
+    "beat": "mouse.click.f_inspect"
+   },
+   {
+    "action": "wait",
+    "at": 23,
+    "frames": 1,
+    "beat": "screen.f1_accepted"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.5,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 24,
+    "beat": "mouse.move.f_store"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.45,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 33,
+    "beat": "mouse.click.f_store"
+   },
+   {
+    "action": "wait",
+    "at": 41,
+    "frames": 1,
+    "beat": "screen.f_stored"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.33
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 34,
+    "at": 0,
+    "beat": "eve_points_f"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 40
+   },
+   {
+    "action": "wait",
+    "at": 46,
+    "frames": 36,
+    "beat": "screen.insert_hint_not_certified"
+   }
+  ],
+  "frames": 82
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b14.submit",
+  "do": [
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     1.45,
+     0.08
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 12,
+    "at": 0,
+    "beat": "eve_points_submit"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.68,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 6,
+    "beat": "mouse.move.button_submit"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.63,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 15,
+    "beat": "mouse.click.button_submit"
+   },
+   {
+    "action": "wait",
+    "at": 23,
+    "frames": 1,
+    "beat": "screen.goal_not_reached"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 20
+   }
+  ],
+  "frames": 26
+ },
+ {
+  "action": "attach_face",
+  "who": "eve",
+  "image": "eve_flat",
+  "view": "lside",
+  "scale": 1.9
+ },
+ {
+  "action": "attach_face",
+  "who": "adam",
+  "image": "adam_wry",
+  "view": "rside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b14.not_reached",
+  "do": [
+   {
+    "action": "react",
+    "who": "eve",
+    "fragment": "startle",
+    "frames": 6,
+    "at": 0,
+    "beat": "eve_starts"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 4
+   },
+   {
+    "action": "wait",
+    "at": 8,
+    "frames": 14,
+    "beat": "hold_on_banner"
+   }
+  ],
+  "frames": 22
  },
  {
   "_comment": "# REVIEW: Store F. Coins spent 11."
@@ -566,60 +3131,218 @@
   "_comment": "# CUE s03.b15 (1 step): After the reveal, build E = 3 x 4 = 13, in red, then F = 5 + 13 = 18."
  },
  {
-  "action": "wait",
-  "frames": 15
+  "action": "parallel",
+  "id": "s03.b15.reveal",
+  "do": [
+   {
+    "action": "wait",
+    "at": 0,
+    "frames": 60,
+    "beat": "screen.reveal_wrong"
+   },
+   {
+    "action": "cross_arms",
+    "who": "eve",
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 2,
+    "at": 20
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "head_shake",
+    "frames": 8,
+    "at": 34
+   }
+  ],
+  "frames": 60
  },
  {
-  "action": "wait",
-  "frames": 11
+  "_comment": "# CUE s03.b15a (2 steps): Three times four is thirteen?"
  },
  {
-  "action": "say",
+  "action": "attach_face",
   "who": "adam",
-  "text": "Three times four is thirteen?",
-  "side": "left",
-  "frames": 25,
-  "sfx": "build/audio/s03.b15.l01.wav",
-  "sfx_trigger": "start"
+  "image": "adam_smile",
+  "view": "rside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "parallel",
+  "id": "s03.b15a.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "Three times four is thirteen?",
+    "side": "left",
+    "at": 4,
+    "frames": 25,
+    "sfx": "build/audio/s03.b15.l01.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "constrain",
+    "id": "adam_thirteen",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.5,
+     0.35
+    ],
+    "blend": 4,
+    "at": 4
+   }
+  ],
+  "frames": 36
  },
  {
-  "action": "say",
+  "_comment": "# CUE s03.b15b (3 steps): What's five plus thirteen?"
+ },
+ {
+  "action": "release",
+  "id": "adam_thirteen"
+ },
+ {
+  "action": "attach_face",
   "who": "eve",
-  "text": "What's five plus thirteen?",
-  "side": "right",
-  "frames": 28,
-  "sfx": "build/audio/s03.b15.l02.wav",
-  "sfx_trigger": "start"
+  "image": "eve_wry",
+  "view": "lside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "parallel",
+  "id": "s03.b15b.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "What's five plus thirteen?",
+    "side": "right",
+    "at": 11,
+    "frames": 28,
+    "sfx": "build/audio/s03.b15.l02.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 0
+   },
+   {
+    "action": "react",
+    "who": "eve",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 13
+   }
+  ],
+  "frames": 46
  },
  {
-  "action": "say",
+  "_comment": "# CUE s03.b15c (2 steps): Eighteen. It checked your adding."
+ },
+ {
+  "action": "attach_face",
   "who": "adam",
-  "text": "Eighteen. It checked your adding.",
-  "side": "left",
-  "frames": 31,
-  "sfx": "build/audio/s03.b15.l03.wav",
-  "sfx_trigger": "start"
+  "image": "adam_flat",
+  "view": "rside",
+  "scale": 1.9
  },
  {
-  "action": "wait",
-  "frames": 11
+  "action": "parallel",
+  "id": "s03.b15c.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "Eighteen. It checked your adding.",
+    "side": "left",
+    "at": 11,
+    "frames": 31,
+    "sfx": "build/audio/s03.b15.l03.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 11
+   },
+   {
+    "action": "constrain",
+    "id": "adam_hand_7",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.5,
+     0.35
+    ],
+    "blend": 4,
+    "at": 25
+   },
+   {
+    "action": "release",
+    "id": "adam_hand_7",
+    "at": 40
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 41
+   }
+  ],
+  "frames": 49
  },
  {
-  "action": "say",
+  "_comment": "# CUE s03.b15d (2 steps): Nobody checked my multiplying."
+ },
+ {
+  "action": "attach_face",
   "who": "eve",
-  "text": "Nobody checked my multiplying.",
-  "side": "right",
-  "frames": 30,
-  "sfx": "build/audio/s03.b15.l04.wav",
-  "sfx_trigger": "start"
+  "image": "eve_flat",
+  "view": "lside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b15d.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "Nobody checked my multiplying.",
+    "side": "right",
+    "at": 11,
+    "frames": 30,
+    "sfx": "build/audio/s03.b15.l04.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "palms_up_left",
+    "frames": 5,
+    "at": 7
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 42
+   }
+  ],
+  "frames": 48
  },
  {
   "action": "wait",

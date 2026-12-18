@@ -19,6 +19,8 @@ The game on the screen is not drawn here. The game footage is made separately ([
 |---|---|
 | [`review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4`](review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4) | The staged beats with their voices, 87 seconds, 1280 by 720 |
 | [`review/s02-b01-b07_contact-sheet.png`](review/s02-b01-b07_contact-sheet.png) | Sixteen frames of that clip |
+| [`review/Pebble-Trouble_s03_PAM-blocking.mp4`](review/Pebble-Trouble_s03_PAM-blocking.mp4) | All of scene 3 with its voices, 1280 by 720 |
+| [`review/s03_contact-sheet.png`](review/s03_contact-sheet.png) | Twenty-four frames of it |
 | [`review/Pebble-Trouble_s02_PAM-blocking.mp4`](review/Pebble-Trouble_s02_PAM-blocking.mp4) | All of scene 2 with its voices, 128 seconds, 1280 by 720 |
 | [`review/s02-b08-b11_contact-sheet.png`](review/s02-b08-b11_contact-sheet.png) | Twenty frames of its last five beats |
 | [`review/Pebble-Trouble_s01_PAM-blocking.mp4`](review/Pebble-Trouble_s01_PAM-blocking.mp4) | Scene 1 with its voices, 43 seconds, 1280 by 720 |
@@ -55,6 +57,39 @@ Adam sits at the left of the desk with his hand on the mouse. Eve stands at the 
 | `s02.b07c` | His arm drops. Eve unfolds her arms and opens her hands on "The inspector caught it. Worth its two coins?" | |
 
 The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s02.b07c` are on lines of dialogue. Their cues speak the line themselves, with a `say` step that names it, so the gesture and the words share frames and the recorded clip is still the one played.
+
+## Scene 3 is staged (December 18, 2026)
+
+All of scene 3, `s03.b01` to `s03.b15d`: 46 beats, 32 of them on lines. A first blocking pass. Scenes 1 and 2 are untouched: their compiled scenes, timing files and choreography files are byte for byte what they were.
+
+- **Review clip:** [`review/Pebble-Trouble_s03_PAM-blocking.mp4`](review/Pebble-Trouble_s03_PAM-blocking.mp4), 5,773 frames at 30 fps (192.4 s), starting 6 frames before the cue `s03.b01`. Sheet: [`review/s03_contact-sheet.png`](review/s03_contact-sheet.png). The monitor is blank on purpose.
+- **For the game footage:** [`../mouse-choreography-scene3.json`](../mouse-choreography-scene3.json): 39 moves (two of them interrupted), 36 clicks, the 2 typed into the Seed box, 50 screen events and the 32 lines' start and end. Times count from the cue `s03.b01`; the scene is 192.2 s long, and Eve's game starts at 146.6 s. A screen event with `until` is one of the script's inserts, freezes or holds: the room is held for it.
+- **Adam has the mouse throughout, as in scenes 1 and 2.** The script has Eve click Compare (`s03.b10`) and take the mouse for her own game (`s03.b13`). Here she points at each row and he clicks, which is how scene 2's setup was staged. The two action paragraphs of the script still say she clicks and takes the mouse: **the editor's decision is wanted**, and the paragraphs are rewritten to whichever he chooses.
+- **Scene 3 opens with Adam's hand off the mouse,** where scene 2 leaves it; he takes it in `s03.b01`.
+- **Beat notes** on all 32 lines (`s03.b01a` to `s03.b15d`, each beat's lines lettered in order); no word changed; Draft 9 kept.
+- **Where things are on the classic board is not known:** there is no footage of it yet. `scene3_points` in `layout.json` are proposals (the apprentice's board's columns, rows A to F spread evenly). Eve's arm follows when they are corrected.
+- **Game moves take 22 frames each in Adam's game and 18 in Eve's** (a move of the pointer, a click, and what the click causes 8 frames later). If the web game needs longer, say so in `../board-footage-constraints-scene3.json`.
+
+| Beats | What happens |
+|---|---|
+| `s03.b01` to `b01c` | Adam takes the mouse and sets up the classic board, seed 2. Eve points at the goal while the picture is traced. "What's the goal?" "F. You need D plus E." "They both use B." |
+| `s03.b02` to `b02c` | He loads A and B and computes D. His pointer starts toward Forget on A and stops short when Eve speaks; he inspects D instead (ACCEPTS). It starts toward Forget on B and stops short again. "You done with that B?" |
+| `s03.b03` to `b03c` | He forgets A and loads C. Freeze on 50.0%; he starts. "Fifty percent?" Eve points at the empty slot. |
+| `s03.b04`, `b04a` | B, C and D framed. "Where am I supposed to put..." His hand stays up, stuck. Six seconds for the card HOW WOULD YOU GET THE ODDS BACK DOWN?; Eve folds her arms and waits. |
+| `s03.b05` to `b05b` | He slides the pointer along row D to the empty Library cell. "Can I park D over here?" "What's it going to cost you?" |
+| `s03.b06` to `b06c` | He stores D and waits. Still 50.0%. "One coin. And nothing happened." "Count the red ones." "I made a copy." |
+| `s03.b07` to `b07c` | He forgets D; the odds drop to 16.7%. "There!" Eve wags a finger: another coin to bring it back. "I'll pay it." |
+| `s03.b08` to `b08b` | He computes and inspects E (ACCEPTS). "Why check E?" "I got six once." He forgets B and C and loads the saved D. Hold on D and E. |
+| `s03.b09`, `b09a` | F: compute, inspect, store, submit. The banner, 15 coins; his hand goes up. Four seconds for the reveal. "Beat that." He points at Eve. |
+| `s03.b10`, `b10a` | Eve points at Compare; he clicks. The table of computer players. "I meant you." |
+| `s03.b11` to `b11d` | Eve points at gambler-3: WIN, 9 coins. "Nine coins?" "It got lucky." Two seconds for its record. "And loses four games in ten." "My turn. Same dice." |
+| `s03.b13` to `b13b` | Eve's game, by Adam's hand: she points at each row and he clicks. Freeze on 50.0%. "You're at fifty percent." "I'll check F." E is computed and not inspected; F is computed. |
+| `s03.b14` | F inspected (ACCEPTS) and stored. The hint: not certified. Submit: The goal is not reached. Eve starts; Adam turns a wry face to her. |
+| `s03.b15` to `b15d` | Four seconds for the reveal: 3 x 4 = 13. "Three times four is thirteen?" "What's five plus thirteen?" "It checked your adding." "Nobody checked my multiplying." |
+
+The cues are in `tools/scene3_cues.py`, which `tools/build_cues.py` imports.
+
+Known problems of scene 3: the six-second hold for the audience's question and the two four-second reveals are still rooms with nothing moving but a head; Eve's pointing is nearly level for every row, the rows being close together on the monitor; Adam never looks round at her; Eve stands in one place for three minutes.
 
 ## The rest of scene 2 is staged (December 18, 2026)
 
@@ -216,6 +251,8 @@ Both were reported by ChatGPT against the fourth pass. No time in `timing.json` 
 | `timing.json`, `timing-scene1.json` | Written by `make_timing.py` from a render of scene 2, or of scene 1: the frame and second of each cue, line and named beat |
 | `../mouse-choreography.json` | Written by `make_timing.py` too: the mouse moves, clicks, hand stop and screen events of the staged beats. The file shared with the game footage |
 | `../mouse-choreography-scene1.json` | Scene 1's: moves, a drag, a scroll, a click, keys, screen events and the lines' times. Written by `make_timing.py` from a render of scene 1 |
+| `../mouse-choreography-scene3.json`, `timing-scene3.json` | Scene 3's, written by `make_timing.py` from a render of scene 3 |
+| `tools/scene3_cues.py` | Scene 3's cues, and what its targets and screen events mean |
 | `../board-footage-constraints.json` | Kept by the game footage's maker: the least and most time the footage needs between events. `make_timing.py` reports any it does not meet |
 | `layout.json` | Where the screen is in the frame |
 | `make_audio.py`, `make_timing.py`, `check_project.py` | The tools; each begins with how to run it |
