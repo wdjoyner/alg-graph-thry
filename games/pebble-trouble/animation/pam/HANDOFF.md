@@ -4,8 +4,8 @@ Written by Claude (Anthropic) on December 18, 2026, at the end of a long working
 
 ## Where things stand
 
-- **Screenplay:** `../script.fountain`, Draft 8. 78 lines, 55 beats. `../revision-log.md` has every change and why. `../script.pdf` is still Draft 6's.
-- **Staged:** scene 1 (11 beats, see below) and scene 2 from `s02.b01` to `s02.b07c`, 21 beats: the setup, the seed line, the rules, the load, Adam's hesitation before Compute, the bet, the rejection. Everything else is a placeholder cue that holds for a second.
+- **Screenplay:** `../script.fountain`, Draft 8. 78 lines, 63 beats. `../revision-log.md` has every change and why. `../script.pdf` is still Draft 6's.
+- **Staged:** scene 1 (11 beats, see below) and all of scene 2, `s02.b01` to `s02.b12a`, 34 beats (the last 13 staged later on December 18; see README). Through `s02.b07c`: the setup, the seed line, the rules, the load, Adam's hesitation before Compute, the bet, the rejection. Everything else is a placeholder cue that holds for a second.
 - **Review clip:** `review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4`, 2,616 frames at 30 fps, starting 6 frames before the cue `s02.b01`. The monitor is blank on purpose.
 - **Board footage:** ChatGPT's, in `../board-pilot/`. Its Pass 5 footage was made for Draft 6 and matches nothing now. ChatGPT builds from `../mouse-choreography.json`.
 - **PAM:** `wdjoyner/pam` main, after pull request 83 (layered figures are redrawn every frame). This project needs that fix.
@@ -27,6 +27,10 @@ What scene 1 added to the tools:
 - Two dressed figures at one depth interleave where they overlap (an arm of one over the other, the rest under). Give the one that crosses in front a positive `depth` on its `fade_in` (scene 1: Eve, 0.5). This and the bubble that follows a walker need PAM's pull request 84 merged.
 - A long speech's bubble goes off the top of the frame: `bubble_scale` on its `say`.
 - The 30 fps render's marker frames are base frames too: a cue's second is its frame / 15, whatever the render's rate.
+
+## What is next
+
+Scenes 3 and 4 are placeholders (18 beats). Scene 3 opens with Adam taking the mouse: scene 2 ends with his hand off it. Automatic separation of figures at one depth is left for a later PAM enhancement, on the editor's word; give a crossing figure a depth of its own.
 
 ## Setting up a fresh environment
 

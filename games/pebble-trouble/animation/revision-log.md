@@ -274,3 +274,7 @@ Adam has the mouse throughout both scenes; there is no handoff. Eve looks over h
 | `s01.b01` | … Eve, at the end of the desk, leans in to read. | … Eve looks over his shoulder. |
 | `s01.b04` | Adam shrugs at Eve: over to her. | Adam shrugs. Eve comes around the desk as she answers. |
 | `s01.b05` | Eve points at a link. Adam clicks it. … | Eve, at the end of the desk now, points at a link. Adam clicks it. … |
+
+### Beat notes on the last eight lines of scene 2
+
+December 18, when the rest of scene 2 was staged. `s02.b08.l02`, `s02.b09.l01a`, `s02.b10.l01`, `s02.b10.l02`, `s02.b11.l01`, `s02.b11.l02`, `s02.b11.l03` and `s02.b12.l01` gained the beat notes `s02.b08a`, `s02.b09a`, `s02.b10a`, `s02.b10b`, `s02.b11a`, `s02.b11b`, `s02.b11c` and `s02.b12a`, so that their cues can act on them, as every other staged line has. No word changed and no line or earlier beat identifier changed; the draft number stays 8. The script now has 63 beats.
