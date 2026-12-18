@@ -20,7 +20,7 @@ The game on the screen is not drawn here. The game footage is made separately ([
 | [`review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4`](review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4) | The staged beats with their voices, 87 seconds, 1280 by 720 |
 | [`review/s02-b01-b07_contact-sheet.png`](review/s02-b01-b07_contact-sheet.png) | Sixteen frames of that clip |
 | [`review/Pebble-Trouble_s02_PAM-blocking.mp4`](review/Pebble-Trouble_s02_PAM-blocking.mp4) | All of scene 2 with its voices, 128 seconds, 1280 by 720 |
-| [`review/s02-b08-b12_contact-sheet.png`](review/s02-b08-b12_contact-sheet.png) | Twenty frames of its last five beats |
+| [`review/s02-b08-b11_contact-sheet.png`](review/s02-b08-b11_contact-sheet.png) | Twenty frames of its last five beats |
 | [`review/Pebble-Trouble_s01_PAM-blocking.mp4`](review/Pebble-Trouble_s01_PAM-blocking.mp4) | Scene 1 with its voices, 43 seconds, 1280 by 720 |
 | [`review/s01_contact-sheet.png`](review/s01_contact-sheet.png) | Twenty frames of that clip |
 | [`review/voice-direction_stress-AB.wav`](review/voice-direction_stress-AB.wav) | Three lines, each plain and then with stressed words, for the editor's ear |
@@ -58,12 +58,14 @@ The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s0
 
 ## The rest of scene 2 is staged (December 18, 2026)
 
-`s02.b08` to `s02.b12a`: the last five beats and their eight lines, to the callback "Friday." **All of scene 2 is staged now.** Every time before `s02.b08` is what it was: in `timing.json` the cues, lines and beats before it are identical, and in `../mouse-choreography.json` every earlier move, click, key, screen event and the hand stop is unchanged.
+**Draft 9, the same day: a new ending.** After Adam's "Six." Eve says "Wrong. Just like Friday." (`s02.b11.l04`, beat `s02.b11d`), smiling; she shakes her head on "Wrong" and wags a finger on "Just like Friday". Adam no longer clicks over to the chatbot's tab and back, and no longer says "Friday.": `s02.b12`, `s02.b12a` and `s02.b12.l01` are retired, and so are the targets `tab_chatbot` and `tab_game` and the screen events `reply_friday` and `game_back`. The finished game stays on the screen to the end of the scene. Everything up to the end of "Six." is at the same frame as before; the scene is 0.7 s shorter (126.9 s from `s02.b01`). Her line is recorded with a pause after "Wrong.", the second sentence a little slower and the stress on Friday; Kokoro has no teasing tone to give. The table and numbers below are corrected to this ending.
 
-- **Review clip:** [`review/Pebble-Trouble_s02_PAM-blocking.mp4`](review/Pebble-Trouble_s02_PAM-blocking.mp4), the whole scene: 3,835 frames at 30 fps (127.8 s), starting 6 frames before the cue `s02.b01`. Its first 87.2 s are the picture of `Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4`, which is kept. Sheet of the new part: [`review/s02-b08-b12_contact-sheet.png`](review/s02-b08-b12_contact-sheet.png).
-- **Extended choreography:** `../mouse-choreography.json` now runs to the end of the scene: 8 more moves, 9 more clicks, 11 more screen events, and `lines` (each line's start and end). `length` is the end of the scene (127.6 s); `beat_8_starts` (87.0 s) is where it used to end. New targets: `button_forget`, `button_store`, `button_submit`, `tab_chatbot`, `tab_game`.
+`s02.b08` to `s02.b11d`: the last beats and their eight lines, to the callback "Just like Friday." **All of scene 2 is staged now.** Every time before `s02.b08` is what it was: in `timing.json` the cues, lines and beats before it are identical, and in `../mouse-choreography.json` every earlier move, click, key, screen event and the hand stop is unchanged.
+
+- **Review clip:** [`review/Pebble-Trouble_s02_PAM-blocking.mp4`](review/Pebble-Trouble_s02_PAM-blocking.mp4), the whole scene: 3,813 frames at 30 fps (127.1 s), starting 6 frames before the cue `s02.b01`. Its first 87.2 s are the picture of `Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4`, which is kept. Sheet of the new part: [`review/s02-b08-b11_contact-sheet.png`](review/s02-b08-b11_contact-sheet.png).
+- **Extended choreography:** `../mouse-choreography.json` now runs to the end of the scene: 6 more moves, 7 more clicks, 9 more screen events, and `lines` (each line's start and end). `length` is the end of the scene (126.87 s); `beat_8_starts` (87.0 s) is where it used to end. New targets: `button_forget`, `button_store`, `button_submit`.
 - **In `../board-footage-constraints.json`** the second click on a target is named `TARGET#2` (`click:button_submit#2.press`); the first keeps its plain name, so the two constraints already there mean what they meant, and are met.
-- **Beat notes** on the eight lines (`s02.b08a`, `s02.b09a`, `s02.b10a`, `s02.b10b`, `s02.b11a`, `s02.b11b`, `s02.b11c`, `s02.b12a`), as for every other staged line; no word changed.
+- **Beat notes** on the eight lines (`s02.b08a`, `s02.b09a`, `s02.b10a`, `s02.b10b`, `s02.b11a`, `s02.b11b`, `s02.b11c`, `s02.b11d`), as for every other staged line; no word changed.
 
 | Beat | What happens | Beats for the screen |
 |---|---|---|
@@ -78,15 +80,14 @@ The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s0
 | `s02.b11a` | "Nine coins to find out two plus three is five." Wry; he shrugs | |
 | `s02.b11b` | "What did you get the first time?" Eve opens her hands | |
 | `s02.b11c` | "Six." His face falls | |
-| `s02.b12` | He thinks. He clicks over to the chatbot's tab: FRIDAY, held 1.3 s. He clicks back. His hand comes off the mouse and he turns a fallen face to the audience; Eve folds her arms | `mouse.move/click.tab_chatbot`, `screen.reply_friday`, `mouse.move/click.tab_game`, `screen.game_back` |
-| `s02.b12a` | "Friday." To the audience, shaking his head | |
+| `s02.b11d` | "Wrong. Just like Friday." Eve, smiling, shakes her head, then wags a finger. Adam's hand comes off the mouse and he turns a fallen face to the audience; Eve folds her arms. The finished game stays on the screen | |
 
 Choices made here, for the editor to overrule:
 
 - **He clicks the disabled Submit twice.** The script says he tries it; twice reads as trying.
-- **The callback is played to the audience,** as the rejection was (`s02.b07`): front face, hand off the mouse. Scene 3 opens with "Adam takes the mouse", so his hand is where that needs it.
+- **Adam takes the callback to the audience,** as he took the rejection (`s02.b07`): front face, hand off the mouse. Scene 3 opens with "Adam takes the mouse", so his hand is where that needs it.
 - **Four seconds are held for the editorial replay** (`screen.replay_begins`), and 1.2 s for each insert. They are guesses; `../board-footage-constraints.json` is the place to ask for more or less.
-- **Where Submit and the two tabs are on the screen is not known here.** Nobody points at them, so only the size of Adam's hand movement depends on it.
+- **Where Submit is on the screen is not known here.** Nobody points at them, so only the size of Adam's hand movement depends on it.
 
 Known problems of these beats: Adam's arm is at full stretch on Forget and Store (the mouse is at the end of his reach there); his body does not turn with his face at the end, as at the rejection.
 

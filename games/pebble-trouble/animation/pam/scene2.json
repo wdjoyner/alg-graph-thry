@@ -1929,85 +1929,45 @@
   ]
  },
  {
-  "_comment": "# CUE s02.b12 (4 steps): He clicks over to the chatbot's reply. FRIDAY. He clicks back."
+  "_comment": "# CUE s02.b11d (5 steps): Wrong. Just like Friday."
+ },
+ {
+  "action": "attach_face",
+  "who": "eve",
+  "image": "eve_smile",
+  "view": "lside",
+  "scale": 1.9
  },
  {
   "action": "parallel",
-  "id": "s02.b12.tabs",
-  "frames": 66,
+  "id": "s02.b11d.wrong",
+  "frames": 52,
   "do": [
    {
-    "action": "wait",
-    "at": 0,
-    "frames": 10,
-    "beat": "adam_thinks"
-   },
-   {
-    "action": "prop_transition",
-    "prop": "mouse",
-    "attached": {
-     "mode": "free",
-     "x": -1.82,
-     "y": -1.05
-    },
-    "frames": 8,
-    "at": 10,
-    "beat": "mouse.move.tab_chatbot"
-   },
-   {
-    "action": "sound_cue",
-    "label": "click",
-    "x": -1.77,
-    "y": -0.6,
-    "font_size": 18,
-    "color": "#3c4350",
-    "frames": 8,
-    "at": 20,
-    "beat": "mouse.click.tab_chatbot"
-   },
-   {
-    "action": "wait",
-    "at": 26,
-    "frames": 20,
-    "beat": "screen.reply_friday"
-   },
-   {
-    "action": "prop_transition",
-    "prop": "mouse",
-    "attached": {
-     "mode": "free",
-     "x": -1.78,
-     "y": -1.05
-    },
-    "frames": 4,
-    "at": 47,
-    "beat": "mouse.move.tab_game"
-   },
-   {
-    "action": "sound_cue",
-    "label": "click",
-    "x": -1.73,
-    "y": -0.6,
-    "font_size": 18,
-    "color": "#3c4350",
-    "frames": 8,
-    "at": 53,
-    "beat": "mouse.click.tab_game"
-   },
-   {
-    "action": "wait",
-    "at": 59,
-    "frames": 1,
-    "beat": "screen.game_back"
-   },
-   {
-    "action": "cross_arms",
+    "action": "say",
     "who": "eve",
-    "view": "side",
-    "stay": true,
-    "frames_reach": 5,
-    "frames_hold": 2,
-    "at": 57
+    "text": "Wrong. Just like Friday.",
+    "side": "right",
+    "at": 11,
+    "frames": 41,
+    "sfx": "build/audio/s02.b11.l04.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "eve",
+    "fragment": "head_shake",
+    "frames": 8,
+    "at": 11,
+    "beat": "eve_shakes_head"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "wag_finger_left",
+    "frames": 5,
+    "at": 24,
+    "beat": "eve_wags_finger"
    }
   ]
  },
@@ -2023,43 +1983,32 @@
   "scale": 2.28
  },
  {
-  "action": "attach_face",
-  "who": "eve",
-  "image": "eve_wry",
-  "view": "lside",
-  "scale": 1.9
- },
- {
-  "_comment": "# CUE s02.b12a (1 step): Friday."
- },
- {
   "action": "parallel",
-  "id": "s02.b12a.friday",
+  "id": "s02.b11d.take",
+  "frames": 22,
   "do": [
    {
     "action": "react",
     "who": "adam",
     "fragment": "nod",
     "frames": 4,
-    "at": 0
+    "at": 0,
+    "beat": "adam_takes_it"
    },
    {
-    "action": "say",
-    "who": "adam",
-    "text": "Friday.",
-    "side": "left",
-    "at": 7,
-    "frames": 12,
-    "sfx": "build/audio/s02.b12.l01.wav",
-    "sfx_trigger": "start"
+    "action": "cross_arms",
+    "who": "eve",
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 2,
+    "at": 4
    },
    {
-    "action": "react",
-    "who": "adam",
-    "fragment": "head_shake",
-    "frames": 8,
-    "at": 9,
-    "beat": "adam_shakes_head"
+    "action": "wait",
+    "at": 8,
+    "frames": 14,
+    "beat": "hold_on_adam"
    }
   ]
  },
