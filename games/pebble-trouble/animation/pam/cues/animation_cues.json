@@ -2,9 +2,9 @@
  "cue_format": 1,
  "_about": [
   "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 8).  scene1 to scene4 are the script's four scene headings.",
-  "Staged so far: s02.b01 to s02.b07c (twenty-one beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
-  "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Thirteen lines have a beat note of their own (s02.b02a to s02.b02g, s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c): their cues speak them with a say step that names the line, so the acting and the words share frames.",
-  "The game is not drawn here.  Step beats name what the game footage must match: mouse.move.<target> on a move of the mouse (.partial: it stops short), mouse.click.<target> on a click, mouse.stop.begin and mouse.stop.end round Adam's hesitation before Compute, key.<key>.<target> on a key typed into a target, and screen.<event> where the screen must show something (copies_arrive, c1_appears, rejected).  make_timing.py turns them into ../mouse-choreography.json, the file shared with the game footage.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks, and every beat is on a step written directly in a block.",
+  "Staged so far: scene 1 (s01.b01 to s01.b05a, eleven beats) and s02.b01 to s02.b07c (twenty-one beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
+  "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Nineteen lines have a beat note of their own (the six lines of scene 1: s01.b01a, s01.b01b, s01.b03a, s01.b04a, s01.b04b, s01.b05a; and s02.b02a to s02.b02g, s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c): their cues speak them with a say step that names the line, so the acting and the words share frames.",
+  "The game is not drawn here.  Step beats name what the game footage must match: mouse.move.<target> on a move of the mouse (.partial: it stops short), mouse.click.<target> on a click, mouse.stop.begin and mouse.stop.end round Adam's hesitation before Compute, mouse.down.<target> and mouse.up.<target> round a drag, mouse.scroll.<target> while the wheel rolls, key.<key>.<target> on a key typed into a target, and screen.<event> where the screen must show something (copies_arrive, c1_appears, rejected).  make_timing.py turns them into ../mouse-choreography.json (scene 2) and ../mouse-choreography-scene1.json, the files shared with the screen footage.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks, and every beat is on a step written directly in a block.",
   "Faces: attach_face steps written with series/make_cast.py's attach_face(), so the head size is the design's."
  ],
  "scenes": {
@@ -344,53 +344,928 @@
  "cues": {
   "s01.b01": {
    "scene": "scene1",
+   "note": "The chatbot's reply is up: CHESS CLUB MEETS FRIDAY.  Adam, at the mouse, is pleased with it.  Eve, at the right end of the desk, leans in toward the screen with her hands together, and reads.  (The script has her lean over his shoulder; she stands where scene 2 finds her, and touches nobody.)",
    "steps": [
     {
-     "action": "wait",
-     "frames": 15
+     "action": "attach_face",
+     "who": "adam",
+     "image": "adam_smile",
+     "view": "rside",
+     "scale": 1.9
+    },
+    {
+     "action": "parallel",
+     "id": "s01.b01.reads",
+     "frames": 34,
+     "do": [
+      {
+       "action": "wait",
+       "at": 0,
+       "frames": 1,
+       "beat": "screen.reply_up"
+      },
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "shoo_left",
+       "frames": 6,
+       "at": 6,
+       "beat": "eve_leans_in"
+      },
+      {
+       "action": "constrain",
+       "id": "eve_hand_r",
+       "type": "joint_to_point",
+       "who": "eve",
+       "joint": "rwrist",
+       "point": [
+        1.75,
+        -0.55
+       ],
+       "blend": 5,
+       "at": 6
+      },
+      {
+       "action": "constrain",
+       "id": "eve_hand_l",
+       "type": "joint_to_point",
+       "who": "eve",
+       "joint": "lwrist",
+       "point": [
+        1.78,
+        -0.6
+       ],
+       "blend": 5,
+       "at": 6
+      },
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "nod",
+       "frames": 4,
+       "at": 22,
+       "beat": "adam_reads"
+      }
+     ]
     }
-   ],
-   "note": "PLACEHOLDER: not staged yet. Adam at his computer. A chatbot reply fills the screen: CHESS CLUB MEETS FRIDAY. Eve leans over his shoulder."
+   ]
+  },
+  "s01.b01a": {
+   "scene": "scene1",
+   "note": "'Chess club's Friday.'  Adam lifts his free hand at the reply as he reads it out.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01.b01a.friday",
+     "do": [
+      {
+       "action": "say",
+       "who": "adam",
+       "text": "Chess club's Friday.",
+       "line": "s01.b01.l04",
+       "side": "left",
+       "at": 3
+      },
+      {
+       "action": "constrain",
+       "id": "adam_shows",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.5,
+        0.35
+       ],
+       "blend": 4,
+       "at": 3,
+       "beat": "adam_shows_reply"
+      }
+     ]
+    }
+   ]
+  },
+  "s01.b01b": {
+   "scene": "scene1",
+   "note": "'Thursday.  Hit Find.'  Adam's hand goes down.  Eve straightens and shakes her head on 'Thursday'; on 'Hit Find' she points down at his keys, and keeps pointing.  Then his smile goes.",
+   "steps": [
+    {
+     "action": "release",
+     "id": "adam_shows"
+    },
+    {
+     "action": "parallel",
+     "id": "s01.b01b.thursday",
+     "do": [
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "nod",
+       "frames": 4,
+       "at": 0
+      },
+      {
+       "action": "release",
+       "id": "eve_hand_r",
+       "at": 9
+      },
+      {
+       "action": "release",
+       "id": "eve_hand_l",
+       "at": 9
+      },
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "standing_side_left",
+       "frames": 4,
+       "at": 9
+      },
+      {
+       "action": "say",
+       "who": "eve",
+       "text": "Thursday. Hit Find.",
+       "line": "s01.b01.l05",
+       "side": "right",
+       "at": 11
+      },
+      {
+       "action": "react",
+       "who": "eve",
+       "fragment": "head_shake",
+       "frames": 8,
+       "at": 14,
+       "beat": "eve_shakes_head"
+      },
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        -1.36,
+        -0.86
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 3,
+       "at": 32,
+       "beat": "eve_points_keys"
+      }
+     ]
+    },
+    {
+     "action": "attach_face",
+     "who": "adam",
+     "image": "adam_flat",
+     "view": "rside",
+     "scale": 1.9
+    }
+   ]
   },
   "s01.b02": {
    "scene": "scene1",
+   "note": "Eve's arm drops.  Adam takes hold of the school newsletter, drags it up beside the reply and lets go, then rolls through it: pages of it.  Eve watches, chin in hand.",
    "steps": [
     {
-     "action": "wait",
-     "frames": 15
+     "action": "parallel",
+     "id": "s01.b02.newsletter",
+     "frames": 50,
+     "do": [
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "standing_side_left",
+       "frames": 5,
+       "at": 0
+      },
+      {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.76,
+        "y": -1.05
+       },
+       "frames": 6,
+       "at": 3,
+       "beat": "mouse.move.newsletter"
+      },
+      {
+       "action": "wait",
+       "at": 11,
+       "frames": 1,
+       "beat": "mouse.down.newsletter"
+      },
+      {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.64,
+        "y": -1.05
+       },
+       "frames": 10,
+       "at": 14,
+       "beat": "mouse.move.newsletter_placed"
+      },
+      {
+       "action": "wait",
+       "at": 26,
+       "frames": 1,
+       "beat": "mouse.up.newsletter_placed"
+      },
+      {
+       "action": "wait",
+       "at": 28,
+       "frames": 1,
+       "beat": "screen.newsletter_beside_reply"
+      },
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "chin_hand_left",
+       "frames": 5,
+       "at": 30,
+       "beat": "eve_watches"
+      },
+      {
+       "action": "wait",
+       "at": 31,
+       "frames": 14,
+       "beat": "mouse.scroll.newsletter"
+      },
+      {
+       "action": "wait",
+       "at": 45,
+       "frames": 1,
+       "beat": "screen.pages_scrolled"
+      }
+     ]
     }
-   ],
-   "note": "PLACEHOLDER: not staged yet. He drags the school newsletter up beside the reply. Pages of it."
+   ]
   },
   "s01.b03": {
    "scene": "scene1",
+   "note": "Adam tries Find: his free hand goes to the keys, Ctrl+F, 'chess', Enter.  One match: THURSDAY.  He starts, and his face falls; Eve folds her arms.  Hold for the insert: the newsletter's THURSDAY beside the reply's FRIDAY.",
    "steps": [
     {
-     "action": "wait",
-     "frames": 15
+     "action": "parallel",
+     "id": "s01.b03.find",
+     "frames": 36,
+     "do": [
+      {
+       "action": "constrain",
+       "id": "adam_types_0",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.36,
+        -0.86
+       ],
+       "blend": 3,
+       "at": 0,
+       "beat": "adam_hand_to_keys"
+      },
+      {
+       "action": "release",
+       "id": "adam_types_0",
+       "at": 4
+      },
+      {
+       "action": "constrain",
+       "id": "adam_types_1",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.36,
+        -0.97
+       ],
+       "blend": 1,
+       "at": 4
+      },
+      {
+       "action": "wait",
+       "at": 5,
+       "frames": 1,
+       "beat": "key.ctrl_f.newsletter"
+      },
+      {
+       "action": "release",
+       "id": "adam_types_1",
+       "at": 12
+      },
+      {
+       "action": "constrain",
+       "id": "adam_types_2",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.36,
+        -0.86
+       ],
+       "blend": 1,
+       "at": 12
+      },
+      {
+       "action": "wait",
+       "at": 13,
+       "frames": 1,
+       "beat": "key.c.find_box"
+      },
+      {
+       "action": "release",
+       "id": "adam_types_2",
+       "at": 15
+      },
+      {
+       "action": "constrain",
+       "id": "adam_types_3",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.36,
+        -0.97
+       ],
+       "blend": 1,
+       "at": 15
+      },
+      {
+       "action": "wait",
+       "at": 16,
+       "frames": 1,
+       "beat": "key.h.find_box"
+      },
+      {
+       "action": "release",
+       "id": "adam_types_3",
+       "at": 18
+      },
+      {
+       "action": "constrain",
+       "id": "adam_types_4",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.36,
+        -0.86
+       ],
+       "blend": 1,
+       "at": 18
+      },
+      {
+       "action": "wait",
+       "at": 19,
+       "frames": 1,
+       "beat": "key.e.find_box"
+      },
+      {
+       "action": "release",
+       "id": "adam_types_4",
+       "at": 21
+      },
+      {
+       "action": "constrain",
+       "id": "adam_types_5",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.36,
+        -0.97
+       ],
+       "blend": 1,
+       "at": 21
+      },
+      {
+       "action": "wait",
+       "at": 22,
+       "frames": 1,
+       "beat": "key.s.find_box"
+      },
+      {
+       "action": "release",
+       "id": "adam_types_5",
+       "at": 24
+      },
+      {
+       "action": "constrain",
+       "id": "adam_types_6",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.36,
+        -0.86
+       ],
+       "blend": 1,
+       "at": 24
+      },
+      {
+       "action": "wait",
+       "at": 25,
+       "frames": 1,
+       "beat": "key.s.find_box"
+      },
+      {
+       "action": "release",
+       "id": "adam_types_6",
+       "at": 29
+      },
+      {
+       "action": "constrain",
+       "id": "adam_types_7",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.36,
+        -0.97
+       ],
+       "blend": 1,
+       "at": 29
+      },
+      {
+       "action": "wait",
+       "at": 30,
+       "frames": 1,
+       "beat": "key.enter.find_box"
+      },
+      {
+       "action": "wait",
+       "at": 8,
+       "frames": 1,
+       "beat": "screen.find_box_opens"
+      },
+      {
+       "action": "wait",
+       "at": 34,
+       "frames": 1,
+       "beat": "screen.one_match"
+      }
+     ]
+    },
+    {
+     "action": "release",
+     "id": "adam_types_7"
+    },
+    {
+     "action": "attach_face",
+     "who": "adam",
+     "image": "adam_dismay",
+     "view": "rside",
+     "scale": 1.9
+    },
+    {
+     "action": "attach_face",
+     "who": "eve",
+     "image": "eve_wry",
+     "view": "lside",
+     "scale": 1.9
+    },
+    {
+     "action": "parallel",
+     "id": "s01.b03.thursday",
+     "frames": 30,
+     "do": [
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "startle",
+       "frames": 6,
+       "at": 0,
+       "beat": "adam_sees_thursday"
+      },
+      {
+       "action": "cross_arms",
+       "who": "eve",
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 2,
+       "at": 3
+      },
+      {
+       "action": "wait",
+       "at": 10,
+       "frames": 20,
+       "beat": "screen.insert_thursday_friday"
+      }
+     ]
     }
-   ],
-   "note": "PLACEHOLDER: not staged yet. Adam tries Find. One match. THURSDAY."
+   ]
+  },
+  "s01.b03a": {
+   "scene": "scene1",
+   "note": "'Why do these things hallucinate?  The computer's got tons of memory.  I gave it the whole newsletter.'  Adam shakes his head on the question, lifts his free hand at the computer on the second sentence and at the newsletter on the third.  Eve, arms folded, nods once.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01.b03a.why",
+     "do": [
+      {
+       "action": "say",
+       "who": "adam",
+       "text": "Why do these things hallucinate? The computer's got tons of memory. I gave it the whole newsletter.",
+       "line": "s01.b03.l03",
+       "side": "left",
+       "at": 5
+      },
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "head_shake",
+       "frames": 8,
+       "at": 7,
+       "beat": "adam_shakes_head"
+      },
+      {
+       "action": "constrain",
+       "id": "adam_computer",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.5,
+        0.3
+       ],
+       "blend": 4,
+       "at": 37,
+       "beat": "adam_points_computer"
+      },
+      {
+       "action": "release",
+       "id": "adam_computer",
+       "at": 66
+      },
+      {
+       "action": "constrain",
+       "id": "adam_newsletter",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.42,
+        0.8
+       ],
+       "blend": 4,
+       "at": 67,
+       "beat": "adam_points_newsletter"
+      },
+      {
+       "action": "react",
+       "who": "eve",
+       "fragment": "nod",
+       "frames": 4,
+       "at": 77
+      }
+     ]
+    }
+   ]
   },
   "s01.b04": {
    "scene": "scene1",
+   "note": "Adam's hand drops and he shrugs at Eve: over to her.  She unfolds her arms.  (The script has him give her the mouse.  He keeps it, as in scene 2, where he clicks and she points: the editor's decision of December 18, 2026.)",
    "steps": [
     {
-     "action": "wait",
-     "frames": 15
+     "action": "release",
+     "id": "adam_newsletter"
+    },
+    {
+     "action": "parallel",
+     "id": "s01.b04.over_to_her",
+     "frames": 18,
+     "do": [
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "shrug",
+       "frames": 8,
+       "at": 0,
+       "beat": "adam_asks_her"
+      },
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "standing_side_left",
+       "frames": 5,
+       "at": 6
+      }
+     ]
+    },
+    {
+     "action": "attach_face",
+     "who": "adam",
+     "image": "adam_flat",
+     "view": "rside",
+     "scale": 1.9
+    },
+    {
+     "action": "attach_face",
+     "who": "eve",
+     "image": "eve_flat",
+     "view": "lside",
+     "scale": 1.9
     }
-   ],
-   "note": "PLACEHOLDER: not staged yet. Adam gives her the mouse."
+   ]
+  },
+  "s01.b04a": {
+   "scene": "scene1",
+   "note": "'Because it wasn't finding, it was writing.  A piece at a time, from what it can hold at once.  That's its context window.  The new ones hold a lot.'  Eve shakes her head on 'wasn't finding' and points at the reply on 'writing'; counts off on 'a piece at a time' and opens her hands on 'hold at once'; points at the screen for the context window; opens her hands again on 'hold a lot'.  Adam nods after the first sentence and the third.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01.b04a.because",
+     "do": [
+      {
+       "action": "say",
+       "who": "eve",
+       "text": "Because it wasn't finding, it was writing. A piece at a time, from what it can hold at once. That's its context window. The new ones hold a lot.",
+       "line": "s01.b04.l03c",
+       "side": "right",
+       "at": 4,
+       "bubble_scale": 0.85
+      },
+      {
+       "action": "react",
+       "who": "eve",
+       "fragment": "head_shake",
+       "frames": 8,
+       "at": 4,
+       "beat": "eve_shakes_head"
+      },
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        -0.47,
+        1.12
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 15,
+       "at": 23,
+       "beat": "eve_points_reply"
+      },
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "nod",
+       "frames": 4,
+       "at": 39
+      },
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "count_hand_left",
+       "frames": 5,
+       "at": 45,
+       "beat": "eve_a_piece_at_a_time"
+      },
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "palms_up_left",
+       "frames": 5,
+       "at": 66,
+       "beat": "eve_holds"
+      },
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        -0.47,
+        0.94
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 28,
+       "at": 88,
+       "beat": "eve_points_window"
+      },
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "nod",
+       "frames": 4,
+       "at": 115
+      },
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "palms_up_left",
+       "frames": 5,
+       "at": 124,
+       "beat": "eve_a_lot"
+      }
+     ]
+    }
+   ]
+  },
+  "s01.b04b": {
+   "scene": "scene1",
+   "note": "'But the whole thing fits.  How'd it get Friday?'  Eve's hands go down.  Adam lifts his free hand at the newsletter on 'the whole thing', drops it and shrugs the question.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01.b04b.but",
+     "do": [
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "standing_side_left",
+       "frames": 5,
+       "at": 0
+      },
+      {
+       "action": "say",
+       "who": "adam",
+       "text": "But the whole thing fits. How'd it get Friday?",
+       "line": "s01.b04.l04a",
+       "side": "left",
+       "at": 11
+      },
+      {
+       "action": "constrain",
+       "id": "adam_whole",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.42,
+        0.8
+       ],
+       "blend": 4,
+       "at": 11,
+       "beat": "adam_points_newsletter"
+      },
+      {
+       "action": "release",
+       "id": "adam_whole",
+       "at": 32
+      },
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "shrug",
+       "frames": 8,
+       "at": 35,
+       "beat": "adam_asks_how"
+      }
+     ]
+    }
+   ]
   },
   "s01.b05": {
    "scene": "scene1",
+   "note": "Eve thinks, chin in hand; then points at the link to the game at the top of the screen.  Adam moves the pointer to it and clicks: a new tab, and the title PEBBLE TROUBLE fills the screen.  (The script has Eve open the tab; Adam has the mouse, so she points and he clicks.)",
    "steps": [
     {
-     "action": "wait",
-     "frames": 15
+     "action": "parallel",
+     "id": "s01.b05.tab",
+     "frames": 48,
+     "do": [
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "chin_hand_left",
+       "frames": 5,
+       "at": 0,
+       "beat": "eve_thinks"
+      },
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        1.0,
+        1.66
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 3,
+       "at": 14,
+       "beat": "eve_points_link"
+      },
+      {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.6,
+        "y": -1.05
+       },
+       "frames": 7,
+       "at": 20,
+       "beat": "mouse.move.pebble_trouble_link"
+      },
+      {
+       "action": "sound_cue",
+       "label": "click",
+       "x": -1.55,
+       "y": -0.6,
+       "font_size": 18,
+       "color": "#3c4350",
+       "frames": 8,
+       "at": 29,
+       "beat": "mouse.click.pebble_trouble_link"
+      },
+      {
+       "action": "wait",
+       "at": 35,
+       "frames": 13,
+       "beat": "screen.title_fills"
+      }
+     ]
+    },
+    {
+     "action": "attach_face",
+     "who": "eve",
+     "image": "eve_smile",
+     "view": "lside",
+     "scale": 1.9
     }
-   ],
-   "note": "PLACEHOLDER: not staged yet. Eve opens a tab. The title PEBBLE TROUBLE fills the screen."
+   ]
+  },
+  "s01.b05a": {
+   "scene": "scene1",
+   "note": "'I don't know.  Here's a game that'll help.'  Eve opens her hands on 'I don't know', then points at the title.  Adam nods; the pointer goes to where it waits; her arm comes down, and scene 2 finds them so.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01.b05a.game",
+     "do": [
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "palms_up_left",
+       "frames": 5,
+       "at": 3,
+       "beat": "eve_does_not_know"
+      },
+      {
+       "action": "say",
+       "who": "eve",
+       "text": "I don't know. Here's a game that'll help.",
+       "line": "s01.b05.l01b",
+       "side": "right",
+       "at": 6
+      },
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        0.29,
+        1.12
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 16,
+       "at": 28,
+       "beat": "eve_points_title"
+      },
+      {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.85,
+        "y": -1.05
+       },
+       "frames": 6,
+       "at": 36,
+       "beat": "mouse.move.rest"
+      },
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "nod",
+       "frames": 4,
+       "at": 45
+      },
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "standing_side_left",
+       "frames": 5,
+       "at": 54
+      }
+     ]
+    },
+    {
+     "action": "attach_face",
+     "who": "adam",
+     "image": "adam_wry",
+     "view": "rside",
+     "scale": 1.9
+    }
+   ]
   },
   "s02.b01": {
    "scene": "scene2",

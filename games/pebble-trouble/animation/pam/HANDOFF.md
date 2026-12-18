@@ -4,46 +4,32 @@ Written by Claude (Anthropic) on December 18, 2026, at the end of a long working
 
 ## Where things stand
 
-- **Screenplay:** `../script.fountain`, Draft 8. 78 lines, 49 beats. `../revision-log.md` has every change and why. `../script.pdf` is still Draft 6's.
-- **Staged:** scene 2 from `s02.b01` to `s02.b07c`, 21 beats: the setup, the seed line, the rules, the load, Adam's hesitation before Compute, the bet, the rejection. Everything else is a placeholder cue that holds for a second.
+- **Screenplay:** `../script.fountain`, Draft 8. 78 lines, 55 beats. `../revision-log.md` has every change and why. `../script.pdf` is still Draft 6's.
+- **Staged:** scene 1 (11 beats, see below) and scene 2 from `s02.b01` to `s02.b07c`, 21 beats: the setup, the seed line, the rules, the load, Adam's hesitation before Compute, the bet, the rejection. Everything else is a placeholder cue that holds for a second.
 - **Review clip:** `review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4`, 2,616 frames at 30 fps, starting 6 frames before the cue `s02.b01`. The monitor is blank on purpose.
 - **Board footage:** ChatGPT's, in `../board-pilot/`. Its Pass 5 footage was made for Draft 6 and matches nothing now. ChatGPT builds from `../mouse-choreography.json`.
 - **PAM:** `wdjoyner/pam` main, after pull request 83 (layered figures are redrawn every frame). This project needs that fix.
 - **Editor's approvals so far:** the character designs; Eve never touches Adam; the cadence of the voices pending review with synchronized footage.
 
-## The next task (from ChatGPT, passed on by the editor, December 18)
+## Scene 1 (done December 18, later the same day, in a second session)
 
-Stage **scene 1**, using Draft 8:
+Scene 1 is staged, all eleven beats; `README.md` has the table, the editor's three decisions (beat notes on its six lines; Adam keeps the mouse; Eve at the right end of the desk), the known problems and the findings about Kokoro. Its review clip is `review/Pebble-Trouble_s01_PAM-blocking.mp4` (1,293 frames at 30 fps) and its choreography `../mouse-choreography-scene1.json`. Scene 2's files did not change by a byte.
 
-- Adam reading the chatbot's incorrect answer about the chess club meeting.
-- Eve correcting him.
-- Adam opening the newsletter and using Find.
-- Their discussion of hallucinations and context windows.
-- Eve introducing Pebble Trouble.
+Waiting on the editor: his review of the clip; his ear on `review/voice-direction_stress-AB.wav` (stress marks, built and unused); whether the script's two action lines (`s01.b04`, `s01.b05`) should be reworded to what is staged. Waiting on ChatGPT: the screen's contents for scene 1, and where its things are (`scene1_points` in `layout.json` are proposals).
 
-ChatGPT will create and composite the computer-screen contents. Supply the screen choreography, keyboard and mouse events, and timing.
+What scene 1 added to the tools:
 
-Pay particular attention to:
-
-- Natural gestures and facial reactions during conversation.
-- Continuity of mouse ownership between scenes 1 and 2. (In scene 2 Adam has the mouse throughout and Eve points; the script's `s01.b01` has Eve leaning over his shoulder.)
-- Vocal prosody: emphasis on individual words and the intonation of questions.
-- No unnecessary physical contact between Adam and Eve.
-
-Also investigate whether the voice engine (Kokoro) supports word-level emphasis and expressive delivery, and whether `performance.json` could carry voice direction. (`performance.json` is this project's file, read by `make_audio.py`; it is not PAM's.)
-
-**Preserve the existing scene 2 timing. Return scene 1 as a separate review clip and a separate pull request.**
-
-Things to settle before staging scene 1:
-
-- The lines of scene 1 have no beat notes of their own, so nothing can move on a word. Adding beat notes to lines is a screenplay edit: the editor approved it for scene 2's lines each time he was asked. Ask again for scene 1.
-- `make_timing.py` writes the choreography for scene 2 only (`ORIGIN`, `TARGETS`, `SCREEN` are scene 2's). Scene 1 needs its own choreography file, or the tool generalized by scene; do not disturb scene 2's file.
-- Scene 1's screen is a chatbot and a newsletter, not the game: new targets, a Find box, typed text (`keys`).
+- `make_timing.py` goes by the scene named in the markers (`SCENES`): scene 2 writes what it always did; scene 1 writes `timing-scene1.json` and `../mouse-choreography-scene1.json`. A third scene needs an entry and its own function.
+- `make_audio.py` records where each sentence starts (`sentences` in the manifest) and reads `direction` from `performance.json`. In `tools/build_cues.py`, `S(line)` and `L(line)` give a line's sentence starts and length in frames: time the acting from them.
+- A face cannot change inside a timed block (`attach_face` takes no time): change it between blocks.
+- Two wrist constraints on one joint must not overlap: `drop` the first a frame before the second (see `typing`).
+- A long speech's bubble goes off the top of the frame: `bubble_scale` on its `say`.
+- The 30 fps render's marker frames are base frames too: a cue's second is its frame / 15, whatever the render's rate.
 
 ## Setting up a fresh environment
 
 1. Clone `wdjoyner/alg-graph-thry` (push access needed for pull requests) and `wdjoyner/pam` side by side. `wdjoyner/writing-guides` has the animation style guide (read-only is enough).
-2. Python 3.12, not 3.13: manim's `manimpango` would not build on 3.13. In a virtual environment: `manim` (0.22.1 was used), `screenplain`, `kokoro-onnx`, `numpy`, `pytest`. `ffmpeg` on the PATH.
+2. Python 3.12, not 3.13: manim's `manimpango` would not build on 3.13. On 3.12 it builds from source and needs the system packages `libpango1.0-dev`, `libcairo2-dev`, `pkg-config` and `python3.12-dev`. In a virtual environment: `manim` (0.22.1 was used), `screenplain`, `kokoro-onnx`, `numpy`, `pytest`. `ffmpeg` on the PATH.
 3. Kokoro's two model files, `kokoro-v1.0.onnx` and `voices-v1.0.bin` (from the kokoro-onnx project's releases), in one folder; pass it as `make_audio.py --onnx-dir FOLDER`.
 4. The recorded clips (`build/audio/`) are not in the repository. `python3 make_audio.py --onnx-dir FOLDER` records all 78 again (about 190 s of speech); the manifest's hashes say whether they came out the same.
 

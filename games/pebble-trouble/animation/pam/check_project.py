@@ -22,10 +22,13 @@ SERIES = HERE.parents[3] / "graph-theory-ai" / "animation" / "series"
 sys.path.insert(0, str(SERIES))
 from script_tools import parse  # noqa: E402
 
-STAGED = ["s02.b01", "s02.b02", "s02.b02a", "s02.b02b", "s02.b02c", "s02.b02d", "s02.b02e", "s02.b02f", "s02.b02g", "s02.b03", "s02.b03a", "s02.b04", "s02.b04a", "s02.b04c", "s02.b04b", "s02.b05", "s02.b06",
+STAGED = ["s01.b01", "s01.b01a", "s01.b01b", "s01.b02", "s01.b03", "s01.b03a", "s01.b04", "s01.b04a", "s01.b04b", "s01.b05", "s01.b05a",
+          "s02.b01", "s02.b02", "s02.b02a", "s02.b02b", "s02.b02c", "s02.b02d", "s02.b02e", "s02.b02f", "s02.b02g", "s02.b03", "s02.b03a", "s02.b04", "s02.b04a", "s02.b04c", "s02.b04b", "s02.b05", "s02.b06",
           "s02.b07", "s02.b07a", "s02.b07b", "s02.b07c"]
 # The lines with a beat note of their own, and the beat: its cue speaks the line.
-LINE_BEATS = {"s02.b02.l12": "s02.b02a", "s02.b02.l06": "s02.b02b", "s02.b02.l07": "s02.b02c", "s02.b02.l08": "s02.b02d", "s02.b02.l09a": "s02.b02e", "s02.b02.l10": "s02.b02f", "s02.b02.l11": "s02.b02g", "s02.b03.l01b": "s02.b03a", "s02.b04a.l01a": "s02.b04c",
+LINE_BEATS = {"s01.b01.l04": "s01.b01a", "s01.b01.l05": "s01.b01b", "s01.b03.l03": "s01.b03a", "s01.b04.l03c": "s01.b04a",
+              "s01.b04.l04a": "s01.b04b", "s01.b05.l01b": "s01.b05a",
+              "s02.b02.l12": "s02.b02a", "s02.b02.l06": "s02.b02b", "s02.b02.l07": "s02.b02c", "s02.b02.l08": "s02.b02d", "s02.b02.l09a": "s02.b02e", "s02.b02.l10": "s02.b02f", "s02.b02.l11": "s02.b02g", "s02.b03.l01b": "s02.b03a", "s02.b04a.l01a": "s02.b04c",
               "s02.b04a.l02": "s02.b04b", "s02.b07.l04": "s02.b07a",
               "s02.b07.l01": "s02.b07b", "s02.b07.l02a": "s02.b07c"}
 
