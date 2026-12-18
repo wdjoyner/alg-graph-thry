@@ -15,8 +15,8 @@ The game on the screen is not drawn here. The game footage is made separately ([
 
 | File | What it is |
 |---|---|
-| [`review/Pebble-Trouble_s02-b03-b07_PAM-blocking.mp4`](review/Pebble-Trouble_s02-b03-b07_PAM-blocking.mp4) | The staged beats with their voices, 53 seconds, 1280 by 720 |
-| [`review/s02-b03-b07_contact-sheet.png`](review/s02-b03-b07_contact-sheet.png) | Sixteen frames of that clip |
+| [`review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4`](review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4) | The staged beats with their voices, 87 seconds, 1280 by 720 |
+| [`review/s02-b01-b07_contact-sheet.png`](review/s02-b01-b07_contact-sheet.png) | Sixteen frames of that clip |
 | [`review/Adam-and-Eve_character-sheet.png`](review/Adam-and-Eve_character-sheet.png) | Adam and Eve from the front and both sides, and in every expression |
 
 ## The staged beats
@@ -25,6 +25,9 @@ Adam sits at the left of the desk with his hand on the mouse. Eve stands at the 
 
 | Beat | What happens | Beats for the game footage |
 |---|---|---|
+| `s02.b01` | Close on Coins spent: the page is up. The two of them look at the screen | `screen.page_ready` |
+| `s02.b02` | Eve chooses and Adam clicks. She points at the setup controls and keeps pointing; he sets the board, then Pebbles show, and puts the pointer in the Seed box | `mouse.move/click.setup_board`, `.setup_show`, `.setup_seed`, `screen.board_chosen`, `screen.show_chosen` |
+| `s02.b02a` | "Seed five. I've seen how these dice fall." He types the 5 on her first words. After the line he clicks New game; the board comes up, her arm drops, the pointer goes to rest | `key.5.setup_seed`, `screen.seed_is_5`, `mouse.move/click.setup_new_game`, `screen.board_appears`, `mouse.move.rest` |
 | `s02.b03` | Adam moves the pointer to the blue pebble A | `mouse.move.library_a` |
 | `s02.b03a` | "The goal is C..." Eve points at C as she starts, traces the arrows and ends on the row C; her arm stays up through the next two lines | |
 | `s02.b04` | Eve lowers her arm. Adam clicks A, moves to B and clicks it. He lifts his free hand toward the library column for "they're still over there" | `mouse.click.library_a`, `mouse.move.library_b`, `mouse.click.library_b`, `screen.copies_arrive` |
@@ -39,6 +42,16 @@ Adam sits at the left of the desk with his hand on the mouse. Eve stands at the 
 | `s02.b07c` | His arm drops. Eve unfolds her arms and opens her hands on "The inspector caught it. Worth its two coins?" | |
 
 The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s02.b07c` are on lines of dialogue. Their cues speak the line themselves, with a `say` step that names it, so the gesture and the words share frames and the recorded clip is still the one played.
+
+## Eighth pass: the opening of scene 2 (December 18, 2026)
+
+`s02.b01`, `s02.b02` and the new `s02.b02a` are staged; fifteen beats are now.
+
+- **Who clicks.** The script has Eve choose the board, the display and the seed. Adam has the mouse, so she points and he clicks; nobody takes the mouse. Say so if she should work the controls herself.
+- **The seed line has a beat note** (`s02.b02a`), so that Adam types the 5 as she says "Seed five" and New game waits for the end of her line. No word of the script changed.
+- **The choreography's origin moved** from `s02.b03` to `s02.b01`: every time in `../mouse-choreography.json` is larger by the opening's 34.6 seconds, and the file has new targets (`setup_board`, `setup_show`, `setup_seed`, `setup_new_game`), new screen events, and `keys` for what is typed.
+- **The review clip** is now `review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4`: 2,616 frames at 30 fps, starting 6 frames before the cue `s02.b01`.
+- **Not acted yet:** the six lines of rules (about 25 seconds, from "What are the rules?" to "it never lies") are spoken with both figures still. They have no beat notes, so nothing can move on a word. Adam's key tap is a small twitch of his free hand and hard to see.
 
 ## Seventh pass: Draft 8 (December 18, 2026)
 
