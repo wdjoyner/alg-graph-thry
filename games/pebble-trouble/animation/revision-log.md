@@ -278,3 +278,20 @@ Adam has the mouse throughout both scenes; there is no handoff. Eve looks over h
 ### Beat notes on the last eight lines of scene 2
 
 December 18, when the rest of scene 2 was staged. `s02.b08.l02`, `s02.b09.l01a`, `s02.b10.l01`, `s02.b10.l02`, `s02.b11.l01`, `s02.b11.l02`, `s02.b11.l03` and `s02.b12.l01` gained the beat notes `s02.b08a`, `s02.b09a`, `s02.b10a`, `s02.b10b`, `s02.b11a`, `s02.b11b`, `s02.b11c` and `s02.b12a`, so that their cues can act on them, as every other staged line has. No word changed and no line or earlier beat identifier changed; the draft number stays 8. The script now has 63 beats.
+
+## Draft 9 (December 18, 2026)
+
+The end of scene 2, on the editor's instruction. Dialogue changed, so the draft number moved.
+
+| Where | Was (Draft 8) | Is (Draft 9) |
+|---|---|---|
+| `s02.b12` | He clicks over to the chatbot's reply. FRIDAY. He clicks back. | dropped |
+| `s02.b12.l01` (ADAM) | Friday. | dropped |
+| `s02.b11.l04` (EVE, new) | | (teasing) Wrong. Just like Friday. |
+
+- **Retired, never to be reused:** the beat `s02.b12`, the line `s02.b12.l01` and its beat note `s02.b12a`.
+- **New:** the line `s02.b11.l04` and its beat note `s02.b11d`. It follows Adam's "Six." (`s02.b11.l03`).
+- **Why:** the callback is Eve's now, said to Adam's face, and the finished game stays on the screen; the film no longer leaves the game for the chatbot's tab and comes back. Scene 4 still opens on the chatbot's FRIDAY beside the newsletter's THURSDAY.
+- **Counts:** 78 lines (one dropped, one added) and 559 spoken words to Draft 8's 78 and 556; 62 beats to 63.
+- **Voice:** only `s02.b11.l04` was recorded; no other clip changed. Its direction is in `pam/performance.json`.
+- **Timing:** every cue, line and beat of scene 2 up to the end of "Six." is at the same frame.

@@ -1,9 +1,9 @@
 {
  "cue_format": 1,
  "_about": [
-  "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 8).  scene1 to scene4 are the script's four scene headings.",
-  "Staged so far: scene 1 (s01.b01 to s01.b05a, eleven beats) and s02.b01 to s02.b12a (thirty-four beats: all of scene 2).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
-  "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Nineteen lines have a beat note of their own (the six lines of scene 1: s01.b01a, s01.b01b, s01.b03a, s01.b04a, s01.b04b, s01.b05a; and s02.b02a to s02.b02g, s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c, and s02.b08a to s02.b12a): their cues speak them with a say step that names the line, so the acting and the words share frames.",
+  "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 9).  scene1 to scene4 are the script's four scene headings.",
+  "Staged so far: scene 1 (s01.b01 to s01.b05a, eleven beats) and s02.b01 to s02.b11d (thirty-three beats: all of scene 2).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
+  "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Nineteen lines have a beat note of their own (the six lines of scene 1: s01.b01a, s01.b01b, s01.b03a, s01.b04a, s01.b04b, s01.b05a; and s02.b02a to s02.b02g, s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c, and s02.b08a to s02.b11d): their cues speak them with a say step that names the line, so the acting and the words share frames.",
   "The game is not drawn here.  Step beats name what the game footage must match: mouse.move.<target> on a move of the mouse (.partial: it stops short), mouse.click.<target> on a click, mouse.stop.begin and mouse.stop.end round Adam's hesitation before Compute, mouse.down.<target> and mouse.up.<target> round a drag, mouse.scroll.<target> while the wheel rolls, key.<key>.<target> on a key typed into a target, and screen.<event> where the screen must show something (copies_arrive, c1_appears, rejected).  make_timing.py turns them into ../mouse-choreography.json (scene 2) and ../mouse-choreography-scene1.json, the files shared with the screen footage.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks, and every beat is on a step written directly in a block.",
   "Faces: attach_face steps written with series/make_cast.py's attach_face(), so the head size is the design's."
  ],
@@ -3054,87 +3054,45 @@
     }
    ]
   },
-  "s02.b12": {
+  "s02.b11d": {
    "scene": "scene2",
-   "note": "A beat: Adam thinks.  He clicks over to the chatbot's tab: the reply, FRIDAY.  Hold on it.  He clicks back to the game.  Then his hand comes off the mouse and he turns a fallen face to the audience, as he did at the rejection; Eve folds her arms.",
+   "note": "'Wrong.  Just like Friday.'  Eve, smiling, shakes her head on 'Wrong' and wags a finger at him on 'Just like Friday'.  Then Adam's hand comes off the mouse and he turns a fallen face to the audience, as he did at the rejection; Eve folds her arms.  The finished game stays on the screen.",
    "steps": [
     {
+     "action": "attach_face",
+     "who": "eve",
+     "image": "eve_smile",
+     "view": "lside",
+     "scale": 1.9
+    },
+    {
      "action": "parallel",
-     "id": "s02.b12.tabs",
-     "frames": 66,
+     "id": "s02.b11d.wrong",
+     "frames": 52,
      "do": [
       {
-       "action": "wait",
-       "at": 0,
-       "frames": 10,
-       "beat": "adam_thinks"
-      },
-      {
-       "action": "prop_transition",
-       "prop": "mouse",
-       "attached": {
-        "mode": "free",
-        "x": -1.82,
-        "y": -1.05
-       },
-       "frames": 8,
-       "at": 10,
-       "beat": "mouse.move.tab_chatbot"
-      },
-      {
-       "action": "sound_cue",
-       "label": "click",
-       "x": -1.77,
-       "y": -0.6,
-       "font_size": 18,
-       "color": "#3c4350",
-       "frames": 8,
-       "at": 20,
-       "beat": "mouse.click.tab_chatbot"
-      },
-      {
-       "action": "wait",
-       "at": 26,
-       "frames": 20,
-       "beat": "screen.reply_friday"
-      },
-      {
-       "action": "prop_transition",
-       "prop": "mouse",
-       "attached": {
-        "mode": "free",
-        "x": -1.78,
-        "y": -1.05
-       },
-       "frames": 4,
-       "at": 47,
-       "beat": "mouse.move.tab_game"
-      },
-      {
-       "action": "sound_cue",
-       "label": "click",
-       "x": -1.73,
-       "y": -0.6,
-       "font_size": 18,
-       "color": "#3c4350",
-       "frames": 8,
-       "at": 53,
-       "beat": "mouse.click.tab_game"
-      },
-      {
-       "action": "wait",
-       "at": 59,
-       "frames": 1,
-       "beat": "screen.game_back"
-      },
-      {
-       "action": "cross_arms",
+       "action": "say",
        "who": "eve",
-       "view": "side",
-       "stay": true,
-       "frames_reach": 5,
-       "frames_hold": 2,
-       "at": 57
+       "text": "Wrong. Just like Friday.",
+       "line": "s02.b11.l04",
+       "side": "right",
+       "at": 11
+      },
+      {
+       "action": "react",
+       "who": "eve",
+       "fragment": "head_shake",
+       "frames": 8,
+       "at": 11,
+       "beat": "eve_shakes_head"
+      },
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "wag_finger_left",
+       "frames": 5,
+       "at": 24,
+       "beat": "eve_wags_finger"
       }
      ]
     },
@@ -3150,44 +3108,32 @@
      "scale": 2.28
     },
     {
-     "action": "attach_face",
-     "who": "eve",
-     "image": "eve_wry",
-     "view": "lside",
-     "scale": 1.9
-    }
-   ]
-  },
-  "s02.b12a": {
-   "scene": "scene2",
-   "note": "'Friday.'  Adam, to the audience, shaking his head.",
-   "steps": [
-    {
      "action": "parallel",
-     "id": "s02.b12a.friday",
+     "id": "s02.b11d.take",
+     "frames": 22,
      "do": [
       {
        "action": "react",
        "who": "adam",
        "fragment": "nod",
        "frames": 4,
-       "at": 0
+       "at": 0,
+       "beat": "adam_takes_it"
       },
       {
-       "action": "say",
-       "who": "adam",
-       "text": "Friday.",
-       "line": "s02.b12.l01",
-       "side": "left",
-       "at": 7
+       "action": "cross_arms",
+       "who": "eve",
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 2,
+       "at": 4
       },
       {
-       "action": "react",
-       "who": "adam",
-       "fragment": "head_shake",
-       "frames": 8,
-       "at": 9,
-       "beat": "adam_shakes_head"
+       "action": "wait",
+       "at": 8,
+       "frames": 14,
+       "beat": "hold_on_adam"
       }
      ]
     }

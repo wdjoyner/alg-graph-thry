@@ -8,7 +8,7 @@
   "respell changes how a phrase is said, not what the script says: the voice read the letter A in 'A and B' as the article ('uh'), and 'eh and B' makes it say the letter's name.  These are added to the series' respellings (pronunciation.json).",
   "tail holds the dying away of a character's sentences to so many seconds (shorten_tail in make_audio.py).  Eve's voice, slowed, let its last syllables trail for 0.3 to 0.4 seconds where Adam's take 0.2; hers are held to 0.22.",
   "direction gives one line its own delivery, sentence by sentence: speed (a multiplier for each sentence, on top of the film's speed; below 1 is slower), pause (the silence after each sentence but the last, in place of sentence_pause) and stress (words whose main stress is kept while every other word's is lowered; kokoro-onnx only).  Only the lines named are recorded differently.  Kokoro has no control for emphasis or feeling, so timing is what direction can be sure of; stress is weak and must be judged by ear (README.md, 'Voice direction').  Three of scene 1's lines use stress as well, on the editor's word of December 18, 2026, after he heard both readings (review/voice-direction_stress-AB.wav).",
-  "History: 0.9 speed and wider gaps after the editor's first notes (December 17, 2026); sentence pauses and wider gaps again after his notes on cadence the same day.  Eve's tails shortened after his note of the same evening.  Direction for scene 1's lines when the scene was staged (December 18, 2026)."
+  "History: 0.9 speed and wider gaps after the editor's first notes (December 17, 2026); sentence pauses and wider gaps again after his notes on cadence the same day.  Eve's tails shortened after his note of the same evening.  Direction for scene 1's lines when the scene was staged (December 18, 2026).  Direction for s02.b11.l04 (Eve's 'Wrong. Just like Friday.', Draft 9): a pause after 'Wrong.', the second sentence a little slower, the stress on Friday.  Kokoro has no teasing tone to give; this is what it can do toward one."
  ],
  "speed": 0.9,
  "gaps": {
@@ -69,6 +69,18 @@
   "s01.b05.l01b": {
    "pause": [
     0.45
+   ]
+  },
+  "s02.b11.l04": {
+   "speed": [
+    1.0,
+    0.92
+   ],
+   "pause": [
+    0.4
+   ],
+   "stress": [
+    "Friday"
    ]
   }
  }

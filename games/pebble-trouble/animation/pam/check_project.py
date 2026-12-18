@@ -25,7 +25,7 @@ from script_tools import parse  # noqa: E402
 STAGED = ["s01.b01", "s01.b01a", "s01.b01b", "s01.b02", "s01.b03", "s01.b03a", "s01.b04", "s01.b04a", "s01.b04b", "s01.b05", "s01.b05a",
           "s02.b01", "s02.b02", "s02.b02a", "s02.b02b", "s02.b02c", "s02.b02d", "s02.b02e", "s02.b02f", "s02.b02g", "s02.b03", "s02.b03a", "s02.b04", "s02.b04a", "s02.b04c", "s02.b04b", "s02.b05", "s02.b06",
           "s02.b07", "s02.b07a", "s02.b07b", "s02.b07c", "s02.b08", "s02.b08a", "s02.b09", "s02.b09a", "s02.b10", "s02.b10a", "s02.b10b",
-          "s02.b11", "s02.b11a", "s02.b11b", "s02.b11c", "s02.b12", "s02.b12a"]
+          "s02.b11", "s02.b11a", "s02.b11b", "s02.b11c", "s02.b11d"]
 # The lines with a beat note of their own, and the beat: its cue speaks the line.
 LINE_BEATS = {"s01.b01.l04": "s01.b01a", "s01.b01.l05": "s01.b01b", "s01.b03.l03": "s01.b03a", "s01.b04.l03c": "s01.b04a",
               "s01.b04.l04a": "s01.b04b", "s01.b05.l01b": "s01.b05a",
@@ -33,7 +33,7 @@ LINE_BEATS = {"s01.b01.l04": "s01.b01a", "s01.b01.l05": "s01.b01b", "s01.b03.l03
               "s02.b04a.l02": "s02.b04b", "s02.b07.l04": "s02.b07a",
               "s02.b07.l01": "s02.b07b", "s02.b07.l02a": "s02.b07c",
               "s02.b08.l02": "s02.b08a", "s02.b09.l01a": "s02.b09a", "s02.b10.l01": "s02.b10a", "s02.b10.l02": "s02.b10b",
-              "s02.b11.l01": "s02.b11a", "s02.b11.l02": "s02.b11b", "s02.b11.l03": "s02.b11c", "s02.b12.l01": "s02.b12a"}
+              "s02.b11.l01": "s02.b11a", "s02.b11.l02": "s02.b11b", "s02.b11.l03": "s02.b11c", "s02.b11.l04": "s02.b11d"}
 
 
 def load(name):
@@ -90,7 +90,7 @@ def main():
 
     if bad:
         sys.exit("\n".join(bad))
-    print(f"ok: {len(raw_lines)} lines and {len(raw_beats)} beats of Draft 8 accounted for; "
+    print(f"ok: {len(raw_lines)} lines and {len(raw_beats)} beats of Draft 9 accounted for; "
           f"{len(STAGED)} beats staged, {len(raw_beats) - len(STAGED)} placeholders")
 
 
