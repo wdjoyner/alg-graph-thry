@@ -587,7 +587,7 @@
   },
   "s02.b04a": {
    "scene": "scene2",
-   "note": "Adam's free hand drops and his mouse hand starts toward Compute.",
+   "note": "Adam's free hand drops and his mouse hand starts toward Compute.  (Eve leans in on her line, in s02.b04c, with the pointer already moving: his stop then follows from what she says.)",
    "steps": [
     {
      "action": "release",
@@ -623,11 +623,11 @@
   },
   "s02.b04c": {
    "scene": "scene2",
-   "note": "'Wait.  One chance in six it's wrong, and nobody tells you.'  The pointer is still on its way when Eve steps in, bows over the desk and brings her hand down on Adam's: the mouse stops short of Compute, and he starts.  She says 'Wait' as her hand lands, and keeps it there to the end of the line.",
+   "note": "'Adam.  One in six it's wrong.  And nothing warns you.'  The pointer is still on its way.  Eve leans in from where she stands and puts a hand on the far end of the desk, looking at the screen, as she says his name.  He hesitates: the mouse stops short of Compute, by his own choice.  She does not touch him.",
    "steps": [
     {
      "action": "parallel",
-     "id": "s02.b04c.stop",
+     "id": "s02.b04c.hesitate",
      "do": [
       {
        "action": "prop_transition",
@@ -642,50 +642,38 @@
        "beat": "mouse.move.button_compute.partial"
       },
       {
-       "action": "sequence",
-       "id": "eve_steps_in",
-       "at": 0,
-       "do": [
-        {
-         "action": "walk_to",
-         "who": "eve",
-         "x": 0.45,
-         "frames": 7
-        },
-        {
-         "action": "morph",
-         "who": "eve",
-         "pose": "bow_left",
-         "frames": 4
-        }
-       ]
+       "action": "morph",
+       "who": "eve",
+       "pose": "bow_left",
+       "frames": 5,
+       "at": 0
       },
       {
        "action": "say",
        "who": "eve",
-       "text": "Wait. One chance in six it's wrong, and nobody tells you.",
-       "line": "s02.b04a.l01",
+       "text": "Adam. One in six it's wrong. And nothing warns you.",
+       "line": "s02.b04a.l01a",
        "side": "right",
-       "at": 10
+       "at": 2
       },
       {
        "action": "constrain",
-       "id": "eve_stops_adam",
-       "type": "joint_to_joint",
+       "id": "eve_on_desk",
+       "type": "joint_to_point",
        "who": "eve",
        "joint": "rwrist",
-       "target": "adam",
-       "target_joint": "rwrist",
+       "point": [
+        1.0,
+        -1.08
+       ],
        "blend": 3,
-       "at": 11,
-       "beat": "mouse.stop.begin"
+       "at": 3
       },
       {
-       "action": "react",
-       "who": "adam",
-       "fragment": "startle",
-       "frames": 6,
-       "at": 14
+       "action": "wait",
+       "frames": 1,
+       "at": 11,
+       "beat": "mouse.stop.begin"
       }
      ]
     },
@@ -700,11 +688,11 @@
   },
   "s02.b04b": {
    "scene": "scene2",
-   "note": "'I'll take it.'  Adam shrugs as he says it, and Eve takes her hand off his and straightens: her arm goes back to the bow's own pose, she comes up with the hand held out, and it drops.  (Her arm is put back in the bow's pose first because the hand stop leaves it where Adam's hand was.)",
+   "note": "'I'll take it.'  Adam shrugs as he says it: the gamble is his.  Eve takes her hand off the desk and straightens (her arm goes back to the bow's own pose first, because the hand on the desk leaves it where the desk was).",
    "steps": [
     {
      "action": "release",
-     "id": "eve_stops_adam"
+     "id": "eve_on_desk"
     },
     {
      "action": "attach_face",
@@ -764,32 +752,13 @@
   },
   "s02.b05": {
    "scene": "scene2",
-   "note": "Eve steps back.  Adam finishes the move to Compute and clicks; C.1 appears and he is pleased with it.",
+   "note": "Adam finishes the move to Compute and clicks; C.1 appears and he is pleased with it.",
    "steps": [
     {
      "action": "parallel",
      "id": "s02.b05.compute",
-     "frames": 34,
+     "frames": 30,
      "do": [
-      {
-       "action": "sequence",
-       "id": "eve_back",
-       "at": 0,
-       "do": [
-        {
-         "action": "walk_to",
-         "who": "eve",
-         "x": 2.5,
-         "frames": 8
-        },
-        {
-         "action": "turn",
-         "who": "eve",
-         "pose": "standing_side_left",
-         "frames": 2
-        }
-       ]
-      },
       {
        "action": "prop_transition",
        "prop": "mouse",
@@ -799,7 +768,7 @@
         "y": -1.05
        },
        "frames": 6,
-       "at": 6,
+       "at": 2,
        "beat": "mouse.move.button_compute"
       },
       {
@@ -810,12 +779,12 @@
        "font_size": 18,
        "color": "#3c4350",
        "frames": 8,
-       "at": 16,
+       "at": 12,
        "beat": "mouse.click.button_compute"
       },
       {
        "action": "wait",
-       "at": 26,
+       "at": 22,
        "frames": 8,
        "beat": "screen.c1_appears"
       }

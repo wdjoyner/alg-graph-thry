@@ -392,7 +392,7 @@
   "sfx_trigger": "start"
  },
  {
-  "_comment": "# CUE s02.b04a (2 steps): His pointer goes to Compute in row C. Eve's hand stops his."
+  "_comment": "# CUE s02.b04a (2 steps): His pointer starts toward Compute in row C. Eve leans on the far end of "
  },
  {
   "action": "release",
@@ -425,14 +425,11 @@
   ]
  },
  {
-  "_comment": "# REVIEW: Insert: Next calculation wrong, 16.7%."
- },
- {
-  "_comment": "# CUE s02.b04c (2 steps): Wait. One chance in six it's wrong, and nobody tells you."
+  "_comment": "# CUE s02.b04c (2 steps): Adam. One in six it's wrong. And nothing warns you."
  },
  {
   "action": "parallel",
-  "id": "s02.b04c.stop",
+  "id": "s02.b04c.hesitate",
   "do": [
    {
     "action": "prop_transition",
@@ -447,52 +444,40 @@
     "beat": "mouse.move.button_compute.partial"
    },
    {
-    "action": "sequence",
-    "id": "eve_steps_in",
-    "at": 0,
-    "do": [
-     {
-      "action": "walk_to",
-      "who": "eve",
-      "x": 0.45,
-      "frames": 7
-     },
-     {
-      "action": "morph",
-      "who": "eve",
-      "pose": "bow_left",
-      "frames": 4
-     }
-    ]
+    "action": "morph",
+    "who": "eve",
+    "pose": "bow_left",
+    "frames": 5,
+    "at": 0
    },
    {
     "action": "say",
     "who": "eve",
-    "text": "Wait. One chance in six it's wrong, and nobody tells you.",
+    "text": "Adam. One in six it's wrong. And nothing warns you.",
     "side": "right",
-    "at": 10,
-    "frames": 60,
-    "sfx": "build/audio/s02.b04a.l01.wav",
+    "at": 2,
+    "frames": 67,
+    "sfx": "build/audio/s02.b04a.l01a.wav",
     "sfx_trigger": "start"
    },
    {
     "action": "constrain",
-    "id": "eve_stops_adam",
-    "type": "joint_to_joint",
+    "id": "eve_on_desk",
+    "type": "joint_to_point",
     "who": "eve",
     "joint": "rwrist",
-    "target": "adam",
-    "target_joint": "rwrist",
+    "point": [
+     1.0,
+     -1.08
+    ],
     "blend": 3,
-    "at": 11,
-    "beat": "mouse.stop.begin"
+    "at": 3
    },
    {
-    "action": "react",
-    "who": "adam",
-    "fragment": "startle",
-    "frames": 6,
-    "at": 14
+    "action": "wait",
+    "frames": 1,
+    "at": 11,
+    "beat": "mouse.stop.begin"
    }
   ]
  },
@@ -504,11 +489,17 @@
   "scale": 1.9
  },
  {
+  "_comment": "# REVIEW: Adam hesitates. The pointer stops short of Compute."
+ },
+ {
+  "_comment": "# REVIEW: Insert: Next calculation wrong, 16.7%."
+ },
+ {
   "_comment": "# CUE s02.b04b (3 steps): I'll take it."
  },
  {
   "action": "release",
-  "id": "eve_stops_adam"
+  "id": "eve_on_desk"
  },
  {
   "action": "attach_face",
@@ -567,32 +558,13 @@
   ]
  },
  {
-  "_comment": "# CUE s02.b05 (2 steps): In row C he clicks Compute. C.1 appears. Memory 3/3. Coins spent 3."
+  "_comment": "# CUE s02.b05 (2 steps): Eve straightens. In row C he clicks Compute. C.1 appears. Memory 3/3. Co"
  },
  {
   "action": "parallel",
   "id": "s02.b05.compute",
-  "frames": 34,
+  "frames": 30,
   "do": [
-   {
-    "action": "sequence",
-    "id": "eve_back",
-    "at": 0,
-    "do": [
-     {
-      "action": "walk_to",
-      "who": "eve",
-      "x": 2.5,
-      "frames": 8
-     },
-     {
-      "action": "turn",
-      "who": "eve",
-      "pose": "standing_side_left",
-      "frames": 2
-     }
-    ]
-   },
    {
     "action": "prop_transition",
     "prop": "mouse",
@@ -602,7 +574,7 @@
      "y": -1.05
     },
     "frames": 6,
-    "at": 6,
+    "at": 2,
     "beat": "mouse.move.button_compute"
    },
    {
@@ -613,12 +585,12 @@
     "font_size": 18,
     "color": "#3c4350",
     "frames": 8,
-    "at": 16,
+    "at": 12,
     "beat": "mouse.click.button_compute"
    },
    {
     "action": "wait",
-    "at": 26,
+    "at": 22,
     "frames": 8,
     "beat": "screen.c1_appears"
    }

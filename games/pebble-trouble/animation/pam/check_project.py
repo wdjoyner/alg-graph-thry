@@ -25,7 +25,7 @@ from script_tools import parse  # noqa: E402
 STAGED = ["s02.b03", "s02.b03a", "s02.b04", "s02.b04a", "s02.b04c", "s02.b04b", "s02.b05", "s02.b06",
           "s02.b07", "s02.b07a", "s02.b07b", "s02.b07c"]
 # The lines with a beat note of their own, and the beat: its cue speaks the line.
-LINE_BEATS = {"s02.b03.l01b": "s02.b03a", "s02.b04a.l01": "s02.b04c",
+LINE_BEATS = {"s02.b03.l01b": "s02.b03a", "s02.b04a.l01a": "s02.b04c",
               "s02.b04a.l02": "s02.b04b", "s02.b07.l04": "s02.b07a",
               "s02.b07.l01": "s02.b07b", "s02.b07.l02a": "s02.b07c"}
 
@@ -84,7 +84,7 @@ def main():
 
     if bad:
         sys.exit("\n".join(bad))
-    print(f"ok: {len(raw_lines)} lines and {len(raw_beats)} beats of Draft 7 accounted for; "
+    print(f"ok: {len(raw_lines)} lines and {len(raw_beats)} beats of Draft 8 accounted for; "
           f"{len(STAGED)} beats staged, {len(raw_beats) - len(STAGED)} placeholders")
 
 
