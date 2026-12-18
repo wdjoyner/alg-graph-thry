@@ -300,4 +300,12 @@ The end of scene 2, on the editor's instruction. Dialogue changed, so the draft 
 
 December 18, when scene 3 was staged. Every line of scene 3 gained a beat note, so that its cue can act on it: `s03.b01a` to `s03.b15d`, each beat's lines lettered in order (`s03.b01.l01a`, `l02` and `l03` have `s03.b01a`, `b` and `c`, and so on). No word changed and no line or earlier beat identifier changed; the draft number stays 9. The script now has 94 beats.
 
-Not changed, and waiting for the editor: the action paragraphs of `s03.b10` (Eve clicks Compare) and `s03.b13` (Eve takes the mouse). They are staged with Adam clicking to Eve's pointing, as scene 2's setup was.
+### Scene 3: Adam keeps the mouse in Eve's game
+
+On the editor's word of December 18 ("Adam keeping the mouse and clicking where she points is best"). Staging only: no spoken word, line identifier or beat identifier changed; the draft number stays 9.
+
+| Where | Was | Is |
+|---|---|---|
+| `s03.b10` | Eve clicks Compare with the computer players (same dice). … | Eve points at Compare with the computer players (same dice). Adam clicks it. … |
+| `s03.b13` | Eve takes the mouse. Seed 2, New game. … | Eve's game. She points at each move and Adam clicks it. Seed 2, New game. … |
+| after `s03.b13b` | … Memory 4/4. She does not inspect it. … | … Memory 4/4. She does not have it inspected. … |
