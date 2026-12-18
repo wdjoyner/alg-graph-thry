@@ -57,7 +57,8 @@ Not yet outlined. Their titles and posts are in `series.json`; the design docume
 | `series.json` | Titles, runtime budgets, takeaways, epistemic tags, palette, visual verbs, threads, concepts |
 | `cast.json` | Adam and Eve: personalities and voices, and where their designs are |
 | `characters_pam.json` | Adam's and Eve's designs as PAM figures (build, colors, wardrobe, drawn head, expressions): approved by the editor on December 17, 2026 |
-| `make_cast.py` | Writes a project's `pam_sidecar.json` from `characters_pam.json` and the project's `staging.json`; `--sheet` writes a character sheet to render. First used by the Pebble Trouble film (`games/pebble-trouble/animation/pam`) |
+| `make_cast.py` | Writes a project's `pam_sidecar.json` from `characters_pam.json` and the project's `staging.json` (and the set it names, `"set": "adams-bedroom"`); `--sheet` writes a character sheet to render. First used by the Pebble Trouble film (`games/pebble-trouble/animation/pam`) |
+| `sets/adams-bedroom.json` | Adam's bedroom, a reusable set: the desk, computer screen, chair and mouse where Pebble Trouble put them, a bed, a bookshelf of schoolbooks and graphic novels, a chessboard with a game in progress on a side table, a chess tournament poster, a framed Petersen graph, a backpack and a baseball cap. The furnishings are PAM's `pam/props_room.py`. Its `_about` says what a project may change and which stretch of floor to keep clear for the cast |
 | `credits.json` | End-credits text for every episode, in the order of `R-1`; authors and roles as the editor decided (`R-2`). Still to fill: the posts' license, the "mathematics of" credits after Episode 1, the music |
 | `continuity.json` | State of the recurring props at the start and end of each episode |
 | `pronunciation.json` | How names, terms and numbers are said |
