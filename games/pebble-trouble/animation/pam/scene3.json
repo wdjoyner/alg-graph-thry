@@ -60,7 +60,7 @@
   "frames": 6
  },
  {
-  "_comment": "# CUE s03.b01 (2 steps): Adam takes the mouse. The classic board (Section 2), Nothing (face down)"
+  "_comment": "# CUE s03.b01 (2 steps): Adam takes the mouse. The game fills the frame: the classic board (Secti"
  },
  {
   "action": "parallel",
@@ -199,6 +199,20 @@
     "at": 95,
     "frames": 1,
     "beat": "screen.board_appears"
+   },
+   {
+    "_subscene_marker": "shot07_board",
+    "_shot_meta": {
+     "framing": "insert",
+     "subject": "screen",
+     "move": "static",
+     "fit": "bounds",
+     "margin": 0.0,
+     "transition": "cut"
+    },
+    "at": 8,
+    "beat": "shot.board",
+    "transition": "cut"
    }
   ],
   "frames": 100
@@ -505,7 +519,7 @@
   "frames": 74
  },
  {
-  "_comment": "# CUE s03.b02a (2 steps): Check D first. The inspector needs A and B there."
+  "_comment": "# CUE s03.b02a (2 steps): Check D now. Later, A and B cost two coins to load again."
  },
  {
   "action": "parallel",
@@ -514,11 +528,11 @@
    {
     "action": "say",
     "who": "eve",
-    "text": "Check D first. The inspector needs A and B there.",
+    "text": "Check D now. Later, A and B cost two coins to load again.",
     "side": "right",
     "at": 2,
-    "frames": 56,
-    "sfx": "build/audio/s03.b02.l00.wav",
+    "frames": 62,
+    "sfx": "build/audio/s03.b02.l00a.wav",
     "sfx_trigger": "start"
    },
    {
@@ -531,7 +545,7 @@
     "view": "side",
     "stay": true,
     "frames_reach": 5,
-    "frames_hold": 52,
+    "frames_hold": 58,
     "at": 0
    },
    {
@@ -539,17 +553,17 @@
     "who": "adam",
     "fragment": "nod",
     "frames": 4,
-    "at": 23
+    "at": 22
    },
    {
     "action": "morph",
     "who": "eve",
     "pose": "standing_side_left",
     "frames": 5,
-    "at": 59
+    "at": 65
    }
   ],
-  "frames": 65
+  "frames": 71
  },
  {
   "action": "parallel",
@@ -1122,6 +1136,32 @@
   "frames": 45
  },
  {
+  "action": "wait",
+  "frames": 11
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "One coin to store it. One to bring it back.",
+  "side": "left",
+  "frames": 40,
+  "sfx": "build/audio/s03.b05.l03.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 11
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Two coins, to turn a coin flip into one in six.",
+  "side": "right",
+  "frames": 44,
+  "sfx": "build/audio/s03.b05.l04.wav",
+  "sfx_trigger": "start"
+ },
+ {
   "_comment": "# CUE s03.b06 (3 steps): Store D. A blue D.1 appears in the library. The red copy stays. Coins sp"
  },
  {
@@ -1389,81 +1429,6 @@
   "frames": 48
  },
  {
-  "_comment": "# CUE s03.b07b (2 steps): And you'll pay another coin to bring D back."
- },
- {
-  "action": "attach_face",
-  "who": "eve",
-  "image": "eve_wry",
-  "view": "lside",
-  "scale": 1.9
- },
- {
-  "action": "parallel",
-  "id": "s03.b07b.line",
-  "do": [
-   {
-    "action": "say",
-    "who": "eve",
-    "text": "And you'll pay another coin to bring D back.",
-    "side": "right",
-    "at": 11,
-    "frames": 36,
-    "sfx": "build/audio/s03.b07.l02.wav",
-    "sfx_trigger": "start"
-   },
-   {
-    "action": "morph",
-    "who": "eve",
-    "pose": "wag_finger_left",
-    "frames": 5,
-    "at": 8
-   },
-   {
-    "action": "morph",
-    "who": "eve",
-    "pose": "standing_side_left",
-    "frames": 5,
-    "at": 48
-   }
-  ],
-  "frames": 54
- },
- {
-  "_comment": "# CUE s03.b07c (2 steps): I'll pay it."
- },
- {
-  "action": "attach_face",
-  "who": "adam",
-  "image": "adam_wry",
-  "view": "rside",
-  "scale": 1.9
- },
- {
-  "action": "parallel",
-  "id": "s03.b07c.line",
-  "do": [
-   {
-    "action": "say",
-    "who": "adam",
-    "text": "I'll pay it.",
-    "side": "left",
-    "at": 11,
-    "frames": 14,
-    "sfx": "build/audio/s03.b07.l03a.wav",
-    "sfx_trigger": "start"
-   },
-   {
-    "action": "react",
-    "who": "adam",
-    "fragment": "shrug",
-    "frames": 8,
-    "at": 11
-   }
-  ],
-  "frames": 32
- },
- {
   "_comment": "# CUE s03.b08 (3 steps): Compute E. Inspect E. The inspector ACCEPTS E.1. Coins spent 10."
  },
  {
@@ -1553,7 +1518,7 @@
   "frames": 52
  },
  {
-  "_comment": "# CUE s03.b08a (1 step): Why check E? You'll check F anyway."
+  "_comment": "# CUE s03.b08a (1 step): Two more coins? You'll check F anyway."
  },
  {
   "action": "parallel",
@@ -1562,11 +1527,11 @@
    {
     "action": "say",
     "who": "eve",
-    "text": "Why check E? You'll check F anyway.",
+    "text": "Two more coins? You'll check F anyway.",
     "side": "right",
     "at": 4,
-    "frames": 44,
-    "sfx": "build/audio/s03.b08.l01a.wav",
+    "frames": 47,
+    "sfx": "build/audio/s03.b08.l01b.wav",
     "sfx_trigger": "start"
    },
    {
@@ -1587,17 +1552,17 @@
     "stay": true,
     "frames_reach": 5,
     "frames_hold": 18,
-    "at": 24
+    "at": 27
    },
    {
     "action": "morph",
     "who": "eve",
     "pose": "standing_side_left",
     "frames": 5,
-    "at": 49
+    "at": 52
    }
   ],
-  "frames": 55
+  "frames": 58
  },
  {
   "_comment": "# CUE s03.b08b (2 steps): I got six once."
@@ -1911,12 +1876,29 @@
     "at": 8,
     "frames": 60,
     "beat": "screen.reveal_builds"
+   },
+   {
+    "_subscene_marker": "shot08_room",
+    "_shot_meta": {
+     "framing": "wide",
+     "subject": "wall",
+     "move": "static",
+     "fit": "bounds",
+     "margin": 0.0,
+     "transition": "cut"
+    },
+    "at": 67,
+    "beat": "shot.room",
+    "transition": "cut"
    }
   ],
   "frames": 68
  },
  {
   "_comment": "# REVIEW: After the reveal, build D = 2 + 3 = 5 and E = 3 x 4 = 12, then F = 5 + 12 = 17."
+ },
+ {
+  "_comment": "# REVIEW: BACK TO THE ROOM."
  },
  {
   "_comment": "# CUE s03.b09a (1 step): Seventeen. Fifteen coins. Beat that."
@@ -1953,7 +1935,7 @@
   "frames": 58
  },
  {
-  "_comment": "# CUE s03.b10 (2 steps): Eve points at Compare with the computer players (same dice). Adam clicks"
+  "_comment": "# CUE s03.b10 (2 steps): Eve points at the screen. Adam clicks Compare with the computer players "
  },
  {
   "action": "release",
@@ -2019,6 +2001,20 @@
     "pose": "standing_side_left",
     "frames": 5,
     "at": 32
+   },
+   {
+    "_subscene_marker": "shot09_board",
+    "_shot_meta": {
+     "framing": "insert",
+     "subject": "screen",
+     "move": "static",
+     "fit": "bounds",
+     "margin": 0.0,
+     "transition": "cut"
+    },
+    "at": 30,
+    "beat": "shot.board",
+    "transition": "cut"
    }
   ],
   "frames": 40
@@ -2299,7 +2295,7 @@
   "frames": 50
  },
  {
-  "_comment": "# CUE s03.b13 (4 steps): Eve's game. She points at each move and Adam clicks it. Seed 2, New game"
+  "_comment": "# CUE s03.b13 (3 steps): Eve's game. Seed 2, New game."
  },
  {
   "action": "attach_face",
@@ -2317,7 +2313,7 @@
  },
  {
   "action": "parallel",
-  "id": "s03.b13.eve_plays",
+  "id": "s03.b13.new_game",
   "do": [
    {
     "action": "prop_transition",
@@ -2349,180 +2345,6 @@
     "beat": "screen.board_appears"
    },
    {
-    "action": "prop_transition",
-    "prop": "mouse",
-    "attached": {
-     "mode": "free",
-     "x": -1.8,
-     "y": -1.05
-    },
-    "frames": 6,
-    "at": 24,
-    "beat": "mouse.move.a_load"
-   },
-   {
-    "action": "sound_cue",
-    "label": "click",
-    "x": -1.75,
-    "y": -0.6,
-    "font_size": 18,
-    "color": "#3c4350",
-    "frames": 8,
-    "at": 33,
-    "beat": "mouse.click.a_load"
-   },
-   {
-    "action": "wait",
-    "at": 41,
-    "frames": 1,
-    "beat": "screen.a_loaded"
-   },
-   {
-    "action": "prop_transition",
-    "prop": "mouse",
-    "attached": {
-     "mode": "free",
-     "x": -1.794,
-     "y": -1.05
-    },
-    "frames": 6,
-    "at": 42,
-    "beat": "mouse.move.b_load"
-   },
-   {
-    "action": "sound_cue",
-    "label": "click",
-    "x": -1.744,
-    "y": -0.6,
-    "font_size": 18,
-    "color": "#3c4350",
-    "frames": 8,
-    "at": 51,
-    "beat": "mouse.click.b_load"
-   },
-   {
-    "action": "wait",
-    "at": 59,
-    "frames": 1,
-    "beat": "screen.b_loaded"
-   },
-   {
-    "action": "prop_transition",
-    "prop": "mouse",
-    "attached": {
-     "mode": "free",
-     "x": -1.602,
-     "y": -1.05
-    },
-    "frames": 6,
-    "at": 60,
-    "beat": "mouse.move.d_compute"
-   },
-   {
-    "action": "sound_cue",
-    "label": "click",
-    "x": -1.552,
-    "y": -0.6,
-    "font_size": 18,
-    "color": "#3c4350",
-    "frames": 8,
-    "at": 69,
-    "beat": "mouse.click.d_compute"
-   },
-   {
-    "action": "wait",
-    "at": 77,
-    "frames": 1,
-    "beat": "screen.d1_appears"
-   },
-   {
-    "action": "prop_transition",
-    "prop": "mouse",
-    "attached": {
-     "mode": "free",
-     "x": -1.542,
-     "y": -1.05
-    },
-    "frames": 6,
-    "at": 78,
-    "beat": "mouse.move.d_inspect"
-   },
-   {
-    "action": "sound_cue",
-    "label": "click",
-    "x": -1.492,
-    "y": -0.6,
-    "font_size": 18,
-    "color": "#3c4350",
-    "frames": 8,
-    "at": 87,
-    "beat": "mouse.click.d_inspect"
-   },
-   {
-    "action": "wait",
-    "at": 95,
-    "frames": 1,
-    "beat": "screen.d1_accepted"
-   },
-   {
-    "action": "prop_transition",
-    "prop": "mouse",
-    "attached": {
-     "mode": "free",
-     "x": -1.5,
-     "y": -1.05
-    },
-    "frames": 6,
-    "at": 96,
-    "beat": "mouse.move.a_forget"
-   },
-   {
-    "action": "sound_cue",
-    "label": "click",
-    "x": -1.45,
-    "y": -0.6,
-    "font_size": 18,
-    "color": "#3c4350",
-    "frames": 8,
-    "at": 105,
-    "beat": "mouse.click.a_forget"
-   },
-   {
-    "action": "wait",
-    "at": 113,
-    "frames": 1,
-    "beat": "screen.a_forgotten"
-   },
-   {
-    "action": "prop_transition",
-    "prop": "mouse",
-    "attached": {
-     "mode": "free",
-     "x": -1.788,
-     "y": -1.05
-    },
-    "frames": 6,
-    "at": 114,
-    "beat": "mouse.move.c_load"
-   },
-   {
-    "action": "sound_cue",
-    "label": "click",
-    "x": -1.738,
-    "y": -0.6,
-    "font_size": 18,
-    "color": "#3c4350",
-    "frames": 8,
-    "at": 123,
-    "beat": "mouse.click.c_load"
-   },
-   {
-    "action": "wait",
-    "at": 131,
-    "frames": 1,
-    "beat": "screen.c_loaded"
-   },
-   {
     "action": "point",
     "who": "eve",
     "target": [
@@ -2537,11 +2359,260 @@
     "beat": "eve_calls_moves"
    },
    {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 24
+   }
+  ],
+  "frames": 30
+ },
+ {
+  "_comment": "# CUE s03.b13c (4 steps): No parking D this time. No checking E. Four coins cheaper."
+ },
+ {
+  "action": "attach_face",
+  "who": "eve",
+  "image": "eve_smile",
+  "view": "lside",
+  "scale": 1.9
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b13c.line",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "No parking D this time. No checking E. Four coins cheaper.",
+    "side": "right",
+    "at": 11,
+    "frames": 73,
+    "sfx": "build/audio/s03.b13.l04.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "wag_finger_left",
+    "frames": 5,
+    "at": 9
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "palms_up_left",
+    "frames": 5,
+    "at": 61
+   },
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 85
+   }
+  ],
+  "frames": 91
+ },
+ {
+  "action": "parallel",
+  "id": "s03.b13c.eve_plays",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.8,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 6,
+    "beat": "mouse.move.a_load"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.75,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 15,
+    "beat": "mouse.click.a_load"
+   },
+   {
+    "action": "wait",
+    "at": 23,
+    "frames": 1,
+    "beat": "screen.a_loaded"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.794,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 24,
+    "beat": "mouse.move.b_load"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.744,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 33,
+    "beat": "mouse.click.b_load"
+   },
+   {
+    "action": "wait",
+    "at": 41,
+    "frames": 1,
+    "beat": "screen.b_loaded"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.602,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 42,
+    "beat": "mouse.move.d_compute"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.552,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 51,
+    "beat": "mouse.click.d_compute"
+   },
+   {
+    "action": "wait",
+    "at": 59,
+    "frames": 1,
+    "beat": "screen.d1_appears"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.542,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 60,
+    "beat": "mouse.move.d_inspect"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.492,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 69,
+    "beat": "mouse.click.d_inspect"
+   },
+   {
+    "action": "wait",
+    "at": 77,
+    "frames": 1,
+    "beat": "screen.d1_accepted"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.5,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 78,
+    "beat": "mouse.move.a_forget"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.45,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 87,
+    "beat": "mouse.click.a_forget"
+   },
+   {
+    "action": "wait",
+    "at": 95,
+    "frames": 1,
+    "beat": "screen.a_forgotten"
+   },
+   {
+    "action": "prop_transition",
+    "prop": "mouse",
+    "attached": {
+     "mode": "free",
+     "x": -1.788,
+     "y": -1.05
+    },
+    "frames": 6,
+    "at": 96,
+    "beat": "mouse.move.c_load"
+   },
+   {
+    "action": "sound_cue",
+    "label": "click",
+    "x": -1.738,
+    "y": -0.6,
+    "font_size": 18,
+    "color": "#3c4350",
+    "frames": 8,
+    "at": 105,
+    "beat": "mouse.click.c_load"
+   },
+   {
+    "action": "wait",
+    "at": 113,
+    "frames": 1,
+    "beat": "screen.c_loaded"
+   },
+   {
     "action": "point",
     "who": "eve",
     "target": [
      -0.32,
      0.99
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 18,
+    "at": 0
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.32,
+     0.86
     ],
     "view": "side",
     "stay": true,
@@ -2554,7 +2625,7 @@
     "who": "eve",
     "target": [
      -0.32,
-     0.86
+     0.59
     ],
     "view": "side",
     "stay": true,
@@ -2580,7 +2651,7 @@
     "who": "eve",
     "target": [
      -0.32,
-     0.59
+     0.99
     ],
     "view": "side",
     "stay": true,
@@ -2593,7 +2664,7 @@
     "who": "eve",
     "target": [
      -0.32,
-     0.99
+     0.73
     ],
     "view": "side",
     "stay": true,
@@ -2602,31 +2673,18 @@
     "at": 96
    },
    {
-    "action": "point",
-    "who": "eve",
-    "target": [
-     -0.32,
-     0.73
-    ],
-    "view": "side",
-    "stay": true,
-    "frames_reach": 5,
-    "frames_hold": 12,
-    "at": 114
-   },
-   {
     "action": "morph",
     "who": "eve",
     "pose": "standing_side_left",
     "frames": 5,
-    "at": 132
+    "at": 114
    }
   ],
-  "frames": 138
+  "frames": 120
  },
  {
   "action": "parallel",
-  "id": "s03.b13.fifty",
+  "id": "s03.b13c.fifty",
   "do": [
    {
     "action": "wait",
@@ -2636,6 +2694,9 @@
    }
   ],
   "frames": 22
+ },
+ {
+  "_comment": "# REVIEW: She points at each move and Adam clicks it. Load A and B. Compute D. Inspect D. The inspector ACCEPTS D.1. Forget A. Load C. Coins spent 6. She leaves D in memory.  [not compiled: 'exit_through' needs a prop 'door' this project does not have]"
  },
  {
   "_comment": "# REVIEW: Freeze on Next calculation wrong: 50.0%, in red."
@@ -3155,9 +3216,26 @@
     "fragment": "head_shake",
     "frames": 8,
     "at": 34
+   },
+   {
+    "_subscene_marker": "shot10_room",
+    "_shot_meta": {
+     "framing": "wide",
+     "subject": "wall",
+     "move": "static",
+     "fit": "bounds",
+     "margin": 0.0,
+     "transition": "cut"
+    },
+    "at": 59,
+    "beat": "shot.room",
+    "transition": "cut"
    }
   ],
   "frames": 60
+ },
+ {
+  "_comment": "# REVIEW: BACK TO THE ROOM."
  },
  {
   "_comment": "# CUE s03.b15a (2 steps): Three times four is thirteen?"
@@ -3343,6 +3421,32 @@
    }
   ],
   "frames": 48
+ },
+ {
+  "action": "wait",
+  "frames": 11
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Same die gave me twelve. I had a free slot.",
+  "side": "left",
+  "frames": 44,
+  "sfx": "build/audio/s03.b15.l05.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 11
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Four coins cheaper. And wrong.",
+  "side": "right",
+  "frames": 41,
+  "sfx": "build/audio/s03.b15.l06.wav",
+  "sfx_trigger": "start"
  },
  {
   "action": "wait",

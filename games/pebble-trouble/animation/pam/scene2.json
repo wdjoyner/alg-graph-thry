@@ -10,10 +10,10 @@
   "color": "#d3dfd0"
  },
  {
-  "_subscene_marker": "scene2_room",
+  "_subscene_marker": "scene2_board",
   "_shot_meta": {
-   "framing": "wide",
-   "subject": "wall",
+   "framing": "insert",
+   "subject": "screen",
    "move": "static",
    "fit": "bounds",
    "margin": 0.0
@@ -82,11 +82,25 @@
     "at": 0,
     "frames": 18,
     "beat": "screen.page_ready"
+   },
+   {
+    "_subscene_marker": "shot03_board",
+    "_shot_meta": {
+     "framing": "insert",
+     "subject": "screen",
+     "move": "static",
+     "fit": "bounds",
+     "margin": 0.0,
+     "transition": "cut"
+    },
+    "at": 0,
+    "beat": "shot.board",
+    "transition": "cut"
    }
   ]
  },
  {
-  "_comment": "# CUE s02.b02 (1 step): After Python loads, Eve chooses The apprentice's board (one step), Pebbl"
+  "_comment": "# CUE s02.b02 (1 step): The game fills the frame. After Python loads, Adam chooses, at Eve's wor"
  },
  {
   "action": "parallel",
@@ -547,7 +561,7 @@
   ]
  },
  {
-  "_comment": "# CUE s02.b03 (1 step): Eve traces the two arrows into C, then points to the row C (goal), A + B"
+  "_comment": "# CUE s02.b03 (1 step): The two arrows into C light up, then the row C (goal), A + B. The pointe"
  },
  {
   "action": "parallel",
@@ -765,7 +779,7 @@
   "sfx_trigger": "start"
  },
  {
-  "_comment": "# CUE s02.b04a (2 steps): His pointer starts toward Compute in row C. Eve leans on the far end of "
+  "_comment": "# CUE s02.b04a (2 steps): The pointer starts toward Compute in row C."
  },
  {
   "action": "release",
@@ -862,7 +876,7 @@
   "scale": 1.9
  },
  {
-  "_comment": "# REVIEW: Adam hesitates. The pointer stops short of Compute."
+  "_comment": "# REVIEW: The pointer stops short of Compute."
  },
  {
   "_comment": "# REVIEW: Insert: Next calculation wrong, 16.7%."
@@ -931,7 +945,7 @@
   ]
  },
  {
-  "_comment": "# CUE s02.b05 (2 steps): Eve straightens. In row C he clicks Compute. C.1 appears. Memory 3/3. Co"
+  "_comment": "# CUE s02.b05 (2 steps): In row C he clicks Compute. C.1 appears. Memory 3/3. Coins spent 3."
  },
  {
   "action": "parallel",
@@ -990,7 +1004,72 @@
   "sfx_trigger": "start"
  },
  {
-  "_comment": "# CUE s02.b06 (3 steps): Eve points at the Inspect button in row C. Its price is on it: 2."
+  "action": "wait",
+  "frames": 11
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Store it and submit. Four coins. Right five times in six.",
+  "side": "right",
+  "frames": 68,
+  "sfx": "build/audio/s02.b05.l03.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 11
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "And the inspector?",
+  "side": "left",
+  "frames": 17,
+  "sfx": "build/audio/s02.b05.l04.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 11
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Six if he says yes.",
+  "side": "right",
+  "frames": 24,
+  "sfx": "build/audio/s02.b05.l05a.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 11
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "And if he says no?",
+  "side": "left",
+  "frames": 17,
+  "sfx": "build/audio/s02.b05.l06.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "action": "wait",
+  "frames": 11
+ },
+ {
+  "action": "say",
+  "who": "eve",
+  "text": "Try again. Three more coins every time you compute and check.",
+  "side": "right",
+  "frames": 61,
+  "sfx": "build/audio/s02.b05.l07.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b06 (3 steps): Zoom on the Inspect button in row C. Its price is on it: 2."
  },
  {
   "action": "attach_face",
@@ -1018,7 +1097,7 @@
  },
  {
   "action": "wait",
-  "frames": 11
+  "frames": 7
  },
  {
   "action": "say",
@@ -1030,7 +1109,7 @@
   "sfx_trigger": "start"
  },
  {
-  "_comment": "# CUE s02.b07 (6 steps): He clicks Inspect on C. The inspector REJECTS C.1. Coins spent 5. Hold o"
+  "_comment": "# CUE s02.b07 (6 steps): He clicks Inspect on C. The inspector REJECTS C.1. Coins spent 5."
  },
  {
   "action": "parallel",
@@ -1065,6 +1144,20 @@
     "at": 26,
     "frames": 4,
     "beat": "screen.rejected"
+   },
+   {
+    "_subscene_marker": "shot04_room",
+    "_shot_meta": {
+     "framing": "wide",
+     "subject": "wall",
+     "move": "static",
+     "fit": "bounds",
+     "margin": 0.0,
+     "transition": "cut"
+    },
+    "at": 29,
+    "beat": "shot.room",
+    "transition": "cut"
    }
   ]
  },
@@ -1122,6 +1215,27 @@
   "image": "adam_dismay",
   "view": "rside",
   "scale": 1.9
+ },
+ {
+  "_hint": "PATCH NEEDED — from: \"BACK TO THE ROOM. Hold on Adam.\"\n     Replace the walk_to below with:\n     {\"action\": \"turn\", \"who\": \"adam\", \"pose\": \"standing_side\"},\n     {\"action\": \"walk_to\", \"who\": \"adam\", \"x\": 0.0},\n     {\"action\": \"turn\", \"who\": \"adam\", \"pose\": \"standing_front\"}\n     Set x to the destination world x coordinate."
+ },
+ {
+  "action": "turn",
+  "who": "adam",
+  "pose": "standing_side"
+ },
+ {
+  "action": "walk_to",
+  "who": "adam",
+  "x": -3.2
+ },
+ {
+  "action": "turn",
+  "who": "adam",
+  "pose": "standing_front"
+ },
+ {
+  "_comment": "# REVIEW: BACK TO THE ROOM. Hold on Adam."
  },
  {
   "_comment": "# CUE s02.b07a (1 step): How'd you know?"
@@ -1254,7 +1368,20 @@
   ]
  },
  {
-  "_comment": "# CUE s02.b08 (2 steps): Adam clicks Forget on C. The counter stays at 5. A and B stay put."
+  "action": "wait",
+  "frames": 11
+ },
+ {
+  "action": "say",
+  "who": "adam",
+  "text": "Better than four coins for a wrong answer.",
+  "side": "left",
+  "frames": 33,
+  "sfx": "build/audio/s02.b07.l06.wav",
+  "sfx_trigger": "start"
+ },
+ {
+  "_comment": "# CUE s02.b08 (2 steps): The game fills the frame again. Adam clicks Forget on C. The counter sta"
  },
  {
   "action": "attach_face",
@@ -1322,6 +1449,20 @@
     "fragment": "nod",
     "frames": 4,
     "at": 28
+   },
+   {
+    "_subscene_marker": "shot05_board",
+    "_shot_meta": {
+     "framing": "insert",
+     "subject": "screen",
+     "move": "static",
+     "fit": "bounds",
+     "margin": 0.0,
+     "transition": "cut"
+    },
+    "at": 8,
+    "beat": "shot.board",
+    "transition": "cut"
    }
   ]
  },
@@ -1825,6 +1966,20 @@
     "at": 16,
     "frames": 60,
     "beat": "screen.replay_begins"
+   },
+   {
+    "_subscene_marker": "shot06_room",
+    "_shot_meta": {
+     "framing": "wide",
+     "subject": "wall",
+     "move": "static",
+     "fit": "bounds",
+     "margin": 0.0,
+     "transition": "cut"
+    },
+    "at": 75,
+    "beat": "shot.room",
+    "transition": "cut"
    }
   ]
  },
@@ -1833,6 +1988,9 @@
  },
  {
   "_comment": "# REVIEW: Editorial replay of the two attempts. Overlay 2 + 3 = 6, then 2 + 3 = 5."
+ },
+ {
+  "_comment": "# REVIEW: BACK TO THE ROOM."
  },
  {
   "_comment": "# CUE s02.b11a (2 steps): Nine coins to find out two plus three is five."

@@ -7,17 +7,18 @@
   "A drag: the button goes down at press on the target from, the pointer moves (the move with button_held true), and the button comes up at release on the target to.  A scroll: the wheel rolls from start to end with the pointer over the thing named.",
   "screen lists what the screen must show by a given time, because a character reacts to it or speaks of it then.  The pointer does nothing that is not listed: between events it stands still.",
   "screen_crossed says when a character is in front of the screen.  Eve starts behind Adam's chair and walks round the desk, in front of him and of the screen, while she explains the context window (s01.b04a); she is at the right end of the desk, where scene 2 finds her, when that line ends.",
-  "Where Eve's arm is aimed on the screen is in pam/layout.json (scene1_points): proposed places, to be corrected there if the screen is laid out otherwise."
+  "Where Eve's arm is aimed on the screen is in pam/layout.json (scene1_points): proposed places, to be corrected there if the screen is laid out otherwise.",
+  "shots and frames (Draft 10): what fills the frame, and when it changes.  frame room: the room, with the screen laid over the monitor.  frame board: the game fills the whole frame, and the lines over it are off screen (O.S.).  push_in: from start to end the camera moves in on the monitor until the screen fills the frame; the screen's footage, laid over the monitor, grows with it.  dissolve: the room dissolves to the game over the dissolve's length, from start.  A cut takes no time.  frames lists the stretches of one frame from the start of the scene's video to its end; the room stretches are the character animation's, the board stretches the footage's.  Over the board, zoom in on the part a line is about (the script's note)."
  ],
  "format": 1,
  "fps": 15.0,
  "scene": "scene1",
  "origin": {
   "cue": "s01.b01",
-  "scene_frame": 103,
-  "scene_seconds": 6.867
+  "scene_frame": 31,
+  "scene_seconds": 2.067
  },
- "length": 42.667,
+ "length": 44.667,
  "targets": {
   "rest": "Where the pointer waits: clear of the reply's text, and of everything that can be clicked.",
   "newsletter": "The school newsletter where it first is (its window's title bar, low on the screen or behind the reply): where Adam takes hold of it.",
@@ -34,8 +35,8 @@
    "to": "newsletter",
    "start": 7.333,
    "end": 7.733,
-   "start_frame": 213,
-   "end_frame": 219,
+   "start_frame": 141,
+   "end_frame": 147,
    "reaches_target": true,
    "fraction_of_path": 1.0,
    "button_held": false
@@ -45,8 +46,8 @@
    "to": "newsletter_placed",
    "start": 8.067,
    "end": 8.733,
-   "start_frame": 224,
-   "end_frame": 234,
+   "start_frame": 152,
+   "end_frame": 162,
    "reaches_target": true,
    "fraction_of_path": 1.0,
    "button_held": true
@@ -56,8 +57,8 @@
    "to": "pebble_trouble_link",
    "start": 36.467,
    "end": 36.933,
-   "start_frame": 650,
-   "end_frame": 657,
+   "start_frame": 578,
+   "end_frame": 585,
    "reaches_target": true,
    "fraction_of_path": 1.0,
    "button_held": false
@@ -67,8 +68,8 @@
    "to": "rest",
    "start": 40.733,
    "end": 41.133,
-   "start_frame": 714,
-   "end_frame": 720,
+   "start_frame": 642,
+   "end_frame": 648,
    "reaches_target": true,
    "fraction_of_path": 1.0,
    "button_held": false
@@ -80,8 +81,8 @@
    "to": "newsletter_placed",
    "press": 7.867,
    "release": 8.867,
-   "press_frame": 221,
-   "release_frame": 236
+   "press_frame": 149,
+   "release_frame": 164
   }
  ],
  "scrolls": [
@@ -89,8 +90,8 @@
    "on": "newsletter",
    "start": 9.2,
    "end": 10.133,
-   "start_frame": 241,
-   "end_frame": 255
+   "start_frame": 169,
+   "end_frame": 183
   }
  ],
  "clicks": [
@@ -98,8 +99,8 @@
    "on": "pebble_trouble_link",
    "press": 37.067,
    "release": 37.2,
-   "press_frame": 659,
-   "release_frame": 661
+   "press_frame": 587,
+   "release_frame": 589
   }
  ],
  "keys": [
@@ -107,86 +108,86 @@
    "key": "ctrl_f",
    "into": "newsletter",
    "press": 10.8,
-   "press_frame": 265
+   "press_frame": 193
   },
   {
    "key": "c",
    "into": "find_box",
    "press": 11.333,
-   "press_frame": 273
+   "press_frame": 201
   },
   {
    "key": "h",
    "into": "find_box",
    "press": 11.533,
-   "press_frame": 276
+   "press_frame": 204
   },
   {
    "key": "e",
    "into": "find_box",
    "press": 11.733,
-   "press_frame": 279
+   "press_frame": 207
   },
   {
    "key": "s",
    "into": "find_box",
    "press": 11.933,
-   "press_frame": 282
+   "press_frame": 210
   },
   {
    "key": "s",
    "into": "find_box",
    "press": 12.133,
-   "press_frame": 285
+   "press_frame": 213
   },
   {
    "key": "enter",
    "into": "find_box",
    "press": 12.467,
-   "press_frame": 290
+   "press_frame": 218
   }
  ],
  "screen": [
   {
    "event": "reply_up",
    "by": 0.0,
-   "frame": 103,
+   "frame": 31,
    "what": "The chatbot's reply fills the screen and can be read: CHESS CLUB MEETS FRIDAY."
   },
   {
    "event": "newsletter_beside_reply",
    "by": 9.0,
-   "frame": 238,
+   "frame": 166,
    "what": "The newsletter is beside the reply, both readable."
   },
   {
    "event": "pages_scrolled",
    "by": 10.133,
-   "frame": 255,
+   "frame": 183,
    "what": "The newsletter has rolled by, pages of it, and is still; no chess club is in sight."
   },
   {
    "event": "find_box_opens",
    "by": 11.0,
-   "frame": 268,
+   "frame": 196,
    "what": "The Find box is open in the newsletter, empty."
   },
   {
    "event": "one_match",
    "by": 12.733,
-   "frame": 294,
+   "frame": 222,
    "what": "Find shows one match and the newsletter has jumped to it: THURSDAY, highlighted."
   },
   {
    "event": "insert_thursday_friday",
    "by": 13.533,
-   "frame": 306,
+   "frame": 234,
    "what": "The script's insert begins: the newsletter's THURSDAY beside the reply's FRIDAY.  It lasts until Adam's line starts."
   },
   {
    "event": "title_fills",
    "by": 37.467,
-   "frame": 665,
+   "frame": 593,
    "what": "The new tab is up and the title PEBBLE TROUBLE fills the screen."
   }
  ],
@@ -197,8 +198,8 @@
    "walk_end": 31.267,
    "start": 27.0,
    "end": 31.267,
-   "start_frame": 508,
-   "end_frame": 572,
+   "start_frame": 436,
+   "end_frame": 500,
    "what": "Eve walks from behind Adam to the right end of the desk, on the audience's side.  Between start and end she is in front of the screen (padded): footage laid over the screen must go behind her there, or the film must be on the room."
   }
  ],
@@ -238,6 +239,41 @@
    "speaker": "eve",
    "start": 38.733,
    "end": 41.867
+  }
+ ],
+ "first_frame": "room",
+ "shots": [
+  {
+   "to": "board",
+   "transition": "push_in",
+   "start": 42.267,
+   "end": 44.267,
+   "start_frame": 665,
+   "end_frame": 695,
+   "cue": "s01.b05a"
+  }
+ ],
+ "frames": [
+  {
+   "frame": "room",
+   "start": -2.067,
+   "end": 42.267,
+   "start_frame": 0,
+   "end_frame": 665
+  },
+  {
+   "frame": "push_in",
+   "start": 42.267,
+   "end": 44.267,
+   "start_frame": 665,
+   "end_frame": 695
+  },
+  {
+   "frame": "board",
+   "start": 44.267,
+   "end": 44.667,
+   "start_frame": 695,
+   "end_frame": 701
   }
  ]
 }

@@ -310,7 +310,7 @@ On the editor's word of December 18 ("Adam keeping the mouse and clicking where 
 | `s03.b13` | Eve takes the mouse. Seed 2, New game. … | Eve's game. She points at each move and Adam clicks it. Seed 2, New game. … |
 | after `s03.b13b` | … Memory 4/4. She does not inspect it. … | … Memory 4/4. She does not have it inspected. … |
 
-## Draft 10, proposed (December 18, 2026; not yet adopted)
+## Draft 10, proposed (December 18, 2026)
 
 On the editor's notes of December 18: open in Adam's room as before, push in until the game fills the frame, and keep the play on the board, cutting back to the room at key moments; the dialogue over the board is about why one move and not another, and what each costs. It is in `script-draft10.fountain` (and `script-draft10.pdf`, a reading copy) for review. `script.fountain` stays Draft 9, and the animation is untouched, until the editor approves.
 
@@ -319,3 +319,22 @@ On the editor's notes of December 18: open in Adam's room as before, push in unt
 - **Eleven new lines:** `s02.b05.l03`, `l04`, `l05` (trust it for 4 coins, or pay the inspector: 6 if yes, 9 if no); `s02.b07.l06`; `s03.b02.l00a` (replaces `l00`); `s03.b05.l03`, `l04` (2 coins to turn a coin flip into one in six); `s03.b08.l01b` (replaces `l01a`); `s03.b13.l04` (Eve's plan: four coins cheaper); `s03.b15.l05`, `l06` (same die, a free slot; four coins cheaper and wrong).
 - **Retired:** `s03.b02.l00`, `s03.b07.l02`, `s03.b07.l03a`, `s03.b08.l01a`, and the beat notes `s03.b07b`, `s03.b07c`.
 - **Counts:** 85 lines and 630 spoken words, to Draft 9's 78 and 559 (about 30 seconds more).
+
+## Draft 10, adopted for production (December 18, 2026)
+
+On the editor's word of December 18: proceed with Draft 10, with one change; keep Kokoro as the temporary voices; keep the line identifiers. `script.fountain` is now Draft 10 (`script-draft10.fountain` and its PDF are removed), and `script.pdf` is rebuilt from it with screenplain (10 pages).
+
+- **The inspector's price, as an exchange.** Eve's "Six coins if he says yes. Nine if he says no." (`s02.b05.l05`, proposed in Draft 10 and never recorded) is retired. In its place:
+
+  | Line | Speaker | Words |
+  |---|---|---|
+  | `s02.b05.l05a` | EVE (O.S.) | Six if he says yes. |
+  | `s02.b05.l06` | ADAM (O.S.) | And if he says no? |
+  | `s02.b05.l07` | EVE (O.S.) | Try again. Three more coins every time you compute and check. |
+
+  The three more coins are Forget C (free), Compute C (1) and Inspect C (2): Coins spent goes from 5 to 8 between the rejection and the acceptance. `referee/2026-12-18-claude/check_draft10_claims.py` now reads `script.fountain` and checks this too (28 checks, all passed).
+- **Beat notes, no words changed.** `s03.b02a` and `s03.b08a` are on their beats' reworded lines (`s03.b02.l00a`, `s03.b08.l01b`), as they were on the lines they replace. New: `s03.b13c` on Eve's new line (`s03.b13.l04`), so that the moves of her game follow it; and `s04.b01a` to `s04.b01g`, `s04.b02a` to `s04.b02d` and `s04.b03a`, one on each line of scene 4.
+- **(O.S.)** on Eve's last line (`s04.b03.l01a`): it is spoken over the game, after the dissolve.
+- **Counts:** 87 lines (thirteen new, four retired) and 640 spoken words, to Draft 9's 78 and 559; 105 beats.
+- **Voice:** the thirteen new lines are recorded with Kokoro (the temporary voices); no other clip changed. Their direction is in `pam/performance.json`.
+- **Staging:** every beat is staged, scene 4 included, and the film cuts between the room and the game as the script says (`pam/README.md`). The chair in Adam's bedroom is moved under him (x = -2.95, was -2.35).

@@ -125,8 +125,8 @@ def cues(h):
     g, t = game([("a_load", "a_loaded"), ("b_load", "b_loaded"), ("d_compute", "d1_appears")], 2)
     cue("s03.b02", "Adam loads A and B and computes D: D.1 appears, Coins spent 3.  His pointer starts toward Forget on A, and stops short when Eve speaks.",
         block("s03.b02", "loads", [*g, move("a_forget", 4, t, partial=-1.57)], t + 6))
-    l = "s03.b02.l00"
-    line("s03.b02a", "eve", l, "'Check D first.  The inspector needs A and B there.'  Eve points at row D.  Adam nods, moves to Inspect on D and clicks: the inspector ACCEPTS D.1, Coins spent 5.  His pointer starts toward Forget on B, and stops short again.",
+    l = "s03.b02.l00a"
+    line("s03.b02a", "eve", l, "'Check D now.  Later, A and B cost two coins to load again.'  Eve points at row D.  Adam nods, moves to Inspect on D and clicks: the inspector ACCEPTS D.1, Coins spent 5.  His pointer starts toward Forget on B, and stops short again.",
          2, point(P["row_d"], 0, L(l) - 4), tic("adam", "nod", 2 + S(l)[1], 4), eve_rests(l, 2),
          after=[block("s03.b02a", "inspect", [*op("d_inspect", "d1_accepted", 4)[0],
                                                move("b_forget", 4, 26, partial=-1.53)], 32)])
@@ -200,20 +200,14 @@ def cues(h):
     l = "s03.b07.l01"
     line("s03.b07a", "adam", l, "'There!  Back to one chance in six.'  Adam's free hand goes up at the odds.",
          act, adam_points([-1.3, 1.25], act, act + L(l) - 4), before=[face("adam", "smile")])
-    l = "s03.b07.l02"
-    line("s03.b07b", "eve", l, "'And you'll pay another coin to bring D back.'  Eve wags a finger.",
-         a, pose("eve", "wag_finger_left", a - 3), eve_rests(l, a), before=[face("eve", "wry")])
-    l = "s03.b07.l03a"
-    line("s03.b07c", "adam", l, "'I'll pay it.'  Adam, wry, shrugs it off.",
-         a, tic("adam", "shrug", a, 8), before=[face("adam", "wry")])
 
     # ── s03.b08: compute and inspect E ───────────────────────────────────
     g, t = game([("e_compute", "e1_appears"), ("e_inspect", "e1_accepted")], 2)
     cue("s03.b08", "Adam computes E and inspects it: the inspector ACCEPTS E.1, Coins spent 10.  He nods.",
         face("adam", "flat"), face("eve"),
         block("s03.b08", "e", [*g, tic("adam", "nod", t, 4)], t + 6))
-    l = "s03.b08.l01a"
-    line("s03.b08a", "eve", l, "'Why check E?  You'll check F anyway.'  Eve opens her hands, then points at row F.",
+    l = "s03.b08.l01b"
+    line("s03.b08a", "eve", l, "'Two more coins?  You'll check F anyway.'  Eve opens her hands, then points at row F.",
          act, pose("eve", "palms_up_left", act - 3), point(P["row_f"], act + S(l)[1], L(l) - S(l)[1] - 6), eve_rests(l, act))
     l = "s03.b08.l02b"
     g, t = game([("b_forget", "b_forgotten"), ("c_forget", "c_forgotten"), ("d1_load", "d_loaded")], 4)
@@ -274,18 +268,24 @@ def cues(h):
          before=[face("eve", "smile")])
 
     # ── s03.b13: Eve's game, by Adam's hand ──────────────────────────────
-    # She calls the moves and points at each row in turn; he clicks.
-    seq = [("setup_new_game", "board_appears"), ("a_load", "a_loaded"), ("b_load", "b_loaded"),
-           ("d_compute", "d1_appears"), ("d_inspect", "d1_accepted"), ("a_forget", "a_forgotten"),
-           ("c_load", "c_loaded")]
-    aims = ["setup", "row_a", "row_b", "row_d", "row_d", "row_a", "row_c"]
-    g, t = game(seq, 6, 18)
-    pts = [point(P[aims[0]], 0, 6 + 18 - 6, beat="eve_calls_moves")]
-    pts += [point(P[k], 6 + 18 * i, 18 - 6) for i, k in enumerate(aims) if i]
-    cue("s03.b13", "Eve's game.  Seed 2 again and New game; she calls each move and points at its row, and Adam clicks it: load A and B, compute D, inspect D (ACCEPTS D.1), forget A, load C.  Coins spent 6.  She leaves D in Memory.  Freeze on Next calculation wrong: 50.0%, in red.",
+    # Seed 2 again and New game; then her line, and she calls the moves
+    # and points at each row in turn; he clicks.
+    g, t = game([("setup_new_game", "board_appears")], 6, 18)
+    cue("s03.b13", "Eve's game.  Seed 2 again: Eve points at the setup controls and Adam clicks New game.",
         face("adam"), face("eve"),
-        block("s03.b13", "eve_plays", [*g, *pts, pose("eve", "standing_side_left", t)], t + 6),
-        block("s03.b13", "fifty", [beat("screen.freeze_fifty_eve", 0, 22)], 22))
+        block("s03.b13", "new_game", [*g, point(P["setup"], 0, 6 + 18 - 6, beat="eve_calls_moves"),
+                                      pose("eve", "standing_side_left", t)], t + 6))
+    l = "s03.b13.l04"
+    seq = [("a_load", "a_loaded"), ("b_load", "b_loaded"), ("d_compute", "d1_appears"),
+           ("d_inspect", "d1_accepted"), ("a_forget", "a_forgotten"), ("c_load", "c_loaded")]
+    aims = ["row_a", "row_b", "row_d", "row_d", "row_a", "row_c"]
+    g, t = game(seq, 6, 18)
+    pts = [point(P[k], 6 + 18 * i - (6 if i == 0 else 0), 18 - 6 + (6 if i == 0 else 0)) for i, k in enumerate(aims)]
+    line("s03.b13c", "eve", l, "'No parking D this time.  No checking E.  Four coins cheaper.'  Eve counts the two off on a wagging finger and opens her hands on the price.  Then she calls each move and points at its row, and Adam clicks it: load A and B, compute D, inspect D (ACCEPTS D.1), forget A, load C.  Coins spent 6.  She leaves D in Memory.  Freeze on Next calculation wrong: 50.0%, in red.",
+         a, pose("eve", "wag_finger_left", a - 2), pose("eve", "palms_up_left", a + S(l)[2] - 2), eve_rests(l, a),
+         before=[face("eve", "smile")],
+         after=[block("s03.b13c", "eve_plays", [*g, *pts, pose("eve", "standing_side_left", t)], t + 6),
+                block("s03.b13c", "fifty", [beat("screen.freeze_fifty_eve", 0, 22)], 22)])
     l = "s03.b13.l02"
     line("s03.b13a", "adam", l, "'You're at fifty percent.'  Adam's free hand goes up at the odds.",
          act, adam_points(SCREEN, act, act + L(l) - 1), before=[face("adam", "wry")])
