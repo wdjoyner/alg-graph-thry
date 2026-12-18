@@ -1,10 +1,10 @@
 {
  "cue_format": 1,
  "_about": [
-  "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 6).  scene1 to scene4 are the script's four scene headings.",
-  "Staged so far: s02.b03 to s02.b07c (twelve beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
-  "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Six lines have a beat note of their own (s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c): their cues speak them with a say step that names the line, so the acting and the words share frames.",
-  "The game is not drawn here.  Step beats name what the game footage must match: mouse.move.<target> on a move of the mouse (.partial: it stops short), mouse.click.<target> on a click, mouse.stop.begin and mouse.stop.end round Eve's hand on Adam's, and screen.<event> where the screen must show something (copies_arrive, c1_appears, rejected).  make_timing.py turns them into ../mouse-choreography.json, the file shared with the game footage.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks, and every beat is on a step written directly in a block.",
+  "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 8).  scene1 to scene4 are the script's four scene headings.",
+  "Staged so far: s02.b01 to s02.b07c (fifteen beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
+  "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Seven lines have a beat note of their own (s02.b02a, s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c): their cues speak them with a say step that names the line, so the acting and the words share frames.",
+  "The game is not drawn here.  Step beats name what the game footage must match: mouse.move.<target> on a move of the mouse (.partial: it stops short), mouse.click.<target> on a click, mouse.stop.begin and mouse.stop.end round Adam's hesitation before Compute, key.<key>.<target> on a key typed into a target, and screen.<event> where the screen must show something (copies_arrive, c1_appears, rejected).  make_timing.py turns them into ../mouse-choreography.json, the file shared with the game footage.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks, and every beat is on a step written directly in a block.",
   "Faces: attach_face steps written with series/make_cast.py's attach_face(), so the head size is the design's."
  ],
  "scenes": {
@@ -394,23 +394,213 @@
   },
   "s02.b01": {
    "scene": "scene2",
+   "note": "Close on Coins spent: the page is up.  In the room the two of them look at the screen; nothing is clicked yet.",
    "steps": [
     {
-     "action": "wait",
-     "frames": 15
+     "action": "parallel",
+     "id": "s02.b01.look",
+     "frames": 18,
+     "do": [
+      {
+       "action": "wait",
+       "at": 0,
+       "frames": 18,
+       "beat": "screen.page_ready"
+      }
+     ]
     }
-   ],
-   "note": "PLACEHOLDER: not staged yet. Close on Coins spent."
+   ]
   },
   "s02.b02": {
    "scene": "scene2",
+   "note": "Eve chooses and Adam clicks: she points at the setup controls and keeps pointing while he sets The apprentice's board, then Pebbles show Nothing, and puts the pointer in the Seed box.  (The script has Eve choose; Adam has the mouse, and nobody takes it from him.)",
    "steps": [
     {
-     "action": "wait",
-     "frames": 15
+     "action": "parallel",
+     "id": "s02.b02.setup",
+     "frames": 50,
+     "do": [
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        0.2,
+        1.3
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 3,
+       "at": 0,
+       "beat": "eve_points_setup"
+      },
+      {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.8,
+        "y": -1.05
+       },
+       "frames": 6,
+       "at": 5,
+       "beat": "mouse.move.setup_board"
+      },
+      {
+       "action": "sound_cue",
+       "label": "click",
+       "x": -1.75,
+       "y": -0.6,
+       "font_size": 18,
+       "color": "#3c4350",
+       "frames": 8,
+       "at": 13,
+       "beat": "mouse.click.setup_board"
+      },
+      {
+       "action": "wait",
+       "at": 18,
+       "frames": 1,
+       "beat": "screen.board_chosen"
+      },
+      {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.77,
+        "y": -1.05
+       },
+       "frames": 5,
+       "at": 21,
+       "beat": "mouse.move.setup_show"
+      },
+      {
+       "action": "sound_cue",
+       "label": "click",
+       "x": -1.72,
+       "y": -0.6,
+       "font_size": 18,
+       "color": "#3c4350",
+       "frames": 8,
+       "at": 28,
+       "beat": "mouse.click.setup_show"
+      },
+      {
+       "action": "wait",
+       "at": 33,
+       "frames": 1,
+       "beat": "screen.show_chosen"
+      },
+      {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.74,
+        "y": -1.05
+       },
+       "frames": 5,
+       "at": 35,
+       "beat": "mouse.move.setup_seed"
+      },
+      {
+       "action": "sound_cue",
+       "label": "click",
+       "x": -1.69,
+       "y": -0.6,
+       "font_size": 18,
+       "color": "#3c4350",
+       "frames": 8,
+       "at": 42,
+       "beat": "mouse.click.setup_seed"
+      }
+     ]
     }
-   ],
-   "note": "PLACEHOLDER: not staged yet. After Python loads, Eve chooses The apprentice's board (one step), Pebbles show Nothing (face down), Seed 5, New game."
+   ]
+  },
+  "s02.b02a": {
+   "scene": "scene2",
+   "note": "'Seed five.  I've seen how these dice fall.'  Adam types the 5 on her first two words, with his free hand, and takes it for nothing.  When she has finished he clicks New game; the board comes up, her arm drops and the pointer goes to where it waits.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s02.b02a.seed",
+     "frames": 82,
+     "do": [
+      {
+       "action": "say",
+       "who": "eve",
+       "text": "Seed five. I've seen how these dice fall.",
+       "line": "s02.b02.l12",
+       "side": "right",
+       "at": 2
+      },
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "hand_twitch_l",
+       "frames": 4,
+       "at": 14,
+       "beat": "key.5.setup_seed"
+      },
+      {
+       "action": "wait",
+       "at": 19,
+       "frames": 1,
+       "beat": "screen.seed_is_5"
+      },
+      {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.7,
+        "y": -1.05
+       },
+       "frames": 5,
+       "at": 54,
+       "beat": "mouse.move.setup_new_game"
+      },
+      {
+       "action": "sound_cue",
+       "label": "click",
+       "x": -1.65,
+       "y": -0.6,
+       "font_size": 18,
+       "color": "#3c4350",
+       "frames": 8,
+       "at": 61,
+       "beat": "mouse.click.setup_new_game"
+      },
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "standing_side_left",
+       "frames": 5,
+       "at": 63
+      },
+      {
+       "action": "wait",
+       "at": 70,
+       "frames": 1,
+       "beat": "screen.board_appears"
+      },
+      {
+       "action": "prop_transition",
+       "prop": "mouse",
+       "attached": {
+        "mode": "free",
+        "x": -1.85,
+        "y": -1.05
+       },
+       "frames": 6,
+       "at": 74,
+       "beat": "mouse.move.rest"
+      }
+     ]
+    }
+   ]
   },
   "s02.b03": {
    "scene": "scene2",

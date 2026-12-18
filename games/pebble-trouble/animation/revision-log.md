@@ -236,3 +236,7 @@ The editor chose the line's wording ("nothing warns you": it is the game that st
 **Checked.** Both referee claim checkers still pass. `script.pdf` was not rebuilt and is Draft 6's.
 
 **For the footage.** In `mouse-choreography.json` the key `hand_stop` keeps its name and now means Adam's hesitation. Times up to the end of the hesitation are Draft 7's; the Compute and Inspect moves, clicks and screen events are a third of a second earlier. `board-pilot/dialogue.csv` and the Pass 5 subtitles are ChatGPT's and still carry Draft 6's lines.
+
+### Later the same day: a beat note on the seed line
+
+`s02.b02.l12` ("Seed five. I've seen how these dice fall.") gained the beat note `s02.b02a`, as six lines did in Draft 6, so that its PAM cue can have Adam type the 5 while she says it and click New game after it. No word changed and no line or earlier beat identifier changed; the draft number stays 8. The script now has 43 beats.
