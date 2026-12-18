@@ -1,0 +1,86 @@
+# Handoff: the Pebble Trouble character animation
+
+Written by Claude (Anthropic) on December 18, 2026, at the end of a long working session, for whoever picks the work up next (most likely another Claude session with no memory of this one). `README.md` beside this file describes the project; this file says where things stand, how to get going, and what was learned the hard way.
+
+## Where things stand
+
+- **Screenplay:** `../script.fountain`, Draft 8. 78 lines, 49 beats. `../revision-log.md` has every change and why. `../script.pdf` is still Draft 6's.
+- **Staged:** scene 2 from `s02.b01` to `s02.b07c`, 21 beats: the setup, the seed line, the rules, the load, Adam's hesitation before Compute, the bet, the rejection. Everything else is a placeholder cue that holds for a second.
+- **Review clip:** `review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4`, 2,616 frames at 30 fps, starting 6 frames before the cue `s02.b01`. The monitor is blank on purpose.
+- **Board footage:** ChatGPT's, in `../board-pilot/`. Its Pass 5 footage was made for Draft 6 and matches nothing now. ChatGPT builds from `../mouse-choreography.json`.
+- **PAM:** `wdjoyner/pam` main, after pull request 83 (layered figures are redrawn every frame). This project needs that fix.
+- **Editor's approvals so far:** the character designs; Eve never touches Adam; the cadence of the voices pending review with synchronized footage.
+
+## The next task (from ChatGPT, passed on by the editor, December 18)
+
+Stage **scene 1**, using Draft 8:
+
+- Adam reading the chatbot's incorrect answer about the chess club meeting.
+- Eve correcting him.
+- Adam opening the newsletter and using Find.
+- Their discussion of hallucinations and context windows.
+- Eve introducing Pebble Trouble.
+
+ChatGPT will create and composite the computer-screen contents. Supply the screen choreography, keyboard and mouse events, and timing.
+
+Pay particular attention to:
+
+- Natural gestures and facial reactions during conversation.
+- Continuity of mouse ownership between scenes 1 and 2. (In scene 2 Adam has the mouse throughout and Eve points; the script's `s01.b01` has Eve leaning over his shoulder.)
+- Vocal prosody: emphasis on individual words and the intonation of questions.
+- No unnecessary physical contact between Adam and Eve.
+
+Also investigate whether the voice engine (Kokoro) supports word-level emphasis and expressive delivery, and whether `performance.json` could carry voice direction. (`performance.json` is this project's file, read by `make_audio.py`; it is not PAM's.)
+
+**Preserve the existing scene 2 timing. Return scene 1 as a separate review clip and a separate pull request.**
+
+Things to settle before staging scene 1:
+
+- The lines of scene 1 have no beat notes of their own, so nothing can move on a word. Adding beat notes to lines is a screenplay edit: the editor approved it for scene 2's lines each time he was asked. Ask again for scene 1.
+- `make_timing.py` writes the choreography for scene 2 only (`ORIGIN`, `TARGETS`, `SCREEN` are scene 2's). Scene 1 needs its own choreography file, or the tool generalized by scene; do not disturb scene 2's file.
+- Scene 1's screen is a chatbot and a newsletter, not the game: new targets, a Find box, typed text (`keys`).
+
+## Setting up a fresh environment
+
+1. Clone `wdjoyner/alg-graph-thry` (push access needed for pull requests) and `wdjoyner/pam` side by side. `wdjoyner/writing-guides` has the animation style guide (read-only is enough).
+2. Python 3.12, not 3.13: manim's `manimpango` would not build on 3.13. In a virtual environment: `manim` (0.22.1 was used), `screenplain`, `kokoro-onnx`, `numpy`, `pytest`. `ffmpeg` on the PATH.
+3. Kokoro's two model files, `kokoro-v1.0.onnx` and `voices-v1.0.bin` (from the kokoro-onnx project's releases), in one folder; pass it as `make_audio.py --onnx-dir FOLDER`.
+4. The recorded clips (`build/audio/`) are not in the repository. `python3 make_audio.py --onnx-dir FOLDER` records all 78 again (about 190 s of speech); the manifest's hashes say whether they came out the same.
+
+## The working loop
+
+From this folder, with PAM at `$PAM`:
+
+```
+python3 tools/build_cues.py                                  # staged cues -> cues/animation_cues.json
+python3 ../../../../graph-theory-ai/animation/series/make_cast.py --project .   # only after a design or staging change
+python3 $PAM/fountain2pam.py --project .                     # compile scene1..4.json
+python3 $PAM/pam_validate.py scene2.json                     # 0 errors; review-comment warnings are the script's inserts
+tools/render.sh 2                                            # 480p at 15 fps, with markers
+python3 make_timing.py build/render/videos/pam_player/480p15/scene2.markers.json
+FPS=30 tools/render.sh 2 m                                   # 720p30 for the review clip
+python3 check_project.py; python3 make_audio.py --check; python3 make_timing.py MARKERS --check
+```
+
+The review clip is cut from the 720p30 render, from 0.2 s before the first staged cue's marker (marker frame / 15) to the marker of the first unstaged cue, with `ffmpeg -i IN -ss START -t LENGTH` (the `-ss` after `-i`, for frame accuracy). `tools/sheet.sh` makes contact sheets. Two renders of one scene can run at once only into different media folders or different qualities: they share a partial-movie folder otherwise and come out blank.
+
+## What was learned the hard way
+
+- **Edit `tools/build_cues.py`, never `cues/animation_cues.json`.** A new beat needs its identifier in `tools/order.json`, in `check_project.py` (`STAGED`, and `LINE_BEATS` if it is a line's beat), and a row in `README.md`.
+- **A reworded line gets a new identifier** (a letter suffix); the old one is retired in the revision log and never reused. Beat identifiers are never renamed. Check the script's git history before picking a new one.
+- **A cue that speaks a line must keep the pause before it.** Uncued lines get 7 frames after the same speaker and 11 after the other (`performance.json`); a `say` inside a cue's block gets only its `at`. Put the `say` at 11 (or 7) and shift the acting with it, and the scene's timing does not move.
+- **A beat can be read by `make_timing.py` only inside a timed block** (`parallel` with `frames`, or `perform`). A bare `wait` with a beat at a cue's top level stops it.
+- **`release` does not put an arm back.** A released arm stays where the constraint left it until something reposes it: follow with a `react` (Adam) or a `morph` to the pose itself (Eve).
+- **`point` aims the arm; it does not reach.** Eve's hand lands only on things within about 1.4 stage units of her shoulder. Targets on the monitor are in `layout.json` (`board_points`).
+- **The desk is low.** A hand on it needs a deep bend (`bow_left`); no shallower pose reaches.
+- **Adam must sit with the mouse inside his reach** at every position it takes, or his hand stays behind when it moves (`staging.json`).
+- **Backdrop props take `y` as their bottom edge.** The stage-sized `wall` backdrop plus a fitted opening shot is what keeps speech bubbles in frame.
+- **30 fps renders start staged beats a few base frames earlier than 15 fps ones.** Times relative to the first staged cue are identical; cut the clip from the 30 fps render's own markers.
+- **Nobody here can listen.** Cadence, tails and pronunciation were set by measuring the clips (pause lengths, decay after the last loud syllable, the phonemes Kokoro reports). Say so when reporting, and ask the editor to listen for what measurement cannot catch (a clipped final consonant, a wrong stress).
+- **Respelling is how pronunciation is fixed** (`respell` in `performance.json`: "A and B" is spoken from "eh and B").
+- **PAM changes go in their own pull request to `wdjoyner/pam`**, opt-in where they could change an existing film, with the golden traces run (`tests/test_golden_traces.py`). Three tests there fail in a bare environment with or without changes (`test_wrapper_script_runs` and two catalog tests).
+- **The editor's standing rules:** no screenplay change without his word (beat notes included: ask); separate branches and pull requests; preserve every existing line and beat identifier; American spelling; compact dialogue.
+
+## Working with ChatGPT
+
+ChatGPT makes the board footage and composites. It reads `../mouse-choreography.json` (generated: never edit by hand) and writes `../board-footage-constraints.json` when the footage needs more time somewhere. Its files in `../board-pilot/` are its own; leave them, apart from fixing a link this project breaks. Tell it plainly, in the pull request, whether any time changed and how many frames the review clip has.

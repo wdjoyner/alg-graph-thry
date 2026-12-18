@@ -11,6 +11,8 @@ The game on the screen is not drawn here. The game footage is made separately ([
 - **Voices:** all 78 lines, with the series' voices (Adam `am_fenrir`, Eve `af_jessica`) at nine tenths of their speed. Each sentence of a line is spoken by itself and the sentences are joined with a quarter second between them; the gaps between lines are 7 frames after the same speaker and 11 after the other (`performance.json`). 190 seconds of speech, where the first pass had 155.
 - **Designs:** Adam and Eve are the series' designs, approved by the editor on December 17, 2026: [`graph-theory-ai/animation/series/characters_pam.json`](../../../../graph-theory-ai/animation/series/characters_pam.json). They use settings added to PAM that day (`side_ear`, `hair_back_scale`, `shape`, `bubble_lift`), so render with a PAM that has them.
 
+**Picking this work up?** Read [`HANDOFF.md`](HANDOFF.md) first: where things stand, the next task, how to set up, and what was learned the hard way.
+
 ## What to look at
 
 | File | What it is |
@@ -122,6 +124,8 @@ Both were reported by ChatGPT against the fourth pass. No time in `timing.json` 
 | `layout.json` | Where the screen is in the frame |
 | `make_audio.py`, `make_timing.py`, `check_project.py` | The tools; each begins with how to run it |
 | `build/` | The voice clips. Not kept in the repository |
+
+`tools/` holds what writes and renders the cues: `build_cues.py` (the staged cues, in Python, with `cue_base.json` and `order.json`; it writes `cues/animation_cues.json`, which is not edited by hand), `render.sh` and `sheet.sh`.
 
 ## Commands
 
