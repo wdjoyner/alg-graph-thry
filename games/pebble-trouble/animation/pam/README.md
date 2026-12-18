@@ -13,6 +13,9 @@ The game on the screen is not drawn here. The game footage is made separately ([
 
 **Picking this work up?** Read [`HANDOFF.md`](HANDOFF.md) first: where things stand, the next task, how to set up, and what was learned the hard way.
 
+
+**Adam's bedroom, December 18.** The room is now the series set `adams-bedroom` (approved from the still `review/Adams-bedroom_set-still.png`): a bed, a bookshelf of schoolbooks and graphic novels, a chessboard with a game in progress, a chess tournament poster, a framed Petersen graph, a backpack and a baseball cap (PAM's `pam/props_room.py`). The desk, screen, chair, mouse, window and the cast's places are where they were, and the background is the new wall color. Only the room changed: every cue, line and beat is at the same frame, and the timing and choreography files are unchanged.
+
 ## What to look at
 
 | File | What it is |
@@ -162,7 +165,7 @@ Known problems of scene 1:
 - **Adam cannot look round at her.** He is seated with his hand held on the mouse, and speaks to her over his shoulder.
 - **Faces change only between cues,** not in the middle of the other's line; nods and head shakes can.
 - **Eve's four-sentence speech has a smaller bubble** (`bubble_scale` 0.85): at full size its top was out of the frame.
-- **There is no keyboard on the desk.** Adam's free hand goes down and up over the desk as he types. A keyboard would be a change to `staging.json`, which every scene shares.
+- **There is no keyboard on the desk.** Adam's free hand goes down and up over the desk as he types. A keyboard would be a change to the set (`series/sets/adams-bedroom.json`), which every scene and every episode shares, or a prop added in `staging.json`, which every scene of this film shares.
 - **The startle lifts him off the chair for a few frames** (PAM's `startle`).
 
 ## Voice direction (what Kokoro can and cannot do)
@@ -242,8 +245,8 @@ Both were reported by ChatGPT against the fourth pass. No time in `timing.json` 
 | File | What it is |
 |---|---|
 | `project.json` | The PAM project: script, cues, cast, line audio, the four scene files |
-| `staging.json` | The room and where Adam and Eve start. Hand-written |
-| `pam_sidecar.json` | The cast and props. Written by `series/make_cast.py` from `staging.json` and the series' designs |
+| `staging.json` | Where Adam and Eve start, and the set they are in (`"set": "adams-bedroom"`, the series' `graph-theory-ai/animation/series/sets/adams-bedroom.json`). Hand-written |
+| `pam_sidecar.json` | The cast and props. Written by `series/make_cast.py` from `staging.json`, the set and the series' designs |
 | `cues/animation_cues.json` | The choreography, one cue for each beat of the script. Hand-written |
 | `performance.json` | The film's speaking speed, the pause between sentences, the gaps between lines, and respellings for the voice (the letter A). Hand-written |
 | `audio_manifest.json`, `line_audio.json` | Written by `make_audio.py`: each line's voice, text, length and hash; and, for PAM, its clip, its length in frames and the pause before it |
