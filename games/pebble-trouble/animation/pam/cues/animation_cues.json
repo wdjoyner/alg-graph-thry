@@ -2,8 +2,8 @@
  "cue_format": 1,
  "_about": [
   "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 8).  scene1 to scene4 are the script's four scene headings.",
-  "Staged so far: s02.b01 to s02.b07c (fifteen beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
-  "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Seven lines have a beat note of their own (s02.b02a, s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c): their cues speak them with a say step that names the line, so the acting and the words share frames.",
+  "Staged so far: s02.b01 to s02.b07c (twenty-one beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
+  "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Thirteen lines have a beat note of their own (s02.b02a to s02.b02g, s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c): their cues speak them with a say step that names the line, so the acting and the words share frames.",
   "The game is not drawn here.  Step beats name what the game footage must match: mouse.move.<target> on a move of the mouse (.partial: it stops short), mouse.click.<target> on a click, mouse.stop.begin and mouse.stop.end round Adam's hesitation before Compute, key.<key>.<target> on a key typed into a target, and screen.<event> where the screen must show something (copies_arrive, c1_appears, rejected).  make_timing.py turns them into ../mouse-choreography.json, the file shared with the game footage.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks, and every beat is on a step written directly in a block.",
   "Faces: attach_face steps written with series/make_cast.py's attach_face(), so the head size is the design's."
  ],
@@ -597,6 +597,283 @@
        "frames": 6,
        "at": 74,
        "beat": "mouse.move.rest"
+      }
+     ]
+    }
+   ]
+  },
+  "s02.b02b": {
+   "scene": "scene2",
+   "note": "'What are the rules?'  Adam shrugs the question at her.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s02.b02b.ask",
+     "do": [
+      {
+       "action": "say",
+       "who": "adam",
+       "text": "What are the rules?",
+       "line": "s02.b02.l06",
+       "side": "left",
+       "at": 11
+      },
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "shrug",
+       "frames": 8,
+       "at": 11
+      }
+     ]
+    }
+   ]
+  },
+  "s02.b02c": {
+   "scene": "scene2",
+   "note": "'Get the right answer.  Spend as few coins as you can.'  Eve points at the goal C on the first sentence and at Coins spent on the second.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s02.b02c.goal",
+     "do": [
+      {
+       "action": "say",
+       "who": "eve",
+       "text": "Get the right answer. Spend as few coins as you can.",
+       "line": "s02.b02.l07",
+       "side": "right",
+       "at": 11
+      },
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        -0.03,
+        1.54
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 19,
+       "at": 11,
+       "beat": "eve_points_goal"
+      },
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        0.65,
+        1.62
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 3,
+       "at": 37,
+       "beat": "eve_points_coins"
+      }
+     ]
+    }
+   ]
+  },
+  "s02.b02d": {
+   "scene": "scene2",
+   "note": "'That's the goal.  What can I do?'  Eve's arm drops.  Adam nods at the goal, then shrugs the next question.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s02.b02d.what",
+     "do": [
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "standing_side_left",
+       "frames": 5,
+       "at": 0
+      },
+      {
+       "action": "say",
+       "who": "adam",
+       "text": "That's the goal. What can I do?",
+       "line": "s02.b02.l08",
+       "side": "left",
+       "at": 11
+      },
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "nod",
+       "frames": 4,
+       "at": 12
+      },
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "shrug",
+       "frames": 8,
+       "at": 27
+      }
+     ]
+    }
+   ]
+  },
+  "s02.b02e": {
+   "scene": "scene2",
+   "note": "'Load a pebble from the library.  Compute a new one, and that's when the dice roll.  Store it back.  One coin each.  Forget is free.'  Eve points at each thing as she names it: the Library column, then the Compute, Store and Forget buttons of row C.  Her hand stays on Store through 'One coin each.'",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s02.b02e.moves",
+     "do": [
+      {
+       "action": "say",
+       "who": "eve",
+       "text": "Load a pebble from the library. Compute a new one, and that's when the dice roll. Store it back. One coin each. Forget is free.",
+       "line": "s02.b02.l09a",
+       "side": "right",
+       "at": 11
+      },
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        -0.86,
+        0.5
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 24,
+       "at": 11,
+       "beat": "eve_points_library"
+      },
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        0.77,
+        0.75
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 33,
+       "at": 42,
+       "beat": "eve_points_compute"
+      },
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        1.2,
+        0.75
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 34,
+       "at": 82,
+       "beat": "eve_points_store"
+      },
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        1.39,
+        0.75
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 3,
+       "at": 123,
+       "beat": "eve_points_forget"
+      }
+     ]
+    }
+   ]
+  },
+  "s02.b02f": {
+   "scene": "scene2",
+   "note": "'Who checks my answer?'  Eve's arm drops.  Adam lifts his free hand toward the screen as he asks.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s02.b02f.who",
+     "do": [
+      {
+       "action": "morph",
+       "who": "eve",
+       "pose": "standing_side_left",
+       "frames": 5,
+       "at": 0
+      },
+      {
+       "action": "say",
+       "who": "adam",
+       "text": "Who checks my answer?",
+       "line": "s02.b02.l10",
+       "side": "left",
+       "at": 11
+      },
+      {
+       "action": "constrain",
+       "id": "adam_asks",
+       "type": "joint_to_point",
+       "who": "adam",
+       "joint": "lwrist",
+       "point": [
+        -1.9,
+        0.9
+       ],
+       "blend": 4,
+       "at": 12
+      }
+     ]
+    }
+   ]
+  },
+  "s02.b02g": {
+   "scene": "scene2",
+   "note": "'The inspector.  Two coins, and it never lies.'  Adam's hand goes down.  Eve points at the Inspect button of row C and keeps her hand there.",
+   "steps": [
+    {
+     "action": "release",
+     "id": "adam_asks"
+    },
+    {
+     "action": "parallel",
+     "id": "s02.b02g.inspector",
+     "do": [
+      {
+       "action": "react",
+       "who": "adam",
+       "fragment": "nod",
+       "frames": 4,
+       "at": 0
+      },
+      {
+       "action": "say",
+       "who": "eve",
+       "text": "The inspector. Two coins, and it never lies.",
+       "line": "s02.b02.l11",
+       "side": "right",
+       "at": 11
+      },
+      {
+       "action": "point",
+       "who": "eve",
+       "target": [
+        1.0,
+        0.75
+       ],
+       "view": "side",
+       "stay": true,
+       "frames_reach": 5,
+       "frames_hold": 3,
+       "at": 11,
+       "beat": "eve_points_inspect"
       }
      ]
     }

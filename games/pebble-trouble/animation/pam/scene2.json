@@ -276,82 +276,275 @@
   "_comment": "# REVIEW: The board picture. Hold on A and B feeding C, the goal."
  },
  {
-  "action": "wait",
-  "frames": 11
+  "_comment": "# CUE s02.b02b (1 step): What are the rules?"
  },
  {
-  "action": "say",
-  "who": "adam",
-  "text": "What are the rules?",
-  "side": "left",
-  "frames": 15,
-  "sfx": "build/audio/s02.b02.l06.wav",
-  "sfx_trigger": "start"
+  "action": "parallel",
+  "id": "s02.b02b.ask",
+  "do": [
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "What are the rules?",
+    "side": "left",
+    "at": 11,
+    "frames": 15,
+    "sfx": "build/audio/s02.b02.l06.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "shrug",
+    "frames": 8,
+    "at": 11
+   }
+  ]
  },
  {
-  "action": "wait",
-  "frames": 11
+  "_comment": "# CUE s02.b02c (1 step): Get the right answer. Spend as few coins as you can."
  },
  {
-  "action": "say",
-  "who": "eve",
-  "text": "Get the right answer. Spend as few coins as you can.",
-  "side": "right",
-  "frames": 57,
-  "sfx": "build/audio/s02.b02.l07.wav",
-  "sfx_trigger": "start"
+  "action": "parallel",
+  "id": "s02.b02c.goal",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "Get the right answer. Spend as few coins as you can.",
+    "side": "right",
+    "at": 11,
+    "frames": 57,
+    "sfx": "build/audio/s02.b02.l07.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.03,
+     1.54
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 19,
+    "at": 11,
+    "beat": "eve_points_goal"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     0.65,
+     1.62
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 3,
+    "at": 37,
+    "beat": "eve_points_coins"
+   }
+  ]
  },
  {
-  "action": "wait",
-  "frames": 11
+  "_comment": "# CUE s02.b02d (1 step): That's the goal. What can I do?"
  },
  {
-  "action": "say",
-  "who": "adam",
-  "text": "That's the goal. What can I do?",
-  "side": "left",
-  "frames": 32,
-  "sfx": "build/audio/s02.b02.l08.wav",
-  "sfx_trigger": "start"
+  "action": "parallel",
+  "id": "s02.b02d.what",
+  "do": [
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 0
+   },
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "That's the goal. What can I do?",
+    "side": "left",
+    "at": 11,
+    "frames": 32,
+    "sfx": "build/audio/s02.b02.l08.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 12
+   },
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "shrug",
+    "frames": 8,
+    "at": 27
+   }
+  ]
  },
  {
-  "action": "wait",
-  "frames": 11
+  "_comment": "# CUE s02.b02e (1 step): Load a pebble from the library. Compute a new one, and that's when the d"
  },
  {
-  "action": "say",
-  "who": "eve",
-  "text": "Load a pebble from the library. Compute a new one, and that's when the dice roll. Store it back. One coin each. Forget is free.",
-  "side": "right",
-  "frames": 129,
-  "sfx": "build/audio/s02.b02.l09a.wav",
-  "sfx_trigger": "start"
+  "action": "parallel",
+  "id": "s02.b02e.moves",
+  "do": [
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "Load a pebble from the library. Compute a new one, and that's when the dice roll. Store it back. One coin each. Forget is free.",
+    "side": "right",
+    "at": 11,
+    "frames": 129,
+    "sfx": "build/audio/s02.b02.l09a.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     -0.86,
+     0.5
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 24,
+    "at": 11,
+    "beat": "eve_points_library"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     0.77,
+     0.75
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 33,
+    "at": 42,
+    "beat": "eve_points_compute"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     1.2,
+     0.75
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 34,
+    "at": 82,
+    "beat": "eve_points_store"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     1.39,
+     0.75
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 3,
+    "at": 123,
+    "beat": "eve_points_forget"
+   }
+  ]
  },
  {
-  "action": "wait",
-  "frames": 11
+  "_comment": "# CUE s02.b02f (1 step): Who checks my answer?"
  },
  {
-  "action": "say",
-  "who": "adam",
-  "text": "Who checks my answer?",
-  "side": "left",
-  "frames": 21,
-  "sfx": "build/audio/s02.b02.l10.wav",
-  "sfx_trigger": "start"
+  "action": "parallel",
+  "id": "s02.b02f.who",
+  "do": [
+   {
+    "action": "morph",
+    "who": "eve",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 0
+   },
+   {
+    "action": "say",
+    "who": "adam",
+    "text": "Who checks my answer?",
+    "side": "left",
+    "at": 11,
+    "frames": 21,
+    "sfx": "build/audio/s02.b02.l10.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "constrain",
+    "id": "adam_asks",
+    "type": "joint_to_point",
+    "who": "adam",
+    "joint": "lwrist",
+    "point": [
+     -1.9,
+     0.9
+    ],
+    "blend": 4,
+    "at": 12
+   }
+  ]
  },
  {
-  "action": "wait",
-  "frames": 11
+  "_comment": "# CUE s02.b02g (2 steps): The inspector. Two coins, and it never lies."
  },
  {
-  "action": "say",
-  "who": "eve",
-  "text": "The inspector. Two coins, and it never lies.",
-  "side": "right",
-  "frames": 49,
-  "sfx": "build/audio/s02.b02.l11.wav",
-  "sfx_trigger": "start"
+  "action": "release",
+  "id": "adam_asks"
+ },
+ {
+  "action": "parallel",
+  "id": "s02.b02g.inspector",
+  "do": [
+   {
+    "action": "react",
+    "who": "adam",
+    "fragment": "nod",
+    "frames": 4,
+    "at": 0
+   },
+   {
+    "action": "say",
+    "who": "eve",
+    "text": "The inspector. Two coins, and it never lies.",
+    "side": "right",
+    "at": 11,
+    "frames": 49,
+    "sfx": "build/audio/s02.b02.l11.wav",
+    "sfx_trigger": "start"
+   },
+   {
+    "action": "point",
+    "who": "eve",
+    "target": [
+     1.0,
+     0.75
+    ],
+    "view": "side",
+    "stay": true,
+    "frames_reach": 5,
+    "frames_hold": 3,
+    "at": 11,
+    "beat": "eve_points_inspect"
+   }
+  ]
  },
  {
   "_comment": "# CUE s02.b03 (1 step): Eve traces the two arrows into C, then points to the row C (goal), A + B"
