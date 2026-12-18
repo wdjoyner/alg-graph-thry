@@ -5,12 +5,21 @@
                                                   # are the footage's
                                                   # constraints met?
 
-Writes  timing.json                    every cue, line and beat of the scene
+The markers say which scene they are of, and each scene has its own files
+(SCENES below), so that staging one scene never rewrites another's:
+
+Scene 2 writes  timing.json            every cue, line and beat of the scene
         ../mouse-choreography.json     the mouse moves, clicks, hand stop and
                                        screen events of the staged beats, for
                                        the game footage to match
-Reads   ../board-footage-constraints.json   what the game footage needs of
-                                       those times (kept by its maker)
+        and reads  ../board-footage-constraints.json   what the game footage
+                                       needs of those times (kept by its maker)
+Scene 1 writes  timing-scene1.json and ../mouse-choreography-scene1.json
+                                       (moves, a drag, a scroll, clicks, keys
+                                       and screen events: the chatbot's reply,
+                                       the newsletter, Find, the game's title)
+        and reads  ../screen-footage-constraints-scene1.json, if its maker
+                                       has written one
 
 MARKERS.json is the editing-marker file PAM's player writes beside a scene's
 video when it is rendered with PAM_MARKERS=1 (sceneN.markers.json).  The
@@ -155,6 +164,101 @@ SCREEN = {
 CLICK_HOLD = 2          # base frames between a click's press and its release
 ORIGIN = "s02.b01"      # the sequence's times are counted from this cue (s02.b03 until the opening was staged)
 
+# ── scene 1: the chatbot's reply, the newsletter, Find, the game's title ──
+TARGETS_1 = {
+    "rest": "Where the pointer waits: clear of the reply's text, and of everything that can be clicked.",
+    "newsletter": "The school newsletter where it first is (its window's title bar, low on the screen or behind the reply): where Adam takes hold of it.",
+    "newsletter_placed": "The same title bar once the newsletter is beside the reply: where he lets go.",
+    "pebble_trouble_link": "The link to Pebble Trouble that Eve points at, near the top of the screen (a bookmark, say).  The click opens the game in a new tab.",
+}
+FOCUS_1 = {
+    "newsletter": "The newsletter's window, which has the keyboard after the drag: Ctrl+F opens its Find box.",
+    "find_box": "The newsletter's Find box.  The letters typed spell chess; Enter runs the search.",
+}
+SCREEN_1 = {
+    "reply_up": "The chatbot's reply fills the screen and can be read: CHESS CLUB MEETS FRIDAY.",
+    "newsletter_beside_reply": "The newsletter is beside the reply, both readable.",
+    "pages_scrolled": "The newsletter has rolled by, pages of it, and is still; no chess club is in sight.",
+    "find_box_opens": "The Find box is open in the newsletter, empty.",
+    "one_match": "Find shows one match and the newsletter has jumped to it: THURSDAY, highlighted.",
+    "insert_thursday_friday": "The script's insert begins: the newsletter's THURSDAY beside the reply's FRIDAY.  It lasts until Adam's line starts.",
+    "title_fills": "The new tab is up and the title PEBBLE TROUBLE fills the screen.",
+}
+SCENES = {
+    "scene2": {"timing": "timing.json", "choreography": "mouse-choreography.json",
+               "constraints": "board-footage-constraints.json"},
+    "scene1": {"timing": "timing-scene1.json", "choreography": "mouse-choreography-scene1.json",
+               "constraints": "screen-footage-constraints-scene1.json"},
+}
+
+
+def choreography_1(timing, steps_of):
+    """Scene 1's choreography: what the mouse and keys do and what the
+    screen must show, from the step beats of its cues."""
+    fps = timing["fps"]
+    origin = next(c["frame"] for c in timing["cues"] if c["id"] == "s01.b01")
+    rest_x = load(HERE / "staging.json")["props"]["mouse"]["x"]
+
+    def t(frame):
+        return round((frame - origin) / fps, 3)
+
+    moves, clicks, keys, screen, drags, scrolls = [], [], [], [], [], []
+    at, held = "rest", None
+    for b in sorted(timing["beats"], key=lambda b: b["frame"]):
+        name, frame = b["beat"], b["frame"]
+        step = steps_of[(name, frame)]
+        kind = name.split(".")
+        if name.startswith("mouse.move."):
+            end = frame + step["frames"]
+            moves.append({"from": at, "to": kind[2], "start": t(frame), "end": t(end),
+                          "start_frame": frame, "end_frame": end, "reaches_target": True,
+                          "fraction_of_path": 1.0, "button_held": held is not None})
+            at = kind[2]
+        elif name.startswith("mouse.click."):
+            if at != kind[2]:
+                sys.exit(f"{b['cue']}: a click on {kind[2]} while the pointer is at {at}")
+            clicks.append({"on": kind[2], "press": t(frame), "release": t(frame + CLICK_HOLD),
+                           "press_frame": frame, "release_frame": frame + CLICK_HOLD})
+        elif name.startswith("mouse.down."):
+            if at != kind[2] or held:
+                sys.exit(f"{b['cue']}: the button goes down on {kind[2]} while the pointer is at {at}")
+            held = {"from": kind[2], "press": t(frame), "press_frame": frame}
+        elif name.startswith("mouse.up."):
+            if at != kind[2] or not held:
+                sys.exit(f"{b['cue']}: the button comes up on {kind[2]} while the pointer is at {at}")
+            held.update(to=kind[2], release=t(frame), release_frame=frame)
+            drags.append({k: held[k] for k in ("from", "to", "press", "release", "press_frame", "release_frame")})
+            held = None
+        elif name.startswith("mouse.scroll."):
+            end = frame + step["frames"]
+            scrolls.append({"on": kind[2], "start": t(frame), "end": t(end),
+                            "start_frame": frame, "end_frame": end})
+        elif name.startswith("key."):
+            if kind[2] not in FOCUS_1:
+                sys.exit(f"{b['cue']}: a key typed into {kind[2]}, which FOCUS_1 does not name")
+            keys.append({"key": kind[1], "into": kind[2], "press": t(frame), "press_frame": frame})
+        elif name.startswith("screen."):
+            ev = name.split(".", 1)[1]
+            screen.append({"event": ev, "by": t(frame), "frame": frame, "what": SCREEN_1[ev]})
+    if held:
+        sys.exit("a drag in scene 1 never ends")
+    lines = [{"id": l["id"], "speaker": l["speaker"], "start": t(l["frame"]),
+              "end": t(l["frame"] + l["frames"])} for l in timing["lines"]]
+    return {"_about": [
+        "The screen choreography of scene 1 (s01.b01 to s01.b05a), shared by the character animation and whoever makes the screen's contents.  Generated by pam/make_timing.py from the cue file and a render of scene 1; do not edit by hand.  To ask for a change, write screen-footage-constraints-scene1.json beside this file (the format of board-footage-constraints.json).",
+        "It has the form of mouse-choreography.json (scene 2), with these differences: there is no hand_stop; drags and scrolls are new; a move made with the button held has button_held true; keys go to the thing that has the keyboard (focus), not to what the pointer is on; lines gives each spoken line's start and end, for the cuts.",
+        "Adam's hand moves the mouse on these times in the character animation, and his free hand goes to the keys from the first key to the last.  He has the mouse throughout, as in scene 2: Eve points and he clicks.",
+        "Times are seconds from the first frame of the cue s01.b01 (origin).  The _frame values are PAM base frames (15 a second) from the first frame of scene 1's video.",
+        "A drag: the button goes down at press on the target from, the pointer moves (the move with button_held true), and the button comes up at release on the target to.  A scroll: the wheel rolls from start to end with the pointer over the thing named.",
+        "screen lists what the screen must show by a given time, because a character reacts to it or speaks of it then.  The pointer does nothing that is not listed: between events it stands still.",
+        "Where Eve's arm is aimed on the screen is in pam/layout.json (scene1_points): proposed places, to be corrected there if the screen is laid out otherwise."],
+        "format": 1, "fps": fps, "scene": timing["scene"],
+        "origin": {"cue": "s01.b01", "scene_frame": origin, "scene_seconds": round(origin / fps, 3)},
+        "length": t(timing["frames"]),
+        "targets": TARGETS_1, "focus": FOCUS_1,
+        "moves": moves, "drags": drags, "scrolls": scrolls, "clicks": clicks, "keys": keys,
+        "screen": screen, "lines": lines}
+
 
 def choreography(timing, steps_of):
     """The mouse choreography of the staged beats, from their step beats."""
@@ -250,15 +354,20 @@ def events(ch):
         out[f"click:{c['on']}.press"], out[f"click:{c['on']}.release"] = c["press"], c["release"]
     for k in ch.get("keys", []):
         out[f"key:{k['key']}.{k['into']}"] = k["press"]
-    out["hand_stop.start"], out["hand_stop.end"] = ch["hand_stop"]["start"], ch["hand_stop"]["end"]
+    if "hand_stop" in ch:
+        out["hand_stop.start"], out["hand_stop.end"] = ch["hand_stop"]["start"], ch["hand_stop"]["end"]
+    for d in ch.get("drags", []):
+        out[f"drag:{d['from']}.press"], out[f"drag:{d['to']}.release"] = d["press"], d["release"]
+    for sc in ch.get("scrolls", []):
+        out[f"scroll:{sc['on']}.start"], out[f"scroll:{sc['on']}.end"] = sc["start"], sc["end"]
     for s in ch["screen"]:
         out[f"screen:{s['event']}"] = s["by"]
     return out
 
 
-def unmet(ch):
-    """The constraints of board-footage-constraints.json that *ch* breaks."""
-    path = HERE.parent / "board-footage-constraints.json"
+def unmet(ch, name="board-footage-constraints.json"):
+    """The constraints of the footage's constraints file that *ch* breaks."""
+    path = HERE.parent / name
     if not path.exists():
         return []
     ev, bad = events(ch), []
@@ -281,17 +390,20 @@ def main():
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     timing, steps_of = build(load(a.markers))
-    ch = choreography(timing, steps_of)
-    outputs = [(HERE / "timing.json", timing), (HERE.parent / "mouse-choreography.json", ch)]
+    files = SCENES.get(timing["scene"])
+    if files is None:
+        sys.exit(f"{timing['scene']}: no choreography is written for this scene yet (SCENES)")
+    ch = (choreography if timing["scene"] == "scene2" else choreography_1)(timing, steps_of)
+    outputs = [(HERE / files["timing"], timing), (HERE.parent / files["choreography"], ch)]
     texts = [(p, json.dumps(o, indent=1, ensure_ascii=False) + "\n") for p, o in outputs]
-    bad = unmet(ch)
+    bad = unmet(ch, files["constraints"])
     if a.check:
         for p, text in texts:
             if not p.exists() or p.read_text(encoding="utf-8") != text:
                 sys.exit(f"{p.name} is not what make_timing.py writes from these markers")
         if bad:
             sys.exit("\n".join(bad))
-        print("timing.json and mouse-choreography.json are up to date; the footage's constraints are met")
+        print(f"{files['timing']} and {files['choreography']} are up to date; the footage's constraints are met")
         return
     for p, text in texts:
         p.write_text(text, encoding="utf-8")

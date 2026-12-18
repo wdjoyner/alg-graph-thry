@@ -20,7 +20,9 @@ d=make_cast.designs()
 base=json.load(open(HERE/'cue_base.json'))
 def face(who,expr=None,view=None):
     return make_cast.attach_face(d,who,0.85,view or ("rside" if who=="adam" else "lside"),expr)
-X={"setup_board":-1.80,"setup_show":-1.77,"setup_seed":-1.74,"setup_new_game":-1.70,"rest":-1.85,"library_a":-1.78,"library_b":-1.73,"stopped":-1.665,"button_compute":-1.60,"button_inspect":-1.52}
+X={"setup_board":-1.80,"setup_show":-1.77,"setup_seed":-1.74,"setup_new_game":-1.70,"rest":-1.85,"library_a":-1.78,"library_b":-1.73,"stopped":-1.665,"button_compute":-1.60,"button_inspect":-1.52,
+   # scene 1 (the chatbot's reply, the newsletter, the link to the game)
+   "newsletter":-1.76,"newsletter_placed":-1.64,"pebble_trouble_link":-1.60}
 def click(target,at):
     return {"action":"sound_cue","label":"click","x":X[target]+0.05,"y":-0.6,"font_size":18,"color":"#3c4350","frames":8,"at":at,"beat":"mouse.click."+target}
 def move(to,frames,at,partial=False,**kw):
@@ -169,6 +171,136 @@ staged={
      {"action":"morph","who":"eve","pose":"palms_up_left","frames":5,"at":8},
      say("eve","The inspector caught it. Worth its two coins?","s02.b07.l02a",at=12)]}]}
 }
+
+# ── scene 1 ──────────────────────────────────────────────────────────────
+# Each line of scene 1 has a beat note, so its cue speaks it.  The acting is
+# timed to the line's sentences: S(line) is where each sentence starts in the
+# recorded clip, and L(line) how long the clip is, in base frames (from
+# audio_manifest.json and line_audio.json, so run make_audio.py first).
+# Eve's pointing is aimed at SCREEN1, where layout.json proposes the things
+# on scene 1's screen are, in stage units.
+MANIFEST=json.load(open(HERE.parent/'audio_manifest.json'))["lines"]
+AUDIO=json.load(open(HERE.parent/'line_audio.json'))["lines"]
+def S(line): return [round(t*15) for t in MANIFEST[line]["sentences"]]
+def L(line): return AUDIO[line]["frames"]
+SCREEN1={k:v["stage"] for k,v in json.load(open(HERE.parent/'layout.json'))["scene1_points"].items() if k!="_about"}
+KEYS=[-1.36,-0.86]            # where Adam's free hand types: just over the desk in front of him, as far as he reaches
+KEYS2=[-1.36,-0.97]           # and down on the keys: the hand goes down or up at each key
+def typing(strokes,first_at):
+    """Adam's free hand goes to the keys, hops along them at each key
+    (strokes: [(key, into, frame)]), and stays there; release adam_types_N
+    (N = len(strokes)) afterwards."""
+    out=[hand("adam_types_0",KEYS,first_at,3,beat="adam_hand_to_keys")]
+    for i,(k,into,at) in enumerate(strokes):
+        out+=[drop("adam_types_%d"%i,at-1),hand("adam_types_%d"%(i+1),KEYS2 if i%2==0 else KEYS,at-1,1),key(k,into,at)]
+    return out
+def beat(name,at,frames=1): return {"action":"wait","at":at,"frames":frames,"beat":name}
+def key(k,into,at): return beat("key."+k+"."+into,at)
+def hand(cid,point,at,blend=4,**kw): return dict({"action":"constrain","id":cid,"type":"joint_to_point","who":"adam","joint":"lwrist","point":point,"blend":blend,"at":at},**kw)
+def drop(cid,at): return {"action":"release","id":cid,"at":at}
+def pose(who,name,at,frames=5,**kw): return dict({"action":"morph","who":who,"pose":name,"frames":frames,"at":at},**kw)
+def tic(who,fragment,at,frames,**kw): return dict({"action":"react","who":who,"fragment":fragment,"frames":frames,"at":at},**kw)
+def point(target,at,hold,**kw): return dict({"action":"point","who":"eve","target":target,"view":"side","stay":True,"frames_reach":5,"frames_hold":hold,"at":at},**kw)
+def scene1():
+    l04,l05,l03,l03c,l04a,l01b="s01.b01.l04","s01.b01.l05","s01.b03.l03","s01.b04.l03c","s01.b04.l04a","s01.b05.l01b"
+    a=11; b=S(l05); c=S(l03); e=S(l03c); f=S(l04a); g=S(l01b)
+    return {
+ "s01.b01":{"scene":"scene1","note":"The chatbot's reply is up: CHESS CLUB MEETS FRIDAY.  Adam, at the mouse, is pleased with it.  Eve, at the right end of the desk, leans in toward the screen with her hands together, and reads.  (She stands where scene 2 finds her, and touches nobody.)","steps":[
+  face("adam","smile"),
+  {"action":"parallel","id":"s01.b01.reads","frames":34,"do":[
+   beat("screen.reply_up",0),
+   pose("eve","shoo_left",6,6,beat="eve_leans_in"),
+   {"action":"constrain","id":"eve_hand_r","type":"joint_to_point","who":"eve","joint":"rwrist","point":[1.75,-0.55],"blend":5,"at":6},
+   {"action":"constrain","id":"eve_hand_l","type":"joint_to_point","who":"eve","joint":"lwrist","point":[1.78,-0.6],"blend":5,"at":6},
+   tic("adam","nod",22,4,beat="adam_reads")]}]},
+ "s01.b01a":{"scene":"scene1","note":"'Chess club's Friday.'  Adam lifts his free hand at the reply as he reads it out.","steps":[
+  {"action":"parallel","id":"s01.b01a.friday","do":[
+   say("adam","Chess club's Friday.",l04,at=3),
+   hand("adam_shows",[-1.5,0.35],3,beat="adam_shows_reply")]}]},
+ "s01.b01b":{"scene":"scene1","note":"'Thursday.  Hit Find.'  Adam's hand goes down.  Eve straightens and shakes her head on 'Thursday'; on 'Hit Find' she points down at his keys, and keeps pointing.  Then his smile goes.","steps":[
+  {"action":"release","id":"adam_shows"},
+  {"action":"parallel","id":"s01.b01b.thursday","do":[
+   tic("adam","nod",0,4),
+   drop("eve_hand_r",a-2),drop("eve_hand_l",a-2),
+   pose("eve","standing_side_left",a-2,4),
+   say("eve","Thursday. Hit Find.",l05,at=a),
+   tic("eve","head_shake",a+3,8,beat="eve_shakes_head"),
+   point(KEYS,a+b[1]-2,3,beat="eve_points_keys")]},
+  face("adam","flat")]},
+ "s01.b02":{"scene":"scene1","note":"Eve's arm drops.  Adam takes hold of the school newsletter, drags it up beside the reply and lets go, then rolls through it: pages of it.  Eve watches, chin in hand.","steps":[
+  {"action":"parallel","id":"s01.b02.newsletter","frames":50,"do":[
+   pose("eve","standing_side_left",0),
+   move("newsletter",6,3),
+   beat("mouse.down.newsletter",11),
+   move("newsletter_placed",10,14),
+   beat("mouse.up.newsletter_placed",26),
+   beat("screen.newsletter_beside_reply",28),
+   pose("eve","chin_hand_left",30,beat="eve_watches"),
+   beat("mouse.scroll.newsletter",31,14),
+   beat("screen.pages_scrolled",45)]}]},
+ "s01.b03":{"scene":"scene1","note":"Adam tries Find: his free hand goes to the keys, Ctrl+F, 'chess', Enter.  One match: THURSDAY.  He starts, and his face falls; Eve folds her arms.  Hold for the insert: the newsletter's THURSDAY beside the reply's FRIDAY.","steps":[
+  {"action":"parallel","id":"s01.b03.find","frames":36,"do":[
+   *typing([("ctrl_f","newsletter",5),("c","find_box",13),("h","find_box",16),("e","find_box",19),("s","find_box",22),("s","find_box",25),("enter","find_box",30)],0),
+   beat("screen.find_box_opens",8),
+   beat("screen.one_match",34)]},
+  {"action":"release","id":"adam_types_7"},
+  face("adam","dismay"),
+  face("eve","wry"),
+  {"action":"parallel","id":"s01.b03.thursday","frames":30,"do":[
+   tic("adam","startle",0,6,beat="adam_sees_thursday"),
+   {"action":"cross_arms","who":"eve","view":"side","stay":True,"frames_reach":5,"frames_hold":2,"at":3},
+   beat("screen.insert_thursday_friday",10,20)]}]},
+ "s01.b03a":{"scene":"scene1","note":"'Why do these things hallucinate?  The computer's got tons of memory.  I gave it the whole newsletter.'  Adam shakes his head on the question, lifts his free hand at the computer on the second sentence and at the newsletter on the third.  Eve, arms folded, nods once.","steps":[
+  {"action":"parallel","id":"s01.b03a.why","do":[
+   say("adam","Why do these things hallucinate? The computer's got tons of memory. I gave it the whole newsletter.",l03,at=5),
+   tic("adam","head_shake",7,8,beat="adam_shakes_head"),
+   hand("adam_computer",[-1.5,0.3],5+c[1]+1,beat="adam_points_computer"),
+   drop("adam_computer",5+c[2]-1),
+   hand("adam_newsletter",[-1.42,0.8],5+c[2],beat="adam_points_newsletter"),
+   tic("eve","nod",5+c[2]+10,4)]}]},
+ "s01.b04":{"scene":"scene1","note":"Adam's hand drops and he shrugs at Eve: over to her.  She unfolds her arms.  (He keeps the mouse, as in scene 2, where he clicks and she points: the editor's decision of December 18, 2026.)","steps":[
+  {"action":"release","id":"adam_newsletter"},
+  {"action":"parallel","id":"s01.b04.over_to_her","frames":18,"do":[
+   tic("adam","shrug",0,8,beat="adam_asks_her"),
+   pose("eve","standing_side_left",6)]},
+  face("adam","flat"),
+  face("eve","flat")]},
+ "s01.b04a":{"scene":"scene1","note":"'Because it wasn't finding, it was writing.  A piece at a time, from what it can hold at once.  That's its context window.  The new ones hold a lot.'  Eve shakes her head on 'wasn't finding' and points at the reply on 'writing'; counts off on 'a piece at a time' and opens her hands on 'hold at once'; points at the screen for the context window; opens her hands again on 'hold a lot'.  Adam nods after the first sentence and the third.","steps":[
+  {"action":"parallel","id":"s01.b04a.because","do":[
+   dict(say("eve","Because it wasn't finding, it was writing. A piece at a time, from what it can hold at once. That's its context window. The new ones hold a lot.",l03c,at=4),bubble_scale=0.85),
+   tic("eve","head_shake",4,8,beat="eve_shakes_head"),
+   point(SCREEN1["reply_friday"],4+19,e[1]-19-5-2,beat="eve_points_reply"),
+   tic("adam","nod",4+e[1]-6,4),
+   pose("eve","count_hand_left",4+e[1],beat="eve_a_piece_at_a_time"),
+   pose("eve","palms_up_left",4+e[1]+21,beat="eve_holds"),
+   point(SCREEN1["reply"],4+e[2],e[3]-e[2]-5-1,beat="eve_points_window"),
+   tic("adam","nod",4+e[3]-7,4),
+   pose("eve","palms_up_left",4+e[3]+2,beat="eve_a_lot")]}]},
+ "s01.b04b":{"scene":"scene1","note":"'But the whole thing fits.  How'd it get Friday?'  Eve's hands go down.  Adam lifts his free hand at the newsletter on 'the whole thing', drops it and shrugs the question.","steps":[
+  {"action":"parallel","id":"s01.b04b.but","do":[
+   pose("eve","standing_side_left",0),
+   say("adam","But the whole thing fits. How'd it get Friday?",l04a,at=a),
+   hand("adam_whole",[-1.42,0.8],a,beat="adam_points_newsletter"),
+   drop("adam_whole",a+f[1]-3),
+   tic("adam","shrug",a+f[1],8,beat="adam_asks_how")]}]},
+ "s01.b05":{"scene":"scene1","note":"Eve thinks, chin in hand; then points at the link to the game at the top of the screen.  Adam moves the pointer to it and clicks: a new tab, and the title PEBBLE TROUBLE fills the screen.","steps":[
+  {"action":"parallel","id":"s01.b05.tab","frames":48,"do":[
+   pose("eve","chin_hand_left",0,beat="eve_thinks"),
+   point(SCREEN1["pebble_trouble_link"],14,3,beat="eve_points_link"),
+   move("pebble_trouble_link",7,20),
+   click("pebble_trouble_link",29),
+   beat("screen.title_fills",35,13)]},
+  face("eve","smile")]},
+ "s01.b05a":{"scene":"scene1","note":"'I don't know.  Here's a game that'll help.'  Eve opens her hands on 'I don't know', then points at the title.  Adam nods; the pointer goes to where it waits; her arm comes down, and scene 2 finds them so.","steps":[
+  {"action":"parallel","id":"s01.b05a.game","do":[
+   pose("eve","palms_up_left",3,beat="eve_does_not_know"),
+   say("eve","I don't know. Here's a game that'll help.",l01b,at=6),
+   point(SCREEN1["title"],6+g[1],L(l01b)-g[1]-5-4,beat="eve_points_title"),
+   move("rest",6,6+g[1]+8),
+   tic("adam","nod",6+L(l01b)-8,4),
+   pose("eve","standing_side_left",6+L(l01b)+1)]},
+  face("adam","wry")]}}
+staged.update(scene1())
 cues=dict(base["cues"]); cues.update(staged)
 # keep script order
 order=json.load(open(HERE/'order.json'))
@@ -176,9 +308,9 @@ cues={k:cues[k] for k in order}
 # after rejection the mouse hand is free: scene 2's later beats still expect it; put it back in s02.b08 placeholder
 out={"cue_format":1,"_about":[
  "Choreography for the Pebble Trouble film, keyed by the beat notes of ../../script.fountain (Draft 8).  scene1 to scene4 are the script's four scene headings.",
- "Staged so far: s02.b01 to s02.b07c (twenty-one beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
- "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Thirteen lines have a beat note of their own (s02.b02a to s02.b02g, s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c): their cues speak them with a say step that names the line, so the acting and the words share frames.",
- "The game is not drawn here.  Step beats name what the game footage must match: mouse.move.<target> on a move of the mouse (.partial: it stops short), mouse.click.<target> on a click, mouse.stop.begin and mouse.stop.end round Adam's hesitation before Compute, key.<key>.<target> on a key typed into a target, and screen.<event> where the screen must show something (copies_arrive, c1_appears, rejected).  make_timing.py turns them into ../mouse-choreography.json, the file shared with the game footage.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks, and every beat is on a step written directly in a block.",
+ "Staged so far: scene 1 (s01.b01 to s01.b05a, eleven beats) and s02.b01 to s02.b07c (twenty-one beats).  Every other beat has a PLACEHOLDER cue that holds the picture for a second, so that the project compiles with every line voiced and the staged beats can be watched in place.",
+ "Most lines of dialogue are not cued: each is the say step PAM compiles from its [[line: ...]] note and line_audio.json, as long as its recorded clip, and a cue holds a pose, a pointing arm or a hand on a hand through the lines that follow it.  Nineteen lines have a beat note of their own (the six lines of scene 1: s01.b01a, s01.b01b, s01.b03a, s01.b04a, s01.b04b, s01.b05a; and s02.b02a to s02.b02g, s02.b03a, s02.b04c, s02.b04b, s02.b07a, s02.b07b, s02.b07c): their cues speak them with a say step that names the line, so the acting and the words share frames.",
+ "The game is not drawn here.  Step beats name what the game footage must match: mouse.move.<target> on a move of the mouse (.partial: it stops short), mouse.click.<target> on a click, mouse.stop.begin and mouse.stop.end round Adam's hesitation before Compute, mouse.down.<target> and mouse.up.<target> round a drag, mouse.scroll.<target> while the wheel rolls, key.<key>.<target> on a key typed into a target, and screen.<event> where the screen must show something (copies_arrive, c1_appears, rejected).  make_timing.py turns them into ../mouse-choreography.json (scene 2) and ../mouse-choreography-scene1.json, the files shared with the screen footage.  So that it can, a staged cue is made of steps that take no time (release, attach_face) and timed blocks, and every beat is on a step written directly in a block.",
  "Faces: attach_face steps written with series/make_cast.py's attach_face(), so the head size is the design's."],
  "scenes":base["scenes"],"cues":cues}
 json.dump(out,open(HERE.parent/'cues'/'animation_cues.json','w'),indent=1,ensure_ascii=False)

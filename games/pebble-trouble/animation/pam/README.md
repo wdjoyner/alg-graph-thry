@@ -19,6 +19,9 @@ The game on the screen is not drawn here. The game footage is made separately ([
 |---|---|
 | [`review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4`](review/Pebble-Trouble_s02-b01-b07_PAM-blocking.mp4) | The staged beats with their voices, 87 seconds, 1280 by 720 |
 | [`review/s02-b01-b07_contact-sheet.png`](review/s02-b01-b07_contact-sheet.png) | Sixteen frames of that clip |
+| [`review/Pebble-Trouble_s01_PAM-blocking.mp4`](review/Pebble-Trouble_s01_PAM-blocking.mp4) | Scene 1 with its voices, 43 seconds, 1280 by 720 |
+| [`review/s01_contact-sheet.png`](review/s01_contact-sheet.png) | Twenty frames of that clip |
+| [`review/voice-direction_stress-AB.wav`](review/voice-direction_stress-AB.wav) | Three lines, each plain and then with stressed words, for the editor's ear |
 | [`review/Adam-and-Eve_character-sheet.png`](review/Adam-and-Eve_character-sheet.png) | Adam and Eve from the front and both sides, and in every expression |
 
 ## The staged beats
@@ -50,6 +53,55 @@ Adam sits at the left of the desk with his hand on the mouse. Eve stands at the 
 | `s02.b07c` | His arm drops. Eve unfolds her arms and opens her hands on "The inspector caught it. Worth its two coins?" | |
 
 The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s02.b07c` are on lines of dialogue. Their cues speak the line themselves, with a `say` step that names it, so the gesture and the words share frames and the recorded clip is still the one played.
+
+## Scene 1 is staged (December 18, 2026, later)
+
+All of scene 1, `s01.b01` to `s01.b05a`: eleven beats, six of them on lines. Scene 2 is untouched: `scene2.json`, `timing.json` and `../mouse-choreography.json` are byte for byte what they were.
+
+- **Review clip:** [`review/Pebble-Trouble_s01_PAM-blocking.mp4`](review/Pebble-Trouble_s01_PAM-blocking.mp4), 1,293 frames at 30 fps (43.1 s), starting 6 frames before the cue `s01.b01` and running to the end of the scene. Sheet: [`review/s01_contact-sheet.png`](review/s01_contact-sheet.png). The monitor is blank on purpose.
+- **For the screen's maker:** [`../mouse-choreography-scene1.json`](../mouse-choreography-scene1.json) has the moves, the drag, the scroll, the click, the keys (Ctrl+F, c h e s s, Enter), what the screen must show by when, and each line's start and end. Times count from the cue `s01.b01`. Where Eve's arm is aimed is `scene1_points` in `layout.json`: proposed places (reply on the left half, newsletter on the right), to be corrected there.
+- **The editor's three decisions (December 18):** each of the six lines has a beat note (`s01.b01a`, `s01.b01b`, `s01.b03a`, `s01.b04a`, `s01.b04b`, `s01.b05a`; no word changed); Adam keeps the mouse, so in `s01.b04` he shrugs the question over to Eve instead of handing her the mouse, and in `s01.b05` she points at the link and he clicks; Eve stands at the right end of the desk from the start, where scene 2 finds her, and leans in toward the screen instead of over his shoulder. The script's action paragraphs for those three beats were rewritten to match, on his word the same day.
+- **Nobody touches anybody.** Scene 1 ends with the pointer at rest, Adam's hand on the mouse and Eve standing with her arms down, which is how scene 2 opens.
+
+| Beat | What happens | Beats for the screen |
+|---|---|---|
+| `s01.b01` | The reply is up. Eve leans in, hands together, and reads; Adam nods at it, pleased | `screen.reply_up` |
+| `s01.b01a` | "Chess club's Friday." Adam lifts his free hand at the reply | |
+| `s01.b01b` | "Thursday. Hit Find." Eve straightens and shakes her head; on "Hit Find" she points down at his keys. His smile goes | |
+| `s01.b02` | Adam drags the newsletter up beside the reply and rolls through it. Eve watches, chin in hand | `mouse.move.newsletter`, `mouse.down`, `mouse.move.newsletter_placed`, `mouse.up`, `mouse.scroll.newsletter`, `screen.newsletter_beside_reply`, `screen.pages_scrolled` |
+| `s01.b03` | His free hand goes to the keys: Ctrl+F, "chess", Enter. One match. He starts and his face falls; Eve folds her arms. Two seconds for the insert | `key.*`, `screen.find_box_opens`, `screen.one_match`, `screen.insert_thursday_friday` |
+| `s01.b03a` | "Why do these things hallucinate? ..." He shakes his head, lifts his hand at the computer, then at the newsletter. Eve nods once | |
+| `s01.b04` | His hand drops and he shrugs at her: over to you. She unfolds her arms | |
+| `s01.b04a` | "Because it wasn't finding, it was writing. ..." She shakes her head, points at the reply; counts off; opens her hands; points at the screen for the context window; opens her hands on "a lot". He nods twice | |
+| `s01.b04b` | "But the whole thing fits. How'd it get Friday?" His hand goes to the newsletter, drops, and he shrugs | |
+| `s01.b05` | Eve thinks, chin in hand, then points at the link. Adam moves to it and clicks; the title fills the screen | `mouse.move/click.pebble_trouble_link`, `screen.title_fills` |
+| `s01.b05a` | "I don't know. Here's a game that'll help." She opens her hands, then points at the title. He nods; the pointer goes to rest; her arm comes down | `mouse.move.rest` |
+
+The acting inside a line is timed to its sentences: `make_audio.py` now records where each sentence starts in its clip (`sentences` in `audio_manifest.json`), and `tools/build_cues.py` places the gestures from that, so they follow if the voices are recorded again.
+
+Known problems of scene 1:
+
+- **Faces change only between cues.** PAM draws a face with a step that takes no time and cannot sit inside a timed block, so a listener cannot change expression in the middle of the other's line; nods and head shakes can.
+- **Eve's four-sentence speech has a smaller bubble** (`bubble_scale` 0.85): at full size its top was out of the frame. It still sits on the top of her hair.
+- **There is no keyboard on the desk.** Adam's free hand goes down and up over the desk as he types. A keyboard would be a change to `staging.json`, which every scene shares, so it is not in this pass.
+- **His typing hand and his mouse hand are close together:** his reach ends about there.
+- **The startle lifts him off the chair for a few frames** (PAM's `startle`).
+
+## Voice direction (what Kokoro can and cannot do)
+
+Asked on December 18: does Kokoro have word-level emphasis and expressive delivery, and could `performance.json` carry voice direction? Measured with `kokoro-onnx` 0.6.1 and the film's two voices; nobody here can listen, so every statement below is a measurement of pitch, loudness or length.
+
+- **Kokoro has no control for emphasis or feeling.** No SSML, no emphasis tag, no emotion or style setting. A voice, a speed and the text are all it takes.
+- **Capitals do nothing** (the pitch track of "But the WHOLE thing fits." is identical to the plain one). **An exclamation mark** moves the pitch by 15 Hz at most.
+- **A question mark changes little.** Every question measured ends low, with or without it, the yes-or-no ones too ("Is it Friday?" ends at 103 Hz against 93 Hz with a full stop, in a line whose median is 157 Hz). Scene 1's questions are "why" and "how" questions, which fall in English anyway; "Worth its two coins?" in scene 2 is the one that would rise in a person's mouth and does not.
+- **Stress marks in the phonemes are the only word-level control,** and a weak, uneven one: keeping the main stress on "whole" and lowering every other word's moved the pitch of that sentence by 7 Hz in the middle and 25 Hz at most; moving the stress from "writing" to "was" moved it by as much as 118 Hz. Whether that is heard as emphasis is for an ear to say.
+- **Timing is sure.** A sentence's speed, and the pause after it, come out as asked.
+
+So `performance.json` does carry direction now (`direction`, one entry for each line that has any): `speed` and `pause` for each sentence, and `stress`, a list of words to keep stressed. Only the lines named are recorded differently, so scene 2's clips are the same to the sample. Scene 1 uses `speed` and `pause` only: "Thursday." is slower with a longer pause after it, Adam breathes after his first question, "That's its context window." is a little slower, and "I don't know." has a pause after it.
+
+`stress` is built and not used. [`review/voice-direction_stress-AB.wav`](review/voice-direction_stress-AB.wav) has three lines of scene 1, each plain and then with stress ("whole" and "Friday"; "finding" and "writing"; "tons" and "whole"). If the second of a pair is better, the words go into `direction` and the scene is rendered again; its times will shift by a frame or two.
+
+Real emphasis, a rising question or a change of feeling needs another voice engine, or a person.
 
 ## Ninth pass: the rules are acted (December 18, 2026)
 
@@ -118,8 +170,9 @@ Both were reported by ChatGPT against the fourth pass. No time in `timing.json` 
 | `performance.json` | The film's speaking speed, the pause between sentences, the gaps between lines, and respellings for the voice (the letter A). Hand-written |
 | `audio_manifest.json`, `line_audio.json` | Written by `make_audio.py`: each line's voice, text, length and hash; and, for PAM, its clip, its length in frames and the pause before it |
 | `scene1.json` to `scene4.json` | Compiled by PAM's `fountain2pam.py --project`; never edited |
-| `timing.json` | Written by `make_timing.py` from a render of scene 2: the frame and second of each cue, line and named beat |
+| `timing.json`, `timing-scene1.json` | Written by `make_timing.py` from a render of scene 2, or of scene 1: the frame and second of each cue, line and named beat |
 | `../mouse-choreography.json` | Written by `make_timing.py` too: the mouse moves, clicks, hand stop and screen events of the staged beats. The file shared with the game footage |
+| `../mouse-choreography-scene1.json` | Scene 1's: moves, a drag, a scroll, a click, keys, screen events and the lines' times. Written by `make_timing.py` from a render of scene 1 |
 | `../board-footage-constraints.json` | Kept by the game footage's maker: the least and most time the footage needs between events. `make_timing.py` reports any it does not meet |
 | `layout.json` | Where the screen is in the frame |
 | `make_audio.py`, `make_timing.py`, `check_project.py` | The tools; each begins with how to run it |

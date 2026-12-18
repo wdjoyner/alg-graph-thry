@@ -244,3 +244,21 @@ The editor chose the line's wording ("nothing warns you": it is the game that st
 ### Beat notes on the six lines of rules
 
 On the editor's word of December 18. `s02.b02.l06`, `l07`, `l08`, `l09a`, `l10` and `l11` gained the beat notes `s02.b02b` to `s02.b02g`, in that order, so that Eve can point at each thing as she names it and Adam can act his questions. No word changed and no line or earlier beat identifier changed; the draft number stays 8. The script now has 49 beats.
+
+### Beat notes on the six lines of scene 1
+
+On the editor's word of December 18, for the staging of scene 1. `s01.b01.l04`, `s01.b01.l05`, `s01.b03.l03`, `s01.b04.l03c`, `s01.b04.l04a` and `s01.b05.l01b` gained the beat notes `s01.b01a`, `s01.b01b`, `s01.b03a`, `s01.b04a`, `s01.b04b` and `s01.b05a`, so that their cues can act on them. No word changed and no line or earlier beat identifier changed; the draft number stays 8. The script now has 55 beats.
+
+The same day the editor decided two points of staging that the script's action lines do not yet say: Adam keeps the mouse through scene 1, as he does in scene 2 (in `s01.b04` he does not give it to Eve, and in `s01.b05` she points at the link and he clicks); and Eve stands at the right end of the desk and leans in toward the screen, not over his shoulder (`s01.b01`).
+
+### Three action paragraphs of scene 1 rewritten to the staging
+
+On the editor's word of December 18 ("those lines must be rewritten"). No spoken word, line identifier or beat identifier changed; the draft number stays 8.
+
+| Where | Was | Is |
+|---|---|---|
+| `s01.b01` | … Eve leans over his shoulder. | … Eve, at the end of the desk, leans in to read. |
+| `s01.b04` | Adam gives her the mouse. | Adam shrugs at Eve: over to her. |
+| `s01.b05` | Eve opens a tab. The title PEBBLE TROUBLE fills the screen. | Eve points at a link. Adam clicks it. A new tab: the title PEBBLE TROUBLE fills the screen. |
+
+`script.pdf` was not rebuilt and is Draft 6's.

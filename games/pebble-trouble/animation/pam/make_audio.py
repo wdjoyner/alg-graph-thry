@@ -10,7 +10,7 @@ Adam and Eve keep the voices of cast.json (am_fenrir, af_jessica; style guide
 A-3), and script_tools.py and make_voices.py do the reading and the speaking.
 
 Reads   ../script.fountain (never written), performance.json (the film's
-        speaking speed and the gaps between lines)
+        speaking speed, the gaps between lines, and any line's direction)
 Writes  build/audio/<line id>.wav      the clips (not kept in the repository)
         audio_manifest.json            each line's speaker, voice, text, samples,
                                        length, hash and mouth envelope
@@ -97,15 +97,48 @@ def shorten_tail(clip, limit):
     return out
 
 
-def speak(engine, spoken, voice, speed, pause, tail=0.0):
-    """One clip for a line: its sentences, with *pause* seconds between,
-    each sentence's dying away held to *tail* seconds (0: as spoken)."""
+def stressed(engine, sentence, words):
+    """The phonemes of *sentence* with the main stress kept on *words* and
+    lowered to a secondary stress on every other word: the only word-level
+    control Kokoro has.  Its effect is small and uneven (README.md, "Voice
+    direction"); judge it by ear."""
+    if engine.name != "kokoro-onnx":
+        sys.exit("direction: stress needs the kokoro-onnx engine (it speaks from phonemes)")
+    said = sentence.split()
+    ph = engine.onnx.tokenizer.phonemize(sentence, "en-us").split()
+    keep = {w.lower() for w in words}
+    if len(ph) != len(said):
+        sys.exit(f"direction: cannot match the phonemes of {sentence!r} to its words")
+    if not any(re.sub(r"\W", "", w).lower() in keep for w in said):
+        return None
+    return " ".join(p if re.sub(r"\W", "", w).lower() in keep else p.replace("\u02c8", "\u02cc")
+                    for w, p in zip(said, ph))
+
+
+def speak(engine, spoken, voice, speed, pause, tail=0.0, direction=None):
+    """One clip for a line, and where each of its sentences starts in it
+    (seconds): the sentences, with *pause* seconds between, each sentence's
+    dying away held to *tail* seconds (0: as spoken).  *direction*
+    (performance.json) may give each sentence its own speed and each join
+    its own pause, and words to stress."""
     import numpy as np
-    clips = [shorten_tail(np.asarray(engine.speak(part, voice, speed),
-                                     dtype=np.float32), tail)
-             for part in sentences(spoken)]
-    if len(clips) == 1 or pause <= 0:
-        return np.concatenate(clips)
+    direction = direction or {}
+    parts = sentences(spoken)
+    speeds = direction.get("speed", [])
+    pauses = direction.get("pause", [])
+    if len(speeds) > len(parts) or len(pauses) > max(len(parts) - 1, 0):
+        sys.exit(f"direction: more speeds or pauses than {spoken!r} has sentences or joins")
+    clips = []
+    for i, part in enumerate(parts):
+        sp = round(speed * (speeds[i] if i < len(speeds) else 1.0), 3)
+        ph = stressed(engine, part, direction["stress"]) if direction.get("stress") else None
+        if ph:
+            audio, _ = engine.onnx.create(ph, voice=voice, speed=sp, lang="en-us", is_phonemes=True)
+        else:
+            audio = engine.speak(part, voice, sp)
+        clips.append(shorten_tail(np.asarray(audio, dtype=np.float32), tail))
+    if len(clips) == 1 or (pause <= 0 and not pauses):
+        return np.concatenate(clips), [0.0]
     # The voice pads each clip with silence of its own; cut that at the
     # joins (not at the line's two ends), so the pause is the one asked for.
     margin = int(0.02 * SAMPLE_RATE)
@@ -119,11 +152,13 @@ def speak(engine, spoken, voice, speed, pause, tail=0.0):
         lo = max(first - margin, 0) if i > 0 else 0
         hi = min(last + margin, len(c) - 1) if i < len(clips) - 1 else len(c) - 1
         clips[i] = c[lo:hi + 1]
-    gap = np.zeros(int(round(pause * SAMPLE_RATE)), dtype=np.float32)
-    out = [clips[0]]
-    for c in clips[1:]:
+    out, starts, n = [clips[0]], [0.0], len(clips[0])
+    for i, c in enumerate(clips[1:]):
+        gap = np.zeros(int(round((pauses[i] if i < len(pauses) else pause) * SAMPLE_RATE)), dtype=np.float32)
+        starts.append(round((n + len(gap)) / SAMPLE_RATE, 3))
+        n += len(gap) + len(c)
         out += [gap, c]
-    return np.concatenate(out)
+    return np.concatenate(out), starts
 
 
 def line_audio(script, manifest, performance):
@@ -178,6 +213,13 @@ def main():
                 bad.append(f"{lid}: recorded with another sentence_pause")
             if m and m.get("tail", 0.0) != float((performance.get("tail") or {}).get(line["speaker"], 0.0)):
                 bad.append(f"{lid}: recorded with another tail")
+            if m and m.get("direction") != (performance.get("direction") or {}).get(lid):
+                bad.append(f"{lid}: recorded with another direction")
+            if m and len(m.get("sentences", [])) != len(sentences(m["spoken"])):
+                bad.append(f"{lid}: the manifest does not say where its sentences start")
+        unknown = sorted(set(performance.get("direction") or {}) - set(script["lines"]) - {"_about"})
+        if unknown:
+            bad.append(f"performance.json: direction for no such line: {', '.join(unknown)}")
         if not bad and load(lpath) != line_audio(script, manifest, performance):
             bad.append("line_audio.json is not what make_audio.py writes today")
         if bad:
@@ -193,6 +235,7 @@ def main():
     manifest = {"_about": [
         "Generated by make_audio.py; do not edit by hand.",
         "seconds is each clip's measured length (samples at sample_rate).",
+        "sentences is where each sentence of the line starts in its clip, in seconds; direction is the line's entry in performance.json, if it has one.",
         "mouth is the speaker's mouth openness on each 30 fps frame of the clip, 0 to 100.",
         "Clips: build/audio/<line id>.wav (not kept in the repository), mono, 24000 Hz, 16-bit; sha256 is of the PCM samples."],
         "sample_rate": SAMPLE_RATE, "fps": 30, "lines": {}}
@@ -202,12 +245,15 @@ def main():
         wav = HERE / "build" / "audio" / f"{lid}.wav"
         prev = old.get(lid, {})
         tail = float((performance.get("tail") or {}).get(line["speaker"], 0.0))
+        direction = (performance.get("direction") or {}).get(lid)
         same = (prev.get("spoken"), prev.get("voice"), prev.get("speed"),
-                prev.get("sentence_pause", 0.0), prev.get("tail", 0.0)) == (spoken, voice, speed, pause, tail)
-        if a.force or not same or not wav.exists():
+                prev.get("sentence_pause", 0.0), prev.get("tail", 0.0),
+                prev.get("direction")) == (spoken, voice, speed, pause, tail, direction)
+        starts = prev.get("sentences")
+        if a.force or not same or not wav.exists() or starts is None:
             if engine is None:
                 engine = make_voices.Engine(a.onnx_dir)
-            audio = speak(engine, spoken, voice, speed, pause, tail)
+            audio, starts = speak(engine, spoken, voice, speed, pause, tail, direction)
             make_voices.write_wav(wav, audio)
             made += 1
         audio = make_voices.read_wav(wav)
@@ -217,6 +263,8 @@ def main():
             "engine": prev.get("engine") if (same and not a.force and engine is None) else (engine.name if engine else prev.get("engine")),
             "text": line["text"], "spoken": spoken, "sentence_pause": pause,
             "tail": tail,
+            **({"direction": direction} if direction else {}),
+            "sentences": starts,
             "samples": int(len(pcm)),
             "seconds": round(len(pcm) / SAMPLE_RATE, 4),
             "sha256": hashlib.sha256(pcm.tobytes()).hexdigest(),
