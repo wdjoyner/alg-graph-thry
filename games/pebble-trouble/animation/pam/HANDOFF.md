@@ -15,7 +15,7 @@ Written by Claude (Anthropic) on December 18, 2026, at the end of a long working
 
 Scene 1 is staged, all eleven beats; `README.md` has the table, the editor's three decisions (beat notes on its six lines; Adam keeps the mouse; Eve at the right end of the desk), the known problems and the findings about Kokoro. Its review clip is `review/Pebble-Trouble_s01_PAM-blocking.mp4` (1,293 frames at 30 fps) and its choreography `../mouse-choreography-scene1.json`. Scene 2's files did not change by a byte.
 
-Waiting on the editor: his review of the clip; his ear on `review/voice-direction_stress-AB.wav` (stress marks, built and unused); whether the script's two action lines (`s01.b04`, `s01.b05`) should be reworded to what is staged. Waiting on ChatGPT: the screen's contents for scene 1, and where its things are (`scene1_points` in `layout.json` are proposals).
+Waiting on the editor: his review of the clip; his ear on `review/voice-direction_stress-AB.wav` (stress marks, built and unused). (The script's action paragraphs for `s01.b01`, `s01.b04` and `s01.b05` were rewritten to what is staged, on his word.) Waiting on ChatGPT: the screen's contents for scene 1, and where its things are (`scene1_points` in `layout.json` are proposals).
 
 What scene 1 added to the tools:
 

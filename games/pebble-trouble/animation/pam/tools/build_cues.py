@@ -205,7 +205,7 @@ def scene1():
     l04,l05,l03,l03c,l04a,l01b="s01.b01.l04","s01.b01.l05","s01.b03.l03","s01.b04.l03c","s01.b04.l04a","s01.b05.l01b"
     a=11; b=S(l05); c=S(l03); e=S(l03c); f=S(l04a); g=S(l01b)
     return {
- "s01.b01":{"scene":"scene1","note":"The chatbot's reply is up: CHESS CLUB MEETS FRIDAY.  Adam, at the mouse, is pleased with it.  Eve, at the right end of the desk, leans in toward the screen with her hands together, and reads.  (The script has her lean over his shoulder; she stands where scene 2 finds her, and touches nobody.)","steps":[
+ "s01.b01":{"scene":"scene1","note":"The chatbot's reply is up: CHESS CLUB MEETS FRIDAY.  Adam, at the mouse, is pleased with it.  Eve, at the right end of the desk, leans in toward the screen with her hands together, and reads.  (She stands where scene 2 finds her, and touches nobody.)","steps":[
   face("adam","smile"),
   {"action":"parallel","id":"s01.b01.reads","frames":34,"do":[
    beat("screen.reply_up",0),
@@ -258,7 +258,7 @@ def scene1():
    drop("adam_computer",5+c[2]-1),
    hand("adam_newsletter",[-1.42,0.8],5+c[2],beat="adam_points_newsletter"),
    tic("eve","nod",5+c[2]+10,4)]}]},
- "s01.b04":{"scene":"scene1","note":"Adam's hand drops and he shrugs at Eve: over to her.  She unfolds her arms.  (The script has him give her the mouse.  He keeps it, as in scene 2, where he clicks and she points: the editor's decision of December 18, 2026.)","steps":[
+ "s01.b04":{"scene":"scene1","note":"Adam's hand drops and he shrugs at Eve: over to her.  She unfolds her arms.  (He keeps the mouse, as in scene 2, where he clicks and she points: the editor's decision of December 18, 2026.)","steps":[
   {"action":"release","id":"adam_newsletter"},
   {"action":"parallel","id":"s01.b04.over_to_her","frames":18,"do":[
    tic("adam","shrug",0,8,beat="adam_asks_her"),
@@ -283,7 +283,7 @@ def scene1():
    hand("adam_whole",[-1.42,0.8],a,beat="adam_points_newsletter"),
    drop("adam_whole",a+f[1]-3),
    tic("adam","shrug",a+f[1],8,beat="adam_asks_how")]}]},
- "s01.b05":{"scene":"scene1","note":"Eve thinks, chin in hand; then points at the link to the game at the top of the screen.  Adam moves the pointer to it and clicks: a new tab, and the title PEBBLE TROUBLE fills the screen.  (The script has Eve open the tab; Adam has the mouse, so she points and he clicks.)","steps":[
+ "s01.b05":{"scene":"scene1","note":"Eve thinks, chin in hand; then points at the link to the game at the top of the screen.  Adam moves the pointer to it and clicks: a new tab, and the title PEBBLE TROUBLE fills the screen.","steps":[
   {"action":"parallel","id":"s01.b05.tab","frames":48,"do":[
    pose("eve","chin_hand_left",0,beat="eve_thinks"),
    point(SCREEN1["pebble_trouble_link"],14,3,beat="eve_points_link"),
