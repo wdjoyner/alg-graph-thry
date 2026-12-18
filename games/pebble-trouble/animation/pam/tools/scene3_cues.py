@@ -201,6 +201,36 @@ def cues(h):
     line("s03.b07a", "adam", l, "'There!  Back to one chance in six.'  Adam's free hand goes up at the odds.",
          act, adam_points([-1.3, 1.25], act, act + L(l) - 4), before=[face("adam", "smile")])
 
+    # ── s03.b07d to s03.b07j: the probability illustration, and the
+    # phone-number exchange (the editor's, December 18) ─────────────────
+    # The game fills the frame throughout: the lines are off screen, and the
+    # footage's illustration (four slots full: three losing faces of six;
+    # three full: one) runs from screen.probability_illustration to
+    # screen.probability_illustration_ends, at least fifteen seconds, with
+    # its highlights on the words.  The acting in the room is not seen.
+    cue("s03.b07d", "The probability illustration begins over the board (four slots full: three of six faces lose; three full: one).  It holds through the phone-number exchange, at least fifteen seconds.",
+        face("adam", "wry"), face("eve", "flat"),
+        block("s03.b07d", "illustration", [beat("screen.probability_illustration", 0)], 8))
+    l = "s03.b07.l04"
+    line("s03.b07e", "adam", l, "'Why should a full memory make me more likely to get it wrong?'  Adam lifts his free hand at the odds.",
+         a, adam_points([-1.3, 1.25], a, a + L(l) - 8))
+    l = "s03.b07.l05"
+    line("s03.b07f", "eve", l, "'Ever tried doing arithmetic in your head while remembering a phone number?'  Eve taps her temple, then opens her hands.",
+         a, pose("eve", "chin_hand_left", a - 2), pose("eve", "palms_up_left", a + L(l) - 14), eve_rests(l, a),
+         before=[face("eve", "wry")])
+    l = "s03.b07.l06"
+    line("s03.b07g", "adam", l, "'Yes.'  Adam nods.", 6, tic("adam", "nod", 6, 4))
+    l = "s03.b07.l07"
+    line("s03.b07h", "eve", l, "'Now remember three phone numbers.'  Eve holds up a hand on 'three'.",
+         a, pose("eve", "wag_finger_left", a + 6), eve_rests(l, a), before=[face("eve", "smile")])
+    l = "s03.b07.l08"
+    line("s03.b07i", "adam", l, "'I see your point.'  Adam nods slowly, a wry face.",
+         a, tic("adam", "nod", a + 4, 6), before=[face("adam", "wry")])
+    l = "s03.b07.l09"
+    line("s03.b07j", "eve", l, "'That's what the game is trying to imitate.'  Eve points at the screen.  The illustration holds a moment after her line, then ends.",
+         a, point(P["odds"] if "odds" in P else [0.9, 1.5], a, L(l) - 4), eve_rests(l, a),
+         after=[block("s03.b07j", "illustration_ends", [beat("screen.probability_illustration_ends", 15)], 18)])
+
     # ── s03.b08: compute and inspect E ───────────────────────────────────
     g, t = game([("e_compute", "e1_appears"), ("e_inspect", "e1_accepted")], 2)
     cue("s03.b08", "Adam computes E and inspects it: the inspector ACCEPTS E.1, Coins spent 10.  He nods.",
@@ -377,6 +407,8 @@ SCREEN_NOTES = {
     "d_stored": "A blue D.1 is in the Library; the red D.1 is still in Memory; Coins spent shows 7.",
     "still_fifty": "Next calculation wrong still reads 50.0%.  Adam waits on it until his line.",
     "d_forgotten": "The red D.1 is gone from Memory; the blue copy stays in the Library.",
+    "probability_illustration": "The probability illustration over the board, full frame: with four slots full, three of the die's six faces lose (50%); with three full, one face loses (16.7%).  It runs through the phone-number exchange (s03.b07.l04 to l09) to probability_illustration_ends, at least fifteen seconds; highlight what each line is about (the full memory, the extra numbers held, the faces that lose) on its words.",
+    "probability_illustration_ends": "The probability illustration ends, half a second after Eve's 'That's what the game is trying to imitate.'; the board as the game shows it again.",
     "insert_odds_drop": "The script's insert: Next calculation wrong drops from 50.0% to 16.7%.  It lasts until Adam's line starts.",
     "e1_appears": "E.1 is in Memory.",
     "e1_accepted": "The message that the inspector ACCEPTS E.1 can be read, and Coins spent shows 10.",
