@@ -105,12 +105,12 @@ def stressed(engine, sentence, words):
     if engine.name != "kokoro-onnx":
         sys.exit("direction: stress needs the kokoro-onnx engine (it speaks from phonemes)")
     said = sentence.split()
-    ph = engine.onnx.tokenizer.phonemize(sentence, "en-us").split()
     keep = {w.lower() for w in words}
+    if not any(re.sub(r"\W", "", w).lower() in keep for w in said):
+        return None                     # none of the words is in this sentence
+    ph = engine.onnx.tokenizer.phonemize(sentence, "en-us").split()
     if len(ph) != len(said):
         sys.exit(f"direction: cannot match the phonemes of {sentence!r} to its words")
-    if not any(re.sub(r"\W", "", w).lower() in keep for w in said):
-        return None
     return " ".join(p if re.sub(r"\W", "", w).lower() in keep else p.replace("\u02c8", "\u02cc")
                     for w, p in zip(said, ph))
 

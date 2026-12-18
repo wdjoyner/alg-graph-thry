@@ -306,7 +306,10 @@ staged.update(scene1())
 # Scene 1 opens with Eve behind Adam's chair, facing the screen (the room's
 # own start, staging.json, has her at the right end of the desk facing him).
 for st in base["scenes"]["scene1"]["before"]:
-    if st.get("who")=="eve" and st.get("action")=="fade_in": st.update(x=EVE_START,pose="standing_side")
+    # depth: Eve is nearer the audience than Adam and the desk in this scene, so
+    # that all of her passes in front of them when she walks round (two dressed
+    # figures at one depth interleave: her arm over him, the rest of her under)
+    if st.get("who")=="eve" and st.get("action")=="fade_in": st.update(x=EVE_START,pose="standing_side",depth=0.5)
     if st.get("who")=="eve" and st.get("action")=="attach_face": st["view"]="rside"
 cues=dict(base["cues"]); cues.update(staged)
 # keep script order
