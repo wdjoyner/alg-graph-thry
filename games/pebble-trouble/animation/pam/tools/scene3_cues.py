@@ -4,9 +4,9 @@ board, played once by Adam and once to Eve's directions.
 build_cues.py imports this and calls cues(h), where h holds its helpers
 (say, move, click, face, pose, tic, point, hand, drop, beat, key, S, L, X).
 
-Who has the mouse.  Adam, throughout, as in scenes 1 and 2.  The script has
-Eve click Compare (s03.b10) and take the mouse for her own game (s03.b13);
-she points and calls the moves, and he clicks them for her.
+Who has the mouse.  Adam, throughout, as in scenes 1 and 2 (the editor's
+decision of December 18, 2026, now in the script too): in Eve's game she
+points at each move and he clicks it.
 
 How a game move is staged.  op(target, event) is a move of the pointer to
 the target (6 frames), a click 3 frames after it arrives, and the screen
@@ -239,7 +239,7 @@ def cues(h):
 
     # ── s03.b10: the computer players ────────────────────────────────────
     g, t = game([("button_compare", "table_fills")], 14)
-    cue("s03.b10", "Adam's arm drops.  Eve points at Compare with the computer players; Adam moves to it and clicks.  A table fills the panel: five computer players, the same dice.  (The script has Eve click; Adam has the mouse, so she points and he clicks.)",
+    cue("s03.b10", "Adam's arm drops.  Eve points at Compare with the computer players; Adam moves to it and clicks.  A table fills the panel: five computer players, the same dice.",
         {"action": "release", "id": "adam_dares"},
         block("s03.b10", "compare", [
             tic("adam", "nod", 0, 4),
@@ -282,7 +282,7 @@ def cues(h):
     g, t = game(seq, 6, 18)
     pts = [point(P[aims[0]], 0, 6 + 18 - 6, beat="eve_calls_moves")]
     pts += [point(P[k], 6 + 18 * i, 18 - 6) for i, k in enumerate(aims) if i]
-    cue("s03.b13", "Eve's game.  Seed 2 again and New game; she calls each move and points at its row, and Adam clicks it: load A and B, compute D, inspect D (ACCEPTS D.1), forget A, load C.  Coins spent 6.  She leaves D in Memory.  Freeze on Next calculation wrong: 50.0%, in red.  (The script has Eve take the mouse.  Adam keeps it, as in scenes 1 and 2: she points and he clicks.)",
+    cue("s03.b13", "Eve's game.  Seed 2 again and New game; she calls each move and points at its row, and Adam clicks it: load A and B, compute D, inspect D (ACCEPTS D.1), forget A, load C.  Coins spent 6.  She leaves D in Memory.  Freeze on Next calculation wrong: 50.0%, in red.",
         face("adam"), face("eve"),
         block("s03.b13", "eve_plays", [*g, *pts, pose("eve", "standing_side_left", t)], t + 6),
         block("s03.b13", "fifty", [beat("screen.freeze_fifty_eve", 0, 22)], 22))

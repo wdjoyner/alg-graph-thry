@@ -30,7 +30,7 @@ What scene 1 added to the tools:
 
 ## What is next
 
-Scene 3 is staged (46 beats, `tools/scene3_cues.py`; a first blocking pass, see README). Scene 4 is the only placeholder left (4 beats). Waiting on the editor: who has the mouse in Eve's game of scene 3 (staged: Adam clicks, she points; the script: she takes it). A fourth scene needs an entry in `make_timing.py`'s `SCENES` and a function of its own. Automatic separation of figures at one depth is left for a later PAM enhancement, on the editor's word; give a crossing figure a depth of its own.
+Scene 3 is staged (46 beats, `tools/scene3_cues.py`; a first blocking pass, see README). Scene 4 is the only placeholder left (4 beats). Adam keeps the mouse in Eve's game: she points, he clicks (the editor's decision, now in the script too). A fourth scene needs an entry in `make_timing.py`'s `SCENES` and a function of its own. Automatic separation of figures at one depth is left for a later PAM enhancement, on the editor's word; give a crossing figure a depth of its own.
 
 ## Setting up a fresh environment
 
