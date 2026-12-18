@@ -338,3 +338,22 @@ On the editor's word of December 18: proceed with Draft 10, with one change; kee
 - **Counts:** 87 lines (thirteen new, four retired) and 640 spoken words, to Draft 9's 78 and 559; 105 beats.
 - **Voice:** the thirteen new lines are recorded with Kokoro (the temporary voices); no other clip changed. Their direction is in `pam/performance.json`.
 - **Staging:** every beat is staged, scene 4 included, and the film cuts between the room and the game as the script says (`pam/README.md`). The chair in Adam's bedroom is moved under him (x = -2.95, was -2.35).
+
+## The phone-number exchange (December 18, 2026, evening)
+
+On the editor's word, Draft 10 gets his exchange in scene 3, during the probability illustration (after Adam's "There! Back to one chance in six.", `s03.b07.l01`, and before E is computed). The game fills the frame throughout, so the lines are off screen (O.S.). The illustration (four slots full: three of six faces lose; three full: one) begins with a new action paragraph (beat `s03.b07d`). It holds through the exchange and half a second past it, about 21 seconds, more than the fifteen asked for. ChatGPT synchronizes its highlighting with the words.
+
+| Line | Beat | Speaker | Words |
+|---|---|---|---|
+| `s03.b07.l04` | `s03.b07e` | ADAM (O.S.) | Why should a full memory make me more likely to get it wrong? |
+| `s03.b07.l05` | `s03.b07f` | EVE (O.S.) | Ever tried doing arithmetic in your head while remembering a phone number? |
+| `s03.b07.l06` | `s03.b07g` | ADAM (O.S.) | Yes. |
+| `s03.b07.l07` | `s03.b07h` | EVE (O.S.) | Now remember three phone numbers. |
+| `s03.b07.l08` | `s03.b07i` | ADAM (O.S.) | I see your point. |
+| `s03.b07.l09` | `s03.b07j` | EVE (O.S.) | That's what the game is trying to imitate. |
+
+- **IDs:** new numbers and letters, so that none of the retired ids (`s03.b07.l02`, `l03a`; the beat notes `s03.b07b`, `s03.b07c`) is reused. No other line or beat changed.
+- **Counts:** 93 lines and 112 beats.
+- **Voice:** the six lines are recorded with Kokoro (still the temporary voices).
+- **Checks:** `referee/2026-12-18-claude/check_draft10_claims.py` checks the claim behind the exchange, from the classic board's rule (one face in six with up to three slots occupied, three in six with four): 33 checks, all passed.
+- **Timing:** only scene 3 changes. Everything after `s03.b07a` is later by the length of the exchange.

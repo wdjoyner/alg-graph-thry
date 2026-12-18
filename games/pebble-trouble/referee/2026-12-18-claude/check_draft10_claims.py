@@ -90,6 +90,14 @@ def main() -> int:
     check("the 4 coins are the ones she names: store D (1), load D (1), inspect E (2)",
           sum(adam[names.index(m)]["coins"] - adam[names.index(m) - 1]["coins"]
               for m in ("store D", "load D", "inspect E")) == 4)
+    # s03.b07.l04-l09, the phone-number exchange (the editor's): a fuller memory makes a
+    # wrong answer likelier.  On the classic board the odds of a wrong compute count the
+    # answer's own slot: up to 3 occupied, 1 face in 6; 4 occupied, 3 faces in 6.
+    sys.path.insert(0, os.path.join(HERE, "..", ".."))
+    from pebble_trouble.boards import classic_board
+    noise = classic_board().noise_fn
+    check("a full memory makes a wrong answer likelier: 1/6 with up to 3 slots occupied, 1/2 with 4",
+          [noise(k) for k in (1, 2, 3, 4)] == [1 / 6, 1 / 6, 1 / 6, 1 / 2])
     text = open(DRAFT, encoding="utf-8").read()
     for words in ("Store it and submit. Four coins. Right five times in six.",
                   "Six if he says yes.",
@@ -102,7 +110,11 @@ def main() -> int:
                   "Two more coins? You'll check F anyway.",
                   "No parking D this time. No checking E. Four coins cheaper.",
                   "Same die gave me twelve. I had a free slot.",
-                  "Four coins cheaper. And wrong."):
+                  "Four coins cheaper. And wrong.",
+                  "Why should a full memory make me more likely to get it wrong?",
+                  "Ever tried doing arithmetic in your head while remembering a phone number?",
+                  "Now remember three phone numbers.",
+                  "That's what the game is trying to imitate."):
         check(f"the script says '{words}'", words in text)
     print(f"\n{base.PASSED} checks passed, {base.FAILED} failed.")
     return 1 if base.FAILED else 0

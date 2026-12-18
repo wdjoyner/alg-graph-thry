@@ -13,7 +13,7 @@ The game on the screen is not drawn here. The game footage is made separately ([
 
 **Status, December 18, 2026, evening: Draft 10 in production.** The editor adopted Draft 10, with the inspector's price made an exchange (`s02.b05.l05a`, `l06`, `l07`; see `../revision-log.md`).
 
-- **Every beat is staged,** scene 4 included (`tools/scene4_cues.py`), and all 87 lines are voiced with Kokoro, which is temporary until the end of editing.
+- **Every beat is staged,** scene 4 included (`tools/scene4_cues.py`), and all 93 lines are voiced with Kokoro, which is temporary until the end of editing.
 - **The frame follows the script.**
   - Scene 1 is in the room and ends on a two-second push-in on the monitor.
   - Over the game, the game fills the frame. In the render that is the blank monitor framed edge to edge, which the footage replaces.

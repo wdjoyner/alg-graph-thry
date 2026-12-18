@@ -6,7 +6,7 @@ Written by Claude (Anthropic) on December 18, 2026, at the end of a long working
 
 **December 18, 2026, evening: Draft 10 is in production.** Everything below this section describes earlier passes and is history.
 
-- **Screenplay:** `../script.fountain`, Draft 10. It has 87 lines and 105 beats. `../script.pdf` is rebuilt from it.
+- **Screenplay:** `../script.fountain`, Draft 10. It has 93 lines and 112 beats (the phone-number exchange added that evening). `../script.pdf` is rebuilt from it.
 - **Change log:** `../revision-log.md` has every change and why.
 - **Staged:** all four scenes, with every beat staged and no placeholders. Scene 4 is in `tools/scene4_cues.py`.
 - **The frame:** the film cuts between the room and the game filling the frame. The cut points are `CUTS` and `shot()` in `tools/build_cues.py`.
