@@ -29,8 +29,8 @@ Adam sits at the left of the desk with his hand on the mouse. Eve stands at the 
 | `s02.b03a` | "The goal is C..." Eve points at C as she starts, traces the arrows and ends on the row C; her arm stays up through the next two lines | |
 | `s02.b04` | Eve lowers her arm. Adam clicks A, moves to B and clicks it. He lifts his free hand toward the library column for "they're still over there" | `mouse.click.library_a`, `mouse.move.library_b`, `mouse.click.library_b`, `screen.copies_arrive` |
 | `s02.b04a` | Adam's free hand drops and his mouse hand starts toward Compute | `mouse.move.button_compute.partial` |
-| `s02.b04c` | "Wait..." The pointer is still moving when Eve steps in, bows over the desk and brings her hand down on his. The mouse stops halfway to Compute; he starts. She says "Wait" as her hand lands and keeps it there to the end of the line | `mouse.stop.begin` |
-| `s02.b04b` | "I'll take it." Adam shrugs as he says it; Eve takes her hand away and straightens | `mouse.stop.end` |
+| `s02.b04c` | "Adam. One in six it's wrong. And nothing warns you." The pointer is still moving when Eve leans in from where she stands and puts a hand on the far end of the desk, looking at the screen. He hesitates: the mouse stops halfway to Compute. She does not touch him | `mouse.move.button_compute.partial`, `mouse.stop.begin` |
+| `s02.b04b` | "I'll take it." Adam shrugs as he says it; Eve takes her hand off the desk and straightens | `mouse.stop.end` |
 | `s02.b05` | Eve steps back. Adam finishes the move to Compute, clicks, and is pleased with C.1 | `mouse.move.button_compute`, `mouse.click.button_compute`, `screen.c1_appears` |
 | `s02.b06` | Eve points at Inspect and keeps pointing through her bet | |
 | `s02.b07` | Adam moves to Inspect and clicks. On the rejection he starts, his hand comes off the mouse and he turns a fallen face to the audience; Eve folds her arms. Hold on Adam, who turns back to Eve | `mouse.move.button_inspect`, `mouse.click.button_inspect`, `screen.rejected` |
@@ -39,6 +39,17 @@ Adam sits at the left of the desk with his hand on the mouse. Eve stands at the 
 | `s02.b07c` | His arm drops. Eve unfolds her arms and opens her hands on "The inspector caught it. Worth its two coins?" | |
 
 The six beats `s02.b03a`, `s02.b04c`, `s02.b04b`, `s02.b07a`, `s02.b07b` and `s02.b07c` are on lines of dialogue. Their cues speak the line themselves, with a `say` step that names it, so the gesture and the words share frames and the recorded clip is still the one played.
+
+## Seventh pass: Draft 8 (December 18, 2026)
+
+On the editor's decision, from ChatGPT's proposal: stopping Adam's hand was more drama, and more touch, than a slip in a game calls for.
+
+- **Eve no longer touches Adam.** On "Adam. One in six it's wrong. And nothing warns you." (`s02.b04a.l01a`) she leans in from where she stands, a hand on the far end of the desk, and looks at the screen. Adam stops the mouse himself, halfway to Compute, and "I'll take it" is his gamble. She straightens and he clicks.
+- **She leans as she says his name**, with the pointer already moving, so his stop follows from her line.
+- **Her head is in front of the right part of the monitor** while she leans (about four seconds). The desk is low, so a hand on it means a real bend; a shallower lean cannot reach it.
+- **She never leaves her place**, so the walk in and the walk back are gone, and the two figures no longer overlap.
+- **Every time in `../mouse-choreography.json` changed again.** `hand_stop` keeps its name and now means Adam's hesitation.
+- **The review clip** has 1,578 frames at 30 fps and starts 6 frames before the cue `s02.b03`, as before.
 
 ## Sixth pass: Draft 7 (December 17, 2026, evening)
 
@@ -113,9 +124,9 @@ The staged beats run from `s02.b03` to the start of `s02.b08` in `timing.json` (
 
 The pointer in the game footage and Adam's hand are driven from one file, [`../mouse-choreography.json`](../mouse-choreography.json):
 
-- `moves`: each move's start and end, where it goes from and to, and whether it reaches its target. The move toward Compute is interrupted: it ends halfway (`fraction_of_path` 0.5) when Eve's hand lands.
+- `moves`: each move's start and end, where it goes from and to, and whether it reaches its target. The move toward Compute is interrupted: it ends halfway (`fraction_of_path` 0.5) when Adam hesitates at Eve's warning.
 - `clicks`: each click's press and release, and the target the pointer is resting on.
-- `hand_stop`: the interval in which Eve's hand is on Adam's. The pointer stands still, short of Compute, for all of it.
+- `hand_stop`: the interval of Adam's hesitation, from the mouse stopping to Eve straightening after "I'll take it." The pointer stands still, short of Compute, for all of it. (Until Draft 8 Eve's hand stopped his; the key keeps its name.)
 - `screen`: what the footage must show by when (the copies in Memory, C.1, the rejection), because a character reacts then.
 
 Times are seconds from the first frame of the cue `s02.b03`. The file is generated: the times follow the recorded dialogue, so they change when the voices or the cues do, and `make_timing.py` writes them again.

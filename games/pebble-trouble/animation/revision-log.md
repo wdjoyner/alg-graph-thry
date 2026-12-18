@@ -210,3 +210,29 @@ Claude (Anthropic), on the editor's notes on the first composite of scene 2 (Cha
 **Checked.** `referee/2026-12-16-claude/check_script_claims.py` and `referee/2026-12-17-claude/check_draft6_claims.py` still pass; neither names a line that changed. `script.pdf` was not rebuilt and is Draft 6's: it lacks the new line and has the old last line of the bet.
 
 **For the footage.** `board-pilot/dialogue.csv` and the subtitles of the Pass 5 review are ChatGPT's and still carry Draft 6's lines. The new line and the shorter endings of Eve's lines (see `pam/performance.json`, `tail`) moved every time in `mouse-choreography.json`, so the Pass 5 board footage no longer matches the character animation and has to be rendered again from the file.
+
+## Draft 8: Eve warns, Adam hesitates (December 18, 2026)
+
+Claude (Anthropic), on the editor's decision, from ChatGPT's proposal after the first composite. Eve's hand stopping Adam's was more drama than a slip in a computer game calls for, and a touch the two had not earned. Now she leans on the far end of the desk and warns him; he stops the pointer himself, and "I'll take it" is a gamble he chooses. No click, counter, seed or odds reading changed, and the pointer still stops short of Compute.
+
+| Where | Was | Is |
+|---|---|---|
+| `s02.b04a` (action) | His pointer goes to Compute in row C. Eve's hand stops his. | His pointer starts toward Compute in row C. Eve leans on the far end of the desk, looking at the screen. |
+| `s02.b04a.l01a` (reworded, was `s02.b04a.l01`; still in `s02.b04c`) | Wait. One chance in six it's wrong, and nobody tells you. | Adam. One in six it's wrong. And nothing warns you. |
+| after her line (action, new) | | Adam hesitates. The pointer stops short of Compute. |
+| the insert | before her line | after his hesitation, before "I'll take it" |
+| `s02.b05` (action) | In row C he clicks Compute. … | Eve straightens. In row C he clicks Compute. … |
+
+The editor chose the line's wording ("nothing warns you": it is the game that stays silent). His name is what stops him, in place of "Wait." In the animation she leans as she says it, with the pointer already moving, so the stop follows from her line.
+
+### Line notes
+
+- **Reworded:** `s02.b04a.l01a`.
+- **Dropped and never to be reused:** the superseded note `s02.b04a.l01`.
+- No beat was added, dropped or renamed.
+
+**Counts.** 78 lines and 556 spoken words (Draft 7: 78 and 557).
+
+**Checked.** Both referee claim checkers still pass. `script.pdf` was not rebuilt and is Draft 6's.
+
+**For the footage.** In `mouse-choreography.json` the key `hand_stop` keeps its name and now means Adam's hesitation. Times up to the end of the hesitation are Draft 7's; the Compute and Inspect moves, clicks and screen events are a third of a second earlier. `board-pilot/dialogue.csv` and the Pass 5 subtitles are ChatGPT's and still carry Draft 6's lines.
