@@ -1,0 +1,53 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[12pt,letterpaper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\title{What can a chatbot remember?\\ \large Assessment and revision log}
+\date{Draft 1, December 20, 2026}
+\begin{document}
+aggedbottom
+\maketitle
+\section{Assessment of the supplied response}
+The core distinction is sound. RoPE affects the
+comparison of a query with a key. A cache saves work. A prefix tree can manage those same cached vectors, and retrieval can precede the first answer. Draft 1 replaces the implied hierarchy with four questions a reader can test.
+
+\section{Changes and reasons}
+\begin{enumerate}
+\item Replaced references to an absent table and illustrations with
+a running example, diagrams, and a comparison of storage and reads.
+Separated attention weight from probability of a correct answer.
+\item Generalized the byte count to distinct KV heads. Removed universal
+claims about bandwidth, quality, fragmentation, and cost per user.
+Derived the conditional chunk saving. Restricted the reported 890
+bytes to global KV. Explained why an MLA cache includes a rotary key
+and why the order of rectangular maps matters.
+\item Distinguished selecting blocks from deleting records. Replaced
+the grouping of eviction heuristics with one documented example.
+Separated block allocation, prefix reuse, and transfer to slower storage.
+\item Added proofs for local reach, shared prefix savings, and the
+capacity of a finite cut. Distinguished one known question from
+arbitrary indexed recall. Removed the assertion that delay alone
+forces a fixed state to fail. Explained the precision assumption.
+\item Added concrete recurrence and learning updates. Qualified
+claims about polynomial projection, retention, and hybrid memory.
+Omitted unverified generalizations about products in deployment.
+\item Separated approximate navigation from vector coding. Added a
+greedy-search counterexample and a two-date query. Counted edge
+versions and retrieved text separately from entities and search hits.
+\end{enumerate}
+
+\section{Sources and contributions}
+David Joyner supplied the combined Neon and Fable text. Individual
+passages were not attributed separately. ChatGPT revised it, checked
+paper and model descriptions, calculated the examples, and wrote
+the proofs and diagrams. These are expository derivations. No claim
+of research novelty or independent certification is made.
+
+The earlier comparison and diagrams mentioned in the response were
+unavailable. The Llama 4 checkpoint configuration was inaccessible,
+so the calculation uses the cited Transformers defaults. For
+StreamingLLM the abstract supplied the relevant claim. The DeepSeek
+figure is a vendor report. No model benchmarks were run.
+\end{document}
