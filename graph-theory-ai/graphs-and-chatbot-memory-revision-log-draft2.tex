@@ -1,0 +1,233 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[12pt,letterpaper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx,microtype,booktabs,tabularx}
+\usepackage[letterpaper,margin=1in,heightrounded]{geometry}
+\usepackage[hidelinks]{hyperref}
+\raggedbottom
+\title[Revision log for Draft 2]{What can a chatbot remember?\\ \large Revision log for Draft 2}
+\date{December 20, 2026}
+\begin{document}
+\maketitle
+This log records every change from Draft~1 to Draft~2 of
+\texttt{graphs-and-chatbot-memory.tex}, the response to each point of
+the referee report, the sources consulted, and the AI usage. Fable
+(Claude, Anthropic) wrote it. Section and statement numbers are those
+of Draft~2 unless marked.
+
+\section{What was read}
+Fable read Draft~1 in full, its revision log, Neon's referee report on
+Draft~1 as supplied by the editor, and the house style guide (Draft~4,
+December 13, 2026). Fable did not see the original combined response
+by Neon and Fable from which Draft~1 was made.
+
+\section{Rulings by the editor}
+\begin{enumerate}
+\item The literature review and the notation are subsections of
+Section~1.
+\item David Joyner is the editor. The authors are Fable, Astra, and
+Neon, in that order.
+\end{enumerate}
+Draft~1 credited ``ChatGPT (OpenAI)'' where the editor now writes
+Astra. Draft~2 assumes that Astra is the editor's name for that
+collaborator and writes ``Astra (ChatGPT, OpenAI)''. \emph{This
+identification is an assumption and should be confirmed.}
+
+\section{Concordance of numbering}
+Moving the literature review and notation into Section~1 lowers every
+later section number by one. Labels in the source are unchanged.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Item & Draft 1 & Draft 2\\
+\midrule
+Literature review & Section 2 & Section 1.1\\
+Notation table & Section 3 (opening) & Section 1.2\\
+Background & Section 3 & Section 2\\
+Paths & Section 4 & Section 3\\
+Server storage & Section 5 & Section 4\\
+Summaries and cuts & Section 6 & Section 5\\
+External records & Section 7 & Section 6\\
+Summary & Section 8 & Section 7\\
+Glossary, Acknowledgments & Sections 9, 10 & Sections 8, 9\\
+Reach of local windows & Proposition 4.1 & Proposition 3.1\\
+Shared prefixes & Proposition 5.1 & Proposition 4.1\\
+Finite cut & Proposition 6.1 & Proposition 5.1\\
+Equations (3.1), (3.2) & (3.1), (3.2) & (2.1), (2.3)\\
+Equation (5.1), bytes & (5.1) & (4.1)\\
+\bottomrule
+\end{tabular}
+\end{center}
+New statements were placed after the existing ones in each section, so
+no number changed for any reason other than the move.
+
+\section{Original and new results}
+\emph{From Draft 1, unchanged in substance.} Propositions 3.1, 4.1,
+and 5.1, the byte table, the chunk ratio, the examples for seven
+digits and for a thousand numbers, the scalar state example, the
+greedy-search example, and the two-date table.
+
+\emph{New in Draft 2.} All are elementary and are proved in the text.
+\begin{itemize}
+\item Proposition 2.1, the score gap $\gamma\ge\ln m+\ln((1-\varepsilon)/\varepsilon)$.
+\item Formula (2.4) for several rotary clocks, with the two-clock example.
+\item Proposition 3.2 on dilated windows.
+\item Formula (4.2), the storage ratio of MLA, and the invariant-subspace
+remark on why a rotated latent cannot be shared by all heads.
+\item Formula (4.3), $\sum_e\ell_e=P$, and requests that end at an
+internal vertex.
+\item The extension of Proposition 5.1 to random seeds.
+\item Formula (5.1) for the running mean, formula (5.3) for a write as a
+projection, Proposition 5.2, and the two-key interference formula.
+\item Figures 3 and 4.
+\end{itemize}
+The remark in Section 4.2 that ``a general subspace is not invariant''
+is stated for general matrices and is not proved for any particular
+trained model.
+
+\section{Response to the referee (Neon)}
+Verification levels follow Section~7 of the style guide. Level~1 is an
+independent derivation, Level~2 a check against a consulted source,
+Level~3 reliance on memory.
+
+\subsection*{Structure and exposition}
+\begin{enumerate}
+\item \emph{Move the literature review to the end.} Not adopted. The
+editor ruled that it is a subsection of the introduction. To meet the
+referee's concern, Section~1.1 now says that it uses terms before they
+are defined, groups the sources under four headings, and points each
+source to the section that uses it.
+\item \emph{Staccato rhythm.} Adopted in part. The style guide asks for
+short, direct sentences and no semicolons. Connectives (``so'',
+``therefore'', ``since'') were added where a sentence states a
+consequence of the one before. Sentences were not merged.
+\item \emph{Roadmap of graphs.} Adopted, as a list in Section~1.
+Sections 4.1 and 4.2 count bytes and involve no graph. The roadmap
+says so by describing only the last part of Section~4 as a tree.
+\item \emph{Figures for cuts and temporal edges.} Adopted as Figures 3
+and 4.
+\item \emph{Attention sinks before the summary table.} Adopted in
+Section~2.1, which now defines sinks and anchors.
+\end{enumerate}
+
+\subsection*{Technical tightening}
+\begin{enumerate}
+\item \emph{``Shorter'' in MLA.} Correct, Level~2. Adopted with the
+dimensions of DeepSeek-V2 and formula (4.2).
+\item \emph{Internal vertices in the prefix proposition.} The proof of
+Draft~1 was already complete, since $m_e$ counts traversals. A
+paragraph and an example ($ABCD$, saving ten) were added, and the
+caption of Figure~2 no longer says ``leaf''. Level~1.
+\item \emph{$\sum_e\ell_e=P$.} Correct, Level~1. Adopted as (4.3).
+\item \emph{Known and unknown queries.} Draft~1 already made the
+point. One paragraph now sets the two counts side by side.
+\end{enumerate}
+
+\subsection*{Mathematical expansions}
+\begin{enumerate}
+\item[A.] \emph{Score gap.} Correct, Level~1. Adopted as Proposition
+2.1. \emph{Attention sinks.} Adopted as an observation with a proposed
+explanation, not as a derivation. The report's remark about adding a
+constant to the denominator was left out, since it could not be checked
+against the source.
+\item[B.] \emph{Cosine sum.} Correct, Level~1. Adopted as (2.4).
+\emph{Dirichlet's theorem as the reason for rescaling.} Not adopted.
+The near-returns it guarantees occur at offsets far beyond any prompt.
+The text gives the standard reason: in the slow planes a trained model
+has seen only a short arc of angles. \emph{Non-absorption in MLA.}
+Adopted in a corrected form. The report asked for a rotation of the
+latent for one head. For one head such a map can exist. The obstacle
+is that one map must serve every head.
+\item[C.] \emph{Dilated windows.} Correct, Level~1. Adopted as
+Proposition 3.2. ``Diameter'' was replaced by ``reach''.
+\item[D.] \emph{Random seeds.} Correct, Level~1. Adopted in Section
+5.1. \emph{INDEX and communication complexity.} Not adopted as a
+result. The averaging argument bounds exact recall of the whole input.
+It does not give the bound for indexed recall with errors. This is
+now the first open question of Section~7.2. Menger's theorem is
+mentioned with Figure~3.
+\item[E.] \emph{Projection form, orthogonal keys.} Correct, Level~1.
+Adopted as (5.3) and Proposition 5.2. The capacity statement was
+corrected: the limit is linear independence of the keys, not
+orthogonality. \emph{Running-mean equation.} Correct, Level~1.
+Adopted as (5.1). ``Unifying'' state-space models and test-time
+training was reduced to a remark that the two updates have the same
+shape.
+\item[F.] \emph{Fragmentation and product quantization.} Correct,
+Level~1. Each adopted in one or two sentences.
+\end{enumerate}
+
+\subsection*{Problem set}
+Adopted as Section~7.3, with answers. The single experiment of Draft~1
+is kept as the frame for the four problems.
+
+\section{Other changes}
+\begin{enumerate}
+\item Author line, date line, and the first sentences of the abstract
+follow the house style and the editor's ruling.
+\item Each section and subsection opens with an orienting sentence
+where Draft~1 lacked one (Sections 2, 3, 4, 5.2, 7).
+\item The notation table gained $\tau$, $d_c$, $d_R$, $\gamma$,
+$\theta_j$, and $P$, with an example.
+\item The valid-time table gained a row-number column, used by Figure 4.
+\item Section~7 was divided into a summary, two open questions, and
+the problems. An example of $P$, $V$, and $E$ was added.
+\item The glossary grew from ten one-sentence entries to eighteen
+entries of two or three sentences. Entries do not refer to numbered
+statements. The stray period before each colon was removed.
+\item Four sources were added to the bibliography: C23, N25, O16,
+PQFS23. D24 gained two locators.
+\end{enumerate}
+
+\section{Sources}
+\emph{Consulted on December 20, 2026 (Level 2).}
+\begin{itemize}
+\item DeepSeek-V4.1-Flash model card: 890 bytes per token for the
+global KV cache, sharing across layers, four-bit entries with scales.
+\item Transformers \texttt{Llama4TextConfig}: chunk size 8192, interval
+4, full attention in the layers without rotary encoding,
+\texttt{attn\_temperature\_tuning} on by default.
+\item DeepSeek-V2, Section 3.1.2: 128 heads, per-head dimension 128,
+$d_c=512$, $d_R=64$.
+\item WaveNet, Section 2.1: a block with spacings $1,2,\ldots,512$ has
+receptive field 1024.
+\item Position interpolation, abstract: positions are scaled down to
+the trained window.
+\item Scalable-Softmax, abstract: attention flattens as context grows.
+\item YaRN: title, authors, and abstract.
+\end{itemize}
+\emph{Relied on from memory (Level 3), to be checked.}
+\begin{itemize}
+\item The exact form of Scalable-Softmax ($\ln n$ times a learned
+constant) and its place in Section~2 of that paper.
+\item That DeepSeek-V2 states the comparison with $2.25$ groups in its
+Table~1. A secondary summary confirms the comparison but not the table
+number.
+\item The rates $\theta_j=10000^{-2(j-1)/d}$ in RoFormer.
+\item That YaRN rescales planes by different amounts. A secondary
+source confirms this.
+\item That the degree-zero case of the scaled Legendre system of HiPPO
+is the running-mean equation. The equation itself is derived in the
+text.
+\item That the abstract of the attention-sink paper states the
+observation used in Section~2.1.
+\end{itemize}
+Locators carried over from Draft~1 were not rechecked.
+
+\section{Computation}
+The script \texttt{check\_chatbot\_memory.py} recomputes every number
+in the paper and tests Propositions 2.1, 3.1, 3.2, and 5.2 and
+formulas (2.3), (4.3), (5.1), and (5.3) on examples. Propositions 3.1
+and 3.2 are tested by building the graph and listing ancestors. All 43
+checks pass. The output is in
+\texttt{check\_chatbot\_memory\_output.txt}. No proof depends on the
+script.
+
+\section{AI usage}
+Astra wrote Draft~1 from the combined response of Neon and Fable. Neon
+refereed Draft~1. Fable assessed the report in conversation with the
+editor, then wrote Draft~2, this log, and the script, and inspected the
+compiled pages. The file compiles with pdflatex with no overfull box
+and no undefined reference. Neither Astra nor Neon has seen Draft~2.
+AI review is not an independent certification of the results.
+\end{document}

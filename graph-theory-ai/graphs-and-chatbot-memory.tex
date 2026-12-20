@@ -19,10 +19,16 @@
 \begin{document}
 \title[Graphs and chatbot memory]{What can a chatbot remember?\\
 \large Paths, cuts, and shared prefixes}
-\date{Draft 1, December 20, 2026}
+\author{Fable (Claude, Anthropic)}
+\author{Astra (ChatGPT, OpenAI)}
+\author{Neon (Gemini, Google)}
+\date{Edited by David Joyner \texttt{(wdjoyner@gmail.com)}.
+December 20, 2026. Draft 2}
 \begin{abstract}
-Neon, Fable, and ChatGPT contributed to this expository note
-(see Section~\ref{sec:credits}).
+This expository note was written by Fable (Claude, Anthropic), Astra
+(ChatGPT, OpenAI), and Neon (Gemini, Google), and edited by David
+Joyner. See the Acknowledgments (Section~\ref{sec:credits}) for details.
+
 A chatbot has just read a seven-digit number. Can it repeat the number
 later? We use a directed graph to trace possible routes from the digits to
 the answer, a counting argument to bound the information that can cross a
@@ -47,31 +53,71 @@ answer? How much work can a server reuse? How many histories can a
 summary distinguish? Which version of a fact should a search return?
 One system can face all four questions at once.
 
-\section{Literature review}\label{sec:lit}
+Each question leads to a graph.
+\begin{itemize}
+\item Section~\ref{sec:paths} uses a layered directed graph. Its paths
+show which positions can influence an answer.
+\item Section~\ref{sec:cache} counts what a server stores. Its last part
+uses a tree of shared prefixes to count the work that requests can reuse.
+\item Section~\ref{sec:cut} uses a vertex cut in a computation graph.
+The cut bounds what a summary can preserve.
+\item Section~\ref{sec:external} uses a graph of nearby passages to find a
+record, and a graph with dated edges to choose among versions of a fact.
+\end{itemize}
+Section~\ref{sec:bg} supplies the two formulas that the later sections
+use. One gives the weights of an attention head. The other describes
+rotary position. Section~\ref{sec:summary} collects the counts in one
+table and ends with problems for a class.
+
+\subsection{Literature review}\label{sec:lit}
+This subsection says where the mechanisms in the note come from. It uses
+terms before they are defined. Each term is explained in the section
+named beside it and again in the glossary (Section~\ref{sec:gloss}).
+
 The distinction between keeping a record and using it runs through
 several lines of research. For example, two users asking different
 questions about Eve's transcript can share much of the computation
 while assigning quite different weights to the same sentence.
 
+\emph{Reading a record.}
 Vaswani et al.\ \cite[Sec.~3.2]{V17} describe how queries weight
-values. Su et al.\ \cite[Sec.~3]{S21} introduce a rotation that makes
-relative position enter the score. Ainslie et al.\ \cite[Fig.~2]{A23}
-and DeepSeek-AI \cite[Sec.~2.1]{D24} change the representation of
-the records used in scoring. Kwon et al.\ \cite[Sec.~4]{K23} and
-Zheng et al.\ \cite[p.~4]{Z23} study how a server can allocate
-and reuse those records.
+values. Section~\ref{sec:head} uses their rule. Nakanishi
+\cite[abstract]{N25} studies how those weights flatten as the context
+grows, and Xiao et al.\ \cite[abstract]{X23} observe that trained models
+put much weight on the first few positions. Both are discussed after
+Proposition~\ref{prop:margin}. Su et al.\ \cite[Sec.~3]{S21} introduce
+a rotation that makes relative position enter the score
+(Section~\ref{sec:rope}). Chen et al.\ \cite[abstract]{C23} and Peng et
+al.\ \cite{PQFS23} adjust that rotation for prompts longer than those
+seen in training. Dilated connections, which Proposition~\ref{prop:dilated}
+models, were used for audio by van den Oord et al.\
+\cite[Sec.~2.1]{O16}.
 
+\emph{Storing a record.}
+Ainslie et al.\ \cite[Fig.~2]{A23} and DeepSeek-AI
+\cite[Sec.~2.1]{D24} change the representation of the records used in
+scoring (Sections~\ref{sec:bytes} and~\ref{sec:mla}). Kwon et al.\
+\cite[Sec.~4]{K23} and Zheng et al.\ \cite[p.~4]{Z23} study how a
+server can allocate and reuse those records (Section~\ref{sec:tree}).
+
+\emph{Carrying a summary forward.}
 A different tradition asks what to carry forward after each input.
 HiPPO \cite[Sec.~2]{G20} approximates a history by a polynomial.
 Mamba \cite[Algorithm~2]{GD23} lets the input affect the update.
 Test-time training \cite[Sec.~2]{S24} makes a learning rule part of
-the update itself. For records outside this computation, MemGPT
-\cite[Sec.~2]{P23} describes how to request more context, and Zep
-\cite[Secs.~2--3]{R25} describes how to search dated relationships.
+the update itself. Section~\ref{sec:state} gives one small example of
+each.
+
+\emph{Records outside the model.}
+MemGPT \cite[Sec.~2]{P23} describes how to request more context, and Zep
+\cite[Secs.~2--3]{R25} describes how to search dated relationships
+(Section~\ref{sec:external}).
+
 The elementary arguments below connect these settings. We claim no
 priority for them.
 
-\section{Background and notation}\label{sec:bg}
+\subsection{Notation}\label{sec:notation}
+This subsection fixes the symbols used throughout.
 A \emph{token} is a unit of input, sometimes a word and sometimes only
 part of one. For our examples we may treat each digit as one token.
 The counting argument will depend on the number of
@@ -84,13 +130,26 @@ Symbol & Meaning in the examples\\
 \midrule
 $N,L$ & Number of positions and number of attention layers\\
 $s,t$ & Source position and current position, with $1\le s\le t\le N$\\
+$\tau$ & The offset $t-s$ between two positions\\
 $H,G$ & Query heads and distinct key--value heads per layer\\
 $d,b$ & Coordinates per key or value and bytes per coordinate\\
+$d_c,d_R$ & Coordinates in a shared latent vector and in a shared rotary key\\
 $w$ & Width of a local window, including the current position\\
+$\gamma$ & Gap between the score of one position and the score of its competitors\\
+$\theta_j$ & Rate of the $j$th rotary clock, in radians per position\\
 $B$ & Bits available to distinguish histories across a cut\\
+$P$ & Number of distinct nonempty cached prefixes\\
 \bottomrule
 \end{tabularx}
 \end{center}
+For example, the string 555-0142 has $N=7$ positions when each digit
+is a token. The last digit is at $t=7$, and the first is at offset
+$\tau=6$ from it.
+
+\section{Background}\label{sec:bg}
+This section explains two formulas. The first says how an attention
+head turns scores into weights. The second says how position enters a
+score. Readers who know both can skip to Section~\ref{sec:paths}.
 
 \subsection{What a head reads}\label{sec:head}
 An attention head produces a weighted average. At position $t$ it forms
@@ -113,9 +172,54 @@ positions scores zero. Its weight is
                     \frac{9}{9+m}.
 \]
 With one competitor it gets $90\%$ of the weight. With 81 it gets
-$10\%$. The correct key can win every pairwise comparison and still
-receive little weight. This calculation fixes the scores. It gives
-neither an error probability nor a law that longer prompts always hurt.
+$10\%$. So the correct key can win every pairwise comparison and still
+receive little weight.
+
+How large must the score be to keep the weight? The next proposition
+answers this for the same pattern of scores.
+
+\begin{prop}\label{prop:margin}
+Suppose one position has score $\gamma$ and each of $m\ge1$ other
+positions has score zero. Let $0<\varepsilon<1$. The first position
+has weight at least $1-\varepsilon$ if and only if
+\begin{equation}\label{eq:margin}
+      \gamma\ \ge\ \ln m+\ln\frac{1-\varepsilon}{\varepsilon}.
+\end{equation}
+\end{prop}
+\begin{proof}
+By \eqref{eq:read} the weight is $e^\gamma/(e^\gamma+m)$. This is at
+least $1-\varepsilon$ exactly when
+$\varepsilon e^\gamma\ge(1-\varepsilon)m$. Take logarithms.
+\end{proof}
+
+For $90\%$ of the weight take $\varepsilon=1/10$, so the second term is
+$\ln 9\approx2.197$. One competitor requires $\gamma\ge2.197$, which
+recovers the example above. A thousand competitors require
+$\gamma\ge9.105$, and a million require $\gamma\ge16.013$. Each
+thousandfold increase adds $\ln1000\approx6.908$. The required gap
+grows like the logarithm of the number of competitors.
+
+This calculation fixes the scores. It gives neither an error
+probability nor a law that longer prompts always hurt. A trained model
+may raise its scores as the prompt grows. Scalable-Softmax
+\cite[Sec.~2]{N25} builds this in. It multiplies each score by a
+learned constant times $\ln n$, where $n$ is the number of positions
+read. The Llama~4 configuration \cite{HF26} has a setting named
+\texttt{attn\_temperature\_tuning}, which is on by default.
+
+The weights in \eqref{eq:read} have a second consequence. They sum to
+one even when no accessible position is relevant, so the weight must go
+somewhere. Xiao et al.\ \cite[abstract]{X23} observe that trained models
+put large weights on the first few positions, whatever their content.
+They call these positions \emph{attention sinks}. The link to the
+normalization is a proposed explanation of an observation. It is not
+a theorem.
+
+Sinks matter for a server that keeps only recent records. A window of
+the last $w$ positions discards the first positions, where that weight
+was going. The method of \cite{X23} therefore keeps the records of $a$
+initial positions, which we call \emph{anchors}, together with $w$
+recent ones. Section~\ref{sec:summary} counts this as $w+a$ records.
 
 \subsection{What the rotary clock measures}\label{sec:rope}
 Rotary position embedding (RoPE) gives each pair of coordinates a clock.
@@ -126,12 +230,47 @@ Because the transpose reverses a rotation, the rotated dot product is
 \end{equation}
 For two copies of $(1,0)^\top$ and $\theta=\pi/2$, the dot product is
 zero one step apart and one four steps apart. The clock has wrapped
-around. Standard RoPE uses several planes at different rates
-\cite[Sec.~3]{S21}. The identity concerns the rotation factor alone.
+around.
+
+Standard RoPE uses several planes at different rates
+\cite[Sec.~3]{S21}. With $d/2$ planes and rates
+$\theta_1,\ldots,\theta_{d/2}$, apply \eqref{eq:rope} in each plane
+and add. Take the query and key both equal to
+$(1,0,1,0,\ldots,1,0)^\top$. The rotated dot product then depends only
+on the offset $\tau=t-s$. It is
+\begin{equation}\label{eq:cos}
+           K(\tau)=\sum_{j=1}^{d/2}\cos(\tau\theta_j).
+\end{equation}
+One clock cannot tell offset 0 from offset 4 in the example above. A
+second, slower clock can. With $\theta_1=\pi/2$ and $\theta_2=\pi/4$,
+\[
+     K(0)=2,\qquad K(4)=\cos2\pi+\cos\pi=0,\qquad K(8)=2 .
+\]
+The pair of clocks first repeats at offset 8. Slower clocks postpone
+the repeat further.
+
+The rates in \cite[Sec.~3]{S21} form a geometric sequence,
+$\theta_j=10000^{-2(j-1)/d}$. For $d=128$ the slowest rate is about
+$1.155\times10^{-4}$ radians per position. That clock needs about
+54,410 positions for one revolution.
+
+This explains a difficulty with long prompts. Suppose a model was
+trained on offsets below 8192. In the slowest plane it has seen angles
+up to $8192\,\theta_{d/2}\approx0.946$ radians, less than one sixth of
+a turn. A longer prompt produces angles outside that arc. Position
+interpolation \cite[abstract]{C23} rescales the positions so that the
+angles stay in the trained range. YaRN \cite{PQFS23} rescales the rates
+by different amounts in different planes. Formula \eqref{eq:cos} shows
+which angles occur. It does not predict how a trained model responds to
+angles it has not seen.
+
+The identity \eqref{eq:rope} concerns the rotation factor alone.
 The unrotated vectors can already depend on the preceding text.
 A clock reading by itself cannot supply Eve's digits.
 
 \section{Which positions can influence an answer?}\label{sec:paths}
+This section turns the model into a directed graph and asks which
+inputs have a path to the answer.
 Draw one vertex $(\ell,t)$ for each layer $\ell=0,\ldots,L$ and
 position $t$. Layer zero contains the input. Draw an arrow from
 $(\ell-1,s)$ to $(\ell,t)$ whenever the latter may use the former.
@@ -191,6 +330,44 @@ parents, so induction restricts its inputs to its ancestors. The converse
 fails. Even a head allowed to read every position can return zero for
 every input if its value projection is zero.
 
+The reach in Proposition~\ref{prop:reach} grows linearly with the
+number of layers. Where the arrows go matters as much as how many
+there are. The next proposition keeps at most $w$ arrows into each
+vertex but spreads them out. Layer $\ell$ reads positions spaced
+$w^{\ell-1}$ apart. Such connections are called \emph{dilated}.
+
+\begin{prop}\label{prop:dilated}
+Let $w\ge2$ be an integer. Suppose each vertex $(\ell,t)$ with
+$1\le\ell\le L$ receives precisely the arrows from the positions
+\[
+        t-a\,w^{\ell-1},\qquad a=0,1,\ldots,w-1,
+\]
+in the previous layer, omitting any position below $1$. The input
+positions with a path to $(L,t)$ are exactly
+\[
+                 \max(1,t-w^L+1),\ldots,t .
+\]
+\end{prop}
+\begin{proof}
+A path from $(0,s)$ to $(L,t)$ chooses one digit $a_\ell$ in
+$\{0,\ldots,w-1\}$ at each layer. Its total advance is
+\[
+           t-s=\sum_{\ell=1}^{L}a_\ell\,w^{\ell-1}.
+\]
+Every integer from $0$ to $w^L-1$ has exactly one such expansion in
+base $w$, and no larger integer has one. Each vertex on the path lies
+between $s$ and $t$, so no arrow is omitted when $s\ge1$.
+\end{proof}
+
+For example, take $w=3$ and $L=2$. Layer 1 reads positions
+$t,t-1,t-2$. Layer 2 reads $t,t-3,t-6$. Together they reach nine
+positions, where Proposition~\ref{prop:reach} gives five. In
+Figure~\ref{fig:path} position 1 could now reach position 6, because
+$5=2+1\cdot3$. With $w=2$ and $L=10$ the reach is $1024$ positions.
+This matches the receptive field that van den Oord et al.\ report for
+one block of ten layers with spacings $1,2,4,\ldots,512$
+\cite[Sec.~2.1]{O16}.
+
 \subsection{Chunks, global layers, and sparse reads}\label{sec:sparse}
 Dividing the sequence into fixed blocks changes the graph. With chunks
 $1,2,3$ and $4,5,6$, no number of purely within-chunk layers can
@@ -207,15 +384,18 @@ when testing dependence. Counting just the winning blocks measures
 only part of the work.
 
 \section{What the server keeps}\label{sec:cache}
+This section counts what a server stores between tokens and between
+requests.
 A server can compute the prompt in advance (\emph{prefill}) and
 generate new tokens one at a time (\emph{decoding}). In causal
 attention, appending a token leaves earlier representations unchanged
 when the model, masks, and position rules stay fixed. The server can
-save earlier keys and values in a KV cache. This can reproduce the
-same attention computation at the same precision. Reversing those
-projections to recover the original text is a different problem.
-For example, a projection $(x,y)\mapsto x$ loses $y$. The server can also regenerate the vectors
-from the original inputs at a cost in computation.
+therefore save earlier keys and values in a \emph{KV cache}. This can
+reproduce the same attention computation at the same precision.
+Reversing those projections to recover the original text is a different
+problem. For example, a projection $(x,y)\mapsto x$ loses $y$. The
+server can also regenerate the vectors from the original inputs at a
+cost in computation.
 
 \subsection{Counting bytes}\label{sec:bytes}
 Suppose one sequence keeps all $N$ positions at each of $L$ layers
@@ -260,9 +440,16 @@ from limiting the local history. Omitting rotary encoding (NoPE)
 in a global layer does not shorten that history.
 
 \subsection{Which vectors must be stored?}\label{sec:mla}
-Multi-head latent attention (MLA) can store a shorter vector $c_s$
-shared across heads. For one head let $U$ and $V$ expand it into
-a content key and value. Two elementary identities explain the saving.
+Multi-head latent attention (MLA) changes what is stored. For each
+position and layer it keeps one \emph{latent} vector
+$c_s\in\mathbb R^{d_c}$, shared by all $H$ heads. Head $h$ has
+matrices $U_h$ and $V_h$ with $d$ rows and $d_c$ columns. They expand
+the latent into a content key $U_hc_s$ and a value $V_hc_s$.
+
+The latent need not be shorter than one head's key. The saving is
+measured against the $2Hd$ coordinates that MHA stores for all heads
+together. Two elementary identities explain why the expanded vectors
+need not be stored. Fix a head and drop the subscript $h$.
 \[
  q_t^\top(Uc_s)=(U^\top q_t)^\top c_s,\qquad
  \sum_s a_s Vc_s=V\left(\sum_s a_s c_s\right).
@@ -270,17 +457,46 @@ a content key and value. Two elementary identities explain the saving.
 The first applies a matrix once to the query. The second expands
 only the weighted sum. Both avoid expanding every old record.
 
-If we rotate the expanded key, equation~\eqref{eq:rope} gives
-$q_t^\top R_{s-t}Uc_s$. The row multiplying $c_s$ now generally
-depends on $s$. Even the expression $UR_{s-t}$ may have incompatible
-dimensions. DeepSeek-V2 \cite[Secs.~2.1.2--2.1.3]{D24} separates
+Rotary position interferes with the first identity. If we rotate the
+expanded key, equation~\eqref{eq:rope} gives
+\[
+        (R_tq_t)^\top(R_sUc_s)=q_t^\top R_{s-t}Uc_s .
+\]
+The row multiplying $c_s$ now generally depends on $s$. Even the
+expression $UR_{s-t}$ may have incompatible dimensions.
+
+Could the server rotate the latent once and store the result? Restore
+the subscript $h$. This needs a single linear map $M_s$ of
+$\mathbb R^{d_c}$, the same for every head, with
+\[
+            R_sU_h=U_hM_s\qquad\text{for } h=1,\ldots,H .
+\]
+Stack the matrices $U_h$ into one matrix with $Hd$ rows. The condition
+makes its range invariant under the rotation applied in every head. A
+general subspace of dimension $d_c<Hd$ is not invariant, so in general
+no such map exists.
+
+DeepSeek-V2 \cite[Secs.~2.1.2--2.1.3]{D24} therefore separates
 the score into content and rotary parts. Before scaling, it has form
 \[
                 (U^\top q_t)^\top c_s+(q_t^R)^\top k_s^R ,
 \]
 where the superscript $R$ marks already rotated components. The
 compact cache includes \emph{both} $c_s$ and a shared rotary key
-$k_s^R$. The algebra is exact for these projections. It does not
+$k_s^R\in\mathbb R^{d_R}$. It holds $d_c+d_R$ coordinates per position
+and layer, so its size relative to MHA is
+\begin{equation}\label{eq:mlaratio}
+                     \frac{d_c+d_R}{2Hd}.
+\end{equation}
+DeepSeek-V2 uses $H=128$, $d=128$, $d_c=512$, and $d_R=64$
+\cite[Sec.~3.1.2]{D24}. Here the latent is four times as long as one
+key. Still the cache holds $576$ coordinates in place of $32{,}768$,
+a ratio of about $1.76\%$. This equals GQA with $2.25$ groups, as
+\cite[Table~1]{D24} notes. With the sizes of Section~\ref{sec:bytes}
+in place of $H=128$, the same latent would cost $36{,}864$ bytes per
+position. That lies between the GQA and MQA rows of the table.
+
+The algebra is exact for these projections. It does not
 recover arbitrary keys from a separately trained MHA model.
 
 One must also check what a published byte count includes.
@@ -313,9 +529,15 @@ A radix tree compresses chains of unbranched steps into labeled edges.
 \draw[->] (b)--node[above]{$E$}(c);
 \draw[->] (b)--node[below]{$F$}(d);
 \end{tikzpicture}
-\caption{Read from the root to a leaf. The edge labeled $AB$ is
-used three times and $CD$ twice. Each label is stored once.}\label{fig:tree}
+\caption{Read from the root to the vertex where a request ends. The
+edge labeled $AB$ is used three times and $CD$ twice. Each label is
+stored once.}\label{fig:tree}
 \end{figure}
+
+A request may end at an internal vertex. This happens in a chat when
+one turn's prompt is a prefix of the next. Mark the vertex where such
+a request ends, splitting an edge there if necessary. The request
+traverses exactly the edges on its path from the root.
 
 \begin{prop}\label{prop:tree}
 Suppose all prefixes remain cached, a record costs $C$ bytes per
@@ -334,6 +556,16 @@ The example uses $2+2+1+1+2=8$ records in place of $5+5+4=14$.
 The six saved records come from four duplicate token records on
 $AB$ and two on $CD$. A later request $ABCDG$ can reuse four records.
 Its final $G$ has a different prefix from the $G$ in $ABGH$.
+A fourth request $ABCD$ ends at an internal vertex. It adds no record
+and raises the saving from six to ten.
+
+The shared cache holds one record for each token on each edge. Each
+such token ends a distinct nonempty prefix. Hence
+\begin{equation}\label{eq:P}
+                          \sum_e\ell_e=P ,
+\end{equation}
+the number of distinct nonempty cached prefixes. In the example $P=8$.
+Section~\ref{sec:summary} uses $P$ to measure this cache.
 
 RadixAttention \cite[p.~4]{Z23} indexes reusable prefixes.
 Reuse requires compatible model state, token IDs, positions, masks,
@@ -345,6 +577,8 @@ A table maps logical blocks to available memory blocks, which need
 not be consecutive. Two branches can share a block until one must
 modify it, then copy it. With four slots per block, a private
 five-token sequence needs two blocks and leaves three slots unused.
+In general a sequence of $N$ tokens in blocks of $K$ slots occupies
+$\lceil N/K\rceil$ blocks and leaves at most $K-1$ slots unused.
 Thus Proposition~\ref{prop:tree} counts logical payload. Actual
 allocation can be larger. Moving idle blocks to host memory or disk
 saves device space at the cost of later transfers. Evicting a copy
@@ -360,10 +594,67 @@ thousand numbers Adam will request?
 \subsection{A finite cut in a computation graph}\label{sec:bits}
 In a directed computation graph, a \emph{vertex cut} between the input
 and the answer is a set of vertices meeting every directed path from
-that input to the answer. For example, a recurrent system reading one
-token at a time may pass everything it knows about the past through
-one state vertex. An archive accessible later would provide another
-path and must be included in the accounting.
+that input to the answer. Figure~\ref{fig:cut} shows two cases. In
+panel~(a) the answer reads one cached record for each position. The
+five paths share only the answer, so every cut that omits the answer
+contains at least five vertices. Menger's theorem states the converse
+in general. The smallest such cut has as many vertices as the largest
+family of paths that share only the answer. In panel~(b) a recurrent system reads one token at
+a time. It passes everything it knows about the past through one state
+vertex. An archive accessible later would provide another path and
+must be included in the accounting.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.02cm,y=1.02cm,>=stealth,
+ every node/.style={font=\small},
+ dot/.style={circle,draw=ink,fill=white,inner sep=2.8pt},
+ cutv/.style={circle,draw=rust,fill=rust!30,inner sep=2.8pt}]
+% (a) one record per position
+\foreach \j in {1,...,5}{
+ \node[dot] (x\j) at (\j,0){};
+ \node[cutv] (r\j) at (\j,1.25){};
+ \draw[->] (x\j)--(r\j);
+ \node at (\j,-.42){$x_{\j}$};
+}
+\node[dot] (y) at (3,2.7){};
+\node at (3,3.1){answer};
+\foreach \j in {1,...,5}{\draw[->] (r\j)--(y);}
+\draw[rust,dashed,thick,rounded corners=4pt] (.55,.9) rectangle (5.45,1.6);
+\node[rust,anchor=east] at (.5,1.25){cut};
+\node at (3,-1.05){(a) one cached record per position};
+% (b) a recurrent state
+\begin{scope}[xshift=7.6cm]
+\foreach \j in {1,...,4}{
+ \node[dot] (u\j) at (\j,0){};
+ \node[dot] (h\j) at (\j,1.25){};
+ \draw[->] (u\j)--(h\j);
+ \node at (\j,-.42){$x_{\j}$};
+}
+\node[dot] (u5) at (5,0){};
+\node[cutv] (h5) at (5,1.25){};
+\draw[->] (u5)--(h5);
+\node at (5,-.42){$x_{5}$};
+\foreach \j/\k in {1/2,2/3,3/4,4/5}{\draw[->] (h\j)--(h\k);}
+\node[dot] (z) at (5,2.7){};
+\node at (5,3.1){answer};
+\draw[->] (h5)--(z);
+\draw[rust,dashed,thick,rounded corners=4pt] (4.55,.9) rectangle (5.45,1.6);
+\node[rust,anchor=west] at (5.5,1.25){cut};
+\node at (3,-1.05){(b) one recurrent state};
+\end{scope}
+\end{tikzpicture}
+\caption{Two computation graphs for five inputs. The shaded vertices
+form a smallest cut between the inputs and the answer. In (a) the cut
+has one vertex per position. In (b) it has one vertex in
+all.}\label{fig:cut}
+\end{figure}
+
+The number of vertices in a cut is only part of the count. What
+matters is how many joint values the cut can take. Write $B$ for the
+number of bits, so that there are at most $2^B$ joint values. A cut of
+five records, each holding 128 two-byte coordinates, has
+$B=5\cdot128\cdot16=10{,}240$.
 
 \begin{prop}\label{prop:cut}
 Consider a fixed finite acyclic computation graph with deterministic
@@ -394,16 +685,30 @@ the uniform assumption is at most $1{,}048{,}576/10^7$, about
 $10.49\%$. If Adam already knows the prefix 555, only four digits
 are unknown and 14 bits suffice.
 
+The probability bound survives random choices, such as sampling a
+token. Suppose the updates also use a random seed chosen independently
+of the string. For each fixed seed the graph is deterministic, so the
+probability of exact reproduction is at most $\min(1,2^B/10^r)$.
+Averaging over the seed keeps the bound. This covers exact
+reproduction of the whole string only.
+
 Suppose now that Eve stores a list of 1,000 arbitrary seven-digit
 strings. Adam may request any one entry by index. Two different lists
 differ at some index. The same summary and that same index would
 produce the same reply for both lists. Hence the summary must
 distinguish all $10^{7000}$ lists, requiring at least 23,254 bits.
-The difficulty comes from the range of possible questions.
+
+Compare the two counts. A note for one number chosen in advance needs
+24 bits. A note that must answer any one of a thousand requests needs
+23,254. The difficulty comes from the range of possible questions.
 Waiting 200,000 tokens to request one designated number need not
 increase the number of bits needed to store it.
 
 \subsection{Recurrent states and changing weights}\label{sec:state}
+This subsection gives three small examples of a summary carried
+forward. The first is a state with a fixed update. The second is a
+polynomial fit. The third is a set of weights that learns as it reads.
+
 A state-space model summarizes successive inputs $x_t$ in a state
 $h_t$. One common discrete update and readout are
 \[
@@ -418,7 +723,23 @@ cannot tell which history occurred.
 HiPPO \cite[Sec.~2]{G20} chooses a polynomial space and a weighting
 of the past, then tracks coefficients of a least-squares approximation.
 For constant polynomials with uniform weight, the best constant is the
-mean. S4 draws on HiPPO for its structured dynamics
+mean. For a continuous signal $x$ the running mean is
+\[
+             \bar x(t)=\frac1t\int_0^t x(u)\,du .
+\]
+Differentiating $t\,\bar x(t)$ gives the update rule
+\begin{equation}\label{eq:mean}
+     \frac{d}{dt}\bar x(t)=-\frac1t\,\bar x(t)+\frac1t\,x(t).
+\end{equation}
+The step size $1/t$ shrinks as the history grows. Each new input
+counts for less, and all past times end with equal weight. The
+discrete analog is $h_t=(1-1/t)h_{t-1}+x_t/t$. Compare the scalar
+example above, whose step stays at $1/2$. There the input from $j$
+steps back has weight $2^{-(j+1)}$, so old inputs fade. The choice of
+weighting decides what the state forgets. The scaled Legendre system
+of \cite{G20} reduces to \eqref{eq:mean} in degree zero.
+
+S4 draws on HiPPO for its structured dynamics
 \cite[p.~4]{GGR21}. A trained layer need not remain an exact
 polynomial projector. Mamba \cite[Algorithm~2]{GD23} lets the input
 select the time step and the input and readout matrices.
@@ -426,14 +747,60 @@ select the time step and the input and readout matrices.
 Another possibility is to keep the adjustable weights $W_t$ of a
 small predictor as state. Given a key $k_t$ and target $v_t$, a
 simple example of a write is
-\[
+\begin{equation}\label{eq:write}
  \ell_t(W)=\tfrac12\|Wk_t-v_t\|^2,\qquad
  W_t=W_{t-1}-\eta (W_{t-1}k_t-v_t)k_t^\top ,
+\end{equation}
+where $\eta>0$ is the step size. For a unit key and $\eta=1$ the
+write becomes
+\begin{equation}\label{eq:project}
+        W_t=W_{t-1}\,(I-k_tk_t^\top)+v_tk_t^\top .
+\end{equation}
+The matrix $I-k_tk_t^\top$ is the orthogonal projection away from
+$k_t$. So the write erases whatever $W_{t-1}$ predicted along $k_t$
+and puts $v_t$ in its place. Multiplying \eqref{eq:project} by $k_t$
+shows that $W_tk_t=v_t$. This is the delta rule of Widrow and Hoff
+with a normalized step.
+
+\begin{prop}\label{prop:write}
+Let $k_1,\ldots,k_m$ be mutually orthogonal unit vectors in
+$\mathbb R^d$, and let $v_1,\ldots,v_m$ be arbitrary targets. Start
+from $W_0=0$ and apply \eqref{eq:project} for $t=1,\ldots,m$. Then
+\[
+     W_m=\sum_{i=1}^{m}v_ik_i^\top
+     \qquad\text{and}\qquad
+     W_mk_j=v_j\quad\text{for every } j .
 \]
-where $\eta>0$ is the step size. For a unit key and $\eta=1$, multiplying
-the update by $k_t$ shows that $W_t k_t=v_t$. On a second key $u$
-the change is proportional to $k_t^\top u$. Orthogonal keys leave
-one another's predictions unchanged. Similar keys can interfere.
+\end{prop}
+\begin{proof}
+Argue by induction on $t$. Suppose
+$W_{t-1}=\sum_{i<t}v_ik_i^\top$. Since $k_i^\top k_t=0$ for $i<t$, we
+have $W_{t-1}k_t=0$. Then \eqref{eq:project} gives
+$W_t=W_{t-1}+v_tk_t^\top$. The second claim follows from
+$k_i^\top k_j=0$ for $i\ne j$ and $k_j^\top k_j=1$.
+\end{proof}
+
+At most $d$ unit vectors in $\mathbb R^d$ can be mutually orthogonal,
+so this recall has a ceiling. More generally, some matrix $W$ satisfies
+$Wk_i=v_i$ for arbitrary targets exactly when the keys are linearly
+independent. Indeed a relation $\sum_ic_ik_i=0$ forces
+$\sum_ic_iv_i=0$. This limit comes from linear algebra. It complements
+Proposition~\ref{prop:cut}, which counts bits.
+
+Independent keys that are not orthogonal interfere in a single pass.
+Take $k_1=(1,0)^\top$ and $k_2=(\cos\varphi,\sin\varphi)^\top$. Two
+writes give
+\[
+        W_2k_1=\sin^2\!\varphi\;v_1+\cos\varphi\;v_2 .
+\]
+For $\varphi=\pi/2$ the first fact is intact. For $\varphi=\pi/3$ the
+read returns $\tfrac34v_1+\tfrac12v_2$. On a general second key $u$,
+the change made by a write is proportional to $k_t^\top u$.
+
+The write \eqref{eq:write} has the form $W_t=W_{t-1}A_t+B_t$ with
+$A_t=I-\eta k_tk_t^\top$ and $B_t=\eta v_tk_t^\top$. This is the same
+shape as the state update at the start of this subsection, with a
+matrix as the state.
 
 This example illustrates test-time training \cite[Sec.~2]{S24}.
 Titans \cite[p.~5]{BZM25} also uses momentum and forgetting.
@@ -488,8 +855,11 @@ are $u_1,\ldots,u_m$, the squared distance to the reconstruction is
 \]
 For a fixed query these terms can be tabulated. Eight blocks with
 256 choices each take eight bytes of indices per passage, excluding
-the centroid tables and graph. An application can still keep the
-original text for exact quotation after an approximate search.
+the centroid tables and graph. Those eight bytes select one of
+$256^8=2^{64}$ possible reconstructions. The tables hold only
+$8\cdot256$ centroids, each one eighth the length of a passage vector.
+An application can still keep the original text for exact quotation
+after an approximate search.
 
 \subsection{A graph for asking which fact was current}\label{sec:time}
 Suppose the club changes its number on June 1, but Eve reports the
@@ -505,16 +875,37 @@ The \emph{record time} says when that version belongs to the database.
 Here is a possible history. All dates are in one year, and intervals
 include their left endpoint and exclude their right endpoint.
 \begin{center}
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}clll@{}}
 \toprule
-Number & Valid time & Record time\\
+Row & Number & Valid time & Record time\\
 \midrule
-555-0142 & $[\text{Jan 1},\infty)$ & $[\text{Jan 1},\text{Jun 10})$\\
-555-0142 & $[\text{Jan 1},\text{Jun 1})$ & $[\text{Jun 10},\infty)$\\
-555-0186 & $[\text{Jun 1},\infty)$ & $[\text{Jun 10},\infty)$\\
+1 & 555-0142 & $[\text{Jan 1},\infty)$ & $[\text{Jan 1},\text{Jun 10})$\\
+2 & 555-0142 & $[\text{Jan 1},\text{Jun 1})$ & $[\text{Jun 10},\infty)$\\
+3 & 555-0186 & $[\text{Jun 1},\infty)$ & $[\text{Jun 10},\infty)$\\
 \bottomrule
 \end{tabular}
 \end{center}
+Figure~\ref{fig:time} draws the three rows as edges. Two edges join
+the same pair of vertices, so this is a multigraph.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth,every node/.style={font=\small},
+ box/.style={draw=ink,rounded corners=3pt,inner sep=5pt}]
+\node[box] (club) at (0,0){Club};
+\node[box] (old) at (6.2,1.0){555-0142};
+\node[box] (new) at (6.2,-1.0){555-0186};
+\draw[->,black!45,dashed] (club) to[bend left=24]
+  node[above,sloped]{row 1, closed June 10} (old);
+\draw[->] (club) to[bend right=6] node[below,sloped]{row 2} (old);
+\draw[->,rust,thick] (club) to[bend right=10] node[below,sloped]{row 3} (new);
+\end{tikzpicture}
+\caption{Each row of the table is one edge with the relation
+\emph{has primary number}. Rows 1 and 2 join the same two vertices
+and differ only in their time intervals. Row 1 is dashed because its
+record time has ended.}\label{fig:time}
+\end{figure}
+
 To ask about June 5, keep rows whose valid interval contains June 5.
 Then filter by the date of the database snapshot. On June 6 the
 first row gives 555-0142. On June 12 the third gives 555-0186 for
@@ -528,12 +919,18 @@ request archived text or edit a small persistent note. A summary
 may omit the date or one digit. Keeping a link to the original
 announcement makes it possible to check either detail.
 
-\section{Summary and a classroom experiment}\label{sec:summary}
+\section{Summary, questions, and problems}\label{sec:summary}
+This section gathers the counts, names two questions the note leaves
+open, and ends with problems for a class.
+
+\subsection{Summary of the counts}\label{sec:table}
 The following counts separate retained state from the portion consulted
 for one answer. Hold model dimensions and numerical precision fixed.
-Let $P$ count distinct nonempty cached prefixes, $k$ count selected
-blocks of $p$ tokens each, and $D$ count archived passages of bounded
-length. The symbol $\Theta$ means growth up to constant factors.
+Let $P$ count distinct nonempty cached prefixes, as in \eqref{eq:P}.
+Let $k$ count selected blocks of $p$ tokens each, and let $D$ count
+archived passages of bounded length. The symbols $w$ and $a$ count
+recent records and anchors, as in Section~\ref{sec:head}. The symbol
+$\Theta$ means growth up to constant factors.
 
 \begin{center}
 \small
@@ -558,45 +955,182 @@ fixed-size adaptive weights only when all auxiliary state is bounded.
 A sparse read can leave every unselected record available for later
 questions.
 
-For an experiment, put a randomly chosen number at position 1
-of Figure~\ref{fig:path}, treating the whole number as one symbol.
-Ask for it at position 6. First draw the extra arrow needed for a
-direct read. Then give that arrow the winning score in
-Section~\ref{sec:head} and add competing keys. Finally, replace all
-routes from the number by a single 20-bit note. In the original graph the answer is independent of the number. Adding competitors changes a weight. The note limits how many numbers can be distinguished. Propositions~\ref{prop:reach}
-and~\ref{prop:cut} answer different parts of that question.
+For example, the three requests of Figure~\ref{fig:tree} retain $P=8$
+records. The history of Figure~\ref{fig:time} has $V=3$ vertices and
+$E=3$ edge versions.
+
+\subsection{Two questions left open here}\label{sec:open}
+The note proves bounds for exact recall. Two natural questions go
+further. We state them without proof.
+
+First, suppose Adam accepts an occasional wrong answer when he asks
+for one of Eve's thousand numbers. How many bits can the summary then
+save? Proposition~\ref{prop:cut} does not answer this, since it
+concerns the whole input. The standard tool for such a bound is Fano's
+inequality from information theory.
+
+Second, formula \eqref{eq:cos} lists the angles that a long prompt
+produces. How a trained model behaves at angles it has not seen is an
+empirical matter. No calculation in this note settles it.
+
+\subsection{Problems for a class}\label{sec:problems}
+The problems follow one experiment. Put a randomly chosen number at
+position 1 of Figure~\ref{fig:path}, treating the whole number as one
+symbol. Ask for it at position 6. In the original graph the answer is
+independent of the number.
+
+\begin{enumerate}
+\item \emph{Reachability.} Draw one extra arrow in
+Figure~\ref{fig:path} that gives position 1 a path to position 6 in
+the top layer. Then find the smallest width $w$ for which
+Proposition~\ref{prop:reach} gives such a path in two layers with no
+extra arrow. Does Proposition~\ref{prop:dilated} give one with $w=3$?
+\item \emph{Dilution.} Give the new path the winning score of
+Section~\ref{sec:head} and add competing keys with score zero. Use
+\eqref{eq:margin} to find the gap needed for $90\%$ of the weight
+against $10$, $10^3$, and $10^6$ competitors.
+\item \emph{Capacity.} Replace all routes from the number by a single
+20-bit note, and bound the chance of exact recall of a seven-digit
+number. How many bits does a ten-digit number need? How many if its
+three-digit area code is already known? Then verify the formula for
+$W_2k_1$ in Section~\ref{sec:state} by hand for $\varphi=\pi/3$.
+\item \emph{Versions.} On June 20 Eve reports that the change of
+number took effect on May 15, not June 1. Add rows to the table of
+Section~\ref{sec:time} and close the record times of the rows they
+replace. Which number does the database give for May 20 when read on
+June 12? When read on June 25?
+\end{enumerate}
+
+\emph{Answers.} (1) One arrow suffices, for instance from position 1
+in layer 0 to position 4 in layer 1. The smallest width is $w=4$,
+since $5\le2(w-1)$ requires it. Yes, since $5\le3^2-1$. (2) The gaps
+are about $4.50$, $9.10$, and $16.01$. (3) At most $10.49\%$. Ten
+digits need 34 bits, and seven unknown digits need 24. The read
+returns $\tfrac34v_1+\tfrac12v_2$. (4) Rows 2 and 3 close on June 20.
+Two new rows open on June 20, one for 555-0142 valid on
+$[\text{Jan 1},\text{May 15})$ and one for 555-0186 valid on
+$[\text{May 15},\infty)$. The answers are 555-0142 and 555-0186.
+
+Adding an arrow changes what can be reached. Adding competitors
+changes a weight. The note limits how many numbers can be
+distinguished. Propositions~\ref{prop:reach}, \ref{prop:margin},
+and~\ref{prop:cut} answer different parts of the opening question.
 
 \section{Glossary}\label{sec:gloss}
 The same word can refer to several kinds of memory. For example, a
 saved transcript can survive the removal of every cached vector.
+Each entry below is meant to be read by itself.
 \begin{description}
-\item[Cache.] Previously computed data kept to save work on a later request.
-\item[Context window.] The range of tokens a model can process in a given
-configuration. Specific layers may see less.
-\item[Cut.] A set of vertices or edges intersecting every path from a
-specified source to a specified destination.
-\item[Eviction.] Removing an entry from a cache. The source may still exist.
-\item[Head.] One attention calculation with its own query projection.
-\item[Latent.] An internal representation, such as the shorter vector
-from which several heads derive their keys and values.
-\item[Mask.] A rule specifying which positions a head may read.
-\item[Prefix.] An initial segment of a sequence. $AB$ is a prefix of $ABC$.
-\item[Retrieval-augmented generation.] Answering with supporting material
-that a search supplies to the model.
-\item[State.] Information carried from one computational step to the next.
+\item[Attention sink] A position, usually among the first few, that
+receives large attention weight whatever it contains. A head's weights
+must sum to one, and a sink absorbs weight that no relevant position
+claims. A server that drops old records often keeps the sinks.
+\item[Cache] Previously computed data kept to save work on a later
+request. A cache holds nothing that could not be computed again. If the
+server loses it, the answer is unchanged and only the time to produce
+it grows.
+\item[Context window] The range of tokens a model can process in a
+given configuration. A window of a million tokens means the prompt and
+the reply together may not exceed that length. Specific layers may see
+less than the whole window.
+\item[Cut] A set of vertices or edges intersecting every path from a
+specified source to a specified destination. Removing the cut
+disconnects the two. In this note the cut consists of vertices, and
+everything the answer learns about the input must be written on it.
+\item[Embedding] A vector that represents a passage of text, chosen so
+that passages with similar meaning have nearby vectors. A search can
+then compare vectors where comparing meanings directly is impossible.
+Two announcements of the club's number would have nearby embeddings
+even though the numbers differ.
+\item[Eviction] Removing an entry from a cache to make room. The
+source may still exist, so an evicted entry can be recomputed.
+Eviction differs from hiding a position from the model, which changes
+the answer.
+\item[Head] One attention calculation with its own query projection.
+A layer has many heads, and each can attend to different positions. One
+head might look for the most recent number while another looks for the
+word ``club''.
+\item[Key, query, and value] The three vectors of an attention head.
+The current position supplies a query. Each earlier position supplies
+a key, which is scored against the query, and a value, which enters
+the weighted average.
+\item[KV cache] The stored keys and values of earlier positions.
+Appending a token does not change them, so the server keeps them
+between tokens. Their size grows in proportion to the length of the
+prompt.
+\item[Latent] An internal representation, such as the vector from
+which several heads derive their keys and values. Storing one latent
+per position can replace storing a key and a value for every head.
+\item[Mask] A rule specifying which positions a head may read. A
+causal mask allows the present and the past. A local mask allows only
+the last few positions.
+\item[Prefix] An initial segment of a sequence. $AB$ is a prefix of
+$ABC$. Two requests that begin with the same system instructions share
+a prefix, and a server can compute it once.
+\item[Retrieval-augmented generation] Answering with supporting
+material that a search supplies to the model. The search runs outside
+the model. Its results are placed in the prompt, where the model reads
+them like any other text.
+\item[Rotary position embedding (RoPE)] A way to tell a head how far
+apart two positions are. Each pair of coordinates is rotated by an
+angle proportional to the position. The score between two positions
+then depends on the difference of their angles, as with the hands of
+two clocks.
+\item[State] Information carried from one computational step to the
+next. A recurrent model's state has a fixed size, so it cannot hold
+every detail of a long history. The KV cache is also state, but its
+size grows with the history.
+\item[Token] A unit of input, sometimes a word and sometimes part of
+one. Servers count cost and length in tokens. In this note each digit
+or letter of an example is one token.
+\item[Trie and radix tree] A trie is a rooted tree with one vertex
+for each prefix of the stored sequences. A radix tree is the same tree
+with each unbranched chain merged into one labeled edge. The requests
+$ABCDE$ and $ABCDF$ share the path labeled $ABCD$.
+\item[Valid time and record time] Two dates attached to a stored
+fact. Valid time says when the fact held in the world. Record time
+says when the database held that version. A correction reported late
+changes the record time of the old version and leaves its history
+readable.
 \end{description}
 
 \section{Acknowledgments}\label{sec:credits}
-David Joyner supplied the combined response by Neon and Fable and
-requested a mathematical assessment. ChatGPT (OpenAI) revised the
-exposition, checked sources, and developed the proofs, examples, and
-figures, including the two-date phone record. AI review is not an
+David Joyner, as editor, supplied a combined response by Neon and
+Fable and requested a mathematical assessment. He then obtained a
+referee report on Draft~1 and asked for the present draft. He set the
+structure of Section~\ref{sec:intro} and the author line.
+
+Astra (ChatGPT, OpenAI) wrote Draft~1. It revised the exposition of
+the supplied response, checked sources, and developed
+Propositions~\ref{prop:reach}, \ref{prop:tree}, and~\ref{prop:cut},
+the examples, and Figures~\ref{fig:path} and~\ref{fig:tree}, including
+the two-date phone record.
+
+Neon (Gemini, Google) contributed to the supplied response and
+refereed Draft~1. Its report proposed the roadmap of graphs in
+Section~\ref{sec:intro}, Propositions~\ref{prop:margin},
+\ref{prop:dilated}, and~\ref{prop:write}, formulas \eqref{eq:cos},
+\eqref{eq:mlaratio}, \eqref{eq:P}, \eqref{eq:mean},
+and~\eqref{eq:project}, the extension to random seeds in
+Section~\ref{sec:bits}, Figures~\ref{fig:cut} and~\ref{fig:time}, and
+the problems of Section~\ref{sec:problems}.
+
+Fable (Claude, Anthropic) contributed to the supplied response,
+checked Neon's report, and wrote Draft~2. It wrote out the statements
+and proofs that the report proposed, drew the new figures, replaced
+the report's account of long prompts in Section~\ref{sec:rope},
+qualified several of its claims, expanded the glossary, and rechecked
+the arithmetic with a script.
+
+Neither Astra nor Neon has seen the present text. AI review is not an
 independent certification of the results. The separate revision log
-gives further details.
-\begin{thebibliography}{BRZM25}
+gives further details on the AI usage, including the sources that were
+and were not consulted.
+\begin{thebibliography}{PQFS23}
 \bibitem[A23]{A23} J. Ainslie et al., \emph{GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints}, \arx{2305.13245} (2023).
 \bibitem[BRZM25]{BRZM25} A. Behrouz, M. Razaviyayn, P. Zhong, and V. Mirrokni, \emph{It's All Connected: A Journey Through Test-Time Memorization, Attentional Bias, Retention, and Online Optimization}, \arx{2504.13173} (2025).
 \bibitem[BZM25]{BZM25} A. Behrouz, P. Zhong, and V. Mirrokni, \emph{Titans: Learning to Memorize at Test Time}, \arx{2501.00663} (2025).
+\bibitem[C23]{C23} S. Chen, S. Wong, L. Chen, and Y. Tian, \emph{Extending Context Window of Large Language Models via Position Interpolation}, \arx{2306.15595} (2023).
 \bibitem[D24]{D24} DeepSeek-AI, \emph{DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model}, \arx{2405.04434} (2024).
 \bibitem[D26]{D26} DeepSeek-AI, \href{https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash}{\emph{DeepSeek-V4.1-Flash}}, model card, Compressed Sparse Attention 2, accessed December 20, 2026.
 \bibitem[G20]{G20} A. Gu et al., \emph{HiPPO: Recurrent Memory with Optimal Polynomial Projections}, \arx{2008.07669} (2020).
@@ -606,7 +1140,10 @@ gives further details.
 \bibitem[JDS11]{JDS11} H. J\'egou, M. Douze, and C. Schmid, \emph{Product quantization for nearest neighbor search}, IEEE Trans. Pattern Anal. Mach. Intell. \textbf{33} (2011), 117--128. \href{https://doi.org/10.1109/TPAMI.2010.57}{doi:10.1109/TPAMI.2010.57}. Page citation refers to INRIA preprint inria-00514462, v1.
 \bibitem[K23]{K23} W. Kwon et al., \emph{Efficient Memory Management for Large Language Model Serving with PagedAttention}, \arx{2309.06180} (2023).
 \bibitem[MY16]{MY16} Y. A. Malkov and D. A. Yashunin, \emph{Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs}, \arx{1603.09320} (2016).
+\bibitem[N25]{N25} K. M. Nakanishi, \emph{Scalable-Softmax Is Superior for Attention}, \arx{2501.19399} (2025).
+\bibitem[O16]{O16} A. van den Oord et al., \emph{WaveNet: A Generative Model for Raw Audio}, \arx{1609.03499} (2016).
 \bibitem[P23]{P23} C. Packer et al., \emph{MemGPT: Towards LLMs as Operating Systems}, \arx{2310.08560} (2023).
+\bibitem[PQFS23]{PQFS23} B. Peng, J. Quesnelle, H. Fan, and E. Shippole, \emph{YaRN: Efficient Context Window Extension of Large Language Models}, \arx{2309.00071} (2023).
 \bibitem[R25]{R25} P. Rasmussen et al., \emph{Zep: A Temporal Knowledge Graph Architecture for Agent Memory}, \arx{2501.13956} (2025).
 \bibitem[S21]{S21} J. Su et al., \emph{RoFormer: Enhanced Transformer with Rotary Position Embedding}, \arx{2104.09864} (2021).
 \bibitem[S24]{S24} Y. Sun et al., \emph{Learning to (Learn at Test Time): RNNs with Expressive Hidden States}, \arx{2407.04620} (2024).
