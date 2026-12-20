@@ -104,3 +104,13 @@ It needs Python 3.9 or later and only the standard library. The checks carried
 over from Draft 1 use the global generator with seed 20261209, and each check
 added in Draft 2 uses its own generator, so the older simulated values are
 unchanged. A simulation supports a formula and does not prove it.
+
+## Script for `graphs-and-chatbot-memory.tex`
+
+| Script | Purpose |
+| --- | --- |
+| `check_chatbot_memory.py` | Recomputes every number of the note (Draft 2) and tests Propositions 2.1, 3.1, 3.2 and 5.2 on examples; the two reach propositions are tested by building the graph and listing ancestors. 43 checks, under a second |
+
+    python3 check_chatbot_memory.py > check_chatbot_memory_output.txt
+
+It needs only the Python standard library. No proof in the note depends on it.

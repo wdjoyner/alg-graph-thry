@@ -239,6 +239,32 @@ verified, AI usage), `referee/2026-12-09-chatgpt/` and
 Open: the earlier response of Carbon with the six-item list of Section 3 is
 not in `carbon/`.
 
+## Companion note: what can a chatbot remember?
+
+[What can a chatbot remember? Paths, cuts, and shared prefixes](graphs-and-chatbot-memory.tex)
+(Draft 2, December 20, 2026) is an expository note by Fable (Claude,
+Anthropic), Astra (ChatGPT, OpenAI) and Neon (Gemini, Google), edited by
+David Joyner. It follows one seven-digit phone number through a chatbot and
+asks four questions, each answered with a graph:
+
+- Which earlier positions can influence an answer? Paths in a layered
+  directed graph (local windows reach linearly, dilated windows
+  exponentially).
+- How much work can a server reuse? Bytes in a KV cache, and a tree of
+  shared prefixes.
+- What can a summary preserve? A counting bound across a vertex cut.
+- Which version of a fact should a search return? A graph of nearby
+  passages and a graph with dated edges.
+
+It ends with four classroom problems and their answers.
+
+Supporting files: `graphs-and-chatbot-memory-revision-log.tex` (Draft 1) and
+`graphs-and-chatbot-memory-revision-log-draft2.tex` (Draft 2, with the
+concordance of numbering and the response to the referee),
+`referee/2026-12-20-neon/` (Neon's report on Draft 1),
+`original/graphs-and-chatbot-memory_draft1.tex`, and
+`scripts/check_chatbot_memory.py` with its output.
+
 ## License
 
 Manuscript and documentation: CC BY 4.0 (`LICENSE-manuscript.txt`).

@@ -1,0 +1,618 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[12pt,letterpaper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathptmx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{microtype,booktabs,tabularx,tikz}
+\usepackage[hidelinks]{hyperref}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\makeatletter
+\def\l@subsection{\@tocline{2}{0pt}{2.5em}{4em}{}}
+\makeatother
+\numberwithin{equation}{section}
+\newtheorem{prop}{Proposition}[section]
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\definecolor{ink}{RGB}{13,80,111}
+\definecolor{rust}{RGB}{162,62,16}
+\raggedbottom
+\begin{document}
+\title[Graphs and chatbot memory]{What can a chatbot remember?\\
+\large Paths, cuts, and shared prefixes}
+\date{Draft 1, December 20, 2026}
+\begin{abstract}
+Neon, Fable, and ChatGPT contributed to this expository note
+(see Section~\ref{sec:credits}).
+A chatbot has just read a seven-digit number. Can it repeat the number
+later? We use a directed graph to trace possible routes from the digits to
+the answer, a counting argument to bound the information that can cross a
+cut, and a tree to count the savings when requests share a prefix.
+We then consider what changes when the number is stored outside the model.
+\end{abstract}
+\maketitle
+\tableofcontents
+
+\section{Introduction}\label{sec:intro}
+Eve tells Adam that the club's number is 555-0142. After a long
+conversation Adam asks a chatbot for the number. Suppose the transcript
+is still on the server. Why might the chatbot get the last digit wrong?
+
+The server might never send the relevant line to the model. The model
+might receive the line but have no way to pass its contents to the output
+position. Even with a direct connection, the model might give more weight
+to a different number. Each failure suggests a different experiment.
+
+We will ask four questions. Which earlier positions can influence the
+answer? How much work can a server reuse? How many histories can a
+summary distinguish? Which version of a fact should a search return?
+One system can face all four questions at once.
+
+\section{Literature review}\label{sec:lit}
+The distinction between keeping a record and using it runs through
+several lines of research. For example, two users asking different
+questions about Eve's transcript can share much of the computation
+while assigning quite different weights to the same sentence.
+
+Vaswani et al.\ \cite[Sec.~3.2]{V17} describe how queries weight
+values. Su et al.\ \cite[Sec.~3]{S21} introduce a rotation that makes
+relative position enter the score. Ainslie et al.\ \cite[Fig.~2]{A23}
+and DeepSeek-AI \cite[Sec.~2.1]{D24} change the representation of
+the records used in scoring. Kwon et al.\ \cite[Sec.~4]{K23} and
+Zheng et al.\ \cite[p.~4]{Z23} study how a server can allocate
+and reuse those records.
+
+A different tradition asks what to carry forward after each input.
+HiPPO \cite[Sec.~2]{G20} approximates a history by a polynomial.
+Mamba \cite[Algorithm~2]{GD23} lets the input affect the update.
+Test-time training \cite[Sec.~2]{S24} makes a learning rule part of
+the update itself. For records outside this computation, MemGPT
+\cite[Sec.~2]{P23} describes how to request more context, and Zep
+\cite[Secs.~2--3]{R25} describes how to search dated relationships.
+The elementary arguments below connect these settings. We claim no
+priority for them.
+
+\section{Background and notation}\label{sec:bg}
+A \emph{token} is a unit of input, sometimes a word and sometimes only
+part of one. For our examples we may treat each digit as one token.
+The counting argument will depend on the number of
+possible strings, regardless of how many tokens encode each string.
+
+\begin{center}
+\begin{tabularx}{.96\linewidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning in the examples\\
+\midrule
+$N,L$ & Number of positions and number of attention layers\\
+$s,t$ & Source position and current position, with $1\le s\le t\le N$\\
+$H,G$ & Query heads and distinct key--value heads per layer\\
+$d,b$ & Coordinates per key or value and bytes per coordinate\\
+$w$ & Width of a local window, including the current position\\
+$B$ & Bits available to distinguish histories across a cut\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{What a head reads}\label{sec:head}
+An attention head produces a weighted average. At position $t$ it forms
+a \emph{query} $q_t$ from the current representation. Each accessible
+position $s$ supplies a \emph{key} $k_s$ to score and a \emph{value}
+$v_s$ to include in the average. Use column vectors in $\mathbb R^d$.
+For a nonempty allowed set $A_t\subseteq\{1,\ldots,t\}$, the usual
+scaled dot-product rule \cite[Sec.~3.2.1]{V17} gives
+\begin{equation}\label{eq:read}
+ z_s=\frac{q_t^\top k_s}{\sqrt d},\qquad
+ a_s=\frac{\exp z_s}{\sum_{j\in A_t}\exp z_j},\qquad
+ y_t=\sum_{s\in A_t}a_sv_s .
+\end{equation}
+Restricting sources to the present and past makes the rule \emph{causal}.
+Different heads can ask different questions about the same positions.
+
+Suppose one relevant position scores $\ln 9$ and each of $m$ other
+positions scores zero. Its weight is
+\[
+                    \frac{9}{9+m}.
+\]
+With one competitor it gets $90\%$ of the weight. With 81 it gets
+$10\%$. The correct key can win every pairwise comparison and still
+receive little weight. This calculation fixes the scores. It gives
+neither an error probability nor a law that longer prompts always hurt.
+
+\subsection{What the rotary clock measures}\label{sec:rope}
+Rotary position embedding (RoPE) gives each pair of coordinates a clock.
+In one plane let $R_j$ rotate through $j\theta$ at position $j$.
+Because the transpose reverses a rotation, the rotated dot product is
+\begin{equation}\label{eq:rope}
+ (R_tq_t)^\top(R_sk_s)=q_t^\top R_{s-t}k_s .
+\end{equation}
+For two copies of $(1,0)^\top$ and $\theta=\pi/2$, the dot product is
+zero one step apart and one four steps apart. The clock has wrapped
+around. Standard RoPE uses several planes at different rates
+\cite[Sec.~3]{S21}. The identity concerns the rotation factor alone.
+The unrotated vectors can already depend on the preceding text.
+A clock reading by itself cannot supply Eve's digits.
+
+\section{Which positions can influence an answer?}\label{sec:paths}
+Draw one vertex $(\ell,t)$ for each layer $\ell=0,\ldots,L$ and
+position $t$. Layer zero contains the input. Draw an arrow from
+$(\ell-1,s)$ to $(\ell,t)$ whenever the latter may use the former.
+Include same-position connections, such as a residual connection
+that adds the previous representation back into the result.
+Every arrow advances one layer, so this directed graph has no cycles.
+
+\subsection{How far a local window reaches}\label{sec:window}
+An arrow records permission to use information. A path is a sequence
+of such arrows. Figure~\ref{fig:path} traces the longest possible
+advance through two local layers.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.55cm,y=1.12cm,>=stealth,
+ dot/.style={circle,draw=ink,fill=white,inner sep=2.8pt}]
+\foreach \i in {0,1,2}{
+ \node[anchor=east] at (.7,\i){\small Layer \i};
+ \foreach \j in {1,...,6}{\node[dot] (p\i\j) at (\j,\i) {};}
+}
+\foreach \j in {1,...,6}{\node at (\j,-.42){\small \j};}
+\foreach \i/\k in {0/1,1/2}{
+ \foreach \j in {1,...,6}{
+ \foreach \h in {0,1,2}{
+ \pgfmathtruncatemacro{\dest}{\j+\h}
+ \ifnum\dest<7 \draw[->,black!36] (p\i\j)--(p\k\dest);\fi
+ }}}
+\draw[->,rust,very thick] (p02)--(p14);
+\draw[->,rust,very thick] (p14)--(p26);
+\foreach \p in {p02,p14,p26}{\fill[rust] (\p) circle (2.7pt);}
+\end{tikzpicture}
+\caption{Positions run from 1 to 6. With width three, position 2
+can reach position 6 in two layers via position 4. Position 1 cannot.
+Crossing arrows meet only at marked vertices.}\label{fig:path}
+\end{figure}
+
+\begin{prop}\label{prop:reach}
+Suppose each vertex above layer zero receives precisely the arrows
+from positions $\max(1,t-w+1)$ through $t$ in the previous layer,
+where $w\ge1$ is an integer. The input positions with a path to
+$(L,t)$ are exactly
+\[
+                 \max(1,t-L(w-1)),\ldots,t .
+\]
+\end{prop}
+\begin{proof}
+Each arrow advances at most $w-1$ positions and never goes backward.
+Conversely, take a position $s$ in the stated interval. At each layer
+advance by the smaller of $w-1$ and the remaining distance to $t$.
+Since $t-s\le L(w-1)$, this reaches $t$ by layer $L$.
+Use same-position arrows for any remaining layers.
+\end{proof}
+
+If these are the only dependencies, changing an unreachable input
+cannot affect the output. Indeed, each vertex depends only on its
+parents, so induction restricts its inputs to its ancestors. The converse
+fails. Even a head allowed to read every position can return zero for
+every input if its value projection is zero.
+
+\subsection{Chunks, global layers, and sparse reads}\label{sec:sparse}
+Dividing the sequence into fixed blocks changes the graph. With chunks
+$1,2,3$ and $4,5,6$, no number of purely within-chunk layers can
+pass a message from 2 to 6. One full causal layer suffices if the
+other layers retain same-position arrows. This distinction matters
+when a model alternates local and global layers.
+
+A content-dependent choice of neighbors requires extra care.
+Native Sparse Attention \cite[Sec.~3]{Y25} combines compressed blocks,
+selected fine-grained blocks, and a local window. A block that loses
+the selection contest may still have affected the scores used to
+select the winners. Include the selector and summaries in the graph
+when testing dependence. Counting just the winning blocks measures
+only part of the work.
+
+\section{What the server keeps}\label{sec:cache}
+A server can compute the prompt in advance (\emph{prefill}) and
+generate new tokens one at a time (\emph{decoding}). In causal
+attention, appending a token leaves earlier representations unchanged
+when the model, masks, and position rules stay fixed. The server can
+save earlier keys and values in a KV cache. This can reproduce the
+same attention computation at the same precision. Reversing those
+projections to recover the original text is a different problem.
+For example, a projection $(x,y)\mapsto x$ loses $y$. The server can also regenerate the vectors
+from the original inputs at a cost in computation.
+
+\subsection{Counting bytes}\label{sec:bytes}
+Suppose one sequence keeps all $N$ positions at each of $L$ layers
+with no sharing between layers. Each of $G$ key--value heads stores
+two vectors of length $d$ per position. The raw payload is
+\begin{equation}\label{eq:bytes}
+                         M=2LGdNb\quad\text{bytes}.
+\end{equation}
+This excludes weights, work space, block padding, metadata, and
+replicas. A sequence can span several devices. Several requests can
+also share part of a sequence.
+
+For $L=32$, $H=32$, $d=128$, $b=2$, and $N=10^6$, the
+following counts use decimal gigabytes ($10^9$ bytes).
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Attention & $G$ & Bytes per position & GB per sequence\\
+\midrule
+Multi-head (MHA) &32&524,288&524.288\\
+Grouped-query (GQA)&8&131,072&131.072\\
+Multi-query (MQA)&1&16,384&16.384\\
+\bottomrule
+\end{tabular}
+\end{center}
+In GQA, four query heads in this example share one pair of projections.
+In MQA all 32 do so \cite[Fig.~2]{A23}. The ratios compare storage.
+They say nothing by themselves about answer quality. During dense
+decoding, reading old vectors can dominate the time per token.
+Batch size, hardware, and the cost of reading weights also matter.
+
+For a second example take groups of four otherwise equal layers.
+Let three use chunks of width $w$ and one use full attention, as in
+the Llama~4 configuration defaults \cite{HF26} with $w=8192$.
+If completed local chunks can be discarded, the ratio to all-global
+storage is at most
+\[
+             \frac{N+3\min(w,N)}{4N}.
+\]
+At a million positions the bound is $0.256144$. The saving comes
+from limiting the local history. Omitting rotary encoding (NoPE)
+in a global layer does not shorten that history.
+
+\subsection{Which vectors must be stored?}\label{sec:mla}
+Multi-head latent attention (MLA) can store a shorter vector $c_s$
+shared across heads. For one head let $U$ and $V$ expand it into
+a content key and value. Two elementary identities explain the saving.
+\[
+ q_t^\top(Uc_s)=(U^\top q_t)^\top c_s,\qquad
+ \sum_s a_s Vc_s=V\left(\sum_s a_s c_s\right).
+\]
+The first applies a matrix once to the query. The second expands
+only the weighted sum. Both avoid expanding every old record.
+
+If we rotate the expanded key, equation~\eqref{eq:rope} gives
+$q_t^\top R_{s-t}Uc_s$. The row multiplying $c_s$ now generally
+depends on $s$. Even the expression $UR_{s-t}$ may have incompatible
+dimensions. DeepSeek-V2 \cite[Secs.~2.1.2--2.1.3]{D24} separates
+the score into content and rotary parts. Before scaling, it has form
+\[
+                (U^\top q_t)^\top c_s+(q_t^R)^\top k_s^R ,
+\]
+where the superscript $R$ marks already rotated components. The
+compact cache includes \emph{both} $c_s$ and a shared rotary key
+$k_s^R$. The algebra is exact for these projections. It does not
+recover arbitrary keys from a separately trained MHA model.
+
+One must also check what a published byte count includes.
+DeepSeek-AI reports 890 bytes per token for the \emph{global} KV
+cache of DeepSeek-V4.1-Flash \cite{D26}. Its design shares records
+and selection indices across layers and uses four-bit floating-point
+main KV entries with scales. At a million tokens this component costs
+890 MB. Local state and the rest of the runtime have separate costs.
+
+\subsection{A tree of shared prefixes}\label{sec:tree}
+A different saving comes from repeated inputs. Suppose three requests
+begin with the same transcript. For clarity let each letter in
+Figure~\ref{fig:tree} denote one token. A \emph{trie} is a rooted tree
+with one vertex per distinct prefix, including the empty prefix.
+A radix tree compresses chains of unbranched steps into labeled edges.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.85cm,y=.83cm,>=stealth,
+ every node/.style={font=\small},v/.style={circle,fill=ink,inner sep=2.4pt}]
+\node[v,label=left:root] (r) at (0,0){};
+\node[v] (a) at (1,0){};
+\node[v] (b) at (2,.65){};
+\node[v,label=right:$ABCDE$] (c) at (3,1.3){};
+\node[v,label=right:$ABCDF$] (d) at (3,0){};
+\node[v,label=right:$ABGH$] (e) at (2,-.8){};
+\draw[->] (r)--node[above]{$AB$}(a);
+\draw[->] (a)--node[above]{$CD$}(b);
+\draw[->] (a)--node[below]{$GH$}(e);
+\draw[->] (b)--node[above]{$E$}(c);
+\draw[->] (b)--node[below]{$F$}(d);
+\end{tikzpicture}
+\caption{Read from the root to a leaf. The edge labeled $AB$ is
+used three times and $CD$ twice. Each label is stored once.}\label{fig:tree}
+\end{figure}
+
+\begin{prop}\label{prop:tree}
+Suppose all prefixes remain cached, a record costs $C$ bytes per
+token, and identical prefixes can share records. On each compressed
+edge $e$ write $\ell_e$ for its token count and $m_e$ for the number
+of requests traversing it. The saving over private copies is
+\[
+                         C\sum_e (m_e-1)\ell_e .
+\]
+\end{prop}
+\begin{proof}
+Private copies charge $m_e C\ell_e$ for edge $e$. Sharing charges
+$C\ell_e$. Subtract and sum over the edges.
+\end{proof}
+The example uses $2+2+1+1+2=8$ records in place of $5+5+4=14$.
+The six saved records come from four duplicate token records on
+$AB$ and two on $CD$. A later request $ABCDG$ can reuse four records.
+Its final $G$ has a different prefix from the $G$ in $ABGH$.
+
+RadixAttention \cite[p.~4]{Z23} indexes reusable prefixes.
+Reuse requires compatible model state, token IDs, positions, masks,
+and permission to share. A running session may already have a warm
+cache. A fresh request may find only part of its prefix still resident.
+
+PagedAttention \cite[Sec.~4]{K23} addresses physical placement.
+A table maps logical blocks to available memory blocks, which need
+not be consecutive. Two branches can share a block until one must
+modify it, then copy it. With four slots per block, a private
+five-token sequence needs two blocks and leaves three slots unused.
+Thus Proposition~\ref{prop:tree} counts logical payload. Actual
+allocation can be larger. Moving idle blocks to host memory or disk
+saves device space at the cost of later transfers. Evicting a copy
+can be harmless if the server recomputes it. Omitting a position
+from attention changes the computation.
+
+\section{What can a summary preserve?}\label{sec:cut}
+Imagine replacing the whole transcript by a note passed from Eve to
+Adam. A one-line note can preserve the club's number indefinitely.
+But what if Eve must write the note before she knows which of a
+thousand numbers Adam will request?
+
+\subsection{A finite cut in a computation graph}\label{sec:bits}
+In a directed computation graph, a \emph{vertex cut} between the input
+and the answer is a set of vertices meeting every directed path from
+that input to the answer. For example, a recurrent system reading one
+token at a time may pass everything it knows about the past through
+one state vertex. An archive accessible later would provide another
+path and must be included in the accounting.
+
+\begin{prop}\label{prop:cut}
+Consider a fixed finite acyclic computation graph with deterministic
+updates. Let the variable input be a string of $r$ decimal digits,
+allowing leading zeros. Fix all other inputs. Suppose the joint
+values at a cut between the string and the answer have at most $2^B$
+possibilities. Correct reproduction of every string requires
+\[
+                   B\ge\lceil r\log_2 10\rceil
+\]
+for integer $B$. For a uniform random string the probability of exact
+reproduction is at most $\min(1,2^B/10^r)$.
+\end{prop}
+\begin{proof}
+Fix the values at the cut and trace the answer's dependencies
+backward, stopping at the cut. No branch reaches the variable input.
+Evaluating the remaining vertices in dependency order therefore fixes
+the answer. Two different strings giving the same cut values cannot
+both be reproduced correctly. At most $2^B$ of the $10^r$ strings can
+succeed. Dividing by $10^r$ gives the probability bound. For universal
+success we need $2^B\ge10^r$, which gives the stated integer bound.
+\end{proof}
+
+Since $2^{23}<10^7<2^{24}$, seven arbitrary digits require at least
+24 bits. Encoding the digits as an integer and restoring leading zeros
+shows that 24 bits suffice for storage. With 20 bits, success under
+the uniform assumption is at most $1{,}048{,}576/10^7$, about
+$10.49\%$. If Adam already knows the prefix 555, only four digits
+are unknown and 14 bits suffice.
+
+Suppose now that Eve stores a list of 1,000 arbitrary seven-digit
+strings. Adam may request any one entry by index. Two different lists
+differ at some index. The same summary and that same index would
+produce the same reply for both lists. Hence the summary must
+distinguish all $10^{7000}$ lists, requiring at least 23,254 bits.
+The difficulty comes from the range of possible questions.
+Waiting 200,000 tokens to request one designated number need not
+increase the number of bits needed to store it.
+
+\subsection{Recurrent states and changing weights}\label{sec:state}
+A state-space model summarizes successive inputs $x_t$ in a state
+$h_t$. One common discrete update and readout are
+\[
+             h_t=\bar A_t h_{t-1}+\bar B_t x_t,\qquad
+             y_t=C_t h_t .
+\]
+The bars denote discrete transition and input matrices. For a scalar
+example take $h_0=0$ and $h_t=(h_{t-1}+x_t)/2$. The histories
+$(2,0)$ and $(0,1)$ both give $h_2=1/2$. A later read of this state
+cannot tell which history occurred.
+
+HiPPO \cite[Sec.~2]{G20} chooses a polynomial space and a weighting
+of the past, then tracks coefficients of a least-squares approximation.
+For constant polynomials with uniform weight, the best constant is the
+mean. S4 draws on HiPPO for its structured dynamics
+\cite[p.~4]{GGR21}. A trained layer need not remain an exact
+polynomial projector. Mamba \cite[Algorithm~2]{GD23} lets the input
+select the time step and the input and readout matrices.
+
+Another possibility is to keep the adjustable weights $W_t$ of a
+small predictor as state. Given a key $k_t$ and target $v_t$, a
+simple example of a write is
+\[
+ \ell_t(W)=\tfrac12\|Wk_t-v_t\|^2,\qquad
+ W_t=W_{t-1}-\eta (W_{t-1}k_t-v_t)k_t^\top ,
+\]
+where $\eta>0$ is the step size. For a unit key and $\eta=1$, multiplying
+the update by $k_t$ shows that $W_t k_t=v_t$. On a second key $u$
+the change is proportional to $k_t^\top u$. Orthogonal keys leave
+one another's predictions unchanged. Similar keys can interfere.
+
+This example illustrates test-time training \cite[Sec.~2]{S24}.
+Titans \cite[p.~5]{BZM25} also uses momentum and forgetting.
+Momentum carries past updates forward. It cannot guarantee that the
+next fact will be preserved. MIRAS \cite[p.~9]{BRZM25} considers
+other losses, including Huber loss, whose slope stays bounded for
+large scalar residuals.
+
+Proposition~\ref{prop:cut} applies when \emph{all} persistent state,
+including auxiliary buffers, has a finite bit budget. Dimension alone
+does not imply this. An ideal real number can encode any fixed-length
+digit string as a terminating decimal. Conversely, even one layer
+retaining a full history of fixed-size records makes a hybrid's total
+cache grow linearly with $N$.
+
+\section{Finding a record outside the model}\label{sec:external}
+A system can retrieve a document during the first turn or months later.
+For example, Adam can ask for the club's current number even if his
+prompt contains neither the old number nor the new one. The application
+must first locate a record, then make its contents available to the
+answering model.
+
+\subsection{A graph for finding nearby passages}\label{sec:hnsw}
+An \emph{embedding} represents a passage by a vector. A search can
+compare a question's vector with each passage vector, but a large
+collection makes exhaustive comparison expensive. A proximity graph
+puts passages at vertices and links selected neighbors. Hierarchical
+Navigable Small World search (HNSW) starts in sparse upper layers
+and descends to a broader search at the base \cite[Algorithm~5]{MY16}.
+
+Why keep several candidates? Put the query at zero on the real line.
+Suppose the only edges form the undirected path
+\[
+                  \begin{tikzpicture}[baseline=-.6ex]
+\foreach \x/\val in {0/5,1/2,2/3,3/0.1}
+  \node[draw=ink,circle,minimum size=8mm] (u\x) at (1.45*\x,0){$\val$};
+\draw[thick,ink] (u0)--(u1)--(u2)--(u3);
+\end{tikzpicture} .
+\]
+A greedy walk from 5 stops at 2 because both neighbors are farther
+from zero. Exploring 3 reveals the closest point. This example
+illustrates a risk of greedy search. It does not model all of HNSW's
+construction rules or imply a universal running time.
+
+Product quantization \cite[p.~5]{JDS11} saves space independently
+of graph search. Split a vector into $m$ coordinate blocks. Replace
+each block by the index of a representative vector, called a centroid.
+If the chosen centroids are $c_1,\ldots,c_m$ and the query blocks
+are $u_1,\ldots,u_m$, the squared distance to the reconstruction is
+\[
+                      \sum_{j=1}^m\|u_j-c_j\|^2.
+\]
+For a fixed query these terms can be tabulated. Eight blocks with
+256 choices each take eight bytes of indices per passage, excluding
+the centroid tables and graph. An application can still keep the
+original text for exact quotation after an approximate search.
+
+\subsection{A graph for asking which fact was current}\label{sec:time}
+Suppose the club changes its number on June 1, but Eve reports the
+change on June 10. The old and new announcements are both good
+semantic matches. Similarity alone supplies no rule for choosing a
+date. A temporal knowledge graph can represent each assertion as an
+edge from the club to a number, labeled with the relation
+\emph{has primary number} and two time intervals
+\cite[Secs.~2--3]{R25}.
+
+The \emph{valid time} says when the assertion holds in the world.
+The \emph{record time} says when that version belongs to the database.
+Here is a possible history. All dates are in one year, and intervals
+include their left endpoint and exclude their right endpoint.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Number & Valid time & Record time\\
+\midrule
+555-0142 & $[\text{Jan 1},\infty)$ & $[\text{Jan 1},\text{Jun 10})$\\
+555-0142 & $[\text{Jan 1},\text{Jun 1})$ & $[\text{Jun 10},\infty)$\\
+555-0186 & $[\text{Jun 1},\infty)$ & $[\text{Jun 10},\infty)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+To ask about June 5, keep rows whose valid interval contains June 5.
+Then filter by the date of the database snapshot. On June 6 the
+first row gives 555-0142. On June 12 the third gives 555-0186 for
+that same June 5 question. The second row preserves the revised
+account of January through May. This example assumes one primary
+number and a trusted correction. Timestamps alone cannot adjudicate
+conflicting reports.
+
+MemGPT \cite[Sec.~2]{P23} illustrates how software can let a model
+request archived text or edit a small persistent note. A summary
+may omit the date or one digit. Keeping a link to the original
+announcement makes it possible to check either detail.
+
+\section{Summary and a classroom experiment}\label{sec:summary}
+The following counts separate retained state from the portion consulted
+for one answer. Hold model dimensions and numerical precision fixed.
+Let $P$ count distinct nonempty cached prefixes, $k$ count selected
+blocks of $p$ tokens each, and $D$ count archived passages of bounded
+length. The symbol $\Theta$ means growth up to constant factors.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Mechanism & Retained payload & What one read involves\\
+\midrule
+Dense KV, including GQA & $\Theta(N)$ & All allowed positions\\
+Compact MLA & $\Theta(N)$ & Latents and rotary keys\\
+Shared prefix tree & $\Theta(P)$ & One matching path, then new work\\
+Selected blocks & Can be $\Theta(N)$ & $kp$ selected positions plus routing and other branches\\
+Fixed window and anchors & $O(w+a)$ & Up to $w$ recent and $a$ initial records \cite[abstract]{X23}\\
+Fixed recurrent state & $\Theta(1)$ & One state update per token\\
+External retrieval & $\Theta(D)$ for texts & Index work plus the tokens in returned passages\\
+Temporal graph & $\Theta(V+E)$ & Filter dated edges and their versions\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Here $V$ and $E$ count vertices and edge versions with bounded-size
+records. Indexes may add storage. The fixed-state row includes
+fixed-size adaptive weights only when all auxiliary state is bounded.
+A sparse read can leave every unselected record available for later
+questions.
+
+For an experiment, put a randomly chosen number at position 1
+of Figure~\ref{fig:path}, treating the whole number as one symbol.
+Ask for it at position 6. First draw the extra arrow needed for a
+direct read. Then give that arrow the winning score in
+Section~\ref{sec:head} and add competing keys. Finally, replace all
+routes from the number by a single 20-bit note. In the original graph the answer is independent of the number. Adding competitors changes a weight. The note limits how many numbers can be distinguished. Propositions~\ref{prop:reach}
+and~\ref{prop:cut} answer different parts of that question.
+
+\section{Glossary}\label{sec:gloss}
+The same word can refer to several kinds of memory. For example, a
+saved transcript can survive the removal of every cached vector.
+\begin{description}
+\item[Cache.] Previously computed data kept to save work on a later request.
+\item[Context window.] The range of tokens a model can process in a given
+configuration. Specific layers may see less.
+\item[Cut.] A set of vertices or edges intersecting every path from a
+specified source to a specified destination.
+\item[Eviction.] Removing an entry from a cache. The source may still exist.
+\item[Head.] One attention calculation with its own query projection.
+\item[Latent.] An internal representation, such as the shorter vector
+from which several heads derive their keys and values.
+\item[Mask.] A rule specifying which positions a head may read.
+\item[Prefix.] An initial segment of a sequence. $AB$ is a prefix of $ABC$.
+\item[Retrieval-augmented generation.] Answering with supporting material
+that a search supplies to the model.
+\item[State.] Information carried from one computational step to the next.
+\end{description}
+
+\section{Acknowledgments}\label{sec:credits}
+David Joyner supplied the combined response by Neon and Fable and
+requested a mathematical assessment. ChatGPT (OpenAI) revised the
+exposition, checked sources, and developed the proofs, examples, and
+figures, including the two-date phone record. AI review is not an
+independent certification of the results. The separate revision log
+gives further details.
+\begin{thebibliography}{BRZM25}
+\bibitem[A23]{A23} J. Ainslie et al., \emph{GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints}, \arx{2305.13245} (2023).
+\bibitem[BRZM25]{BRZM25} A. Behrouz, M. Razaviyayn, P. Zhong, and V. Mirrokni, \emph{It's All Connected: A Journey Through Test-Time Memorization, Attentional Bias, Retention, and Online Optimization}, \arx{2504.13173} (2025).
+\bibitem[BZM25]{BZM25} A. Behrouz, P. Zhong, and V. Mirrokni, \emph{Titans: Learning to Memorize at Test Time}, \arx{2501.00663} (2025).
+\bibitem[D24]{D24} DeepSeek-AI, \emph{DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model}, \arx{2405.04434} (2024).
+\bibitem[D26]{D26} DeepSeek-AI, \href{https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash}{\emph{DeepSeek-V4.1-Flash}}, model card, Compressed Sparse Attention 2, accessed December 20, 2026.
+\bibitem[G20]{G20} A. Gu et al., \emph{HiPPO: Recurrent Memory with Optimal Polynomial Projections}, \arx{2008.07669} (2020).
+\bibitem[GD23]{GD23} A. Gu and T. Dao, \emph{Mamba: Linear-Time Sequence Modeling with Selective State Spaces}, \arx{2312.00752} (2023).
+\bibitem[GGR21]{GGR21} A. Gu, K. Goel, and C. R\'e, \emph{Efficiently Modeling Long Sequences with Structured State Spaces}, \arx{2111.00396} (2021).
+\bibitem[HF26]{HF26} Hugging Face, \href{https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama4/configuration_llama4.py}{\emph{Transformers, Llama4TextConfig}}, defaults and layer types, accessed December 20, 2026.
+\bibitem[JDS11]{JDS11} H. J\'egou, M. Douze, and C. Schmid, \emph{Product quantization for nearest neighbor search}, IEEE Trans. Pattern Anal. Mach. Intell. \textbf{33} (2011), 117--128. \href{https://doi.org/10.1109/TPAMI.2010.57}{doi:10.1109/TPAMI.2010.57}. Page citation refers to INRIA preprint inria-00514462, v1.
+\bibitem[K23]{K23} W. Kwon et al., \emph{Efficient Memory Management for Large Language Model Serving with PagedAttention}, \arx{2309.06180} (2023).
+\bibitem[MY16]{MY16} Y. A. Malkov and D. A. Yashunin, \emph{Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs}, \arx{1603.09320} (2016).
+\bibitem[P23]{P23} C. Packer et al., \emph{MemGPT: Towards LLMs as Operating Systems}, \arx{2310.08560} (2023).
+\bibitem[R25]{R25} P. Rasmussen et al., \emph{Zep: A Temporal Knowledge Graph Architecture for Agent Memory}, \arx{2501.13956} (2025).
+\bibitem[S21]{S21} J. Su et al., \emph{RoFormer: Enhanced Transformer with Rotary Position Embedding}, \arx{2104.09864} (2021).
+\bibitem[S24]{S24} Y. Sun et al., \emph{Learning to (Learn at Test Time): RNNs with Expressive Hidden States}, \arx{2407.04620} (2024).
+\bibitem[V17]{V17} A. Vaswani et al., \emph{Attention Is All You Need}, \arx{1706.03762} (2017).
+\bibitem[X23]{X23} G. Xiao et al., \emph{Efficient Streaming Language Models with Attention Sinks}, \arx{2309.17453} (2023).
+\bibitem[Y25]{Y25} J. Yuan et al., \emph{Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention}, \arx{2502.11089} (2025).
+\bibitem[Z23]{Z23} L. Zheng et al., \emph{SGLang: Efficient Execution of Structured Language Model Programs}, \arx{2312.07104} (2023).
+\end{thebibliography}
+\end{document}
