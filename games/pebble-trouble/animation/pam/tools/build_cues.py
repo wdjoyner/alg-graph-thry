@@ -220,7 +220,10 @@ def tic(who,fragment,at,frames,**kw): return dict({"action":"react","who":who,"f
 def point(target,at,hold,**kw): return dict({"action":"point","who":"eve","target":target,"view":"side","stay":True,"frames_reach":5,"frames_hold":hold,"at":at},**kw)
 EVE_START=json.load(open(HERE.parent/'layout.json'))["scene1_eve"]["start_x"]   # behind Adam's chair
 EVE_END=2.5                    # the right end of the desk, where scene 2 finds her
-OVER_HIS_HEAD=[-0.47,3.6]     # the reply, aimed high: from behind Adam her arm goes over his head
+OVER_HIS_HEAD=[-0.47,2.2]     # the reply, aimed as low as clears him: from behind Adam her arm goes over his
+                              # head (its top is at y = 1.2, her hand 0.18 clear of it) and, carried on, meets the
+                              # top left corner of the screen (17 degrees up; at 3.6 it was 32, and aimed at the
+                              # picture on the wall)
 def scene1():
     l04,l05,l03,l03c,l04a,l01b="s01.b01.l04","s01.b01.l05","s01.b03.l03","s01.b04.l03c","s01.b04.l04a","s01.b05.l01b"
     a=11; b=S(l05); c=S(l03); e=S(l03c); f=S(l04a); g=S(l01b)
