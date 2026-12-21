@@ -270,11 +270,30 @@
     "attached": {
      "mode": "free",
      "x": -1.76,
-     "y": -1.05
+     "y": -0.9869
     },
     "frames": 6,
     "at": 3,
     "beat": "mouse.move.newsletter"
+   },
+   {
+    "action": "release",
+    "id": "adam_on_mouse",
+    "at": 11
+   },
+   {
+    "action": "constrain",
+    "id": "adam_drag",
+    "type": "joint_to_prop",
+    "who": "adam",
+    "joint": "rwrist",
+    "prop": "mouse",
+    "point": [
+     0,
+     0.047
+    ],
+    "blend": 0,
+    "at": 11
    },
    {
     "action": "wait",
@@ -288,7 +307,7 @@
     "attached": {
      "mode": "free",
      "x": -1.64,
-     "y": -1.05
+     "y": -0.9869
     },
     "frames": 10,
     "at": 14,
@@ -299,6 +318,25 @@
     "at": 26,
     "frames": 1,
     "beat": "mouse.up.newsletter_placed"
+   },
+   {
+    "action": "release",
+    "id": "adam_drag",
+    "at": 26
+   },
+   {
+    "action": "constrain",
+    "id": "adam_after_drag",
+    "type": "joint_to_prop",
+    "who": "adam",
+    "joint": "rwrist",
+    "prop": "mouse",
+    "point": [
+     0,
+     0.11
+    ],
+    "blend": 0,
+    "at": 26
    },
    {
     "action": "wait",
@@ -854,11 +892,30 @@
     "attached": {
      "mode": "free",
      "x": -1.6,
-     "y": -1.05
+     "y": -0.9869
     },
     "frames": 7,
     "at": 20,
     "beat": "mouse.move.pebble_trouble_link"
+   },
+   {
+    "action": "release",
+    "id": "adam_after_drag",
+    "at": 29
+   },
+   {
+    "action": "constrain",
+    "id": "adam_click",
+    "type": "joint_to_prop",
+    "who": "adam",
+    "joint": "rwrist",
+    "prop": "mouse",
+    "point": [
+     0,
+     0.047
+    ],
+    "blend": 0,
+    "at": 29
    },
    {
     "action": "sound_cue",
@@ -870,6 +927,25 @@
     "frames": 8,
     "at": 29,
     "beat": "mouse.click.pebble_trouble_link"
+   },
+   {
+    "action": "release",
+    "id": "adam_click",
+    "at": 31
+   },
+   {
+    "action": "constrain",
+    "id": "adam_after_click",
+    "type": "joint_to_prop",
+    "who": "adam",
+    "joint": "rwrist",
+    "prop": "mouse",
+    "point": [
+     0,
+     0.11
+    ],
+    "blend": 0,
+    "at": 31
    },
    {
     "action": "wait",
@@ -931,7 +1007,7 @@
     "attached": {
      "mode": "free",
      "x": -1.85,
-     "y": -1.05
+     "y": -0.9869
     },
     "frames": 6,
     "at": 36,
