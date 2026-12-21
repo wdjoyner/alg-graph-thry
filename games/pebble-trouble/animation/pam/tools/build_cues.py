@@ -220,6 +220,8 @@ def tic(who,fragment,at,frames,**kw): return dict({"action":"react","who":who,"f
 def point(target,at,hold,**kw): return dict({"action":"point","who":"eve","target":target,"view":"side","stay":True,"frames_reach":5,"frames_hold":hold,"at":at},**kw)
 EVE_START=json.load(open(HERE.parent/'layout.json'))["scene1_eve"]["start_x"]   # behind Adam's chair
 EVE_END=2.5                    # the right end of the desk, where scene 2 finds her
+ON_MOUSE=[0,0.11]             # Adam's wrist over the mouse, from its center: 0.05 above its top (0.063), so
+                              # the hand does not hide it.  The same in cue_base.json and scene3_cues.py.
 OVER_HIS_HEAD=[-0.47,2.2]     # the reply, aimed as low as clears him: from behind Adam her arm goes over his
                               # head (its top is at y = 1.2, her hand 0.18 clear of it) and, carried on, meets the
                               # top left corner of the screen (17 degrees up; at 3.6 it was 32, and aimed at the
@@ -338,7 +340,7 @@ def scene2_end():
   face("eve"),
   {"action":"parallel","id":"s02.b08.forget","frames":36,"do":[
    pose("eve","standing_side_left",0),
-   {"action":"constrain","id":"adam_on_mouse_again","type":"joint_to_prop","who":"adam","joint":"rwrist","prop":"mouse","point":"top","blend":6,"at":0,"beat":"adam_takes_mouse"},
+   {"action":"constrain","id":"adam_on_mouse_again","type":"joint_to_prop","who":"adam","joint":"rwrist","prop":"mouse","point":ON_MOUSE,"blend":6,"at":0,"beat":"adam_takes_mouse"},
    move("button_forget",6,10),
    click("button_forget",19),
    beat("screen.c1_forgotten",25),

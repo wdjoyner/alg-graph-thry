@@ -103,7 +103,7 @@ def cues(h):
     cue("s03.b01", "Adam takes the mouse.  He chooses The classic board, Nothing (face down), types 2 for the seed and clicks New game: the board is up.  Eve points up at the goal, F, while the picture is traced, and her arm comes down for the insert, Memory 0/4.",
         block("s03.b01", "setup", [
             {"action": "constrain", "id": "adam_on_mouse", "type": "joint_to_prop", "who": "adam", "joint": "rwrist",
-             "prop": "mouse", "point": "top", "blend": 6, "at": 0, "beat": "adam_takes_mouse"},
+             "prop": "mouse", "point": [0, 0.11], "blend": 6, "at": 0, "beat": "adam_takes_mouse"},
             *setup], t),
         block("s03.b01", "picture", [
             beat("screen.trace_arrows", 0, 44),
