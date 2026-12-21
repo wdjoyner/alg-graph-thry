@@ -311,7 +311,7 @@ def scene1():
    tic("eve","head_shake",4,8,beat="eve_shakes_head"),
    point(OVER_HIS_HEAD,4+19,e[1]-19-5-2,beat="eve_points_reply"),
    tic("adam","nod",4+e[1]-6,4),
-   {"action":"walk_to","who":"eve","x":EVE_END,"frames":walk1-walk0,"at":walk0,"beat":"eve_walks_round"},
+   {"action":"walk_to","gait":"natural","who":"eve","x":EVE_END,"frames":walk1-walk0,"at":walk0,"beat":"eve_walks_round"},
    tic("adam","nod",4+e[3]-7,4),
    {"action":"turn","who":"eve","pose":"standing_side_left","frames":4,"at":walk1,"beat":"eve_arrives"}]},
   face("eve","flat")]},
