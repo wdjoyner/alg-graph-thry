@@ -27,9 +27,12 @@ X={"setup_board":-1.80,"setup_show":-1.77,"setup_seed":-1.74,"setup_new_game":-1
    "button_store":-1.50,"button_forget":-1.47,"button_submit":-1.68}
 def click(target,at):
     return {"action":"sound_cue","label":"click","x":X[target]+0.05,"y":-0.6,"font_size":18,"color":"#3c4350","frames":8,"at":at,"beat":"mouse.click."+target}
+# The set specifies the rock's base, free transitions its center.
+# Keep it on the desk throughout every horizontal move and drag.
+MOUSE_CENTER_Y = -1.05 + 0.0631
 def move(to,frames,at,partial=False,**kw):
     x=X["stopped"] if partial=="end" else (X[to] if not partial else partial)
-    return dict({"action":"prop_transition","prop":"mouse","attached":{"mode":"free","x":x,"y":-1.05},"frames":frames,"at":at,
+    return dict({"action":"prop_transition","prop":"mouse","attached":{"mode":"free","x":x,"y":MOUSE_CENTER_Y},"frames":frames,"at":at,
                  "beat":"mouse.move."+to+(".partial" if partial else "")},**kw)
 def say(who,text,line,at):
     return {"action":"say","who":who,"text":text,"line":line,"side":"left" if who=="adam" else "right","at":at}
@@ -220,6 +223,17 @@ def tic(who,fragment,at,frames,**kw): return dict({"action":"react","who":who,"f
 def point(target,at,hold,**kw): return dict({"action":"point","who":"eve","target":target,"view":"side","stay":True,"frames_reach":5,"frames_hold":hold,"at":at},**kw)
 EVE_START=json.load(open(HERE.parent/'layout.json'))["scene1_eve"]["start_x"]   # behind Adam's chair
 EVE_END=2.5                    # the right end of the desk, where scene 2 finds her
+ON_MOUSE=[0,0.11]             # Adam's wrist over the mouse, from its center: 0.05 above its top (0.063), so
+                              # the hand does not hide it.  The same in cue_base.json and scene3_cues.py.
+def mouse_hand(at, previous, name, pressed):
+    # Switch on the same frame. A gap releases the wrist to its unadjusted
+    # stage height for one frame when Blender places the desk.
+    # The button goes down on its marked frame and stays down through a drag.
+    return [{"action":"release","id":previous,"at":at},
+            {"action":"constrain","id":name,"type":"joint_to_prop",
+             "who":"adam","joint":"rwrist","prop":"mouse",
+             "point":[0,0.047] if pressed else ON_MOUSE,"blend":0,"at":at}]
+
 OVER_HIS_HEAD=[-0.47,2.2]     # the reply, aimed as low as clears him: from behind Adam her arm goes over his
                               # head (its top is at y = 1.2, her hand 0.18 clear of it) and, carried on, meets the
                               # top left corner of the screen (17 degrees up; at 3.6 it was 32, and aimed at the
@@ -255,9 +269,11 @@ def scene1():
   {"action":"parallel","id":"s01.b02.newsletter","frames":50,"do":[
    pose("eve","standing_side",0),
    move("newsletter",6,3),
+   *mouse_hand(11, "adam_on_mouse", "adam_drag", True),
    beat("mouse.down.newsletter",11),
    move("newsletter_placed",10,14),
    beat("mouse.up.newsletter_placed",26),
+   *mouse_hand(26, "adam_drag", "adam_after_drag", False),
    beat("screen.newsletter_beside_reply",28),
    pose("eve","chin_hand",30,beat="eve_watches"),
    beat("mouse.scroll.newsletter",31,14),
@@ -310,7 +326,9 @@ def scene1():
    pose("eve","chin_hand_left",0,beat="eve_thinks"),
    point(SCREEN1["pebble_trouble_link"],14,3,beat="eve_points_link"),
    move("pebble_trouble_link",7,20),
+   *mouse_hand(29, "adam_after_drag", "adam_click", True),
    click("pebble_trouble_link",29),
+   *mouse_hand(31, "adam_click", "adam_after_click", False),
    beat("screen.title_fills",35,13)]},
   face("eve","smile")]},
  "s01.b05a":{"scene":"scene1","note":"'I don't know.  Here's a game that'll help.'  Eve opens her hands on 'I don't know', then points at the title.  Adam nods; the pointer goes to where it waits; her arm comes down, and scene 2 finds them so.  Then the camera pushes in on the monitor until the game fills the frame (two seconds).","steps":[
@@ -338,7 +356,7 @@ def scene2_end():
   face("eve"),
   {"action":"parallel","id":"s02.b08.forget","frames":36,"do":[
    pose("eve","standing_side_left",0),
-   {"action":"constrain","id":"adam_on_mouse_again","type":"joint_to_prop","who":"adam","joint":"rwrist","prop":"mouse","point":"top","blend":6,"at":0,"beat":"adam_takes_mouse"},
+   {"action":"constrain","id":"adam_on_mouse_again","type":"joint_to_prop","who":"adam","joint":"rwrist","prop":"mouse","point":ON_MOUSE,"blend":6,"at":0,"beat":"adam_takes_mouse"},
    move("button_forget",6,10),
    click("button_forget",19),
    beat("screen.c1_forgotten",25),
