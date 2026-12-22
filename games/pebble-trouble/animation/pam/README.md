@@ -1,5 +1,7 @@
 # Pebble Trouble: the PAM character animation
 
+[Rebuild the approved Scene 1 matte edit](review_d/README.md)
+
 Adam and Eve at Adam's computer, for the film whose script is [`../script.fountain`](../script.fountain) (Draft 10). This folder is a PAM project. Nothing here writes to the script: `source/script.fountain` is a link to it, and every line and beat identifier here is the script's own. On the editor's decision of December 17, six lines of scene 2 were given a beat note in the script, so that a cue can act on them ([`../revision-log.md`](../revision-log.md)); no word or identifier changed.
 
 The game on the screen is not drawn here. The game footage is made separately ([`../board-pilot`](../board-pilot)). The two are matched through [`../mouse-choreography.json`](../mouse-choreography.json), which this folder generates, and [`../board-footage-constraints.json`](../board-footage-constraints.json), which the footage's maker keeps; [`layout.json`](layout.json) says where the screen is in the frame.
