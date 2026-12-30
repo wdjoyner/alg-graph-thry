@@ -14,9 +14,10 @@ An appendix gives errata to Chapter 4 of D. Joyner, *Distribution Theorems of L-
 
 ## Files
 
-- `a_note_on_gaps_between_zeros_of_l_functions4.tex`: LaTeX source (compiles with pdflatex).
-- `a_note_on_gaps_between_zeros_of_l_functions4.pdf`: compiled paper (15 pages).
+- `a_note_on_gaps_between_zeros_of_l_functions5.tex`: LaTeX source (Draft 5, compiles with pdflatex).
+- `a_note_on_gaps_between_zeros_of_l_functions5.pdf`: compiled paper (17 pages).
+- `revision_log_draft5.tex`: changes from Draft 4, sources consulted and old-to-new numbering.
 
 ## Status
 
-AI-assisted corrected version: Gemini (Argon) made revisions and Claude (Opus) refereed them. It has not been independently refereed by a human referee.
+AI-assisted corrected version: Gemini (Argon) made revisions, Claude (Opus) refereed them and Claude prepared Draft 5 (an editorial pass, not a new referee round). AI review is not an independent certification of the results.
