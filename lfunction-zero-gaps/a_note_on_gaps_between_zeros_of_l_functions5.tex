@@ -1,0 +1,877 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,longtable,url}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\meas}{meas}
+\DeclareMathOperator{\erf}{erf}
+
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{remark}[lemma]{Remark}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem{newremark}{Remark}
+\renewcommand{\thenewremark}{2026.\arabic{newremark}}
+
+\author{David Joyner\\ \normalsize\texttt{wdjoyner@gmail.com}}
+\title{A note on gaps between zeros of $L$-functions\\[4pt]
+\large Draft 5. Corrected and expanded version\thanks{The original is an
+unpublished manuscript of 1984, revised in 1990 and 1995. This draft was
+prepared in December 2026.}}
+\date{Original draft: 1984. Corrected and expanded draft: 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This corrected version was prepared with the help of AI systems, namely Argon
+(Gemini, Google) and Claude (Anthropic). See the Acknowledgments for details.
+
+We extend theorems of Fujii (1975) and Ghosh (1983) on the Riemann zeta
+function $\zeta(s)$ to more general Dirichlet series with analogous
+properties, such as an Euler product. These properties are stated as
+Axioms I--VI. Without assuming a generalized Riemann hypothesis, we study the
+distribution of $S_L(t+h)-S_L(t)$. We also show that there are many large and
+many small gaps between $r$-spaced zeros.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+This section states the problem, the motivation and the main results. The
+problem is to understand how far apart the zeros of an $L$-function can be,
+compared with their average spacing.
+
+\begin{example}
+\label{ex:first-gap}
+The first two zeros of $\zeta(s)$ in the upper half-plane have ordinates
+$\gamma_1\approx 14.1347$ and $\gamma_2\approx 21.0220$. Their normalized gap is
+\[
+(\gamma_2-\gamma_1)\frac{\log\gamma_1}{2\pi}\approx 2.90 .
+\]
+Theorem \ref{thrm:main_gaps} concerns how often such normalized gaps, taken over
+$r$ steps, differ from $1$.
+\end{example}
+
+
+We first recall a conjecture. Under the Riemann hypothesis,
+H.~Montgomery \cite{Mo73} stated his well-known pair-correlation conjecture
+\begin{equation}
+\sum_{\substack{0<\gamma ,\gamma' <T\\
+\frac{2\pi a}{\log T}\leq \gamma -\gamma'\leq
+\frac{2\pi b}{\log T}}}
+1
+\sim
+\left( \int_a^b \left(1-\left(\frac{\sin(\pi x)}{\pi x}\right)^2\right)dx
++\delta(a ,b )\right)N(T),
+\label{eq:1.1}
+\end{equation}
+where
+\[
+\delta(a ,b):=
+\begin{cases}
+1, & 0\in [a,b ],\\
+0, & \text{otherwise},
+\end{cases}
+\]
+and $N(T)$ counts the zeros (according to multiplicity)
+$\beta + i\gamma$ with $0< \gamma \leq T$ of the Riemann zeta function
+$\zeta (s)$. This conjecture is of considerable interest in
+prime number theory, as has been shown (for example) by
+D. Goldston \cite{Go85}, P. Gallagher and J. Mueller \cite{GM78},
+and D. R. Heath-Brown \cite{HB82}.
+
+If $L(s)$ is a primitive $L$-function satisfying Axioms I--VI below, then one expects
+that the following analog of \eqref{eq:1.1} holds (cf.\ Rudnick and Sarnak \cite{RS96}):
+\begin{equation}
+\sum_{\substack{0<\gamma ,\gamma' <T\\
+\frac{2\pi a}{a_0(L)\log T}\leq \gamma -\gamma'\leq
+\frac{2\pi b}{a_0(L)\log T}}}
+1
+\sim
+\left( \int_a^b \left(1-\left(\frac{\sin(\pi x)}{\pi x}\right)^2\right)dx
++\delta(a ,b )\right)N_L(T),
+\label{eq:1.2}
+\end{equation}
+where $N_L(T)$ is the counting function for the zeros of $L(s)$ and $a_0(L)$ is the degree constant defined in Axiom (II). For non-primitive products of $L$-functions, the pair correlation is instead a superposition of independent spectra.
+
+One consequence of the results of this note is that, for any $L$-function satisfying Axioms I--VI (e.g., any
+Dirichlet $L$-function) and any fixed $a \geq 0$, we have the unconditional asymptotic lower bound
+\begin{equation}
+\liminf_{T\rightarrow\infty}
+\frac{1}{b\,N_L(T)}
+\sum_{\substack{0<\gamma ,\gamma' <T\\
+\frac{2\pi a}{a_0(L)\log T}\leq \gamma -\gamma'\leq
+\frac{2\pi b}{a_0(L)\log T}}}
+1
+\geq 1 - o_{b\rightarrow\infty}(1),
+\label{eq:1.3}
+\end{equation}
+where the $o_{b\rightarrow\infty}(1)$ term tends to $0$ as $b\rightarrow\infty$ (so that the lower bound matches the leading asymptotic behavior $\sim b\,N_L(T)$ of the right-hand side of \eqref{eq:1.2} for large $b$).
+We do not assume a generalized Riemann hypothesis for this.
+
+Let us index the non-trivial zeros $\beta + i\gamma$ in the upper half-plane as $\beta_n + i\gamma_n$,
+ordered by non-decreasing ordinate
+\[
+0<\gamma_1\leq \gamma_2\leq \cdots
+\]
+(and by $\beta_n$ to break ties) and counted according to multiplicity.
+
+We study the distribution of $r$-gaps $\gamma_{n+r}-\gamma_n$ and establish the following unconditional result:
+
+\begin{theorem}
+\label{thrm:main_gaps}
+Assume $L(s)$ satisfies Axioms I--VI below. There exist positive constants $r_0(L)$, $c_1$, and $c_2$ depending only on $L$ such that for every fixed integer $r > r_0(L)$ and all sufficiently large $T > T_0(r, L)$,
+\begin{equation}
+\frac{1}{N_L(T)}\# \left\{0<\gamma_n<T\ \middle|\ \frac{\gamma_{n+r}-\gamma_n}{r}
+\frac{a_0(L)\log \gamma_n}{2\pi}>1+c_1\frac{\sqrt{\log r}}{r}\right\}
+>c_2,
+\label{eq:1.4}
+\end{equation}
+and
+\begin{equation}
+\frac{1}{N_L(T)}\# \left\{0<\gamma_n<T\ \middle|\ \frac{\gamma_{n+r}-\gamma_n}{r}
+\frac{a_0(L)\log \gamma_n}{2\pi}<1-c_1\frac{\sqrt{\log r}}{r}\right\}
+>c_2.
+\label{eq:1.5}
+\end{equation}
+\end{theorem}
+
+Again, we do not assume a generalized Riemann hypothesis for Theorem
+\ref{thrm:main_gaps}. For the Riemann zeta function, A. Fujii
+\cite{Fu75a,Fu75b} stated a result of this type, valid for all $r\geq 1$. His
+deviation from the mean is smaller, namely $1 \pm e^{-cr^2}$ in place of
+\[
+1 \pm c_1\frac{\sqrt{\log r}}{r},
+\]
+and his positive proportion $\delta_r>0$ is unspecified.
+
+Thus Theorem \ref{thrm:main_gaps} gives a substantially larger deviation from
+$1$ for large $r$, with a uniform lower bound $c_2>0$ on the proportion. In
+particular, it implies the lower bound $> e^{-c_2 r^2}$ conjectured in
+\cite{Jo86}, p.~84. The price is the restriction to $r > r_0(L)$. Again for the
+Riemann zeta function, A. Selberg proved a stronger result assuming the Riemann
+hypothesis (unpublished, but see \cite{Jo86}, Theorem 4.5, Chapter 3).
+
+\begin{newremark}
+\label{rem:rh2026}
+In November 2026, L. Alp\"oge announced a proof, found with Anthropic's Claude
+and formalized in Lean, of the Riemann hypothesis and of its analog for
+Dirichlet $L$-functions \cite{Al26}. The Lean FRO and the Mathlib Initiative
+certified the statement and proof for $\zeta(s)$ \cite{LF26}.
+
+In December 2026, Alp\"oge announced a further result, obtained with a
+collaborator and with Claude's assistance. It is the extended Riemann
+hypothesis, that is, the analog for the Dedekind zeta function of every number
+field. A.~V. Sutherland reports that Lean accepts proofs of the published
+formal statements \cite{Su26}. He treats the question of whether those
+statements capture the intended meaning as a separate one.
+
+These announcements are recent, and we know of no completed peer review. No
+result in this paper depends on them. If the result for Dirichlet $L$-functions
+is accepted, then $N_L(\sigma,T)=0$ for $\sigma>1/2$ for those functions. The
+zero-density estimate \eqref{eq:4.1} of Section \ref{sec:errata} then holds
+for them automatically. Montgomery's pair correlation conjecture is a separate
+statement and remains a conjecture.
+\end{newremark}
+
+The paper is organized as follows. Section \ref{sec:lit} reviews related work.
+Sections \ref{sec:background} and \ref{sec:notation} give background and
+notation. Section \ref{sec:axioms} states Axioms I--VI. Section
+\ref{sec:proofs} contains a Ghosh-type moment and limiting distribution theorem
+for $|S_L(t+h)-S_L(t)|$ (Lemma \ref{lemma:3.1} and Theorem \ref{thrm:3.2}). It
+also proves Theorem \ref{thrm:main_gaps}. It then shows that almost all
+$r$-gaps are bounded by a multiple of the average spacing (Theorem
+\ref{thrm:3.3}), from which Corollary \ref{cor:3.4} and \eqref{eq:1.3} follow.
+Section \ref{sec:errata} contains errata to Chapter 4 of \cite{Jo86}. Section
+\ref{sec:summary} summarizes the results, and Section \ref{sec:glossary} is a
+glossary.
+
+\section{Literature review}
+\label{sec:lit}
+
+This section places the results among related work, before and after the
+original manuscript of 1984. For example, the statements below about gaps all
+compare a gap such as the one in Example \ref{ex:first-gap} with the average
+spacing.
+
+\subsection{Work before 1984}
+This subsection covers the sources of the method. Selberg \cite{Se46} studied
+the moments of $S(t)=S_\zeta(t)$. Fujii treated zeros of Dirichlet
+$L$-functions \cite{Fu74}, zeros of $\zeta(s)$ in short intervals \cite{Fu75a}
+and differences between $r$ consecutive ordinates \cite{Fu75b}. His moment
+estimates are the model for Axiom VI. Ghosh \cite{Gh83} studied the
+distribution of $|S(t)|$, and Section \ref{sec:proofs} follows his approach for
+the increment $S_L(t+h)-S_L(t)$.
+
+Montgomery \cite{Mo73} formulated the pair correlation conjecture. Gallagher and
+Mueller \cite{GM78}, Heath-Brown \cite{HB82} and Goldston \cite{Go85} related
+it to the distribution of primes.
+
+\subsection{Work after 1984}
+This subsection lists later developments. The book \cite{Jo86} develops the
+axiomatic setting used here. Selberg \cite{Se92} introduced a general class of
+Dirichlet series. Rudnick and Sarnak \cite{RS96} studied the statistics of
+zeros of principal $L$-functions in connection with random matrix theory. The
+2026 announcements on the Riemann hypothesis are discussed in Remark
+\ref{rem:rh2026}.
+
+\section{Background}
+\label{sec:background}
+
+This section explains the three ideas used throughout: $L$-functions, the
+counting of their zeros, and moments.
+
+\subsection{\texorpdfstring{$L$}{L}-functions}
+An $L$-function is a Dirichlet series $\sum_{n\ge1}c_nn^{-s}$ with an Euler
+product, an analytic continuation and growth conditions.
+
+\begin{example}
+The Riemann zeta function is
+\[
+\zeta(s)=\sum_{n=1}^\infty n^{-s}=\prod_p\left(1-p^{-s}\right)^{-1},
+\qquad \operatorname{Re}(s)>1.
+\]
+Let $\chi_4$ be the nonprincipal character modulo $4$. Its $L$-function is
+\[
+L(s,\chi_4)=1-3^{-s}+5^{-s}-7^{-s}+\cdots .
+\]
+\end{example}
+
+\subsection{Counting zeros}
+The function $N_L(T)$ counts zeros with ordinate in $(0,T]$. It has a smooth
+main term and an oscillating remainder $S_L(T)$. A large value of the increment
+$S_L(t+h)-S_L(t)$ means that the interval $(t,t+h]$ contains unusually many
+zeros. A very negative value means that it contains unusually few.
+
+\begin{example}
+For $\zeta(s)$ the average spacing of ordinates near height $T$ is about
+$2\pi/\log T$. At $T=10^6$ this is about $0.455$.
+\end{example}
+
+\subsection{Moments}
+The $2k$-th moment of a function on $[0,T]$ is the average of its $2k$-th power.
+Knowing enough moments determines the limiting distribution. Lower bounds for
+the second moment and upper bounds for the fourth show that a function is often
+large.
+
+\begin{example}
+A centered Gaussian variable with variance $\sigma^2$ has second moment
+$\sigma^2$ and fourth moment $3\sigma^4$. These are the values that appear in
+the proof of Theorem \ref{thrm:main_gaps}.
+\end{example}
+
+\section{Notation}
+\label{sec:notation}
+
+This section collects the main symbols. For example, when $L=\zeta$ we have
+$a_0(L)=1$ and $n_L=1$.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
+Symbol & Meaning\\
+\hline
+$\rho=\beta+i\gamma$ & a zero of $L(s)$\\
+$\gamma_n$ & the $n$-th positive ordinate, with multiplicity\\
+$N_L(T)$ & number of zeros with $0<\gamma\le T$\\
+$N_L(\sigma,T)$ & number of those zeros with $\beta\ge\sigma$\\
+$S_L(T)$ & $\pi^{-1}\arg L(1/2+iT)$\\
+$a_0(L)$ & coefficient of the main term of $N_L(T)$\\
+$n_L$ & order of the pole of $\tilde L(s)$ at $s=1$\\
+$\tilde L(s)$ & the series $\sum|c_n|^2n^{-s}$\\
+$B_h(t)$ & normalized increment of $S_L$, defined in \eqref{eq:Bh}\\
+$M_T$ & $\log\log(h\log T)/\log\log\log(h\log T)$\\
+$b(r)$ & $\pi^{-r-1/2}\Gamma((r+1)/2)$\\
+$\meas$ & Lebesgue measure\\
+\end{longtable}
+
+\section{The axioms}
+\label{sec:axioms}
+
+Now let us state the axioms on which our results depend. Throughout this paper, when a parameter $h = \frac{2\pi C}{a_0(L)\log T}$ is chosen, the limit $T\rightarrow\infty$ is always taken first with $C$ fixed, before considering large $C$.
+
+\begin{example}
+The function $\zeta(s)$ satisfies the counting formula in Axiom II with
+\[
+a_0=1,\qquad a_1=-1,\qquad a_2=\frac78 .
+\]
+Its trivial zeros are the negative even integers, so $A_L=1/2$.
+\end{example}
+
+\medskip
+\noindent
+\textbf{(I)} The Dirichlet series $L(s)$ converges absolutely in the
+half-plane $\operatorname{Re}(s)>1$ and may be meromorphically continued to the entire complex plane,
+except possibly for a pole at $s=1$.
+
+\medskip
+\noindent
+\textbf{(II)} Aside from ``trivial'' zeros on the negative real axis, all zeros of
+$L(s)$ lie in the ``critical strip'' $0\leq \operatorname{Re}(s)\leq 1$, and
+\begin{equation}
+N_{\mathrm{tr}}(T):=\#\{\beta +i\gamma\ |\ L(\beta +i\gamma)=0,\ -T<\beta <0,\ \gamma=0\}
+\sim A_L\cdot T,
+\label{eq:2.1}
+\end{equation}
+and
+\begin{equation}
+\begin{aligned}
+N_L(T)
+&:=\#\{\rho=\beta +i\gamma\ |\ L(\beta +i\gamma)=0,\ 0<\gamma \leq T\}\\
+&=\frac{a_0(L)}{2\pi}\cdot T\log \frac{T}{2\pi}
++\frac{a_1(L)}{2\pi}\cdot T+a_2(L)+S_L(T)+O_L(1/T),
+\end{aligned}
+\label{eq:2.2}
+\end{equation}
+as $T\rightarrow \infty$ (when $T$ is not the ordinate of a zero). Here $a_0(L) > 0$, and
+\[
+S_L(T):=\frac{1}{\pi}\arg L(1/2+iT),
+\]
+where $\arg$ is defined in the same way as for the Riemann zeta function
+(by continuous variation along the horizontal line from $+\infty + iT$ to $1/2 + iT$, starting with the value zero at $+\infty$. At the ordinate of a zero, we set
+\[
+S_L(T) = \tfrac{1}{2}\left[S_L(T+0)+S_L(T-0)\right]).
+\]
+
+\medskip
+\noindent
+\textbf{(III)} There is an Euler product
+\[
+L(s)=\prod_p L_p(s),\quad \operatorname{Re}(s)>1,
+\]
+where $L_p(s)$ is a rational function of $p^{-s}$, such that
+\[
+\frac{L'}{L}(s)=-\sum_{n\geq 2}a_n\Lambda (n)n^{-s},
+\quad \operatorname{Re}(s)>1,
+\]
+where $a_n\in \mathbb{C}$ are constants satisfying
+\[
+|a_p|<C(L),\quad\text{for all primes }p,
+\]
+for some constant $C(L)>0$, and $\Lambda (n)$ is the von Mangoldt function.
+
+\medskip
+\noindent
+\textbf{(IV)} $L(s)$ satisfies the growth conditions: for $s=\sigma+it$ with $-1<\sigma<2$ and $|t|\leq T$,
+\begin{equation}
+\frac{L'}{L}(s)=\sum_{|s-\rho |\leq 2}\frac{1}{s-\rho}
++O_L(\log T).
+\label{eq:2.3}
+\end{equation}
+Moreover, for some sequence $\sigma_n\rightarrow\infty$,
+\begin{equation}
+\frac{L'}{L}(-\sigma_n+it)\ll_L \sigma_n\log T,
+\quad |t|<T.
+\label{eq:2.4}
+\end{equation}
+Finally, for all $0\leq\sigma \leq 1$,
+\begin{equation}
+L(\sigma +it)\ll_L T^{c(L)},
+\quad |t|<T,
+\label{eq:2.5}
+\end{equation}
+for some constant $c(L)>0$ with $T>1$.
+
+\medskip
+\noindent
+\textbf{(V)} The Rankin--Selberg convolution of $L$ with itself, $\tilde{L}(s)$,
+satisfies Axioms (I)--(IV), where
+\[
+\tilde{L}(s):=\sum_{n=1}^\infty |c_n|^2n^{-s},
+\]
+if
+\[
+L(s)=\sum_{n=1}^\infty c_nn^{-s},
+\quad \operatorname{Re}(s)>1.
+\]
+We denote by $n_L \geq 1$ the order of the pole of $\tilde{L}(s)$ at $s=1$. Equivalently, this is Selberg's constant satisfying $\sum_{p\leq x} |a_p|^2 p^{-1} = n_L \log\log x + O_L(1)$. For any primitive Dirichlet $L$-function, $n_L = 1$.
+
+\medskip
+\noindent
+\textbf{(VI)} Let $T^{1/2 +\epsilon}\leq H\leq T$ and
+$0<h=h(T)<1$. For any positive integer $k\leq (\log\log T)^{1/10}$
+we have
+\begin{equation}
+\begin{aligned}
+\frac{1}{H}\int_T^{T+H}(S_L(t+h)-S_L(t))^{2k}\,dt
+&=\frac{(2k)!}{(2\pi)^{2k}k!}\bigl(2 n_L\log (3+h\log T)\bigr)^k\\
+&\quad +O_{L}\!\left((A_L k)^{2k}\bigl(\log (3+h\log T)\bigr)^{k-1/2}\right),
+\end{aligned}
+\label{eq:2.6}
+\end{equation}
+for some constant $A_L > 0$. By summing over dyadic intervals, the same formula holds with $\frac{1}{T}\int_0^T$ or $\frac{2}{T}\int_{T/2}^T$ in place of $\frac{1}{H}\int_T^{T+H}$.
+
+\begin{remark}
+In proving \eqref{eq:2.6} via Selberg's method (as carried out by Fujii \cite{Fu75a,Fu74} for $\zeta(s)$ and Dirichlet $L$-functions, see also \cite{Jo86}, Ch.~4), one approximates $S_L(t+h)-S_L(t)$ by a Dirichlet polynomial of length $x := T^{\epsilon/100k}$.
+
+Note that the factor of $2n_L$ inside the main term of \eqref{eq:2.6} reflects the fact that for $h \gg 1/\log T$, the variance of the increment $S_L(t+h)-S_L(t)$ is $\frac{n_L}{\pi^2}\log(3+h\log T)$, which is twice the corresponding coefficient $\frac{n_L}{2\pi^2}$ for $S_L(t)$ itself.
+\end{remark}
+\section{Distribution of $S_L(t+h)-S_L(t)$ and proofs of the gap theorems}
+\label{sec:proofs}
+
+This section proves the main results. It begins with the distribution of the
+increment and then turns this information into statements about gaps.
+
+\begin{example}
+\label{ex:shift}
+Take $h=2\pi C/(a_0(L)\log T)$. An interval $(t,t+h]$ then contains about $C$
+zeros on average. The difference between the actual number and $C$ is
+essentially $S_L(t+h)-S_L(t)$.
+\end{example}
+
+\subsection{The distribution of the increment}
+This subsection computes fractional moments and the limiting distribution of
+the increment. For instance, it applies to the interval of Example
+\ref{ex:shift} when $C$ is large.
+
+We first record a fractional moment asymptotics and limiting distribution theorem for
+$S_L(t+h)-S_L(t)$, extending A. Ghosh's result \cite{Gh83} for $S(t)$.
+
+\begin{lemma}
+\label{lemma:3.1}
+Assume $L(s)$ satisfies Axioms I--VI above.
+Let $0<h=h(T)$ be bounded as $T\rightarrow\infty$
+and suppose $h\log T >C_0(L)$ is sufficiently large. Let
+\[
+M_T=\frac{\log\log (h\log T)}{\log\log\log (h\log T)},
+\]
+and let $b(r):=\pi^{-r-1/2}\Gamma\left(\frac{r+1}{2}\right)$. Then for any real
+number $r$ with $1\leq r\leq M_T^{1/8}$, we have
+\[
+\frac{1}{T}\int_0^T\left|\frac{S_L(t+h)-S_L(t)}{\sqrt{2 n_L\log (3+h\log T)}}\right|^r dt
+=b(r)\left(1+O_L\bigl((\log M_T)^{-1/4}\bigr)\right),
+\]
+as $T\rightarrow \infty$.
+\end{lemma}
+
+\begin{proof}
+For $0<h\ll 1$, we set
+\begin{equation}
+\label{eq:Bh}
+B_h(t):=\frac{|S_L(t+h)-S_L(t)|}{\sqrt{2 n_L\log (3+h\log T)}},
+\end{equation}
+and recall the Legendre duplication formula $2^{-2k}\Gamma(2k+1)/\Gamma(k+1)=
+\pi^{-1/2}\Gamma(k+1/2)$. Thus, for $r=2k$,
+\[
+\frac{(2k)!}{(2\pi)^{2k}k!} = \pi^{-2k-1/2}\Gamma(k+1/2) = b(2k).
+\]
+By Axiom VI,
+\[
+\frac{1}{T}\int_0^T B_h(t)^{2k}\,dt=b(2k)+
+O_L\!\left((A_Lk)^{2k}\bigl(\log (3+h\log T)\bigr)^{-1/2}\right),
+\]
+for integers $k$ such that $1\leq k\leq M_T$.
+
+Choose $N_1$ to be the integer $N_1=\lfloor (\log M_T)^{3/4}\rfloor$
+and write, by the Taylor expansion of $\sin^4 u = \frac{1}{8}(3 - 4\cos 2u + \cos 4u)$,
+\[
+(\sin u)^4=\frac{1}{8}\sum_{j=2}^{N_1} b_j u^{2j}+
+O\!\left(\frac{(4u)^{2N_1+2}}{(2N_1+2)!}\right),
+\]
+where
+\[
+b_j:=\frac{(-1)^j 4^{j+1}}{(2j)!}(4^{j-1}-1)
+\]
+(so $b_2 = 8$).
+
+Following A. Ghosh
+\cite{Gh83}, \S 2, we write $r=2m+1+\theta$ with $m=\lfloor (r-1)/2\rfloor$ and $0\leq \theta < 2$, and express $B_h(t)^r$ via the integral identity for $v^r$ split at $X>0$. Setting $M=m+N_1$, we obtain for $1\leq r\leq M_T^{1/8}$,
+\[
+\begin{aligned}
+\frac{1}{T}\int_0^T B_h(t)^{r}\,dt-b(r)
+&\ll_L
+b(2m)X^{-1-\theta}+(A_LM)^{2M}\bigl(\log (3+h\log T)\bigr)^{-1/2}
+X^{-1-\theta}e^{X^2}\\
+&\quad +\frac{16^{N_1} X^{2N_1+1-\theta}}{N_1(2N_1+2)!}\left[b(2M+2)+
+(A_LM)^{2M+2}\bigl(\log (3+h\log T)\bigr)^{-1/2}\right].
+\end{aligned}
+\]
+Since $b(2m)/b(r) = \pi^{1+\theta}\Gamma(m+1/2)/\Gamma(m+1+\theta/2) \ll 1$ uniformly for $r \geq 1$ and $\theta \in [0, 2)$, dividing through by $b(r)$ and taking $N_1=\lfloor (\log M_T)^{3/4}\rfloor$ and
+$X=(\log M_T)^{1/4}$ gives a relative error of $O_L(X^{-1-\theta}) = O_L((\log M_T)^{-1/4})$.
+\end{proof}
+
+\begin{theorem}
+\label{thrm:3.2}
+Let
+\[
+\mu_T(x,B_h):=\frac{1}{T}\meas \{0\leq t\leq T\ |\ B_h(t)\leq x\}
+\]
+and let
+\[
+\mu(x):=\frac{2}{\sqrt{\pi}}\int_0^{\pi x}e^{-t^2}\,dt.
+\]
+If $0< h\ll 1$ and if $h\log T$ is sufficiently large, then uniformly for $x\geq 0$,
+\[
+|\mu_T(x,B_h)-\mu(x)|\ll_L (\log\log M_T)^{-1/2}.
+\]
+In other words, for each $c>0$, we have
+\[
+\begin{aligned}
+&\meas \left\{0\leq t\leq T\ \middle|\ |S_L(t+h)-S_L(t)|<\frac{c}{\pi}
+\sqrt{2 n_L\log (3+h\log T)}\right\}\\
+&\qquad =T\left(\frac{2}{\sqrt{\pi}}\int_0^{c}e^{-t^2}\,dt
++O_L\!\left(\frac{1}{\sqrt{\log\log M_T}}\right)\right).
+\end{aligned}
+\]
+\end{theorem}
+
+\begin{proof}
+Let $N_2$ denote the integral part of $M_T^{1/8}$ and consider the characteristic function
+\[
+\begin{aligned}
+\Phi_T(y)
+&:=\frac{1}{T}\int_0^T e^{iyB_h(t)}\,dt\\
+&=\sum_{j=0}^{N_2-1}\frac{(iy)^j}{j!}\frac{1}{T}\int_0^T B_h(t)^j\,dt
++O\!\left(\frac{|y|^{N_2}}{N_2!}\frac{1}{T}\int_0^T B_h(t)^{N_2}\,dt\right)\\
+&=\sum_{j=0}^{N_2-1}\frac{(iy)^j}{j!}b(j)
++O\!\left(\frac{|y|^{N_2}}{N_2!}b(N_2)\right)
++O_L\!\left((\log M_T)^{-1/4}\sum_{j=1}^{N_2-1}\frac{|y|^j}{j!}b(j)\right).
+\end{aligned}
+\]
+Since
+\[
+b(j)=\pi^{-j-1/2}\Gamma\!\left(\frac{j+1}{2}\right)
+=2\pi^{-j-1/2}\int_0^\infty t^je^{-t^2}\,dt,
+\]
+we have (as in \cite{Gh83}, p.~101)
+\[
+\Phi_T(y)-\frac{2}{\sqrt{\pi}}\int_0^\infty e^{-t^2}e^{iyt/\pi}\,dt
+\ll_L (\log M_T)^{-1/4}\sum_{j=1}^{N_2-1}\frac{|y|^j}{j!}b(j)+
+\frac{|y|^{N_2}}{N_2!}b(N_2).
+\]
+Note that
+\[
+\sum_{j=1}^\infty \frac{|y|^j}{j!}b(j) \ll e^{y^2/(4\pi^2)}.
+\]
+Applying the Berry--Esseen inequality up to height $Y = \sqrt{\log\log M_T}$ to compare $\mu_T(x,B_h)$ with the folded normal distribution $\mu(x)$ yields
+\[
+\sup_{x\geq 0} |\mu_T(x,B_h)-\mu(x)|
+\ll_L \frac{1}{Y} + (\log M_T)^{-1/4} e^{Y^2/(4\pi^2)}
+\ll_L (\log\log M_T)^{-1/2},
+\]
+as desired. The second display follows immediately by taking $x = c/\pi$.
+\end{proof}
+
+\subsection{Large and small gaps}
+This subsection proves Theorem \ref{thrm:main_gaps}. For example, an interval
+as in Example \ref{ex:shift} with more than $r$ zeros forces $r$ consecutive
+gaps to be shorter than average.
+
+We now prove Theorem \ref{thrm:main_gaps}. Although Theorem \ref{thrm:3.2} already implies a positive proportion of large and small shifts of $S_L(t+h)-S_L(t)$, applying the Paley--Zygmund inequality directly to the $k=1$ and $k=2$ moments of Axiom VI gives a cleaner and stronger lower bound on the proportion of zeros.
+
+\begin{proof}[Proof of Theorem \ref{thrm:main_gaps}]
+Let $h=\frac{2\pi C}{a_0(L)\log T}$, where $C > C_0(L)$ is a large constant to be chosen in terms of $r$, and set $\Delta_h(t) := S_L(t+h)-S_L(t)$ for $t \in [T/2, T]$.
+
+
+First, observe that the integral of $\Delta_h(t)$ over $[T/2, T]$ telescopes:
+\[
+\int_{T/2}^T \Delta_h(t)\,dt = \int_T^{T+h} S_L(t)\,dt - \int_{T/2}^{T/2+h} S_L(t)\,dt \ll_L h\log T \ll_L C = o(T),
+\]
+since $S_L(t) \ll_L \log T$ by Axiom (IV). On the other hand, by Axiom VI with $k=1$ and $k=2$ applied on $[T/2, T]$, for $C$ sufficiently large and $T > T_0(C, L)$,
+\[
+\frac{2}{T}\int_{T/2}^T \Delta_h(t)^2\,dt = \sigma_C^2\bigl(1 + O_L((\log C)^{-1/2})\bigr), \qquad
+\frac{2}{T}\int_{T/2}^T \Delta_h(t)^4\,dt = 3\sigma_C^4\bigl(1 + O_L((\log C)^{-1/2})\bigr),
+\]
+where
+\[
+\sigma_C := \frac{1}{\pi}\sqrt{n_L\log(3 + 2\pi C/a_0(L))}.
+\]
+By H\"older's inequality, for $C$ sufficiently large,
+\[
+\frac{2}{T}\int_{T/2}^T |\Delta_h(t)|\,dt \geq \frac{\left(\frac{2}{T}\int_{T/2}^T \Delta_h(t)^2\,dt\right)^{3/2}}{\left(\frac{2}{T}\int_{T/2}^T \Delta_h(t)^4\,dt\right)^{1/2}} \geq \frac{1}{2}\sigma_C.
+\]
+
+
+Writing $\Delta_h^+ = \max(\Delta_h, 0)$ and $\Delta_h^- = \max(-\Delta_h, 0)$, we have $\Delta_h^+ - \Delta_h^- = \Delta_h$ and $\Delta_h^+ + \Delta_h^- = |\Delta_h|$. Since $\frac{2}{T}\int_{T/2}^T \Delta_h(t)\,dt = o(1)$, both $\Delta_h^+$ and $\Delta_h^-$ have average at least $\frac{1}{5}\sigma_C$ on $[T/2, T]$. Applying the Paley--Zygmund inequality to $\Delta_h^+$ and $\Delta_h^-$ with the second moment bound $\frac{2}{T}\int_{T/2}^T (\Delta_h^\pm)^2\,dt \leq 2\sigma_C^2$, we obtain subsets $\mathcal{E}_+, \mathcal{E}_- \subset (T/2, T-h)$ each of Lebesgue measure at least $\kappa T$ (for an absolute constant $\kappa > 0$) such that
+\[
+\Delta_h(t) > \frac{1}{10}\sigma_C \quad (t\in \mathcal{E}_+), \qquad \Delta_h(t) < -\frac{1}{10}\sigma_C \quad (t\in \mathcal{E}_-).
+\]
+By Axiom (II), for all $t\in (T/2, T-h)$,
+\[
+N_L(t+h)-N_L(t) = \frac{a_0(L)}{2\pi}h\log t + \Delta_h(t) + O_L(h) = C + \Delta_h(t) + O_L\!\left(\frac{C}{\log T}\right).
+\]
+Thus for $C$ sufficiently large and $T > T_0(C, L)$,
+\[
+N_L(t+h)-N_L(t) > C + \frac{1}{12}\sigma_C \quad (t\in \mathcal{E}_+), \qquad
+N_L(t+h)-N_L(t) < C - \frac{1}{12}\sigma_C \quad (t\in \mathcal{E}_-).
+\]
+
+Set $c_1 = \frac{\sqrt{n_L}}{30\pi}$, so that $2c_1 = \frac{\sqrt{n_L}}{15\pi} < \frac{\sqrt{n_L}}{12\pi}$. To prove \eqref{eq:1.5}, choose $C = r - c_1\sqrt{\log r}$. For $r > r_0(L)$ sufficiently large, $C + \frac{1}{12}\sigma_C > r$, so for every $t \in \mathcal{E}_+$ we have $N_L(t+h)-N_L(t) > r$. Since $N_L(t+h)-N_L(t)$ is an integer, the interval $(t, t+h]$ contains at least $r+1$ zeros of $L(s)$. Letting $n = n(t)$ be the least index such that $\gamma_n > t$, we have $t \in [\gamma_{n-1}, \gamma_n)$ and $\gamma_n \leq \gamma_{n+r} \leq t+h < T$, so $\log \gamma_n < \log T$ and
+\[
+\frac{\gamma_{n+r}-\gamma_n}{r}\frac{a_0(L)\log \gamma_n}{2\pi} < \frac{h}{r}\frac{a_0(L)\log T}{2\pi} = \frac{C}{r} = 1 - c_1\frac{\sqrt{\log r}}{r}.
+\]
+
+Similarly, to prove \eqref{eq:1.4}, choose $C = r + 2c_1\sqrt{\log r}$. Since $2c_1 < \frac{\sqrt{n_L}}{12\pi}$, for $r > r_0(L)$ sufficiently large we have $C - \frac{1}{12}\sigma_C < r$, so for every $t \in \mathcal{E}_-$ we have $N_L(t+h)-N_L(t) < r$, meaning $(t, t+h]$ contains at most $r-1$ zeros. Let $n = n(t)$ be the largest index such that $\gamma_n \leq t$ (so $t \in [\gamma_n, \gamma_{n+1})$). Then $\gamma_{n+r} > t+h \geq \gamma_n + h$. Since $\gamma_n \geq T/2 - O(1)$, we have $\frac{\log \gamma_n}{\log T} = 1 - O(\frac{1}{\log T})$, and therefore for $T > T_0(r, L)$ sufficiently large,
+\[
+\frac{\gamma_{n+r}-\gamma_n}{r}\frac{a_0(L)\log \gamma_n}{2\pi} > \frac{C}{r}\frac{\log \gamma_n}{\log T} = \left(1 + 2c_1\frac{\sqrt{\log r}}{r}\right)\left(1 - O\!\left(\frac{1}{\log T}\right)\right) > 1 + c_1\frac{\sqrt{\log r}}{r}.
+\]
+
+To bound the number $\# I_+$ and $\# I_-$ of distinct indices $n$ obtained as $t$ varies over $\mathcal{E}_+$ and $\mathcal{E}_-$, respectively, set $g_m := \gamma_{m+1}-\gamma_m$. Since $\mathcal{E}_+ \subset \bigcup_{n\in I_+} [\gamma_{n-1}, \gamma_n)$ and $\mathcal{E}_- \subset \bigcup_{n\in I_-} [\gamma_n, \gamma_{n+1})$, Cauchy--Schwarz gives for $I \in \{I_+, I_-\}$,
+\[
+\kappa T \leq \meas(\mathcal{E}_\pm) \leq \sum_{n\in I} g_{n-\iota} \leq (\# I)^{1/2} \left(\sum_{T/3 \leq \gamma_m \leq T} g_m^2\right)^{1/2},
+\]
+where $\iota = 1$ for $I_+$ and $\iota = 0$ for $I_-$. 
+
+For any $u > 0$, if $g_m > 2u$, then for all $t \in [\gamma_m, \gamma_{m+1}-u]$ (an interval of length $\geq \frac{1}{2}g_m$) we have $N_L(t+u)-N_L(t) = 0$, so $|S_L(t+u)-S_L(t)| \geq \frac{a_0(L)}{2\pi}u\log T - O_L(1)$. Applying Chebyshev's inequality with $k=1$ of Axiom VI and integrating over $u$ yields $\sum_{T/3 \leq \gamma_m \leq T} g_m^2 \ll_L \frac{T}{\log T}$. Consequently, $\# I_\pm \gg_L \frac{(\kappa T)^2}{T/\log T} \gg_L N_L(T)$, completing the proof of \eqref{eq:1.4} and \eqref{eq:1.5}.
+\end{proof}
+
+\subsection{Most gaps are bounded}
+This subsection shows that few $r$-gaps are much longer than average. For
+example, with $C$ large and $r$ about $C/2$, almost every $r$-gap is shorter
+than $C$ average spacings.
+
+\begin{theorem}
+\label{thrm:3.3}
+Fix $\epsilon$ with $0<\epsilon <1/10$ arbitrarily small.
+There exists $C_0(\epsilon, L) > 0$ such that for every $C > C_0(\epsilon, L)$, every integer $r$ with $1 \leq r < (1-3\epsilon)C$, and all $T > T_0(\epsilon, C, L)$, we have
+\[
+\frac{1}{N_L(T)}\#\left\{0<\gamma_n<T\ \middle|\ \gamma_{n+r}-\gamma_n <
+\frac{2\pi C}{a_0(L)\log \gamma_n}\right\}
+>1-O_L\!\left(\frac{\log C}{\epsilon^2 C^2}\right).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $h = \frac{2\pi C}{a_0(L)\log T}$ and set $h' = (1-\epsilon)h$. The number of zeros with $0 < \gamma_n \leq T/\log T$ is $O_L(T) = O_L(N_L(T)/\log T)$, which is negligible as $T\rightarrow\infty$. Suppose $n$ is an index with $T/\log T < \gamma_n < T$ such that
+\[
+\gamma_{n+r}-\gamma_n \geq \frac{2\pi C}{a_0(L)\log \gamma_n} \geq h.
+\]
+Then for every $t \in [\gamma_n, \gamma_n + \epsilon h]$, we have $[t, t+h'] \subset [\gamma_n, \gamma_n + h] \subset [\gamma_n, \gamma_{n+r}]$, so the open interval $(t, t+h')$ contains at most $r-1$ zeros:
+\[
+N_L(t+h'-0) - N_L(t) \leq r - 1 < (1-3\epsilon)C.
+\]
+By Axiom (II), for $t \in [T/\log T, T]$ we have $\frac{a_0(L)}{2\pi}h'\log t = (1-\epsilon)C + O_L\!\left(\frac{C\log\log T}{\log T}\right)$, so for $T > T_0(\epsilon, C, L)$ and all $t \in [\gamma_n, \gamma_n + \epsilon h]$,
+\[
+S_L(t+h') - S_L(t) = N_L(t+h') - N_L(t) - (1-\epsilon)C + O_L\!\left(\frac{C\log\log T}{\log T}\right) < -\epsilon C.
+\]
+
+Let $\mathcal{B}$ be the set of indices $n$ with $T/\log T < \gamma_n < T$ for which $\gamma_{n+r}-\gamma_n \geq \frac{2\pi C}{a_0(L)\log \gamma_n}$. We partition $\mathcal{B} = \mathcal{B}_1 \cup \mathcal{B}_2$, where $\mathcal{B}_1$ consists of those $n \in \mathcal{B}$ for which $N_L(\gamma_n + \epsilon h) - N_L(\gamma_n - 0) \leq 2\epsilon C$, and $\mathcal{B}_2 = \mathcal{B}\setminus \mathcal{B}_1$.
+
+For each $n\in \mathcal{B}_1$, the condition $N_L(\gamma_n + \epsilon h) - N_L(\gamma_n - 0) \leq 2\epsilon C$ ensures (counting multiplicity) that at most $\lfloor 2\epsilon C\rfloor$ zeros $\gamma_m$ can lie in $[\gamma_n, \gamma_n + \epsilon h]$, so any point $t \in [0, T+h]$ belongs to at most $2\epsilon C$ intervals $[\gamma_n, \gamma_n + \epsilon h]$ with $n\in \mathcal{B}_1$. Hence the union $\mathcal{U}_1 := \bigcup_{n\in \mathcal{B}_1} [\gamma_n, \gamma_n + \epsilon h]$ has Lebesgue measure at least $\frac{\epsilon h}{2\epsilon C}\#\mathcal{B}_1 = \frac{\pi}{a_0(L)\log T}\#\mathcal{B}_1$. On $\mathcal{U}_1$ we have $|S_L(t+h') - S_L(t)| > \epsilon C$. By Chebyshev's inequality and Axiom VI ($k=1$),
+\[
+\meas(\mathcal{U}_1) \leq \frac{1}{(\epsilon C)^2}\int_0^{T+h} |S_L(t+h')-S_L(t)|^2\,dt \ll_L T\frac{\log C}{\epsilon^2 C^2},
+\]
+which yields $\#\mathcal{B}_1 \ll_L N_L(T)\frac{\log C}{\epsilon^2 C^2}$.
+
+On the other hand, for each $n\in \mathcal{B}_2$, the interval $[\gamma_n, \gamma_n + \epsilon h]$ contains $> 2\epsilon C$ zeros (counted with multiplicity). Consequently, for every $t \in [\gamma_n - \frac{1}{2}\epsilon h, \gamma_n]$, the interval $[t, t+\frac{3}{2}\epsilon h]$ contains $[\gamma_n, \gamma_n + \epsilon h]$, so $N_L(t+\frac{3}{2}\epsilon h) - N_L(t-0) > 2\epsilon C$. Since the expected main term on an interval of length $\frac{3}{2}\epsilon h$ is $\frac{3}{2}\epsilon C + O_L\!\left(\frac{C\log\log T}{\log T}\right)$, we have $S_L(t+\frac{3}{2}\epsilon h)-S_L(t) > \frac{1}{3}\epsilon C$ for $C$ and $T$ sufficiently large. Moreover, any $t \in [0, T]$ belongs to $[\gamma_n - \frac{1}{2}\epsilon h, \gamma_n]$ for at most $M(t) := N_L(t+\frac{1}{2}\epsilon h)-N_L(t-0)$ indices $n\in \mathcal{B}_2$. 
+
+Set
+\[
+\mathcal{U}_2 := \left\{t \in [0, T] : S_L(t+\tfrac{3}{2}\epsilon h)-S_L(t) > \tfrac{1}{3}\epsilon C\right\}.
+\]
+Chebyshev's inequality with $k=1$ of Axiom VI gives $\meas(\mathcal{U}_2) \ll_L T\frac{\log C}{\epsilon^2 C^2}$ and $\int_0^T (M(t) - \frac{1}{2}\epsilon C)^2\,dt \ll_L T\log C$. Integrating $M(t)$ over $\mathcal{U}_2$ and applying Cauchy--Schwarz to $M(t) - \frac{1}{2}\epsilon C$ yields
+\[
+\begin{aligned}
+\frac{1}{2}\epsilon h\,(\#\mathcal{B}_2) &\leq \int_{\mathcal{U}_2} M(t)\,dt \\
+&\leq \frac{1}{2}\epsilon C\meas(\mathcal{U}_2) + (\meas\mathcal{U}_2)^{1/2} \left(\int_0^T \left(M(t)-\frac{1}{2}\epsilon C\right)^2\,dt\right)^{1/2} \\
+&\ll_L \frac{T\log C}{\epsilon C},
+\end{aligned}
+\]
+so $\#\mathcal{B}_2 \ll_L N_L(T)\frac{\log C}{\epsilon^2 C^2}$. Combining the bounds for $\#\mathcal{B}_1$ and $\#\mathcal{B}_2$ proves the theorem.
+\end{proof}
+
+\begin{corollary}
+\label{cor:3.4}
+For any fixed $a \geq 0$, as $C\rightarrow \infty$, we have
+\[
+\liminf_{T\rightarrow\infty}
+\frac{1}{N_L(T)\,C}\#\left\{0<\gamma,\gamma'<T\ \middle|\ \frac{2\pi a}{a_0(L)\log T} \leq \gamma-\gamma' \leq
+\frac{2\pi C}{a_0(L)\log T}\right\} \geq 1 - o_{C\rightarrow\infty}(1).
+\]
+\end{corollary}
+
+\begin{proof}
+Fix $\epsilon \in (0, 1/10)$ and $\delta \in (0, \epsilon)$. If $T^{1-\delta} < \gamma_n < T$ and $\gamma_{n+r}-\gamma_n < \frac{2\pi (1-\delta)C}{a_0(L)\log \gamma_n}$, then since $\log \gamma_n > (1-\delta)\log T$, we have
+\[
+\gamma_{n+r}-\gamma_n < \frac{2\pi (1-\delta)C}{a_0(L)(1-\delta)\log T} = \frac{2\pi C}{a_0(L)\log T}.
+\]
+Note that for each $1 \leq r \leq C$, the number of indices $n$ with $\gamma_n < T$ but $\gamma_{n+r} \geq T$ is $O_L(C + \log T) = o(N_L(T))$, and the number of zeros with $\gamma_n \leq T^{1-\delta}$ is $O_L(T^{1-\delta}\log T) = o(N_L(T))$. Thus, applying Theorem \ref{thrm:3.3} with $C' = (1-\delta)C$ and summing over $1 \leq r < (1-3\epsilon)(1-\delta)C$ gives, for sufficiently large $C$ and $T > T_0(\epsilon, \delta, C, L)$,
+\[
+\begin{aligned}
+&\frac{1}{N_L(T)}\#\left\{0<\gamma,\gamma'<T\ \middle|\ 0\leq \gamma-\gamma' \leq
+\frac{2\pi C}{a_0(L)\log T}\right\} \\
+&\quad \geq \sum_{r=1}^{\lfloor (1-3\epsilon )(1-\delta)C\rfloor}
+\frac{1}{N_L(T)}\#\left\{T^{1-\delta}<\gamma_n<T\ \middle|\ \gamma_{n+r}-\gamma_n <
+\frac{2\pi (1-\delta)C}{a_0(L)\log \gamma_n}\right\} - o(1) \\
+&\quad \geq (1-5\epsilon )C.
+\end{aligned}
+\]
+Finally, for any fixed $a > 0$, setting $h_a = \frac{2\pi a}{a_0(L)\log T}$, every pair of zeros with $0 \leq \gamma - \gamma' < h_a$ (including pairs with $\gamma_{n+r}=\gamma_n$ arising from multiple zeros) lies in $[t, t+2h_a]$ for an interval of $t$ of length at least $h_a$. Hence the number of such pairs is bounded by $\frac{1}{h_a}\int_0^{T+h_a} (N_L(t+2h_a)-N_L(t))^2\,dt \ll_L (a + a^{-1})N_L(T) = o_{C\rightarrow\infty}(C\,N_L(T))$ by Axiom VI ($k=1$). Since $\epsilon > 0$ is arbitrary, this establishes Corollary \ref{cor:3.4} and \eqref{eq:1.3}.
+\end{proof}
+\section{Errata to \texorpdfstring{\cite{Jo86}}{the 1986 book}}
+\label{sec:errata}
+
+This section records a missing hypothesis and some typos in the book
+\cite{Jo86}. For example, the hypothesis below is a known theorem of Selberg
+when $L=\zeta$.
+
+
+There is a gap in \cite{Jo86}, Ch.~4, as was brought to my attention by
+D. Hejhal. To prove the results in \cite{Jo86}, pp.~117--127,
+in addition to those axioms listed
+above, one must assume the following zero-density estimate:
+
+\medskip
+\noindent
+\textbf{Missing Axiom:} We have, for $T^{1/2 +\epsilon} \leq H \leq T$ and $\sigma \geq 1/2$,
+\begin{equation}
+N_L(\sigma ,T+H)-N_L(\sigma ,T)\ll_{L,\epsilon}
+\left(\frac{\sqrt{T}}{H}\right)^{\frac{2\sigma-1}{4}}H\log H,
+\label{eq:4.1}
+\end{equation}
+where
+\[
+N_L(\sigma ,T):=\#\{\rho=\beta +i\gamma\ |\ L(\beta +i\gamma)=0,\
+0<\gamma <T,\ \beta\geq \sigma\}.
+\]
+
+First, this ``missing axiom'' is a well-known result of A. Selberg \cite{Se46}
+in the case $L(s)=\zeta(s)$ (at $H=T$ it reduces to Selberg's bound $T^{1 - \frac{1}{4}(\sigma - 1/2)}\log T$, and for $H \geq T^{1/2+\epsilon}$ the factor $(\sqrt{T}/H)^{\frac{2\sigma-1}{4}} \leq T^{-\frac{\epsilon}{4}(2\sigma-1)}$ provides a power saving over $H\log H$ when $\sigma > 1/2$). It is also known
+for Dirichlet $L$-series \cite{Se46,Fu74}, $L$-functions of quadratic fields, and
+Langlands standard $L$-functions for $GL(2)$ \cite{Se92}.
+Selberg has other results assuming this axiom and another axiom
+vaguely related to our Axiom (V).
+
+Second, Axiom (VI) above is a well-known result due to A. Selberg \cite{Se46} and A. Fujii \cite{Fu75a,Fu74}
+in the case $L(s)=\zeta(s)$ and Dirichlet $L$-functions, and is mentioned in
+the remark to \cite{Jo86}, Proposition 4.2 (on page 158, $S(t+h)-S(t)$
+should be $S_L(t+h)-S_L(t)$. In the remark there, $\log k$ should be
+$\log x$). Thus the results of this paper and \cite{Jo86} are unconditional theorems
+in the case where $L(s)$ is a Dirichlet $L$-function. It seems reasonable to expect that
+they should also hold for Langlands $L$-functions associated
+to tempered generic automorphic representations of $GL(n)$.
+
+Lastly, the result \eqref{eq:1.4}--\eqref{eq:1.5} was listed as Conjecture 4.4
+in \cite{Jo86}, p.~84. There is a typo there: on page 84, line 4,
+$C\log r/\sqrt{r}$ should be
+$c_1\frac{\sqrt{\log r}}{r}$, and on page 84, line 9,
+$C\log r/{r}$ should be $c_1\sqrt{\log r}/r$.
+
+\section{Summary of results and open questions}
+\label{sec:summary}
+
+This section restates what is proved and what is left open. All results assume
+Axioms I--VI. Theorem \ref{thrm:3.2} gives the limiting distribution of the
+increment. Theorem \ref{thrm:main_gaps} gives positive proportions of large and
+small $r$-gaps for large $r$. Theorem \ref{thrm:3.3} and Corollary
+\ref{cor:3.4} show that most $r$-gaps are bounded.
+
+\begin{example}
+All of these apply to $L(s,\chi_4)$, since Axiom VI and the zero-density
+estimate are known for Dirichlet $L$-functions (Section \ref{sec:errata}).
+\end{example}
+
+The following questions remain.
+\begin{enumerate}
+\item Does Theorem \ref{thrm:main_gaps} hold for every $r\ge1$ with the same
+kind of deviation?
+\item Do Axiom VI and \eqref{eq:4.1} hold for the $L$-functions of tempered
+generic automorphic representations of $GL(n)$? We expect so, but have not
+proved it.
+\end{enumerate}
+
+\section{Glossary of technical terms}
+\label{sec:glossary}
+
+This section gives short definitions of terms used above.
+
+
+\begin{itemize}
+\item \textbf{Argument function $S_L(T)$:} Defined for $T$ not equal to the ordinate of a zero by $S_L(T) = \frac{1}{\pi}\arg L(1/2 + iT)$, where the argument is obtained by continuous horizontal variation from $+\infty + iT$ to $1/2 + iT$. It measures the oscillatory remainder in the Riemann--von Mangoldt zero-counting formula \eqref{eq:2.2}.
+\item \textbf{Berry--Esseen theorem:} A quantitative theorem in probability theory bounding the uniform distance $\sup_x |F_n(x)-G(x)|$ between two cumulative distribution functions in terms of the difference of their characteristic functions (Fourier transforms).
+\item \textbf{Critical strip and non-trivial zeros:} The vertical strip $0 \leq \operatorname{Re}(s) \leq 1$ in the complex plane containing the non-real zeros $\rho = \beta + i\gamma$ of $L(s)$. Under the Generalized Riemann Hypothesis (not assumed in this paper), all non-trivial zeros satisfy $\beta = 1/2$.
+\item \textbf{Euler product:} A product representation $L(s) = \prod_p L_p(s)$ over prime numbers $p$ valid for $\operatorname{Re}(s)>1$, encoding the multiplicative structure of the Dirichlet series coefficients.
+\item \textbf{Pair correlation of zeros:} The statistical distribution of the normalized differences
+\[
+(\gamma - \gamma')\frac{a_0(L)\log T}{2\pi}
+\]
+between pairs of zero ordinates of an $L$-function up to height $T$, conjectured by Montgomery \cite{Mo73} for $\zeta(s)$ to match the pair correlation $1 - \left(\frac{\sin \pi x}{\pi x}\right)^2$ of eigenvalues in the Gaussian Unitary Ensemble (GUE).
+\item \textbf{Paley--Zygmund inequality:} A lower bound on the tail probability of a non-negative random variable $Z \geq 0$ with finite variance: for $0 \leq \theta \leq 1$, $\mathbb{P}(Z > \theta\,\mathbb{E}[Z]) \geq (1-\theta)^2 \frac{(\mathbb{E}[Z])^2}{\mathbb{E}[Z^2]}$.
+\item \textbf{Rankin--Selberg convolution $\tilde{L}(s)$:} For a Dirichlet series $L(s) = \sum_{n=1}^\infty c_n n^{-s}$, the series $\tilde{L}(s) = \sum_{n=1}^\infty |c_n|^2 n^{-s}$. The order $n_L$ of its pole at $s=1$ governs the variance of $S_L(t)$ and $S_L(t+h)-S_L(t)$.
+\item \textbf{von Mangoldt function $\Lambda(n)$:} The arithmetic function defined by $\Lambda(n) = \log p$ if $n = p^k$ is a prime power ($k \geq 1$), and $\Lambda(n) = 0$ otherwise.
+\item \textbf{Zero-density estimate:} An upper bound for the number $N_L(\sigma, T+H) - N_L(\sigma, T)$ of non-trivial zeros $\beta + i\gamma$ lying to the right of $\operatorname{Re}(s) = \sigma > 1/2$ with $T \leq \gamma \leq T+H$, used in Selberg's method to control the contribution of hypothetical off-line zeros without assuming the Riemann hypothesis.
+\item \textbf{Dedekind zeta function:} The series $\sum_{\mathfrak a}(N\mathfrak a)^{-s}$ over the nonzero ideals $\mathfrak a$ of the ring of integers of a number field.
+\item \textbf{Lean:} A programming language and proof assistant in which a computer checks every step of a formal proof.
+\end{itemize}
+
+\section{Acknowledgments}
+\label{sec:ack}
+
+I used the Gemini AI model Argon to review, analyze and correct a paper that I
+wrote over 40 years ago. The main problem with the original version seems to
+have been gaps that I left in some arguments, together with generally sloppy
+writing. My apologies to the readers.
+
+I used Claude Opus (Anthropic) to referee the corrections made by Argon. This
+went through several iterations, and each time I also added things myself to
+aid readability. The process stopped when it seemed to have converged. Claude
+(Anthropic) then prepared Draft 5. It corrected typos, reorganized the paper,
+added the expository sections and examples, and wrote Remark
+\ref{rem:rh2026}. I hope the corrections and the additions help readability.
+
+AI review is not an independent certification of the results. Further details
+on the AI usage can be found in the revision log.
+
+\begin{thebibliography}{LF26}
+
+\bibitem[Al26]{Al26} L. Alp\"oge, announcement of a proof of the Riemann
+hypothesis, found with Claude, November 2026,
+\url{https://alpo.ge/remark.pdf}.
+
+\bibitem[Fu74]{Fu74} A. Fujii, ``On the zeros of Dirichlet $L$-functions. I'', \emph{Trans. Amer. Math. Soc.} \textbf{196} (1974), 225--235.
+
+\bibitem[Fu75a]{Fu75a} A. Fujii, ``On the distribution of the zeros of the
+Riemann zeta function in short intervals'', \emph{Bull. Amer. Math. Soc.} \textbf{81} (1975), 139--142.
+
+\bibitem[Fu75b]{Fu75b} A. Fujii, ``On the difference between $r$ consecutive ordinates of the zeros of the Riemann zeta function'', \emph{Proc. Japan Acad.} \textbf{51} (1975), 741--743.
+
+\bibitem[GM78]{GM78} P. Gallagher and J. Mueller, ``Primes and zeros in short intervals'',
+\emph{J. reine angew. Math.} \textbf{303/304} (1978), 205--220.
+
+\bibitem[Gh83]{Gh83} A. Ghosh, ``On the Riemann zeta function---mean value theorems and
+the distribution of $|S(t)|$'', \emph{J. Number Theory} \textbf{17} (1983), 93--102.
+
+\bibitem[Go85]{Go85} D. A. Goldston, ``Prime numbers and the pair correlation of zeros
+of the zeta-function'', in \emph{Topics in Analytic Number Theory} (Austin, Tex., 1982), pp.~82--91, Univ. Texas Press, Austin, TX, 1985.
+
+\bibitem[HB82]{HB82} D. R. Heath-Brown, ``Gaps between primes, and the
+pair correlation of zeros of the zeta-function'', \emph{Acta Arith.}
+\textbf{41} (1982), 85--99.
+
+\bibitem[Jo86]{Jo86} D. Joyner, \emph{Distribution Theorems of $L$-functions},
+Pitman Research Notes in Mathematics Series, vol.~142, Longman Scientific \& Technical, 1986.
+
+\bibitem[LF26]{LF26} Lean FRO and Mathlib Initiative, \emph{Lean verification
+of the Riemann Hypothesis}, November 21, 2026,
+\url{https://leanprover-community.github.io/blog/posts/riemann-hypothesis/}.
+
+\bibitem[Mo73]{Mo73} H. L. Montgomery, ``The pair correlation of zeros of the zeta
+function'', in \emph{Analytic Number Theory}, Proc. Symp. Pure Math., vol.~\textbf{24} (1973), pp.~181--193, Amer. Math. Soc., Providence, RI.
+
+\bibitem[RS96]{RS96} Z. Rudnick and P. Sarnak, ``Zeros of principal $L$-functions and random matrix theory'', \emph{Duke Math. J.} \textbf{81} (1996), no.~2, 269--322.
+
+\bibitem[Se46]{Se46} A. Selberg, ``Contributions to the theory of the Riemann zeta-function'',
+\emph{Arch. Math. Naturvid.} \textbf{48} (1946), no.~5, 89--155.
+
+\bibitem[Se92]{Se92} A. Selberg, ``Old and new conjectures and results about
+a class of Dirichlet series'', in \emph{Proceedings of the Amalfi Conference on Analytic Number
+Theory} (ed. E. Bombieri et al.), Maiori, 1989, pp.~367--385, Univ. di Salerno, 1992.
+
+\bibitem[Su26]{Su26} A. V. Sutherland, \emph{Verification files for Lean
+proofs of the Alp\"oge--Anonymous--Claude results}, December 2026,
+\url{https://math.mit.edu/~drew/alpoge-anon-claude/}.
+
+\end{thebibliography}
+
+\end{document}
