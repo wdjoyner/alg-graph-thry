@@ -9,4 +9,4 @@ Prime perturbations and Grosswald--Schnitzer spectral models.
 
 The RH result of November 20--21, 2026 is cited from the Lean FRO/Mathlib joint statement and from Rubinstein's verification page, which describes the proof as found with Anthropic's Claude. RH does not imply operator similarity, self-adjointness, bounded Euler quotients, or zero simplicity. For the historical edition see ../zeta-operators-graph/.
 
-The build workflow `.github/workflows/build-prime-perturbations-pdfs.yml` compiles both papers and the RH companion note on pushes to main. The mathematical results have been refereed by AI systems, not by independent human review.
+The build workflow `.github/workflows/build-prime-perturbations-pdfs.yml` compiles `grosswald_schnitzer_spectral_invariance_2026.tex`, `prime_perturbations_revised.tex` and the RH companion note (`../zeta-operators-graph/rh_2026_operator_implications.tex`) on pushes to main. It does not build `gs_invariance_summation_operators10b.tex`, whose PDF is committed by hand. The mathematical results have been refereed by AI systems, not by independent human review.
