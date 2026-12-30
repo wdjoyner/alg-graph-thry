@@ -1,0 +1,85 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{booktabs,longtable,url,microtype}
+\title{Revision log: A Grosswald--Schnitzer Invariance Theorem\\ for Arithmetic Summation Operators\\[4pt]\large Draft 11}
+\author{David Joyner}
+\date{December 30, 2026}
+\begin{document}
+\maketitle
+
+\section{Scope}
+Draft 11 revises the version of November 3, 2026
+(\path{gs_invariance_summation_operators10b}). The file name is unchanged so
+that existing links still work. The earlier version remains in the repository
+history. This was an editorial and structural revision. The proofs were
+\emph{not} refereed again.
+
+\section{Changes}
+\begin{enumerate}
+\item Added Remark 2026.1 (the 2026 announcements on the Riemann hypothesis,
+ RH) and Remark 2026.2 (the conditional consequence $\Re\rho=1/2$ for the
+ eigenvalues in Theorem 6.3(d)).
+\item Updated the places that treated RH as open: after Proposition 3.9, in the
+ open questions on polynomially bounded perturbations, Dirichlet
+ $L$-functions, the M\"obius series and positivity, in the definition of the
+ rating ``Out of reach'', and in the glossary entry. No theorem depends on RH.
+\item Reorganized according to the style guide: a new introduction with main
+ results, a literature review split at 1981, a background section, a notation
+ table, numbered subsections, open questions before the glossary, an
+ alphabetized glossary, and a numbered Acknowledgments section.
+\item Added orienting paragraphs and examples. Added glossary entries for Lean
+ and Dirichlet $L$-function.
+\item Changed the type to 12pt newtx Times on US Letter with 1in margins.
+\item Removed ``written with Claude'' from the author line, as the style guide
+ does not list AI systems as authors. The abstract and the Acknowledgments
+ record the AI contributions.
+\item Changed citation labels to author--year form and replaced most semicolons.
+\end{enumerate}
+
+\section{New statements and their status}
+The original mathematical results are unchanged in statement. The new
+consequence in Remark 2026.2 is conditional on an external result. The
+announcements are recent, and we know of no completed peer review. The Lean
+proofs were not read or run for this revision. The December 2026 announcement
+was not consulted directly. Our statement about it rests on the pages cited as
+[Su26] and on secondary summaries. A separate announcement by OpenAI of the
+extended Riemann hypothesis (December 11, 2026) is not discussed in the paper.
+
+The new examples are elementary. They were not independently refereed.
+
+\section{AI usage}
+The mathematics and first write-up were prepared with Claude Opus 5.5
+(Anthropic), with earlier input from ChatGPT (OpenAI), as described in the
+Acknowledgments. Claude Sonnet 5.6 (Anthropic) prepared Draft 11. The revising
+model and one of the announced RH proofs both come from Claude, which the
+reader should weigh. AI review is not an independent certification.
+
+\section{Concordance}
+Theorem-like items keep their number within a section, but section numbers
+changed. Examples now have their own counter.
+\begin{longtable}{@{}lll@{}}
+\toprule
+Item & November 3 version & Draft 11\\
+\midrule
+\endhead
+Sections 1 (background) & 1 & 1--3\\
+Function spaces & 2 & 5\\
+Summation operators and main theorem & 3 & 6\\
+How the analog mirrors the GST & 4 & 7\\
+Growth and division & 5 & 8\\
+Proofs & 6 & 9\\
+Summary & 7 & 10\\
+Open questions & 9 & 11\\
+Glossary & 8 & 12\\
+Definitions, propositions, theorem of Section 1 & 1.$n$ & 3.$n$\\
+Equations of Section 1 & (1.$n$) & (3.$n$)\\
+Example on $\Gamma$ & 2.2 & 5.1\\
+Items of Section 2 (other) & 2.$n$ & 5.$n$\\
+Main theorem & Theorem 3.3 & Theorem 6.3\\
+Other items of Section 3 & 3.$n$ & 6.$n$\\
+Items of Sections 4--6 & $m.n$ & $(m+3).n$\\
+\bottomrule
+\end{longtable}
+\end{document}
